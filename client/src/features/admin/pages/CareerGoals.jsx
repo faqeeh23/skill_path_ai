@@ -1,14 +1,26 @@
 import { useEffect, useState } from "react";
 import { faBullseye, faCode, faPenToSquare, faPlus } from "@fortawesome/free-solid-svg-icons";
 import { Header, Icon } from "../../../components/ui/SharedUi";
+import IconPicker from "../../../components/ui/IconPicker";
 import { createCareerGoal, listCareerGoals, updateCareerGoal } from "../../services/careerGoalService";
+
+const defaultIconSelection = { mode: "keep", key: "", url: null, file: null };
+const deviconBase = "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/";
+
+function libraryIcons(goal) {
+  if (goal.library_icons?.length) return goal.library_icons;
+  if (goal.icon_url?.startsWith(deviconBase)) {
+    return [{ key: goal.icon_url.slice(deviconBase.length), url: goal.icon_url }];
+  }
+  return [];
+}
 
 export default function CareerGoals() {
   const [goals, setGoals] = useState(null);
   const [loadError, setLoadError] = useState("");
   const [attempt, setAttempt] = useState(0);
   const [draft, setDraft] = useState(null);
-  const [icon, setIcon] = useState(null);
+  const [iconSelection, setIconSelection] = useState(defaultIconSelection);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -33,9 +45,16 @@ export default function CareerGoals() {
     setAttempt((previous) => previous + 1);
   }
 
+  function openForm(goal = {}) {
+    setNotice("");
+    setError("");
+    setIconSelection(defaultIconSelection);
+    setDraft(goal);
+  }
+
   function closeForm() {
     setDraft(null);
-    setIcon(null);
+    setIconSelection(defaultIconSelection);
     setError("");
   }
 
@@ -52,9 +71,18 @@ export default function CareerGoals() {
       return;
     }
 
+    if (iconSelection.mode === "library" && !iconSelection.icons?.length) {
+      setError("Please select an SVG icon.");
+      return;
+    }
+    if (iconSelection.mode === "upload" && !iconSelection.file) {
+      setError("Please select an image.");
+      return;
+    }
+
     setSaving(true);
     try {
-      const data = { name, description: fields.get("description").trim(), icon };
+      const data = { name, description: fields.get("description").trim(), iconSelection };
       const goal = draft.id ? await updateCareerGoal(draft.id, data) : await createCareerGoal(data);
       setGoals((previous) => [...previous.filter((item) => item.id !== goal.id), goal]
         .sort((a, b) => a.name.localeCompare(b.name)));
@@ -77,7 +105,7 @@ export default function CareerGoals() {
   return (
     <>
       <Header title={<><Icon icon={faBullseye} /> Career goals</>} action={
-        <button className="btn btn-primary" type="button" onClick={() => setDraft({})} disabled={!goals || Boolean(draft)}>
+        <button className="btn btn-primary" type="button" onClick={() => openForm()} disabled={!goals || Boolean(draft)}>
           <Icon icon={faPlus} /> Add career goal
         </button>
       }>
@@ -89,16 +117,15 @@ export default function CareerGoals() {
           <h2 id="career-goal-form-title">{draft.id ? "Edit career goal" : "Add career goal"}</h2>
           <label>Name <input name="name" defaultValue={draft.name ?? ""} maxLength={100} required disabled={saving} /></label>
           <label>Description <textarea name="description" defaultValue={draft.description ?? ""} disabled={saving} /></label>
-          {draft.icon_url && (
-            <p className="career-goal-name"><img className="career-goal-icon" src={draft.icon_url} alt="" /> Current icon</p>
-          )}
-          <label>
-            {draft.icon_url ? "Replace icon (optional)" : "Career goal icon (optional)"}
-            <input name="icon" type="file" accept="image/png,image/jpeg,image/webp"
-              onChange={(event) => setIcon(event.target.files?.[0] ?? null)} disabled={saving}
-              aria-describedby="career-goal-icon-help" />
-          </label>
-          <p id="career-goal-icon-help">PNG, JPEG, or WebP. Up to 1 MB.</p>
+          <IconPicker
+            key={draft.id ?? "create"}
+            value={iconSelection}
+            onChange={(selection) => { setIconSelection(selection); setError(""); }}
+            currentIconUrl={draft.icon_url}
+            currentLibraryIcons={libraryIcons(draft)}
+            multiple
+            disabled={saving}
+          />
           {error && <p className="sp-notice error" role="alert">{error}</p>}
           <div className="sp-actions">
             <button className="btn btn-primary" type="submit" disabled={saving}>{saving ? "Saving…" : "Save career goal"}</button>
@@ -126,14 +153,16 @@ export default function CareerGoals() {
                     <tr key={goal.id}>
                       <th scope="row">
                         <span className="career-goal-name">
-                          {goal.icon_url ? <img className="career-goal-icon" src={goal.icon_url} alt="" /> : <Icon icon={faCode} />}
+                          {goal.library_icons?.length ? goal.library_icons.map(({ key, url }) => (
+                            <img key={key} className="career-goal-icon" src={url} alt={key.split("/")[0]} />
+                          )) : goal.icon_url ? <img className="career-goal-icon" src={goal.icon_url} alt="" /> : <Icon icon={faCode} />}
                           {goal.name}
                         </span>
                       </th>
                       <td>{goal.description || "—"}</td>
                       <td>
                         <button type="button" disabled={Boolean(draft)} aria-label={`Edit ${goal.name}`}
-                          onClick={() => { setNotice(""); setDraft(goal); }}>
+                          onClick={() => openForm(goal)}>
                           <Icon icon={faPenToSquare} /> Edit
                         </button>
                       </td>

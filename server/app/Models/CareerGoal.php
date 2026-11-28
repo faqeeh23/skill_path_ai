@@ -15,11 +15,17 @@ class CareerGoal extends Model
         'description',
         'icon_url',
         'icon_public_id',
+        'library_icons',
     ];
 
     protected $hidden = [
         'icon_public_id',
     ];
+
+    protected function casts(): array
+    {
+        return ['library_icons' => 'array'];
+    }
 
     public function paths(): HasMany
     {

@@ -23,10 +23,16 @@ async function saveCareerGoal(url, data, method) {
 
     formData.append("name", data.name);
     formData.append("description", data.description ?? "");
-    formData.append("icon_mode", data.icon ? "upload" : "keep");
+    const selection = data.iconSelection;
+    formData.append("icon_mode", selection?.mode ?? "keep");
 
-    if (data.icon) {
-        formData.append("icon", data.icon);
+    if (selection?.mode === "library") {
+        for (const icon of selection.icons ?? []) {
+            formData.append("icon_keys[]", icon.key);
+        }
+    }
+    if (selection?.mode === "upload" && selection.file) {
+        formData.append("icon", selection.file);
     }
 
     await getCsrfCookie();
@@ -35,7 +41,8 @@ async function saveCareerGoal(url, data, method) {
         formData,
         {
             headers: {
-                "Content-Type": "multipart/form-data",
+                // Suppress the shared JSON header so the browser sets the multipart boundary.
+                "Content-Type": false,
             },
         }
     );

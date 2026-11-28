@@ -14,6 +14,8 @@ use Throwable;
 
 class CareerGoalController extends Controller
 {
+    private const DUPLICATE_GOAL = 'A career goal with this or a similar name already exists. Choose a different name.';
+
     public function __construct(
         private IconService $icons
     ) {}
@@ -31,7 +33,7 @@ class CareerGoalController extends Controller
     public function store(Request $request)
     {
         $data = $this->validatedData($request);
-        $iconData = $this->icons->resolve($request, 'skillpath/career-goals');
+        $iconData = $this->icons->resolve($request, 'skillpath/career-goals', multiple: true);
 
         try {
             $careerGoal = CareerGoal::create($data + $iconData + ['icon_url' => null]);
@@ -54,7 +56,15 @@ class CareerGoalController extends Controller
         if ($goal !== null) {
             $unique->ignore($goal);
         }
-        validator(['slug' => $slug], ['slug' => ['required', 'max:100', $unique]])->validate();
+        validator(
+            ['slug' => $slug],
+            ['slug' => ['required', 'max:100', $unique]],
+            [
+                'slug.required' => 'Use a career goal name that contains letters or numbers.',
+                'slug.max' => 'Choose a shorter career goal name.',
+                'slug.unique' => self::DUPLICATE_GOAL,
+            ],
+        )->validate();
 
         return [
             'name' => $validated['name'],
@@ -69,7 +79,7 @@ class CareerGoalController extends Controller
 
         if ($error instanceof UniqueConstraintViolationException) {
             throw ValidationException::withMessages([
-                'slug' => ['This career goal already exists.'],
+                'slug' => [self::DUPLICATE_GOAL],
             ]);
         }
 
@@ -90,7 +100,7 @@ class CareerGoalController extends Controller
     public function update(Request $request, CareerGoal $careerGoal)
     {
         $data = $this->validatedData($request, $careerGoal);
-        $iconData = $this->icons->resolve($request, 'skillpath/career-goals');
+        $iconData = $this->icons->resolve($request, 'skillpath/career-goals', multiple: true);
 
         try {
             [$updated, $oldPublicId] = $careerGoal->getConnection()->transaction(function () use ($careerGoal, $data, $iconData) {

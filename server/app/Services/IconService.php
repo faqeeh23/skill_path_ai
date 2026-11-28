@@ -13,20 +13,37 @@ class IconService
         private IconCatalogService $catalog,
     ) {}
 
-    public function resolve(Request $request, string $folder): array
+    public function resolve(Request $request, string $folder, bool $multiple = false): array
     {
         $validated = $request->validate([
             'icon_mode' => ['required', Rule::in(['keep', 'library', 'upload', 'remove'])],
-            'icon_key' => ['required_if:icon_mode,library', 'prohibited_unless:icon_mode,library', 'nullable', 'string', 'max:255'],
+            'icon_key' => [
+                Rule::requiredIf($request->input('icon_mode') === 'library' && (! $multiple || ! $request->filled('icon_keys'))),
+                'prohibited_unless:icon_mode,library', 'prohibits:icon_keys', 'nullable', 'string', 'max:255',
+            ],
             'icon' => ['required_if:icon_mode,upload', 'prohibited_unless:icon_mode,upload', 'nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:1024'],
+            'icon_keys' => $multiple ? ['prohibited_unless:icon_mode,library', 'sometimes', 'array', 'list', 'min:1'] : ['prohibited'],
+            'icon_keys.*' => ['required', 'string', 'max:255', 'distinct:strict'],
         ]);
 
-        return match ($validated['icon_mode']) {
+        $mode = $validated['icon_mode'];
+        if ($multiple && $mode === 'library') {
+            $icons = $this->catalog->resolveMany(
+                $validated['icon_keys'] ?? [$validated['icon_key']],
+                isset($validated['icon_keys']) ? 'icon_keys' : 'icon_key',
+            );
+
+            return ['icon_url' => $icons[0]['url'], 'icon_public_id' => null, 'library_icons' => $icons];
+        }
+
+        $data = match ($mode) {
             'keep' => [],
             'library' => $this->catalog->resolve($validated['icon_key']),
             'upload' => $this->upload($request, $folder),
             'remove' => ['icon_url' => null, 'icon_public_id' => null],
         };
+
+        return $multiple && $mode !== 'keep' ? $data + ['library_icons' => null] : $data;
     }
 
     private function upload(Request $request, string $folder): array

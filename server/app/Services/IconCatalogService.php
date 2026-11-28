@@ -34,14 +34,22 @@ class IconCatalogService
 
     public function resolve(string $key): array
     {
-        $icon = $this->all()->firstWhere('key', $key);
-
-        if ($icon === null) {
-            throw ValidationException::withMessages([
-                'icon_key' => ['Invalid technology icon.'],
-            ]);
-        }
+        $icon = $this->resolveMany([$key], 'icon_key')[0];
 
         return ['icon_url' => $icon['url'], 'icon_public_id' => null];
+    }
+
+    public function resolveMany(array $keys, string $field = 'icon_keys'): array
+    {
+        $catalog = $this->all()->keyBy('key');
+
+        return array_map(function (string $key) use ($catalog, $field) {
+            $icon = $catalog->get($key);
+            if ($icon === null) {
+                throw ValidationException::withMessages([$field => ['Invalid technology icon.']]);
+            }
+
+            return ['key' => $key, 'url' => $icon['url']];
+        }, $keys);
     }
 }

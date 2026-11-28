@@ -20,6 +20,41 @@ class CareerGoalIconsTest extends TestCase
     private const LARAVEL_ICON = 'laravel/laravel-original.svg';
     private const BASE_URL = 'https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/';
 
+    public function test_one_career_goal_can_keep_multiple_library_logos(): void
+    {
+        $this->mock(CloudinaryService::class);
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $keys = [self::LARAVEL_ICON, self::REACT_ICON];
+        $response = $this->postJson(self::ENDPOINT, [
+            'name' => 'Full Stack Developer',
+            'icon_mode' => 'library',
+            'icon_keys' => $keys,
+        ])->assertCreated()->assertJsonPath('icon_url', self::BASE_URL.$keys[0])
+            ->assertJsonPath('library_icons.0.key', $keys[0])
+            ->assertJsonPath('library_icons.1.url', self::BASE_URL.$keys[1]);
+
+        $url = self::ENDPOINT.'/'.$response->json('id');
+        $this->putJson($url, ['name' => 'Full Stack Developer', 'icon_mode' => 'keep'])
+            ->assertOk()->assertJsonCount(2, 'library_icons');
+        $this->putJson($url, ['name' => 'Full Stack Developer', 'icon_mode' => 'library', 'icon_keys' => ['unknown']])
+            ->assertUnprocessable()->assertJsonValidationErrors('icon_keys');
+        $this->putJson($url, ['name' => 'Full Stack Developer', 'icon_mode' => 'remove'])
+            ->assertOk()->assertJsonPath('icon_url', null)->assertJsonPath('library_icons', null);
+    }
+
+    public function test_career_goal_name_collisions_have_a_clear_error_and_edits_can_keep_their_name(): void
+    {
+        $this->mock(CloudinaryService::class);
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $goal = CareerGoal::create(['name' => 'Frontend Developer', 'slug' => 'frontend-developer']);
+        $duplicate = ['name' => 'frontend developer', 'icon_mode' => 'keep'];
+
+        $this->postJson(self::ENDPOINT, $duplicate)->assertUnprocessable()
+            ->assertJsonPath('errors.slug.0', 'A career goal with this or a similar name already exists. Choose a different name.');
+        $this->putJson(self::ENDPOINT.'/'.$goal->id, $duplicate)->assertOk()
+            ->assertJsonPath('slug', 'frontend-developer');
+    }
+
     public function test_admin_can_create_and_switch_icon_sources(): void
     {
         $this->mock(CloudinaryService::class, function (MockInterface $mock) {
