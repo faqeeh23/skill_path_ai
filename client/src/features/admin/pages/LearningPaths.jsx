@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { faRoute } from "@fortawesome/free-solid-svg-icons";
 import { Link, useSearchParams } from "react-router";
-import TechnologyMark from "../../../components/ui/TechnologyMark";
+import CareerGoalLabel from "../../../components/ui/CareerGoalLabel";
+import { listCareerGoals } from "../../services/careerGoalService";
 import PathCurriculumEditor from "../components/PathCurriculumEditor";
 import RecordManager from "../components/RecordManager";
+import { AdminStatus } from "../components/AdminData";
 
 const fields = [
   {
@@ -64,27 +66,57 @@ function PathTemplatePicker({ goalId, selectedId, templates, update, busy }) {
   </>;
 }
 
-function PathTechnology({ skills }) {
-  const preview = skills.slice(0, 4);
-  return <div className="sp-actions">{preview.map((skill) =>
-    <span key={skill.id}><TechnologyMark technology={skill.name} name={skill.name} iconUrl={skill.icon_url} size="sm" /> {skill.name}</span>,
-  )}{skills.length > preview.length && <span>+{skills.length - preview.length} more</span>}</div>;
-}
-
 export default function LearningPaths() {
   const [active, setActive] = useState("");
+  const [goalOptions, setGoalOptions] = useState(null);
   const [params, setParams] = useSearchParams();
-  const goalId = params.get("career_goal_id");
+  const goalId = params.get("career_goal_id") ?? "";
+  const skillId = params.get("skill_id") ?? "";
+
+  useEffect(() => {
+    const controller = new AbortController();
+    listCareerGoals(controller.signal)
+      .then((goals) => { if (!controller.signal.aborted) setGoalOptions({ goals }); })
+      .catch(() => { if (!controller.signal.aborted) setGoalOptions({ error: true }); });
+    return () => controller.abort();
+  }, []);
+
+  function changeFilter(name, value) {
+    const next = new URLSearchParams(params);
+    if (value) next.set(name, value);
+    else next.delete(name);
+    setParams(next);
+  }
+
+  const goals = goalOptions?.goals ?? [];
+  const selectedGoal = goals.some(({ id }) => String(id) === goalId);
+
   return <RecordManager resource="paths" title="Learning paths" noun="learning path" icon={faRoute}
-    description="Assign career goals and skills, track enrollments, and control which paths are available to learners."
-    columns={["Path", "Career goal", "Assigned skills", "Enrollments", "Status"]}
+    headingAs="h2" createDefaults={goalId ? { career_goal_id: goalId } : undefined}
+    description="Choose a career goal, then build the curriculum from a template or assign skills directly."
+    columns={["Path", "Career goal", "Skills", "Enrollments", "Status"]}
     fields={fields}
-    filters={{ is_active: active || undefined, career_goal_id: goalId || undefined }}
-    filterControls={(resetPage) => <><label>Status <select value={active} onChange={(event) => {
-      setActive(event.target.value);
-      resetPage();
-    }}><option value="">All statuses</option><option value="1">Active</option><option value="0">Inactive</option></select></label>
-      {goalId && <button className="btn btn-outline" onClick={() => { setParams({}); resetPage(); }}>Show all career goals</button>}</>}
+    filters={{ is_active: active || undefined, career_goal_id: goalId || undefined, skill_id: skillId || undefined }}
+    filterControls={(resetPage) => <>
+      <label>Career goal <select value={goalId} disabled={!goalOptions || Boolean(goalOptions.error)}
+        onChange={(event) => {
+          changeFilter("career_goal_id", event.target.value);
+          resetPage();
+        }}>
+        <option value="">All career goals</option>
+        {goalId && !selectedGoal && <option value={goalId}>Selected goal</option>}
+        {goals.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+      </select></label>
+      <label>Status <select value={active} onChange={(event) => {
+        setActive(event.target.value);
+        resetPage();
+      }}><option value="">All statuses</option><option value="1">Active</option><option value="0">Inactive</option></select></label>
+      {goalOptions?.error && <p role="status">Career goal options are unavailable.
+        {goalId && <> <button type="button" className="btn btn-outline"
+          onClick={() => { changeFilter("career_goal_id", ""); resetPage(); }}>Clear goal filter</button></>}
+      </p>}
+      {skillId && <button type="button" className="btn btn-outline" onClick={() => { changeFilter("skill_id", ""); resetPage(); }}>Clear skill filter</button>}
+    </>}
     prepare={(record) => ({
       ...record,
       assigned: record.skills?.map(({ id, name, pivot }) => ({
@@ -103,21 +135,23 @@ export default function LearningPaths() {
     })}
     extra={({ values, change, busy, options }) => <PathCurriculumEditor assigned={values.assigned}
       onChange={(assigned) => change("assigned", assigned)} choices={options?.assignments} disabled={busy || !options} />}
-    cells={(row) => <><th scope="row">{row.title}</th><td>{row.career_goal?.name}</td><td><PathTechnology skills={row.skills} /></td>
-      <td>{row.enrollments_count}</td><td>{row.is_active ? "Active" : "Inactive"}</td></>}
+    cells={(row) => <><th scope="row">{row.title}</th><td>{row.career_goal && <CareerGoalLabel goal={row.career_goal} />}</td><td>{row.skills.length}</td>
+      <td>{row.enrollments_count}</td><td><AdminStatus value={row.is_active ? "active" : "inactive"} /></td></>}
     details={(record) => <>
       {record.thumbnail_url && /^https:\/\/res\.cloudinary\.com\//i.test(record.thumbnail_url)
         && <img className="admin-path-thumbnail" src={record.thumbnail_url} alt="" width="240" loading="lazy" />}
       <p>{record.description || "No description."}</p>
-      <p>Career goal · {record.career_goal?.name}</p>
+      <p>Career goal · {record.career_goal && <CareerGoalLabel goal={record.career_goal} />}</p>
       <p>{record.enrollments_count} enrollments · {record.completed_curricula_count} with every assigned lesson completed</p>
       <Link to={`/admin/enrollments?path_id=${record.id}`}>View enrollments</Link>
       {record.project_guide_lesson && <p>Project guide · {record.project_guide_lesson.title}</p>}
-      <PathTechnology skills={record.skills} />
-      <ul>{record.skills.map((skill) => <li key={skill.id}>{skill.name}
+      <details className="admin-curriculum-stage">
+        <summary>Assigned skills · {record.skills.length}</summary>
+        <ul>{record.skills.map((skill) => <li key={skill.id}>{skill.name}
         {skill.pivot.stage && <> · {skill.pivot.stage}</>}
         {skill.pivot.is_required === false && <> · Optional</>}
         {" · Importance "}{skill.pivot.importance_score}{" · Target mastery "}{skill.pivot.target_mastery}</li>)}</ul>
+      </details>
     </>}
   />;
 }

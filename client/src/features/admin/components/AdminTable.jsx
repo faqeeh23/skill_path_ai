@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { AdminFeedback, AdminPagination, AdminResults, AdminSearch } from "./AdminData";
 import { adminError, getAdmin } from "../services/adminService";
 
 export default function AdminTable({ resource, title, columns, filters, version = 0, renderRow, filterControls }) {
@@ -31,32 +32,47 @@ export default function AdminTable({ resource, title, columns, filters, version 
     };
   }, [request, resource, params]);
 
+  const data = result?.data;
+  const resultsRegion = useRef(null);
+  const focusResults = useRef(false);
+
+  useEffect(() => {
+    if (!result || !focusResults.current) return;
+    focusResults.current = false;
+    resultsRegion.current?.focus();
+  }, [result]);
+  const isFiltered = Boolean(search.trim()) || Object.values(filters ?? {}).some(Boolean);
+
+  function changeSearch(value) {
+    setPage(1);
+    setSearch(value);
+  }
+
+  function changePage(next) {
+    focusResults.current = true;
+    setPage(next);
+  }
+
   return (
-    <>
+    <div className="admin-data-view">
       <div className="sp-toolbar admin-record-toolbar">
-        <label>Search <input type="search" value={search} maxLength={100} onChange={(event) => {
-          setPage(1);
-          setSearch(event.target.value);
-        }} /></label>
+        <AdminSearch value={search} onChange={changeSearch} />
         {filterControls?.(() => setPage(1))}
       </div>
-      {!result && <p role="status">Loading {title.toLowerCase()}…</p>}
-      {result?.error && <div className="sp-panel"><p role="alert">{result.error}</p>
-        <button className="btn btn-outline" onClick={() => setAttempt(attempt + 1)}>Try again</button></div>}
-      {result?.data && (result.data.data.length ? (
-        <div className="sp-panel sp-table-scroll" tabIndex={0}>
-          <table>
-            <caption>{title} · {result.data.total}</caption>
-            <thead><tr>{columns.map((label) => <th scope="col" key={label}>{label}</th>)}</tr></thead>
-            <tbody>{result.data.data.map(renderRow)}</tbody>
-          </table>
-        </div>
-      ) : <p role="status">No {title.toLowerCase()} match these filters.</p>)}
-      {result?.data?.last_page > 1 && <nav className="sp-actions admin-pagination" aria-label={`${title} pagination`}>
-        <button className="btn btn-outline" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</button>
-        <span>Page {page} of {result.data.last_page}</span>
-        <button className="btn btn-outline" disabled={page >= result.data.last_page} onClick={() => setPage(page + 1)}>Next</button>
-      </nav>}
-    </>
+      {!result && <AdminFeedback title={`Loading ${title.toLowerCase()}…`} loading />}
+      {result?.error && <AdminFeedback title={`Couldn’t load ${title.toLowerCase()}`} error
+        action={<button type="button" className="btn btn-outline" onClick={() => setAttempt((value) => value + 1)}>Try again</button>}>
+        {result.error}
+      </AdminFeedback>}
+      {data && (data.data.length ? <>
+        <AdminResults focusRef={resultsRegion} title={title} summary={`${data.from}–${data.to} of ${data.total.toLocaleString()}`} columns={columns}>
+          {data.data.map(renderRow)}
+        </AdminResults>
+        <AdminPagination title={title} data={data} onPageChange={changePage} />
+      </> : <AdminFeedback title={isFiltered ? "No matching records" : `No ${title.toLowerCase()} yet`}
+        action={search && <button type="button" className="btn btn-outline" onClick={() => changeSearch("")}>Clear search</button>}>
+        {isFiltered && "Try a different search or adjust the filters."}
+      </AdminFeedback>)}
+    </div>
   );
 }

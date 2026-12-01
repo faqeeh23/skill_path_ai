@@ -1,4 +1,6 @@
 import TechnologyMark from "../../components/ui/TechnologyMark";
+import CareerGoalLabel from "../../components/ui/CareerGoalLabel";
+import { pathIcon, rootSkills } from "./pathPresentation";
 import { Link } from "react-router";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -23,21 +25,17 @@ function getCategoryIcon(cat) {
 }
 
 export default function PathCard({ path, basePath = "/paths" }) {
-  const technologies = (path.skill_tree ?? path.skills).filter((skill) => skill.parent_id === null);
+  const technologies = rootSkills(path);
   const extra = technologies.length - 4;
   const category = path.career_goal.name;
   return (
     <article className="path-card">
       <div className="path-card-top">
         <div className="path-identity">
-          <TechnologyMark technology={path.slug} iconUrl={technologies.find((skill) => skill.icon_url)?.icon_url ?? path.career_goal.icon_url} />
-          <span className="path-category">
-            <FontAwesomeIcon
-              icon={getCategoryIcon(category)}
-              className="category-icon"
-            />
-            <span>{category}</span>
-          </span>
+          <TechnologyMark technology={path.slug} iconUrl={pathIcon(path)} />
+          <CareerGoalLabel className="path-category" goal={path.career_goal} fallback={
+            <FontAwesomeIcon icon={getCategoryIcon(category)} className="category-icon" aria-hidden="true" />
+          } />
         </div>
       </div>
       <h3>{path.title}</h3>
@@ -45,7 +43,7 @@ export default function PathCard({ path, basePath = "/paths" }) {
       {technologies.length > 0 && <ul className="path-skills" aria-label="Technology skills">
         {technologies.slice(0, 4).map((skill) => (
           <li key={skill.id}>
-            <TechnologyMark technology={skill.slug} iconUrl={skill.icon_url} size="xs" />
+            <TechnologyMark technology={skill.catalog_key ?? skill.slug} name={skill.name} iconUrl={skill.icon_url} size="xs" />
             <span>{skill.name}</span>
           </li>
         ))}

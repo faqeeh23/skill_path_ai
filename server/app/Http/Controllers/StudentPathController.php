@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CareerGoal;
 use App\Models\Path;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -11,7 +12,7 @@ class StudentPathController extends Controller
     public function index(Request $request): array
     {
         $enrollments = $request->user()->enrollments()
-            ->with('path:id,career_goal_id,title,slug,description,is_active', 'path.careerGoal:id,name')
+            ->with('path:id,career_goal_id,title,slug,description,is_active', 'path.careerGoal:'.CareerGoal::SUMMARY_COLUMNS)
             ->withCount([
                 'visiblePathItems as lessons_count',
                 'visiblePathItems as completed_lessons_count' => fn ($items) => $items->whereNotNull('completed_at'),

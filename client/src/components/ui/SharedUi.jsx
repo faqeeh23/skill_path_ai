@@ -16,12 +16,12 @@ import "../../styles/Workspace.css";
 export function Icon({ icon = faRoute }) {
   return <FontAwesomeIcon icon={icon} aria-hidden="true" />;
 }
-export function Header({ eyebrow, title, children, action }) {
+export function Header({ eyebrow, title, children, action, as: Heading = "h1" }) {
   return (
     <header className="sp-page-heading">
       <div>
         {eyebrow && <p className="sp-eyebrow">{eyebrow}</p>}
-        <h1>{title}</h1>
+        <Heading>{title}</Heading>
         {children && <p>{children}</p>}
       </div>
       {action}

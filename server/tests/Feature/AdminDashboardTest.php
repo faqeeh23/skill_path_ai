@@ -116,6 +116,97 @@ class AdminDashboardTest extends TestCase
         $this->deleteJson("$skills/$root")->assertNoContent();
     }
 
+    public function test_curriculum_can_filter_paths_by_shared_skill_and_career_goal(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $skill = Skill::create(['name' => 'HTML forms', 'slug' => 'html-forms']);
+        $frontend = CareerGoal::create(['name' => 'Frontend developer', 'slug' => 'frontend-developer']);
+        $fullStack = CareerGoal::create(['name' => 'Full-stack developer', 'slug' => 'full-stack-developer']);
+        $frontendPath = $frontend->paths()->create(['title' => 'Frontend basics', 'slug' => 'frontend-basics']);
+        $fullStackPath = $fullStack->paths()->create(['title' => 'Full-stack basics', 'slug' => 'full-stack-basics']);
+        $unrelated = $frontend->paths()->create(['title' => 'Frontend testing', 'slug' => 'frontend-testing']);
+
+        foreach ([$frontendPath, $fullStackPath] as $path) {
+            $path->skills()->attach($skill, ['importance_score' => .8, 'target_mastery' => .8]);
+        }
+
+        $this->getJson("/api/admin/paths?skill_id={$skill->id}")->assertOk()
+            ->assertJsonPath('total', 2)->assertJsonMissing(['id' => $unrelated->id, 'title' => $unrelated->title]);
+        $this->getJson("/api/admin/paths?skill_id={$skill->id}&career_goal_id={$frontend->id}")->assertOk()
+            ->assertJsonPath('total', 1)->assertJsonPath('data.0.id', $frontendPath->id);
+        $this->getJson('/api/admin/paths?skill_id=0')->assertUnprocessable()->assertJsonValidationErrors('skill_id');
+    }
+
+    public function test_admin_can_attach_an_authenticated_upload_and_enrolled_students_receive_a_playback_url(): void
+    {
+        config(['services.cloudinary.url' => 'cloudinary://123:test-secret@skillpath-test']);
+        $cloudinary = \Mockery::mock(CloudinaryService::class, [])->makePartial();
+        $this->app->instance(CloudinaryService::class, $cloudinary);
+        $student = User::factory()->create(['role' => 'student']);
+        $instructor = User::factory()->create(['role' => 'instructor']);
+        $admin = User::factory()->create(['role' => 'admin']);
+        $skill = Skill::create(['name' => 'Video lesson skill', 'slug' => 'video-lesson-skill']);
+        $signatureUrl = '/api/media/videos/signature';
+
+        $this->postJson($signatureUrl)->assertUnauthorized();
+        $this->actingAs($student)->postJson($signatureUrl)->assertForbidden();
+        $upload = $this->actingAs($admin)->postJson($signatureUrl)->assertOk()
+            ->assertJsonPath('type', 'authenticated')
+            ->assertJsonPath('overwrite', 'false')
+            ->assertJsonPath('allowed_formats', 'mp4,webm,mov')
+            ->json();
+        $this->assertSame(sha1(sprintf('allowed_formats=mp4,webm,mov&overwrite=false&public_id=%s&timestamp=%s&type=authenticatedtest-secret',
+            $upload['public_id'], $upload['timestamp'])), $upload['signature']);
+
+        $publicId = $upload['public_id'];
+        $cloudinary->shouldReceive('getVideoDetails')->with($publicId)->twice()->andReturn([
+            'public_id' => $publicId, 'duration' => 881.1, 'format' => 'mp4', 'bytes' => 24500000,
+        ]);
+        $payload = [
+            'title' => 'Video lesson', 'skill_id' => $skill->id, 'instructor_id' => $instructor->id,
+            'status' => 'draft', 'duration_seconds' => 15,
+        ];
+        $this->actingAs(User::factory()->create(['role' => 'admin']))
+            ->postJson('/api/admin/lessons', $payload + ['video_public_id' => $publicId])
+            ->assertUnprocessable()->assertJsonValidationErrors('video_public_id');
+        $this->actingAs($admin)->postJson('/api/media/videos/verify', ['public_id' => $publicId])->assertOk()
+            ->assertJsonPath('video.video_public_id', $publicId)->assertJsonPath('video.duration_seconds', 882);
+        $legacyUrl = 'https://res.cloudinary.com/skillpath-test/video/authenticated/v123/'.$publicId.'.mp4';
+        $this->postJson('/api/admin/lessons', $payload + ['video_url' => $legacyUrl])
+            ->assertUnprocessable()->assertJsonValidationErrors('video_url');
+        $lesson = $this->postJson('/api/admin/lessons', $payload + ['video_public_id' => $publicId])->assertCreated()
+            ->assertJsonPath('video_public_id', $publicId)->assertJsonPath('duration_seconds', 882)
+            ->assertJsonPath('video_url', null)->assertJsonPath('processing_status', 'uploaded')->json();
+        $this->assertDatabaseHas('lessons', ['id' => $lesson['id'], 'video_public_id' => $publicId, 'duration_seconds' => 882]);
+        $this->assertMatchesRegularExpression('~^https://res\.cloudinary\.com/skillpath-test/video/authenticated/s--[^/]+--/~',
+            $lesson['video_playback_url']);
+        $lessonUrl = '/api/admin/lessons/'.$lesson['id'];
+        $playbackUrl = '/api/lessons/'.$lesson['id'].'/playback';
+        $this->getJson($lessonUrl)->assertOk()
+            ->assertJsonPath('video_playback_url', $lesson['video_playback_url']);
+        $this->getJson($playbackUrl)->assertOk()->assertJsonPath('playback_url', $lesson['video_playback_url']);
+        $this->putJson($lessonUrl, array_replace($payload, ['title' => 'Renamed lesson']))->assertOk()
+            ->assertJsonPath('video_public_id', $publicId)->assertJsonPath('duration_seconds', 882);
+
+        $replacement = $this->postJson($signatureUrl)->assertOk()->json('public_id');
+        $cloudinary->shouldReceive('getVideoDetails')->with($replacement)->once()->andReturn([
+            'public_id' => $replacement, 'duration' => 95, 'format' => 'webm', 'bytes' => 2500000,
+        ]);
+        $updated = $this->putJson($lessonUrl, array_replace($payload, [
+            'status' => 'published', 'transcript' => 'Caption text.', 'video_public_id' => $replacement,
+        ]))->assertOk()->assertJsonPath('video_public_id', $replacement)->assertJsonPath('duration_seconds', 95)
+            ->assertJsonPath('processing_status', 'ready')->json();
+
+        $goal = CareerGoal::create(['name' => 'Video goal', 'slug' => 'video-goal']);
+        $path = $goal->paths()->create(['title' => 'Video path', 'slug' => 'video-path']);
+        $enrollment = $student->enrollments()->create(['path_id' => $path->id]);
+        $enrollment->pathItems()->create(['lesson_id' => $lesson['id'], 'sequence' => 1]);
+        $this->actingAs(User::factory()->create(['role' => 'student']))->getJson($playbackUrl)->assertForbidden();
+        $this->actingAs($student)->getJson($playbackUrl)->assertOk()->assertJsonPath('playback_url', $updated['video_playback_url']);
+        $this->actingAs($student)->getJson('/api/student/dashboard')->assertOk()
+            ->assertJsonPath('next_lesson.video_url', $updated['video_playback_url'])->assertJsonMissingPath('next_lesson.video_public_id');
+    }
+
     public function test_lessons_assessments_and_monitoring_use_real_related_records(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);

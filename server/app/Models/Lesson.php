@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Services\CloudinaryService;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -14,6 +16,7 @@ class Lesson extends Model
         'title',
         'description',
         'video_url',
+        'video_public_id',
         'thumbnail_url',
         'duration_seconds',
         'transcript',
@@ -22,6 +25,21 @@ class Lesson extends Model
         'processing_status',
         'status',
     ];
+
+    protected function videoPlaybackUrl(): Attribute
+    {
+        return Attribute::get(function (): ?string {
+            if ($this->video_public_id) {
+                return app(CloudinaryService::class)->generatePlaybackUrl($this->video_public_id);
+            }
+
+            $url = $this->video_url;
+
+            return $url && preg_match(CloudinaryService::LESSON_VIDEO_URL, $url)
+                ? app(CloudinaryService::class)->lessonVideoPlaybackUrl($url)
+                : $url;
+        });
+    }
 
     public function skill(): BelongsTo
     {

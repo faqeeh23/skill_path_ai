@@ -35,6 +35,42 @@ class CurriculumTemplateTest extends TestCase
         $this->assertSame(1, Path::count());
     }
 
+    public function test_catalog_labels_update_existing_templates_without_overwriting_custom_labels(): void
+    {
+        $goal = CareerGoal::create(['name' => 'Full-stack developer', 'slug' => 'full-stack-developer']);
+        $git = Skill::create(['name' => 'Git and collaboration', 'slug' => 'other-git']);
+        $git->forceFill(['catalog_key' => 'git'])->save();
+        $commits = Skill::create(['name' => 'Git commits and history', 'slug' => 'existing-commits', 'parent_id' => $git->id]);
+        $commits->forceFill(['catalog_key' => 'git-basics'])->save();
+        $recovery = Skill::create(['name' => 'Custom recovery', 'slug' => 'git-recovery', 'parent_id' => $git->id]);
+        $recovery->forceFill(['catalog_key' => 'git-recovery'])->save();
+
+        $templatePath = $goal->paths()->create(['title' => 'Template', 'slug' => 'existing-template']);
+        $templatePath->forceFill(['template_slug' => 'full-stack-web-development', 'template_version' => 1])->save();
+        $manualPath = $goal->paths()->create(['title' => 'Manual', 'slug' => 'manual-path']);
+        $record = ['stage' => 'Web fundamentals', 'sequence' => 1, 'importance_score' => .7, 'target_mastery' => .8];
+        $templatePath->skills()->attach($commits->id, $record);
+        $templatePath->skills()->attach($recovery->id, array_replace($record, ['stage' => 'Custom module', 'sequence' => 2]));
+        $manualPath->skills()->attach($commits->id, $record);
+
+        $update = require database_path('migrations/2026_12_01_173500_simplify_catalog_labels.php');
+        $update->up();
+        $update->up();
+
+        $this->assertSame('Git', $git->fresh()->name);
+        $this->assertSame('Commits & History', $commits->fresh()->name);
+        $this->assertSame('existing-commits', $commits->fresh()->slug);
+        $this->assertSame('Custom recovery', $recovery->fresh()->name);
+        $this->assertDatabaseHas('path_skills', ['path_id' => $templatePath->id, 'skill_id' => $commits->id, 'stage' => 'Git', 'sequence' => 1]);
+        $this->assertDatabaseHas('path_skills', ['path_id' => $templatePath->id, 'skill_id' => $recovery->id, 'stage' => 'Custom module', 'sequence' => 2]);
+        $this->assertDatabaseHas('path_skills', ['path_id' => $manualPath->id, 'stage' => 'Web fundamentals']);
+
+        $update->down();
+
+        $this->assertSame('Git commits and history', $commits->fresh()->name);
+        $this->assertDatabaseHas('path_skills', ['path_id' => $templatePath->id, 'skill_id' => $commits->id, 'stage' => 'Web fundamentals']);
+    }
+
     public function test_admin_can_save_a_complete_template_as_a_draft(): void
     {
         $this->getJson('/api/admin/path-templates')->assertUnauthorized();
@@ -107,8 +143,11 @@ class CurriculumTemplateTest extends TestCase
         $ids = Skill::whereIn('catalog_key', ['sql', 'sql-modeling', 'sql-select', 'sql-joins'])->pluck('id', 'catalog_key');
 
         $this->getJson('/api/admin/skill-options')->assertOk()->assertJsonFragment(['id' => $ids['sql']]);
-        $this->getJson('/api/admin/skill-options?assignable=1')->assertOk()
-            ->assertJsonMissing(['id' => $ids['sql']])->assertJsonFragment(['id' => $ids['sql-joins']]);
+        $assignable = $this->getJson('/api/admin/skill-options?assignable=1')->assertOk()->json();
+        $this->assertNotContains($ids['sql'], array_column($assignable, 'id'));
+        $join = collect($assignable)->firstWhere('id', $ids['sql-joins']);
+        $this->assertSame('Joins', $join['name']);
+        $this->assertSame(['id' => $ids['sql'], 'name' => 'SQL'], $join['parent']);
 
         $assignment = fn ($key, $required = true) => [
             'id' => $ids[$key], 'importance_score' => .8, 'target_mastery' => .8, 'is_required' => $required,

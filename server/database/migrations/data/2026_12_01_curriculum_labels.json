@@ -1,0 +1,1807 @@
+{
+  "skills": {
+    "git": [
+      "Git and collaboration",
+      "Git"
+    ],
+    "git-basics": [
+      "Git commits and history",
+      "Commits & History"
+    ],
+    "git-branches": [
+      "Branches and merges",
+      "Branches & Merges"
+    ],
+    "git-remotes": [
+      "Remotes and pull requests",
+      "Remotes & Pull Requests"
+    ],
+    "git-recovery": [
+      "Revert and recover changes",
+      "Reverting Changes"
+    ],
+    "html-document": [
+      "HTML document structure",
+      "Page Structure"
+    ],
+    "html-media": [
+      "Images and responsive media",
+      "Responsive Images"
+    ],
+    "html-forms": [
+      "HTML forms and constraints",
+      "HTML Forms"
+    ],
+    "css-cascade": [
+      "Selectors, cascade and specificity",
+      "Selectors & Specificity"
+    ],
+    "css-box-model": [
+      "Box model, sizing and units",
+      "Box Model & Units"
+    ],
+    "css-responsive": [
+      "Responsive design and media queries",
+      "Responsive Design"
+    ],
+    "css-variables": [
+      "Custom properties and design tokens",
+      "CSS Variables"
+    ],
+    "css-transitions": [
+      "Transitions and reduced motion",
+      "CSS Transitions"
+    ],
+    "js-values": [
+      "JavaScript values and operators",
+      "Values & Operators"
+    ],
+    "js-control-flow": [
+      "Control flow and iteration",
+      "Conditionals & Loops"
+    ],
+    "js-functions": [
+      "Functions, scope and closures",
+      "Functions & Scope"
+    ],
+    "js-collections": [
+      "Arrays, objects and collection methods",
+      "Arrays & Objects"
+    ],
+    "js-modules": [
+      "ES modules and imports",
+      "ES Modules"
+    ],
+    "js-errors": [
+      "Exceptions and error handling",
+      "Handling Errors"
+    ],
+    "js-async": [
+      "Promises and async/await",
+      "Promises & async/await"
+    ],
+    "js-classes": [
+      "Prototypes and classes",
+      "Classes & Prototypes"
+    ],
+    "ts-basics": [
+      "Type annotations and strict checking",
+      "Type Annotations"
+    ],
+    "ts-types": [
+      "Object types, interfaces and unions",
+      "Interfaces & Unions"
+    ],
+    "ts-narrowing": [
+      "Narrowing and nullability",
+      "Type Narrowing"
+    ],
+    "ts-generics": [
+      "Generics for reusable code",
+      "Generics"
+    ],
+    "ts-tooling": [
+      "TypeScript project configuration",
+      "tsconfig"
+    ],
+    "http": [
+      "HTTP and the web",
+      "HTTP"
+    ],
+    "http-urls": [
+      "URLs, origins and request flow",
+      "URLs & Origins"
+    ],
+    "http-requests": [
+      "HTTP methods, status codes and headers",
+      "Methods, Status & Headers"
+    ],
+    "http-json": [
+      "JSON request and response bodies",
+      "JSON"
+    ],
+    "http-state": [
+      "Cookies, sessions and bearer credentials",
+      "Cookies & Sessions"
+    ],
+    "http-cache": [
+      "HTTP caching and conditional requests",
+      "HTTP Caching"
+    ],
+    "browser": [
+      "Browser APIs and debugging",
+      "Browser APIs"
+    ],
+    "browser-dom": [
+      "DOM queries, updates and events",
+      "DOM & Events"
+    ],
+    "browser-devtools": [
+      "Browser developer tools",
+      "DevTools"
+    ],
+    "browser-forms": [
+      "Client-side form state and validation",
+      "Form Validation"
+    ],
+    "browser-fetch": [
+      "Fetch, JSON and request cancellation",
+      "Fetch"
+    ],
+    "browser-storage": [
+      "Web storage and its limits",
+      "Web Storage"
+    ],
+    "a11y": [
+      "Accessibility and browser performance",
+      "Accessibility & Performance"
+    ],
+    "a11y-keyboard": [
+      "Keyboard navigation and focus",
+      "Keyboard Navigation"
+    ],
+    "a11y-forms": [
+      "Accessible labels and error announcements",
+      "Accessible Forms"
+    ],
+    "a11y-audit": [
+      "Accessibility testing",
+      "Accessibility Testing"
+    ],
+    "browser-performance": [
+      "Frontend performance measurement",
+      "Web Performance"
+    ],
+    "browser-optimization": [
+      "Asset and bundle optimization",
+      "Asset Optimization"
+    ],
+    "sql": [
+      "SQL and relational design",
+      "SQL"
+    ],
+    "sql-modeling": [
+      "Relational schemas and keys",
+      "Tables & Keys"
+    ],
+    "sql-select": [
+      "SELECT, filters and sorting",
+      "SELECT & Filters"
+    ],
+    "sql-joins": [
+      "SQL joins",
+      "Joins"
+    ],
+    "sql-aggregates": [
+      "Grouping and aggregation",
+      "GROUP BY & Aggregates"
+    ],
+    "sql-normalization": [
+      "Normalization and integrity",
+      "Normalization"
+    ],
+    "sql-transactions": [
+      "Transactions and isolation",
+      "SQL Transactions"
+    ],
+    "sql-indexes": [
+      "Indexes and query plans",
+      "Indexes & Query Plans"
+    ],
+    "sql-window-functions": [
+      "Window functions and analytical queries",
+      "Window Functions"
+    ],
+    "api-design": [
+      "Web API design",
+      "REST APIs"
+    ],
+    "api-resources": [
+      "REST resources and CRUD contracts",
+      "REST & CRUD"
+    ],
+    "api-validation": [
+      "Request validation and error contracts",
+      "API Validation & Errors"
+    ],
+    "api-listing": [
+      "Pagination, filtering and sorting",
+      "Pagination & Filters"
+    ],
+    "api-openapi": [
+      "API documentation with OpenAPI",
+      "OpenAPI"
+    ],
+    "api-idempotency": [
+      "Idempotency and retries",
+      "Idempotency & Retries"
+    ],
+    "api-compatibility": [
+      "API compatibility and versioning",
+      "API Versioning"
+    ],
+    "web-security": [
+      "Web application security",
+      "API Security"
+    ],
+    "security-authn-authz": [
+      "Authentication and authorization boundaries",
+      "Authentication vs Authorization"
+    ],
+    "security-access-control": [
+      "Resource ownership and least privilege",
+      "Access Control"
+    ],
+    "security-input-output": [
+      "Input validation and safe output",
+      "Safe Input & Output"
+    ],
+    "security-passwords": [
+      "Password storage and account protection",
+      "Password Security"
+    ],
+    "security-cors-csrf": [
+      "CORS and CSRF controls",
+      "CORS & CSRF"
+    ],
+    "security-secrets": [
+      "Secrets and production configuration",
+      "Managing Secrets"
+    ],
+    "security-rate-limits": [
+      "Rate limiting and request bounds",
+      "Rate Limiting"
+    ],
+    "frontend-security": [
+      "Browser-side security practices",
+      "Browser Security"
+    ],
+    "frontend-safe-rendering": [
+      "Safe rendering and untrusted input",
+      "Safe Rendering"
+    ],
+    "frontend-auth-boundaries": [
+      "Browser authentication boundaries",
+      "Browser Auth"
+    ],
+    "delivery": [
+      "Testing, delivery and operations",
+      "Delivery & Operations"
+    ],
+    "delivery-ci": [
+      "Continuous integration checks",
+      "CI Checks"
+    ],
+    "delivery-containers": [
+      "Docker images and containers",
+      "Docker Images & Containers"
+    ],
+    "delivery-compose": [
+      "Local service orchestration with Compose",
+      "Docker Compose"
+    ],
+    "delivery-observability": [
+      "Logs, metrics and tracing",
+      "Logs, Metrics & Traces"
+    ],
+    "delivery-cache": [
+      "Caching and expiration with Redis",
+      "Redis Caching"
+    ],
+    "fullstack-integration": [
+      "Full-stack application integration",
+      "Frontend + Backend"
+    ],
+    "fullstack-api-client": [
+      "Frontend-to-API contract integration",
+      "API Client Integration"
+    ],
+    "fullstack-validation": [
+      "Form validation across layers",
+      "Frontend & Backend Validation"
+    ],
+    "fullstack-auth": [
+      "End-to-end authentication and access",
+      "Full-Stack Auth"
+    ],
+    "fullstack-e2e": [
+      "End-to-end testing across the stack",
+      "Full-Stack E2E Tests"
+    ],
+    "fullstack-deploy": [
+      "Full-stack deployment and environment wiring",
+      "Full-Stack Deployment"
+    ],
+    "react-jsx": [
+      "JSX and component composition",
+      "JSX & Components"
+    ],
+    "react-props": [
+      "Component props and children",
+      "Props & Children"
+    ],
+    "react-rendering": [
+      "Conditional rendering and list keys",
+      "Rendering Lists & Conditions"
+    ],
+    "react-events": [
+      "React events and interaction handlers",
+      "React Events"
+    ],
+    "react-custom-hooks": [
+      "Custom React hooks",
+      "Custom Hooks"
+    ],
+    "react-controlled-forms": [
+      "Controlled forms and validation",
+      "Controlled Forms"
+    ],
+    "react-state-design": [
+      "State lifting and state structure",
+      "Lifting State"
+    ],
+    "react-context": [
+      "Context and useContext",
+      "useContext"
+    ],
+    "react-types": [
+      "Typing React components and hooks",
+      "React Types"
+    ],
+    "react-router": [
+      "Client routing with React Router",
+      "React Router"
+    ],
+    "react-server-state": [
+      "Server state and cache invalidation",
+      "Server State"
+    ],
+    "react-error-boundaries": [
+      "Error boundaries and recovery UI",
+      "Error Boundaries"
+    ],
+    "react-vite": [
+      "React build and environment setup with Vite",
+      "Vite Setup"
+    ],
+    "react-component-tests": [
+      "React component tests",
+      "React Component Tests"
+    ],
+    "react-redux": [
+      "Shared application state with Redux Toolkit",
+      "Redux Toolkit"
+    ],
+    "react-memoization": [
+      "React performance profiling and memoization",
+      "Memoization"
+    ],
+    "angular-project": [
+      "Angular CLI and application structure",
+      "Angular CLI"
+    ],
+    "angular-components": [
+      "Standalone components and templates",
+      "Standalone Components"
+    ],
+    "angular-bindings": [
+      "Template bindings, control flow and events",
+      "Template Bindings"
+    ],
+    "angular-input-output": [
+      "Component inputs and outputs",
+      "Inputs & Outputs"
+    ],
+    "angular-di": [
+      "Dependency injection and services",
+      "Angular Services & DI"
+    ],
+    "angular-reactivity": [
+      "Angular reactivity",
+      "Angular Reactivity"
+    ],
+    "angular-signals": [
+      "Signals and computed state",
+      "Signals"
+    ],
+    "angular-rxjs": [
+      "RxJS observables and operators",
+      "RxJS"
+    ],
+    "angular-state": [
+      "Service state and reactive component boundaries",
+      "Service State"
+    ],
+    "angular-forms": [
+      "Typed reactive forms",
+      "Reactive Forms"
+    ],
+    "angular-router": [
+      "Angular routing and URL parameters",
+      "Angular Router"
+    ],
+    "angular-router-guards": [
+      "Lazy routes, guards and navigation state",
+      "Route Guards & Lazy Loading"
+    ],
+    "angular-http": [
+      "Angular HttpClient and interceptors",
+      "HttpClient"
+    ],
+    "angular-testing": [
+      "Angular component and service testing",
+      "Angular Tests"
+    ],
+    "angular-production-build": [
+      "Angular production builds and deployment",
+      "Angular Builds"
+    ],
+    "angular-ssr": [
+      "Angular server rendering and hydration",
+      "Server Rendering & Hydration"
+    ],
+    "frontend-delivery": [
+      "Frontend testing and delivery",
+      "Frontend Testing & Release"
+    ],
+    "frontend-e2e": [
+      "Browser end-to-end testing",
+      "Browser E2E Tests"
+    ],
+    "frontend-ci-preview": [
+      "Build checks and release previews",
+      "Build Previews"
+    ],
+    "frontend-regression": [
+      "Cross-browser and responsive regression checks",
+      "Cross-Browser Testing"
+    ],
+    "php-basics": [
+      "PHP types and control flow",
+      "PHP Basics"
+    ],
+    "php-collections": [
+      "PHP arrays and collection operations",
+      "PHP Arrays"
+    ],
+    "php-functions": [
+      "PHP functions and type declarations",
+      "PHP Functions"
+    ],
+    "php-oop": [
+      "Object-oriented PHP",
+      "PHP Classes"
+    ],
+    "php-namespaces": [
+      "Namespaces and Composer autoloading",
+      "Namespaces & Composer"
+    ],
+    "php-exceptions": [
+      "PHP exceptions and error handling",
+      "PHP Exceptions"
+    ],
+    "php-pdo": [
+      "PHP PDO and prepared statements",
+      "PDO & Prepared Statements"
+    ],
+    "php-password-hashing": [
+      "Password hashing in PHP",
+      "Password Hashing"
+    ],
+    "mysql-schema": [
+      "MySQL data types and schema setup",
+      "MySQL Schemas"
+    ],
+    "mysql-querying": [
+      "MySQL queries, transactions and indexes",
+      "MySQL Querying"
+    ],
+    "mysql-backups": [
+      "MySQL backups and restore verification",
+      "MySQL Backups"
+    ],
+    "laravel-bootstrap": [
+      "Laravel project structure, Artisan and configuration",
+      "Artisan & Project Setup"
+    ],
+    "laravel-container": [
+      "Service container, providers and dependency injection",
+      "Service Container & Providers"
+    ],
+    "laravel-routing": [
+      "Routes, controllers and model binding",
+      "Laravel Routes & Controllers"
+    ],
+    "laravel-middleware": [
+      "Laravel middleware and request lifecycle",
+      "Laravel Middleware"
+    ],
+    "laravel-validation": [
+      "Form requests and server-side validation",
+      "Form Requests"
+    ],
+    "laravel-migrations": [
+      "Laravel migrations, seeders and factories",
+      "Migrations, Seeders & Factories"
+    ],
+    "laravel-models": [
+      "Eloquent models and persistence",
+      "Eloquent Models"
+    ],
+    "laravel-relationships": [
+      "Eloquent relationships and eager loading",
+      "Eloquent Relationships"
+    ],
+    "laravel-querying": [
+      "Eloquent scopes, pagination and transactions",
+      "Eloquent Queries & Scopes"
+    ],
+    "laravel-resources": [
+      "API resources and response transformation",
+      "API Resources"
+    ],
+    "laravel-policies": [
+      "Gates and policies",
+      "Gates & Policies"
+    ],
+    "laravel-sanctum": [
+      "Sanctum SPA sessions and API tokens",
+      "Sanctum"
+    ],
+    "laravel-feature-tests": [
+      "Laravel HTTP and database tests",
+      "Laravel Feature Tests"
+    ],
+    "laravel-storage": [
+      "Filesystem storage and file validation",
+      "File Storage"
+    ],
+    "laravel-jobs": [
+      "Queues, jobs and retry policies",
+      "Queues & Jobs"
+    ],
+    "laravel-events": [
+      "Events, listeners and scheduling",
+      "Events & Scheduling"
+    ],
+    "laravel-operations": [
+      "Laravel deployment and application lifecycle",
+      "Laravel Deployment"
+    ],
+    "laravel-blade": [
+      "Server-rendered views with Blade",
+      "Blade"
+    ],
+    "csharp-basics": [
+      "C# types, expressions and control flow",
+      "C# Basics"
+    ],
+    "csharp-methods": [
+      "C# methods and parameter contracts",
+      "Methods & Parameters"
+    ],
+    "csharp-oop": [
+      "Classes, interfaces and records",
+      "Classes, Interfaces & Records"
+    ],
+    "csharp-collections": [
+      "Generic collections and generics",
+      "Generic Collections"
+    ],
+    "csharp-linq": [
+      "LINQ queries and projections",
+      "LINQ"
+    ],
+    "csharp-exceptions": [
+      "C# exceptions and resource disposal",
+      "Exceptions & Disposal"
+    ],
+    "csharp-async": [
+      "Async, tasks and cancellation",
+      "Async & Cancellation"
+    ],
+    "csharp-projects": [
+      ".NET projects, NuGet and the CLI",
+      ".NET CLI & NuGet"
+    ],
+    "sql-server": [
+      "Microsoft SQL Server",
+      "SQL Server"
+    ],
+    "sqlserver-schema": [
+      "SQL Server schemas and T-SQL types",
+      "SQL Server Schemas"
+    ],
+    "sqlserver-querying": [
+      "T-SQL queries, transactions and indexes",
+      "T-SQL"
+    ],
+    "aspnet-core": [
+      "ASP.NET Core Web API",
+      "ASP.NET Core"
+    ],
+    "aspnet-bootstrap": [
+      "ASP.NET Core hosting and configuration",
+      "ASP.NET Core Setup"
+    ],
+    "aspnet-di": [
+      "Dependency injection and service lifetimes",
+      "Services & Lifetimes"
+    ],
+    "aspnet-middleware": [
+      "ASP.NET Core middleware and request pipeline",
+      "ASP.NET Middleware"
+    ],
+    "aspnet-controllers": [
+      "API controllers, routing and model binding",
+      "API Controllers"
+    ],
+    "aspnet-validation": [
+      "DTO validation and Problem Details",
+      "DTO Validation"
+    ],
+    "aspnet-openapi": [
+      "ASP.NET Core OpenAPI integration",
+      "ASP.NET OpenAPI"
+    ],
+    "aspnet-authorization": [
+      "Identity, claims and authorization policies",
+      "Claims & Policies"
+    ],
+    "aspnet-authentication": [
+      "Cookie and token authentication schemes",
+      "Cookies & Tokens"
+    ],
+    "aspnet-ef-context": [
+      "Entity Framework Core and DbContext",
+      "DbContext"
+    ],
+    "aspnet-ef-migrations": [
+      "EF Core relationships and migrations",
+      "EF Core Migrations"
+    ],
+    "aspnet-ef-queries": [
+      "EF Core queries, transactions and concurrency",
+      "EF Core Queries"
+    ],
+    "aspnet-minimal-apis": [
+      "Minimal APIs and route groups",
+      "Minimal APIs"
+    ],
+    "aspnet-tests": [
+      ".NET unit and ASP.NET integration tests",
+      "ASP.NET Tests"
+    ],
+    "aspnet-workers": [
+      "Hosted background services",
+      "Background Services"
+    ],
+    "aspnet-deploy": [
+      "Publishing and running an ASP.NET Core API",
+      "ASP.NET Deployment"
+    ],
+    "node-runtime": [
+      "Node.js runtime and event loop",
+      "Node.js Event Loop"
+    ],
+    "node-modules": [
+      "Node modules and package resolution",
+      "Node.js Modules"
+    ],
+    "node-npm": [
+      "npm packages, scripts and lockfiles",
+      "npm & package.json"
+    ],
+    "node-configuration": [
+      "Node process and environment configuration",
+      "Environment Variables"
+    ],
+    "node-file-system": [
+      "Asynchronous filesystem and paths",
+      "Node.js File System"
+    ],
+    "node-http-server": [
+      "Node HTTP server basics",
+      "HTTP Servers"
+    ],
+    "node-streams": [
+      "Streams, buffers and backpressure",
+      "Streams & Buffers"
+    ],
+    "node-test-runner": [
+      "Node test runner and asynchronous tests",
+      "Node.js Tests"
+    ],
+    "node-process-lifecycle": [
+      "Graceful shutdown and process lifecycle",
+      "Graceful Shutdown"
+    ],
+    "express-routing": [
+      "Express routers and parameter handling",
+      "Express Routing"
+    ],
+    "express-middleware": [
+      "Express middleware and request parsing",
+      "Express Middleware"
+    ],
+    "express-validation": [
+      "Express validation and error middleware",
+      "Express Validation"
+    ],
+    "express-auth": [
+      "Express authentication and authorization middleware",
+      "Express Auth"
+    ],
+    "express-rest-api": [
+      "Express REST resources and pagination",
+      "REST Endpoints"
+    ],
+    "express-http-tests": [
+      "Express API integration testing",
+      "Express API Tests"
+    ],
+    "express-production": [
+      "Production Express configuration",
+      "Express Deployment"
+    ],
+    "express-background-jobs": [
+      "Background jobs with BullMQ",
+      "BullMQ"
+    ],
+    "mongo-documents": [
+      "Documents, collections and ObjectId",
+      "Documents & Collections"
+    ],
+    "mongo-modeling": [
+      "Document data modeling",
+      "Document Modeling"
+    ],
+    "mongo-crud": [
+      "MongoDB CRUD and query operators",
+      "MongoDB Queries"
+    ],
+    "mongo-indexes": [
+      "MongoDB indexes and explain plans",
+      "MongoDB Indexes"
+    ],
+    "mongo-aggregation": [
+      "MongoDB aggregation pipelines",
+      "Aggregation Pipelines"
+    ],
+    "mongo-transactions": [
+      "MongoDB atomicity and transactions",
+      "MongoDB Transactions"
+    ],
+    "mern-persistence": [
+      "Node.js persistence with MongoDB",
+      "MongoDB with Node.js"
+    ],
+    "node-mongo-driver": [
+      "MongoDB driver connections and operations",
+      "MongoDB Driver"
+    ],
+    "mongoose-models": [
+      "Mongoose schemas, validation and models",
+      "Mongoose Models"
+    ],
+    "mongoose-queries": [
+      "Mongoose querying and relationship loading",
+      "Mongoose Queries"
+    ],
+    "mern-api-persistence": [
+      "MongoDB-backed Express endpoints",
+      "MongoDB in Express"
+    ],
+    "postgres-schema": [
+      "PostgreSQL types and schemas",
+      "PostgreSQL Schemas"
+    ],
+    "postgres-querying": [
+      "PostgreSQL queries and EXPLAIN",
+      "PostgreSQL Querying"
+    ],
+    "node-sql": [
+      "Node.js persistence with PostgreSQL",
+      "PostgreSQL with Node.js"
+    ],
+    "node-pg-pool": [
+      "PostgreSQL connection pools and parameterized queries",
+      "Connections & Parameters"
+    ],
+    "node-pg-transactions": [
+      "PostgreSQL transactions in Node.js",
+      "PostgreSQL Transactions"
+    ],
+    "node-pg-api": [
+      "PostgreSQL-backed Express endpoints",
+      "PostgreSQL in Express"
+    ],
+    "python-basics": [
+      "Python types and control flow",
+      "Python Basics"
+    ],
+    "python-collections": [
+      "Python collections and comprehensions",
+      "Collections & Comprehensions"
+    ],
+    "python-functions": [
+      "Python functions and modules",
+      "Python Functions & Modules"
+    ],
+    "python-oop": [
+      "Python classes and composition",
+      "Python Classes"
+    ],
+    "python-exceptions": [
+      "Python exceptions and context managers",
+      "Exceptions & Context Managers"
+    ],
+    "python-environments": [
+      "Python virtual environments and dependencies",
+      "Virtual Environments"
+    ],
+    "python-types": [
+      "Python type hints and data contracts",
+      "Type Hints"
+    ],
+    "python-async": [
+      "Python asynchronous I/O",
+      "Async I/O"
+    ],
+    "python-tests": [
+      "Python unit tests with pytest",
+      "pytest"
+    ],
+    "django": [
+      "Django and Django REST Framework",
+      "Django & DRF"
+    ],
+    "django-project": [
+      "Django project, apps and settings",
+      "Django Setup"
+    ],
+    "django-models": [
+      "Django ORM models and migrations",
+      "Django Models & Migrations"
+    ],
+    "django-querysets": [
+      "QuerySets, relationships and transactions",
+      "QuerySets"
+    ],
+    "django-drf-serializers": [
+      "DRF serializers and validated data",
+      "Serializers"
+    ],
+    "django-drf-routing": [
+      "DRF views, viewsets and routers",
+      "ViewSets & Routers"
+    ],
+    "django-drf-auth": [
+      "DRF authentication and permissions",
+      "DRF Auth"
+    ],
+    "django-drf-listing": [
+      "DRF filtering and pagination",
+      "DRF Filtering & Pagination"
+    ],
+    "django-api-tests": [
+      "Django and DRF API tests",
+      "Django API Tests"
+    ],
+    "django-deploy": [
+      "Django deployment and production settings",
+      "Django Deployment"
+    ],
+    "django-background-jobs": [
+      "Django background tasks with Celery",
+      "Celery"
+    ],
+    "fastapi": [
+      "FastAPI elective",
+      "FastAPI"
+    ],
+    "fastapi-routing": [
+      "FastAPI routes and request models",
+      "FastAPI Routes & Models"
+    ],
+    "fastapi-dependencies": [
+      "FastAPI dependencies and validation",
+      "FastAPI Dependencies"
+    ],
+    "fastapi-api-tests": [
+      "FastAPI OpenAPI and endpoint tests",
+      "FastAPI Tests"
+    ]
+  },
+  "modules": [
+    {
+      "titles": [
+        "Web fundamentals",
+        "Git"
+      ],
+      "templates": [
+        "full-stack-web-development",
+        "full-stack-mern",
+        "full-stack-dotnet-react",
+        "full-stack-dotnet-angular",
+        "frontend-react",
+        "frontend-angular"
+      ],
+      "skills": [
+        "git-basics",
+        "git-branches",
+        "git-remotes",
+        "git-recovery"
+      ]
+    },
+    {
+      "titles": [
+        "Web fundamentals",
+        "HTML & CSS"
+      ],
+      "templates": [
+        "full-stack-web-development",
+        "full-stack-mern",
+        "full-stack-dotnet-react",
+        "full-stack-dotnet-angular",
+        "frontend-react",
+        "frontend-angular"
+      ],
+      "skills": [
+        "html-document",
+        "html-semantics",
+        "html-media",
+        "html-forms",
+        "css-cascade",
+        "css-box-model",
+        "css-flexbox",
+        "css-grid",
+        "css-responsive",
+        "css-variables",
+        "css-transitions"
+      ]
+    },
+    {
+      "titles": [
+        "Web fundamentals",
+        "JavaScript"
+      ],
+      "templates": [
+        "full-stack-web-development",
+        "full-stack-mern",
+        "full-stack-dotnet-react",
+        "full-stack-dotnet-angular",
+        "frontend-react",
+        "frontend-angular"
+      ],
+      "skills": [
+        "js-values",
+        "js-control-flow",
+        "js-functions",
+        "js-collections",
+        "js-modules",
+        "js-errors",
+        "js-async",
+        "js-classes"
+      ]
+    },
+    {
+      "titles": [
+        "Web fundamentals",
+        "HTTP"
+      ],
+      "templates": [
+        "full-stack-web-development",
+        "full-stack-mern",
+        "full-stack-dotnet-react",
+        "full-stack-dotnet-angular",
+        "frontend-react",
+        "frontend-angular"
+      ],
+      "skills": [
+        "http-urls",
+        "http-requests",
+        "http-json",
+        "http-state",
+        "http-cache"
+      ]
+    },
+    {
+      "titles": [
+        "Browser APIs, accessibility and security",
+        "Browser APIs"
+      ],
+      "templates": [
+        "full-stack-web-development",
+        "full-stack-mern",
+        "full-stack-dotnet-react",
+        "full-stack-dotnet-angular",
+        "frontend-react",
+        "frontend-angular"
+      ],
+      "skills": [
+        "browser-dom",
+        "browser-devtools",
+        "browser-forms",
+        "browser-fetch",
+        "browser-storage"
+      ]
+    },
+    {
+      "titles": [
+        "Browser APIs, accessibility and security",
+        "Accessibility & Performance"
+      ],
+      "templates": [
+        "full-stack-web-development",
+        "full-stack-mern",
+        "full-stack-dotnet-react",
+        "full-stack-dotnet-angular",
+        "frontend-react",
+        "frontend-angular"
+      ],
+      "skills": [
+        "a11y-keyboard",
+        "a11y-forms",
+        "a11y-audit",
+        "browser-performance",
+        "browser-optimization"
+      ]
+    },
+    {
+      "titles": [
+        "Browser APIs, accessibility and security",
+        "Browser Security"
+      ],
+      "templates": [
+        "full-stack-web-development",
+        "full-stack-mern",
+        "full-stack-dotnet-react",
+        "full-stack-dotnet-angular",
+        "frontend-react",
+        "frontend-angular"
+      ],
+      "skills": [
+        "frontend-safe-rendering",
+        "frontend-auth-boundaries"
+      ]
+    },
+    {
+      "titles": [
+        "React application development",
+        "React"
+      ],
+      "templates": [
+        "full-stack-web-development",
+        "full-stack-mern",
+        "full-stack-dotnet-react",
+        "frontend-react"
+      ],
+      "skills": [
+        "react-jsx",
+        "react-props",
+        "react-rendering",
+        "react-events"
+      ]
+    },
+    {
+      "titles": [
+        "React application development",
+        "React Hooks"
+      ],
+      "templates": [
+        "full-stack-web-development",
+        "full-stack-mern",
+        "full-stack-dotnet-react",
+        "frontend-react"
+      ],
+      "skills": [
+        "react-use-state",
+        "react-use-reducer",
+        "react-use-effect",
+        "react-use-ref",
+        "react-custom-hooks"
+      ]
+    },
+    {
+      "titles": [
+        "React application development",
+        "React Apps"
+      ],
+      "templates": [
+        "full-stack-web-development",
+        "full-stack-mern",
+        "full-stack-dotnet-react",
+        "frontend-react"
+      ],
+      "skills": [
+        "react-controlled-forms",
+        "react-state-design",
+        "react-context",
+        "react-types",
+        "react-router",
+        "react-server-state",
+        "react-error-boundaries",
+        "react-vite",
+        "react-component-tests",
+        "react-redux",
+        "react-memoization"
+      ]
+    },
+    {
+      "titles": [
+        "HTTP and service design",
+        "REST APIs"
+      ],
+      "templates": [
+        "full-stack-web-development",
+        "full-stack-mern",
+        "full-stack-dotnet-react",
+        "full-stack-dotnet-angular",
+        "backend-laravel",
+        "backend-dotnet",
+        "backend-node",
+        "backend-python"
+      ],
+      "skills": [
+        "api-resources",
+        "api-validation",
+        "api-listing",
+        "api-openapi",
+        "api-idempotency",
+        "api-compatibility"
+      ]
+    },
+    {
+      "titles": [
+        "HTTP and service design",
+        "API Security"
+      ],
+      "templates": [
+        "full-stack-web-development",
+        "full-stack-mern",
+        "full-stack-dotnet-react",
+        "full-stack-dotnet-angular",
+        "backend-laravel",
+        "backend-dotnet",
+        "backend-node",
+        "backend-python"
+      ],
+      "skills": [
+        "security-authn-authz",
+        "security-access-control",
+        "security-input-output",
+        "security-passwords",
+        "security-cors-csrf",
+        "security-secrets",
+        "security-rate-limits"
+      ]
+    },
+    {
+      "titles": [
+        "Relational data and MySQL",
+        "SQL"
+      ],
+      "templates": [
+        "full-stack-web-development",
+        "backend-laravel"
+      ],
+      "skills": [
+        "sql-modeling",
+        "sql-select",
+        "sql-data-changes",
+        "sql-joins",
+        "sql-aggregates",
+        "sql-normalization",
+        "sql-transactions",
+        "sql-indexes",
+        "sql-window-functions"
+      ]
+    },
+    {
+      "titles": [
+        "Relational data and MySQL",
+        "MySQL"
+      ],
+      "templates": [
+        "full-stack-web-development",
+        "backend-laravel"
+      ],
+      "skills": [
+        "mysql-schema",
+        "mysql-querying",
+        "mysql-backups"
+      ]
+    },
+    {
+      "titles": [
+        "PHP development",
+        "PHP"
+      ],
+      "templates": [
+        "full-stack-web-development",
+        "backend-laravel"
+      ],
+      "skills": [
+        "php-basics",
+        "php-collections",
+        "php-functions",
+        "php-oop",
+        "php-namespaces",
+        "php-exceptions",
+        "php-pdo",
+        "php-password-hashing"
+      ]
+    },
+    {
+      "titles": [
+        "Service delivery and operations",
+        "Delivery & Operations"
+      ],
+      "templates": [
+        "full-stack-web-development",
+        "full-stack-mern",
+        "full-stack-dotnet-react",
+        "full-stack-dotnet-angular",
+        "backend-laravel",
+        "backend-dotnet",
+        "backend-node",
+        "backend-python"
+      ],
+      "skills": [
+        "delivery-ci",
+        "delivery-containers",
+        "delivery-compose",
+        "delivery-observability",
+        "delivery-cache"
+      ]
+    },
+    {
+      "titles": [
+        "Laravel APIs, persistence and deployment",
+        "Laravel"
+      ],
+      "templates": [
+        "full-stack-web-development",
+        "backend-laravel"
+      ],
+      "skills": [
+        "laravel-bootstrap",
+        "laravel-container",
+        "laravel-routing",
+        "laravel-middleware",
+        "laravel-validation"
+      ]
+    },
+    {
+      "titles": [
+        "Laravel APIs, persistence and deployment",
+        "Eloquent"
+      ],
+      "templates": [
+        "full-stack-web-development",
+        "backend-laravel"
+      ],
+      "skills": [
+        "laravel-migrations",
+        "laravel-models",
+        "laravel-relationships",
+        "laravel-querying"
+      ]
+    },
+    {
+      "titles": [
+        "Laravel APIs, persistence and deployment",
+        "Laravel APIs & Tests"
+      ],
+      "templates": [
+        "full-stack-web-development",
+        "backend-laravel"
+      ],
+      "skills": [
+        "laravel-resources",
+        "laravel-policies",
+        "laravel-sanctum",
+        "laravel-feature-tests"
+      ]
+    },
+    {
+      "titles": [
+        "Laravel APIs, persistence and deployment",
+        "Laravel in Practice"
+      ],
+      "templates": [
+        "full-stack-web-development",
+        "backend-laravel"
+      ],
+      "skills": [
+        "laravel-storage",
+        "laravel-jobs",
+        "laravel-events",
+        "laravel-operations",
+        "laravel-blade"
+      ]
+    },
+    {
+      "titles": [
+        "Frontend verification and release",
+        "Frontend Testing & Release"
+      ],
+      "templates": [
+        "full-stack-web-development",
+        "full-stack-mern",
+        "full-stack-dotnet-react",
+        "full-stack-dotnet-angular",
+        "frontend-react",
+        "frontend-angular"
+      ],
+      "skills": [
+        "frontend-e2e",
+        "frontend-ci-preview",
+        "frontend-regression"
+      ]
+    },
+    {
+      "titles": [
+        "Cross-layer integration",
+        "Frontend + Backend"
+      ],
+      "templates": [
+        "full-stack-web-development",
+        "full-stack-mern",
+        "full-stack-dotnet-react",
+        "full-stack-dotnet-angular"
+      ],
+      "skills": [
+        "fullstack-api-client",
+        "fullstack-validation",
+        "fullstack-auth",
+        "fullstack-e2e",
+        "fullstack-deploy"
+      ]
+    },
+    {
+      "titles": [
+        "MongoDB document data",
+        "MongoDB"
+      ],
+      "templates": [
+        "full-stack-mern"
+      ],
+      "skills": [
+        "mongo-documents",
+        "mongo-modeling",
+        "mongo-crud",
+        "mongo-indexes",
+        "mongo-aggregation",
+        "mongo-transactions"
+      ]
+    },
+    {
+      "titles": [
+        "Node.js and Express APIs",
+        "Node.js"
+      ],
+      "templates": [
+        "full-stack-mern",
+        "backend-node"
+      ],
+      "skills": [
+        "node-runtime",
+        "node-modules",
+        "node-npm",
+        "node-configuration",
+        "node-file-system",
+        "node-http-server",
+        "node-streams",
+        "node-test-runner",
+        "node-process-lifecycle"
+      ]
+    },
+    {
+      "titles": [
+        "Node.js and Express APIs",
+        "Express"
+      ],
+      "templates": [
+        "full-stack-mern",
+        "backend-node"
+      ],
+      "skills": [
+        "express-routing",
+        "express-middleware",
+        "express-validation",
+        "express-auth",
+        "express-rest-api",
+        "express-http-tests",
+        "express-production",
+        "express-background-jobs"
+      ]
+    },
+    {
+      "titles": [
+        "MongoDB integration with Node.js",
+        "MongoDB with Node.js"
+      ],
+      "templates": [
+        "full-stack-mern"
+      ],
+      "skills": [
+        "node-mongo-driver",
+        "mongoose-models",
+        "mongoose-queries",
+        "mern-api-persistence"
+      ]
+    },
+    {
+      "titles": [
+        "Relational data and SQL Server",
+        "SQL"
+      ],
+      "templates": [
+        "full-stack-dotnet-react",
+        "full-stack-dotnet-angular",
+        "backend-dotnet"
+      ],
+      "skills": [
+        "sql-modeling",
+        "sql-select",
+        "sql-data-changes",
+        "sql-joins",
+        "sql-aggregates",
+        "sql-normalization",
+        "sql-transactions",
+        "sql-indexes",
+        "sql-window-functions"
+      ]
+    },
+    {
+      "titles": [
+        "Relational data and SQL Server",
+        "SQL Server"
+      ],
+      "templates": [
+        "full-stack-dotnet-react",
+        "full-stack-dotnet-angular",
+        "backend-dotnet"
+      ],
+      "skills": [
+        "sqlserver-schema",
+        "sqlserver-querying"
+      ]
+    },
+    {
+      "titles": [
+        "C# and .NET development",
+        "C# & .NET"
+      ],
+      "templates": [
+        "full-stack-dotnet-react",
+        "full-stack-dotnet-angular",
+        "backend-dotnet"
+      ],
+      "skills": [
+        "csharp-basics",
+        "csharp-methods",
+        "csharp-oop",
+        "csharp-collections",
+        "csharp-linq",
+        "csharp-exceptions",
+        "csharp-async",
+        "csharp-projects"
+      ]
+    },
+    {
+      "titles": [
+        "ASP.NET Core APIs, EF Core and deployment",
+        "ASP.NET Core"
+      ],
+      "templates": [
+        "full-stack-dotnet-react",
+        "full-stack-dotnet-angular",
+        "backend-dotnet"
+      ],
+      "skills": [
+        "aspnet-bootstrap",
+        "aspnet-di",
+        "aspnet-middleware",
+        "aspnet-controllers",
+        "aspnet-validation",
+        "aspnet-openapi",
+        "aspnet-authorization",
+        "aspnet-authentication"
+      ]
+    },
+    {
+      "titles": [
+        "ASP.NET Core APIs, EF Core and deployment",
+        "EF Core"
+      ],
+      "templates": [
+        "full-stack-dotnet-react",
+        "full-stack-dotnet-angular",
+        "backend-dotnet"
+      ],
+      "skills": [
+        "aspnet-ef-context",
+        "aspnet-ef-migrations",
+        "aspnet-ef-queries"
+      ]
+    },
+    {
+      "titles": [
+        "ASP.NET Core APIs, EF Core and deployment",
+        "ASP.NET in Practice"
+      ],
+      "templates": [
+        "full-stack-dotnet-react",
+        "full-stack-dotnet-angular",
+        "backend-dotnet"
+      ],
+      "skills": [
+        "aspnet-minimal-apis",
+        "aspnet-tests",
+        "aspnet-workers",
+        "aspnet-deploy"
+      ]
+    },
+    {
+      "titles": [
+        "Angular application development",
+        "Angular"
+      ],
+      "templates": [
+        "full-stack-dotnet-angular",
+        "frontend-angular"
+      ],
+      "skills": [
+        "angular-project",
+        "angular-components",
+        "angular-bindings",
+        "angular-input-output",
+        "angular-di"
+      ]
+    },
+    {
+      "titles": [
+        "Angular application development",
+        "Signals & RxJS"
+      ],
+      "templates": [
+        "full-stack-dotnet-angular",
+        "frontend-angular"
+      ],
+      "skills": [
+        "angular-signals",
+        "angular-rxjs",
+        "angular-state"
+      ]
+    },
+    {
+      "titles": [
+        "Angular application development",
+        "Angular Apps"
+      ],
+      "templates": [
+        "full-stack-dotnet-angular",
+        "frontend-angular"
+      ],
+      "skills": [
+        "angular-forms",
+        "angular-router",
+        "angular-router-guards",
+        "angular-http",
+        "angular-testing",
+        "angular-production-build",
+        "angular-ssr"
+      ]
+    },
+    {
+      "titles": [
+        "Version control and HTTP",
+        "Git"
+      ],
+      "templates": [
+        "backend-laravel",
+        "backend-dotnet",
+        "backend-node",
+        "backend-python"
+      ],
+      "skills": [
+        "git-basics",
+        "git-branches",
+        "git-remotes",
+        "git-recovery"
+      ]
+    },
+    {
+      "titles": [
+        "Version control and HTTP",
+        "HTTP"
+      ],
+      "templates": [
+        "backend-laravel",
+        "backend-dotnet",
+        "backend-node",
+        "backend-python"
+      ],
+      "skills": [
+        "http-urls",
+        "http-requests",
+        "http-json",
+        "http-state",
+        "http-cache"
+      ]
+    },
+    {
+      "titles": [
+        "Version control and HTTP",
+        "JavaScript"
+      ],
+      "templates": [
+        "backend-node"
+      ],
+      "skills": [
+        "js-values",
+        "js-control-flow",
+        "js-functions",
+        "js-collections",
+        "js-modules",
+        "js-errors",
+        "js-async",
+        "js-classes"
+      ]
+    },
+    {
+      "titles": [
+        "Version control and HTTP",
+        "TypeScript"
+      ],
+      "templates": [
+        "backend-node"
+      ],
+      "skills": [
+        "ts-basics",
+        "ts-types",
+        "ts-narrowing",
+        "ts-generics",
+        "ts-tooling"
+      ]
+    },
+    {
+      "titles": [
+        "Relational data and PostgreSQL",
+        "SQL"
+      ],
+      "templates": [
+        "backend-node",
+        "backend-python"
+      ],
+      "skills": [
+        "sql-modeling",
+        "sql-select",
+        "sql-data-changes",
+        "sql-joins",
+        "sql-aggregates",
+        "sql-normalization",
+        "sql-transactions",
+        "sql-indexes",
+        "sql-window-functions"
+      ]
+    },
+    {
+      "titles": [
+        "Relational data and PostgreSQL",
+        "PostgreSQL"
+      ],
+      "templates": [
+        "backend-node",
+        "backend-python"
+      ],
+      "skills": [
+        "postgres-schema",
+        "postgres-querying"
+      ]
+    },
+    {
+      "titles": [
+        "PostgreSQL integration with Node.js",
+        "PostgreSQL with Node.js"
+      ],
+      "templates": [
+        "backend-node"
+      ],
+      "skills": [
+        "node-pg-pool",
+        "node-pg-transactions",
+        "node-pg-api"
+      ]
+    },
+    {
+      "titles": [
+        "Python development",
+        "Python"
+      ],
+      "templates": [
+        "backend-python"
+      ],
+      "skills": [
+        "python-basics",
+        "python-collections",
+        "python-functions",
+        "python-oop",
+        "python-exceptions",
+        "python-environments",
+        "python-types",
+        "python-async",
+        "python-tests"
+      ]
+    },
+    {
+      "titles": [
+        "Django and Django REST Framework",
+        "Django"
+      ],
+      "templates": [
+        "backend-python"
+      ],
+      "skills": [
+        "django-project",
+        "django-models",
+        "django-querysets"
+      ]
+    },
+    {
+      "titles": [
+        "Django and Django REST Framework",
+        "Django REST Framework"
+      ],
+      "templates": [
+        "backend-python"
+      ],
+      "skills": [
+        "django-drf-serializers",
+        "django-drf-routing",
+        "django-drf-auth",
+        "django-drf-listing",
+        "django-api-tests",
+        "django-deploy",
+        "django-background-jobs"
+      ]
+    },
+    {
+      "titles": [
+        "FastAPI elective",
+        "FastAPI"
+      ],
+      "templates": [
+        "backend-python"
+      ],
+      "skills": [
+        "fastapi-routing",
+        "fastapi-dependencies",
+        "fastapi-api-tests"
+      ]
+    }
+  ]
+}

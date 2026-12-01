@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Confirm } from "../../../components/ui/SharedUi";
+import AdminPanelHeading from "./AdminPanelHeading";
 import { adminError } from "../services/adminService";
 import { updateUser } from "../services/userService";
 
@@ -45,28 +46,27 @@ export default function UserEditor({ user, isSelf, onSave, onCancel }) {
 
   return (
     <>
-    <form className="sp-panel sp-form" aria-labelledby="admin-user-editor-title" onSubmit={handleSubmit}>
-      <h2 id="admin-user-editor-title">Edit account</h2>
-      <p>{user.email}</p>
+    <form className="sp-panel sp-form admin-editor" aria-labelledby="admin-user-editor-title" onSubmit={handleSubmit}>
+      <AdminPanelHeading id="admin-user-editor-title" title="Edit account">{user.email}</AdminPanelHeading>
       <label>
         Display name
-        <input value={name} onChange={(event) => setName(event.target.value)} required maxLength={100} disabled={saving} />
+        <input name="name" autoComplete="off" value={name} onChange={(event) => setName(event.target.value)} required maxLength={100} disabled={saving} />
       </label>
       <label>
         Role
-        <select value={role} onChange={(event) => setRole(event.target.value)} disabled={saving || isSelf}>
+        <select name="role" value={role} onChange={(event) => setRole(event.target.value)} disabled={saving || isSelf}>
           <option value="student">Student</option>
           <option value="instructor">Instructor</option>
           <option value="admin">Admin</option>
         </select>
       </label>
       <label className="sp-check">
-        <input type="checkbox" checked={active} onChange={(event) => setActive(event.target.checked)} disabled={saving || isSelf} />
+        <input name="is_active" type="checkbox" checked={active} onChange={(event) => setActive(event.target.checked)} disabled={saving || isSelf} />
         Account active
       </label>
       {isSelf && <p>Your role and account status can only be changed by another admin.</p>}
       {error && !pendingChanges && <p className="sp-notice error" role="alert">{error}</p>}
-      <div className="sp-actions">
+      <div className="sp-actions admin-form-actions">
         <button className="btn btn-primary" type="submit" disabled={saving}>{saving ? "Saving…" : "Save changes"}</button>
         <button className="btn btn-outline" type="button" onClick={onCancel} disabled={saving}>Cancel</button>
       </div>

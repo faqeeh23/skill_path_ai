@@ -1,6 +1,7 @@
 import { faBookOpen, faChartLine, faClipboardCheck, faGraduationCap, faUsers } from "@fortawesome/free-solid-svg-icons";
-import { Header, Icon, Notice } from "../../../components/ui/SharedUi";
+import { Header, Icon } from "../../../components/ui/SharedUi";
 import useAdminStatistics from "../hooks/useAdminStatistics";
+import { AdminFeedback, AdminResults } from "../components/AdminData";
 
 export default function Analytics() {
   const [days, setDays] = useState(30);
@@ -32,20 +33,20 @@ export default function Analytics() {
           <option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option>
         </select>
       </label></div>
-      <Notice error>{error}</Notice>
-      {error && <button className="btn btn-outline" onClick={retry}>Try again</button>}
-      {!data && !error && <p role="status">Loading platform statistics…</p>}
+      {error && <AdminFeedback title="Couldn’t load analytics" error
+        action={<button type="button" className="btn btn-outline" onClick={retry}>Try again</button>}>{error}</AdminFeedback>}
+      {!data && !error && <AdminFeedback title="Loading platform statistics…" loading />}
       {data && <>
       <div className="admin-overview-grid">
         <section className="admin-overview-panel">
           <header><h2>Registration and enrollment trends</h2></header>
           {data.trends.some((day) => day.registrations || day.enrollments)
-            ? <TrendChart data={data.trends} /> : <p>No registrations or enrollments in this period.</p>}
+            ? <TrendChart data={data.trends} /> : <AdminFeedback title="No activity in this period">Choose a longer trend period to see more activity.</AdminFeedback>}
         </section>
         <section className="admin-overview-panel">
           <header><h2>Paths by new enrollments</h2></header>
           {data.popular_paths.length > 0 ? <dl className="admin-activity">{data.popular_paths.map((path) =>
-            <div key={path.id}><dt>{path.title}</dt><dd>{path.enrollments_count}</dd></div>)}</dl> : <p>No enrollments in this period.</p>}
+            <div key={path.id}><dt>{path.title}</dt><dd>{path.enrollments_count}</dd></div>)}</dl> : <AdminFeedback title="No new enrollments" />}
         </section>
       </div>
       <div className="admin-overview-grid">
@@ -79,17 +80,28 @@ export default function Analytics() {
 }
 import { useState } from "react";
 
+const dateLabel = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", timeZone: "UTC" });
+
 function TrendChart({ data }) {
   const max = Math.max(1, ...data.map((day) => Math.max(day.registrations, day.enrollments)));
-  return <div>
+  return <div className="admin-trend-content">
     <p className="admin-trend-legend"><span>Registrations</span><span>Enrollments</span></p>
-    <div className="admin-trend" aria-hidden="true">{data.map((day) => <div key={day.date} title={`${day.date} · ${day.registrations} registrations, ${day.enrollments} enrollments`}>
-      <span style={{ height: day.registrations / max * 100 + "%" }} />
-      <span style={{ height: day.enrollments / max * 100 + "%" }} />
-    </div>)}</div>
-    <p className="admin-trend-dates"><span>{data[0].date}</span><span>{data.at(-1).date}</span></p>
-    <details><summary>Daily counts</summary><dl className="admin-activity">{data.map((day) => (
-      <div key={day.date}><dt>{day.date}</dt><dd>{day.registrations} registered · {day.enrollments} enrolled</dd></div>
-    ))}</dl></details>
+    <div className="admin-trend-chart" aria-hidden="true">
+      <div className="admin-trend-scale"><span>{max}</span><span>0</span></div>
+      <div className="admin-trend">{data.map((day) => <div key={day.date}
+        title={`${day.date} · ${day.registrations} registrations, ${day.enrollments} enrollments`}>
+        <span style={{ height: day.registrations / max * 100 + "%" }} />
+        <span style={{ height: day.enrollments / max * 100 + "%" }} />
+      </div>)}</div>
+    </div>
+    <p className="admin-trend-dates"><span>{dateLabel.format(new Date(data[0].date))}</span><span>{dateLabel.format(new Date(data.at(-1).date))}</span></p>
+    <details><summary>View daily counts</summary>
+      <AdminResults title="Daily activity" summary={`${data.length} days`} columns={["Date", "Registrations", "Enrollments"]}>
+        {data.map((day) => <tr key={day.date}>
+          <th scope="row"><time dateTime={day.date}>{dateLabel.format(new Date(day.date))}</time></th>
+          <td>{day.registrations.toLocaleString()}</td><td>{day.enrollments.toLocaleString()}</td>
+        </tr>)}
+      </AdminResults>
+    </details>
   </div>;
 }

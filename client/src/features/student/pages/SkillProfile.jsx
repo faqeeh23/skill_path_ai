@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Header, Empty, Notice } from "../../../components/ui/SharedUi";
 import TechnologyMark from "../../../components/ui/TechnologyMark";
+import CareerGoalLabel from "../../../components/ui/CareerGoalLabel";
 import { getStudentSkills } from "../../services/catalogService";
 
 export default function SkillProfile() {
@@ -16,15 +17,16 @@ export default function SkillProfile() {
     return () => controller.abort();
   }, [attempt]);
 
+  const path = current?.data?.path;
   return <>
-    <Header title="Your skills" eyebrow={current?.data?.path?.career_goal?.name}>{current?.data?.path?.title}</Header>
+    <Header title="Your skills" eyebrow={path?.career_goal && <CareerGoalLabel goal={path.career_goal} />}>{path?.title}</Header>
     {!current && <p role="status">Loading your skill profile…</p>}
     {current?.error && <><Notice error>Unable to load your skill profile.</Notice>
       <button className="btn btn-outline" onClick={() => setAttempt(attempt + 1)}>Try again</button></>}
     {current?.data && (current.data.skills.length ? <div className="sp-skill-grid">{current.data.skills.map((skill) => {
       const score = skill.mastery_score === null ? null : Math.round(Number(skill.mastery_score) * 100);
       return <section className="sp-panel" key={skill.id}>
-        <TechnologyMark technology={skill.slug} name={skill.name} iconUrl={skill.icon_url} size="sm" />
+        <TechnologyMark technology={skill.catalog_key ?? skill.slug} name={skill.name} iconUrl={skill.icon_url} size="sm" />
         <h2>{skill.name}</h2>
         {skill.is_required === false && <p>Optional path skill</p>}
         {skill.is_required === null && current.data.path && <p>Outside your active path</p>}

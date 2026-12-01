@@ -13,7 +13,8 @@ class LearningCatalogController extends Controller
 {
     public function goals()
     {
-        return CareerGoal::query()->select('id', 'name')->whereHas('paths', fn ($paths) => $paths->availableToLearners())
+        return CareerGoal::query()->select(explode(',', CareerGoal::SUMMARY_COLUMNS))
+            ->whereHas('paths', fn ($paths) => $paths->availableToLearners())
             ->orderBy('name')->orderBy('id')->get();
     }
 
@@ -58,7 +59,7 @@ class LearningCatalogController extends Controller
     private function publishedPaths(): Builder
     {
         return Path::query()->select('id', 'career_goal_id', 'title', 'slug', 'description', 'thumbnail_url')
-            ->availableToLearners()->with('careerGoal:id,name,icon_url', 'skills:id,parent_id,name,slug,icon_url');
+            ->availableToLearners()->with('careerGoal:'.CareerGoal::SUMMARY_COLUMNS, 'skills:id,parent_id,name,slug,icon_url,catalog_key');
     }
 
     private function present(Path $path, Collection $hierarchy): array
@@ -71,7 +72,7 @@ class LearningCatalogController extends Controller
             }
         }
 
-        $presentSkill = fn (Skill $skill) => $skill->only(['id', 'parent_id', 'name', 'slug', 'icon_url']);
+        $presentSkill = fn (Skill $skill) => $skill->only(['id', 'parent_id', 'name', 'slug', 'icon_url', 'catalog_key']);
 
         return [
             'slug' => $path->slug,

@@ -36,6 +36,8 @@ const AdminStudents = lazy(() => import("./features/admin/pages/Students"));
 const AdminQuizzes = lazy(() => import("./features/admin/pages/Quizzes"));
 const AdminEnrollments = lazy(() => import("./features/admin/pages/Enrollments"));
 const AdminProjects = lazy(() => import("./features/admin/pages/Projects"));
+const AdminCurriculum = lazy(() => import("./features/admin/pages/Curriculum"));
+const CurriculumRedirect = lazy(() => import("./features/admin/pages/Curriculum").then(({ CurriculumRedirect }) => ({ default: CurriculumRedirect })));
 const AdminCareerGoals = lazy(() => import("./features/admin/pages/CareerGoals"));
 const AdminSkills = lazy(() => import("./features/admin/pages/Skills"));
 const AdminLearningPaths = lazy(() => import("./features/admin/pages/LearningPaths"));
@@ -180,9 +182,15 @@ export default function App() {
               <Route path="users" element={<AdminUsers />} />
               <Route path="instructors" element={<AdminInstructors />} />
               <Route path="students" element={<AdminStudents />} />
-              <Route path="goals" element={<AdminCareerGoals />} />
-              <Route path="skills" element={<AdminSkills />} />
-              <Route path="paths" element={<AdminLearningPaths />} />
+              <Route path="curriculum" element={<AdminCurriculum />}>
+                <Route index element={<CurriculumRedirect />} />
+                <Route path="paths" element={<AdminLearningPaths />} />
+                <Route path="goals" element={<AdminCareerGoals />} />
+                <Route path="skills" element={<AdminSkills />} />
+              </Route>
+              <Route path="paths" element={<CurriculumRedirect />} />
+              <Route path="goals" element={<CurriculumRedirect section="goals" />} />
+              <Route path="skills" element={<CurriculumRedirect section="skills" />} />
               <Route path="content" element={<AdminPlatformContent />} />
               <Route path="assessments" element={<AdminQuizzes />} />
               <Route path="enrollments" element={<AdminEnrollments />} />

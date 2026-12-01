@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { faChalkboardUser, faGraduationCap, faUsers } from "@fortawesome/free-solid-svg-icons";
 import { Link } from "react-router";
 import { Header, Icon, Notice } from "../../../components/ui/SharedUi";
@@ -6,6 +6,9 @@ import { useAuth } from "../../../hooks/useAuth";
 import { listUsers } from "../services/userService";
 import { adminError, getAdmin } from "../services/adminService";
 import UserEditor from "./UserEditor";
+import { AdminFeedback, AdminPagination, AdminResults, AdminSearch, AdminStatus } from "./AdminData";
+import AdminPanelHeading from "./AdminPanelHeading";
+import useAdminPanelFocus from "../hooks/useAdminPanelFocus";
 
 const emptyFilters = { search: "", role: "", is_active: "", verified: "" };
 
@@ -18,10 +21,19 @@ export default function UserDirectory({ instructorsOnly = false, studentsOnly = 
   const [notice, setNotice] = useState("");
   const [profileId, setProfileId] = useState(null);
   const [profile, setProfile] = useState(null);
+  const { remember, restore } = useAdminPanelFocus();
   const fixedRole = instructorsOnly ? "instructor" : studentsOnly ? "student" : "";
   const title = instructorsOnly ? "Instructors" : studentsOnly ? "Students" : "Users";
   const current = result?.request === request ? result : null;
   const data = current?.data;
+  const resultsRegion = useRef(null);
+  const focusResults = useRef(false);
+
+  useEffect(() => {
+    if (!current || !focusResults.current) return;
+    focusResults.current = false;
+    resultsRegion.current?.focus();
+  }, [current]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -68,8 +80,18 @@ export default function UserDirectory({ instructorsOnly = false, studentsOnly = 
     setRequest({ filters: emptyFilters, page: 1 });
   }
 
-  function handleSave(account) {
+  function closeEditor() {
     setEditing(null);
+    restore();
+  }
+
+  function closeProfile() {
+    setProfileId(null);
+    restore();
+  }
+
+  function handleSave(account) {
+    closeEditor();
     setNotice("Account updated.");
     setRequest((previous) => ({ ...previous }));
     setProfileId(null);
@@ -79,15 +101,14 @@ export default function UserDirectory({ instructorsOnly = false, studentsOnly = 
   return (
     <>
       <Header title={<><Icon icon={instructorsOnly ? faChalkboardUser : studentsOnly ? faGraduationCap : faUsers} /> {title}</>}>
-        {studentsOnly ? "Review learner accounts, enrollments, and access." : "Find accounts and manage roles and access."}
+        {studentsOnly ? "Review learner accounts, enrollments, and access."
+          : instructorsOnly ? "Manage teaching accounts and review the lessons and assessments they own."
+          : "Find accounts and manage roles and access."}
       </Header>
 
+      <div className="admin-data-view">
       <form className="sp-toolbar admin-record-toolbar admin-user-filters" onSubmit={applyFilters}>
-        <label>
-          Search
-          <input type="search" placeholder="Search by name or email" maxLength={100} value={draft.search}
-            onChange={(event) => setDraft({ ...draft, search: event.target.value })} />
-        </label>
+        <AdminSearch value={draft.search} placeholder="Name or email…" onChange={(search) => setDraft({ ...draft, search })} />
         {!fixedRole && (
           <label>
             Role
@@ -119,9 +140,8 @@ export default function UserDirectory({ instructorsOnly = false, studentsOnly = 
       </form>
 
       {notice && <p className="sp-notice" role="status">{notice}</p>}
-      {profileId && <section className="sp-panel">
-        <div className="sp-actions"><h2>{profile?.name ?? "Account details"}</h2>
-          <button type="button" onClick={() => setProfileId(null)}>Close details</button></div>
+      {profileId && <section className="sp-panel admin-editor" aria-labelledby="admin-account-detail">
+        <AdminPanelHeading id="admin-account-detail" title={profile?.name ?? "Account details"} onClose={closeProfile} />
         {!profile && <p role="status">Loading account details…</p>}
         <Notice error>{profile?.error}</Notice>
         {profile?.id && <>
@@ -133,64 +153,48 @@ export default function UserDirectory({ instructorsOnly = false, studentsOnly = 
       </section>}
       {editing && (
         <UserEditor key={editing.id} user={editing} isSelf={editing.id === user.id}
-          onSave={handleSave} onCancel={() => setEditing(null)} />
+          onSave={handleSave} onCancel={closeEditor} />
       )}
-      {!current && <p role="status">Loading accounts…</p>}
-      {current?.error && (
-        <div className="admin-overview-panel admin-empty">
-          <p role="alert">{current.error}</p>
-          <button type="button" className="btn btn-outline" onClick={() => setRequest({ ...request })}>Try again</button>
-        </div>
-      )}
+      {!current && <AdminFeedback title="Loading accounts…" loading />}
+      {current?.error && <AdminFeedback title="Couldn’t load accounts" error
+        action={<button type="button" className="btn btn-outline" onClick={() => setRequest({ ...request })}>Try again</button>}>
+        {current.error}
+      </AdminFeedback>}
       {data && (data.data.length ? (
         <>
-          <div className="sp-panel sp-table-scroll">
-            <table>
-              <caption>{title} · {data.from}–{data.to} of {data.total}</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role</th>
-                  <th scope="col">Status</th><th scope="col">Email verification</th><th scope="col">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
+          <AdminResults focusRef={resultsRegion} title={title} summary={`${data.from}–${data.to} of ${data.total.toLocaleString()}`}
+            columns={["Name", "Email", "Role", "Status", "Email verification", "Actions"]}>
                 {data.data.map((account) => (
                   <tr key={account.id}>
                     <th scope="row">{account.name}</th>
                     <td>{account.email}</td>
                     <td className="admin-record-status">{account.role}</td>
-                    <td>{account.is_active ? "Active" : "Inactive"}</td>
-                    <td>{account.email_verified_at ? "Verified" : "Unverified"}</td>
+                    <td><AdminStatus value={account.is_active ? "active" : "inactive"} /></td>
+                    <td><AdminStatus value={account.email_verified_at ? "verified" : "unverified"} /></td>
                     <td><div className="sp-actions">
-                      <button type="button" aria-label={`View ${account.name}`} onClick={() => {
-                        if (profileId === account.id) return;
+                      <button type="button" aria-label={`View ${account.name}`} disabled={Boolean(editing || profileId)} onClick={(event) => {
+                        remember(event.currentTarget);
                         setProfile(null);
                         setProfileId(account.id);
                       }}>Details</button>
-                      <button type="button" aria-label={`Edit ${account.name}`} disabled={Boolean(editing)}
-                        onClick={() => { setNotice(""); setEditing(account); }}>Edit</button>
+                      <button type="button" aria-label={`Edit ${account.name}`} disabled={Boolean(editing || profileId)}
+                        onClick={(event) => { remember(event.currentTarget); setNotice(""); setEditing(account); }}>Edit</button>
                     </div></td>
                   </tr>
                 ))}
-              </tbody>
-            </table>
-          </div>
-          {data.last_page > 1 && (
-            <nav className="sp-actions admin-user-pagination" aria-label="Account pages">
-              <button type="button" className="btn btn-outline" disabled={request.page <= 1}
-                onClick={() => setRequest({ ...request, page: request.page - 1 })}>Previous</button>
-              <span>Page {data.current_page} of {data.last_page}</span>
-              <button type="button" className="btn btn-outline" disabled={request.page >= data.last_page}
-                onClick={() => setRequest({ ...request, page: request.page + 1 })}>Next</button>
-            </nav>
-          )}
+          </AdminResults>
+          <AdminPagination title={title} data={data} onPageChange={(page) => {
+            focusResults.current = true;
+            setRequest({ ...request, page });
+          }} />
         </>
       ) : (
-        <div className="admin-overview-panel admin-empty">
-          <h2>No accounts found</h2>
-          <p>Try another search or clear the filters.</p>
-        </div>
+        <AdminFeedback title="No accounts found"
+          action={<button type="button" className="btn btn-outline" onClick={clearFilters}>Clear filters</button>}>
+          Try another name, email, or filter.
+        </AdminFeedback>
       ))}
+      </div>
     </>
   );
 }

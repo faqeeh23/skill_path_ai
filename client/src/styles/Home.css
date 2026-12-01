@@ -196,7 +196,7 @@
   letter-spacing: -0.7px;
   color: var(--nav-ink);
 }
-.lh-plan .sp-tech-mark {
+.lh-plan-title > .sp-tech-mark {
   width: 44px;
   height: 50px;
   font-size: 34px;

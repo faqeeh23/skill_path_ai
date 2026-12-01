@@ -1,4 +1,5 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import CareerGoalLabel from "../../components/ui/CareerGoalLabel";
 import {
   faMagnifyingGlass,
   faLayerGroup,
@@ -55,19 +56,17 @@ export default function PathFilters({
         </div>
 
         <div className="filter-chips" role="group" aria-label="Career goal">
-          {categories.map((c) => (
+          {categories.map((goal) => (
             <button
-              key={c}
+              key={goal.id}
               type="button"
-              aria-pressed={category === c}
-              className={`filter-chip ${category === c ? "is-active" : ""}`}
-              onClick={() => onCategoryChange(c)}
+              aria-pressed={category === goal.name}
+              className={`filter-chip ${category === goal.name ? "is-active" : ""}`}
+              onClick={() => onCategoryChange(goal.name)}
             >
-              <FontAwesomeIcon
-                icon={getCategoryIcon(c)}
-                className="chip-icon"
-              />
-              <span>{c}</span>
+              <CareerGoalLabel goal={goal} fallback={
+                <FontAwesomeIcon icon={getCategoryIcon(goal.name)} className="chip-icon" aria-hidden="true" />
+              } />
             </button>
           ))}
         </div>

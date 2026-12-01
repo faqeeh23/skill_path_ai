@@ -919,6 +919,11 @@ progress::-moz-progress-bar {
   box-shadow: none;
   border-radius: 0;
 }
+.sp-tech-mark > .technology-logo {
+  width: 1em;
+  height: 1em;
+  object-fit: contain;
+}
 .sp-tech-mark.size-xs {
   width: 20px;
   height: 20px;

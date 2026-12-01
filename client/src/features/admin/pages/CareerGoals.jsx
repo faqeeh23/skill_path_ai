@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
-import { faBullseye, faCode, faPenToSquare, faPlus } from "@fortawesome/free-solid-svg-icons";
+import { faCode, faPenToSquare, faPlus } from "@fortawesome/free-solid-svg-icons";
 import { Link } from "react-router";
-import { Confirm, Header, Icon, Notice } from "../../../components/ui/SharedUi";
+import { Confirm, Header, Icon } from "../../../components/ui/SharedUi";
 import IconPicker from "../../../components/ui/IconPicker";
-import TechnologyMark from "../../../components/ui/TechnologyMark";
+import CareerGoalLabel from "../../../components/ui/CareerGoalLabel";
+import { AdminFeedback, AdminResults, AdminSearch } from "../components/AdminData";
+import AdminPanelHeading from "../components/AdminPanelHeading";
+import useAdminPanelFocus from "../hooks/useAdminPanelFocus";
 import { createCareerGoal, listCareerGoals, updateCareerGoal } from "../../services/careerGoalService";
-import { adminError, deleteAdmin, getAdmin } from "../services/adminService";
+import { adminError, deleteAdmin } from "../services/adminService";
 
 const defaultIconSelection = { mode: "keep", key: "", url: null, file: null };
 const deviconBase = "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/";
@@ -31,8 +34,7 @@ export default function CareerGoals() {
   const [notice, setNotice] = useState("");
   const [search, setSearch] = useState("");
   const [deleting, setDeleting] = useState(null);
-  const [detailsId, setDetailsId] = useState(null);
-  const [details, setDetails] = useState(null);
+  const { remember, restore } = useAdminPanelFocus();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -48,17 +50,6 @@ export default function CareerGoals() {
     return () => controller.abort();
   }, [attempt]);
 
-  useEffect(() => {
-    if (!detailsId) return;
-    const controller = new AbortController();
-    getAdmin(`career-goals/${detailsId}`, { signal: controller.signal })
-      .then((record) => { if (!controller.signal.aborted) setDetails(record); })
-      .catch((failure) => {
-        if (!controller.signal.aborted) setDetails({ error: adminError(failure, "Unable to load associated paths.") });
-      });
-    return () => controller.abort();
-  }, [detailsId, attempt]);
-
   async function removeGoal() {
     setSaving(true);
     setError("");
@@ -66,7 +57,6 @@ export default function CareerGoals() {
       await deleteAdmin("career-goals", deleting.id);
       setGoals((items) => items.filter(({ id }) => id !== deleting.id));
       setDeleting(null);
-      setDetailsId(null);
       setNotice("Career goal deleted.");
     } catch (failure) {
       setError(adminError(failure, "Unable to delete the career goal."));
@@ -80,7 +70,8 @@ export default function CareerGoals() {
     setAttempt((previous) => previous + 1);
   }
 
-  function openForm(goal = {}) {
+  function openForm(element, goal = {}) {
+    remember(element);
     setNotice("");
     setError("");
     setIconSelection(defaultIconSelection);
@@ -91,6 +82,7 @@ export default function CareerGoals() {
 
   function closeForm() {
     setDraft(null);
+    restore();
     setIconSelection(defaultIconSelection);
     setError("");
   }
@@ -124,7 +116,6 @@ export default function CareerGoals() {
         .sort((a, b) => a.name.localeCompare(b.name)));
       setSearch("");
       closeForm();
-      setDetailsId(null);
       setNotice(draft.id ? "Career goal updated." : "Career goal added.");
     } catch (failure) {
       const data = failure.response?.data;
@@ -141,12 +132,12 @@ export default function CareerGoals() {
 
   return (
     <>
-      <Header title={<><Icon icon={faBullseye} /> Career goals</>} action={
-        <button className="btn btn-primary" type="button" onClick={() => openForm()} disabled={!goals || Boolean(draft)}>
+      <Header as="h2" title="Career goals" action={
+        <button className="btn btn-primary" type="button" onClick={(event) => openForm(event.currentTarget)} disabled={!goals || Boolean(draft)}>
           <Icon icon={faPlus} /> Add career goal
         </button>
       }>
-        Organize the career outcomes available to learners.
+        Define the roles learners can work toward. Each goal can have several learning paths.
       </Header>
       {notice && <p className="sp-notice" role="status">{notice}</p>}
       {deleting && <Confirm title={`Delete ${deleting.name}?`} label="Delete career goal" busy={saving}
@@ -154,19 +145,9 @@ export default function CareerGoals() {
         <p>Career goals with associated learning paths are protected.</p>
         {error && <p className="sp-notice error" role="alert">{error}</p>}
       </Confirm>}
-      {detailsId && <section className="sp-panel">
-        <div className="sp-actions"><h2>Learning paths{details?.name ? ` for ${details.name}` : ""}</h2>
-          <button type="button" onClick={() => { setDetailsId(null); setDetails(null); }}>Close details</button></div>
-        {!details && <p role="status">Loading associated paths…</p>}
-        {details?.error && <Notice error>{details.error}</Notice>}
-        {details?.paths && (details.paths.length
-          ? <><ul>{details.paths.map((path) => <li key={path.id}>{path.title} · {path.is_active ? "Active" : "Inactive"}</li>)}</ul>
-            <Link to={`/admin/paths?career_goal_id=${details.id}`}>Manage paths for this career goal</Link></>
-          : <p>No paths are assigned to this career goal.</p>)}
-      </section>}
       {draft && (
-        <form className="sp-panel sp-form" onSubmit={handleSubmit} aria-labelledby="career-goal-form-title">
-          <h2 id="career-goal-form-title">{draft.id ? "Edit career goal" : "Add career goal"}</h2>
+        <form className="sp-panel sp-form admin-editor" onSubmit={handleSubmit} aria-labelledby="career-goal-form-title">
+          <AdminPanelHeading id="career-goal-form-title" title={draft.id ? "Edit career goal" : "Add career goal"} />
           <label>Name <input name="name" value={nameInput} onChange={(event) => setNameInput(event.target.value)} maxLength={100} required disabled={saving} /></label>
           <label>Description <textarea name="description" value={description} maxLength={16000} onChange={(event) => setDescription(event.target.value)} disabled={saving} /></label>
           <IconPicker
@@ -179,48 +160,39 @@ export default function CareerGoals() {
             disabled={saving}
           />
           {error && <p className="sp-notice error" role="alert">{error}</p>}
-          <div className="sp-actions">
+          <div className="sp-actions admin-form-actions">
             <button className="btn btn-primary" type="submit" disabled={saving}>{saving ? "Saving…" : "Save career goal"}</button>
             <button className="btn btn-outline" type="button" disabled={saving} onClick={closeForm}>Cancel</button>
           </div>
         </form>
       )}
       {loadError ? (
-        <div className="admin-overview-panel admin-empty">
-          <p role="alert">{loadError}</p>
-          <button className="btn btn-outline" type="button" onClick={retryLoad}>Try again</button>
-        </div>
-      ) : !visibleGoals ? <p role="status">Loading career goals…</p> : (
-        <>
+        <AdminFeedback title="Couldn’t load career goals" error
+          action={<button className="btn btn-outline" type="button" onClick={retryLoad}>Try again</button>}>
+          {loadError}
+        </AdminFeedback>
+      ) : !visibleGoals ? <AdminFeedback title="Loading career goals…" loading /> : (
+        <div className="admin-data-view">
           <div className="sp-toolbar admin-record-toolbar">
-            <label>Search <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
+            <AdminSearch value={search} onChange={setSearch} placeholder="Name or description…" />
           </div>
           {visibleGoals.length ? (
-            <div className="sp-panel sp-table-scroll">
-              <table>
-                <caption>Career goals · {visibleGoals.length} of {goals.length}</caption>
-                <thead><tr><th scope="col">Name</th><th scope="col">Description</th><th scope="col">Paths</th><th scope="col">Actions</th></tr></thead>
-                <tbody>
+            <AdminResults title="Career goals" summary={`${visibleGoals.length} of ${goals.length}`}
+              columns={["Name", "Description", "Paths", "Actions"]}>
                   {visibleGoals.map((goal) => (
                     <tr key={goal.id}>
                       <th scope="row">
-                        <span className="career-goal-name">
-                          {goal.library_icons?.length ? goal.library_icons.map(({ key, url }) => (
-                            <TechnologyMark key={key} technology={key} iconUrl={url} size="sm" />
-                          )) : goal.icon_url ? <TechnologyMark iconUrl={goal.icon_url} size="sm" /> : <Icon icon={faCode} />}
-                          {goal.name}
-                        </span>
+                        <CareerGoalLabel className="career-goal-name" goal={goal} size="sm" fallback={<Icon icon={faCode} />} />
                       </th>
                       <td>{goal.description || "—"}</td>
-                      <td><button type="button" aria-label={`View paths for ${goal.name}`} onClick={() => {
-                        if (detailsId === goal.id) return;
-                        setDetails(null);
-                        setDetailsId(goal.id);
-                      }}>{goal.paths_count}</button></td>
+                      <td><Link className="admin-curriculum-link" to={`../paths?career_goal_id=${goal.id}`}
+                        aria-label={`View paths for ${goal.name}`}>
+                        {goal.paths_count} {goal.paths_count === 1 ? "path" : "paths"}
+                      </Link></td>
                       <td>
                         <div className="sp-actions">
                         <button type="button" disabled={Boolean(draft)} aria-label={`Edit ${goal.name}`}
-                          onClick={() => openForm(goal)}>
+                          onClick={(event) => openForm(event.currentTarget, goal)}>
                           <Icon icon={faPenToSquare} /> Edit
                         </button>
                         <button type="button" disabled={Boolean(draft || goal.paths_count || goal.catalog_key)} aria-label={`Delete ${goal.name}`}
@@ -230,11 +202,10 @@ export default function CareerGoals() {
                       </td>
                     </tr>
                   ))}
-                </tbody>
-              </table>
-            </div>
-          ) : <p>{filter ? "No career goals match your search." : "No career goals yet."}</p>}
-        </>
+            </AdminResults>
+          ) : <AdminFeedback title={filter ? "No matching career goals" : "No career goals yet"}
+            action={filter && <button type="button" className="btn btn-outline" onClick={() => setSearch("")}>Clear search</button>} />}
+        </div>
       )}
     </>
   );

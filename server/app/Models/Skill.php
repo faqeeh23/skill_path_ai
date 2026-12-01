@@ -38,7 +38,7 @@ class Skill extends Model
             }
 
             $pending = self::query()->whereKey($parentIds->all())
-                ->get(['id', 'parent_id', 'name', 'slug', 'icon_url'])->keyBy('id');
+                ->get(['id', 'parent_id', 'name', 'slug', 'icon_url', 'catalog_key'])->keyBy('id');
             $hierarchy = $hierarchy->union($pending);
         }
 

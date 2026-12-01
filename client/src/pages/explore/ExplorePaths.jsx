@@ -99,7 +99,7 @@ export default function ExplorePaths({ basePath = "/paths" }) {
           search={search}
           onSearchChange={(value) => updateFilter("q", value, "")}
           category={category}
-          categories={["All", ...goals.map(({ name }) => name)]}
+          categories={[{ id: "all", name: "All" }, ...goals]}
           onCategoryChange={(value) => updateFilter("category", value, "All")}
         >
           <div className="explore-results-header">

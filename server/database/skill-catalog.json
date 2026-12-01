@@ -33,7 +33,7 @@
   "skills": [
     {
       "slug": "git",
-      "name": "Git and collaboration",
+      "name": "Git",
       "kind": "group",
       "parent_slug": null,
       "source_ids": [
@@ -42,7 +42,7 @@
     },
     {
       "slug": "git-basics",
-      "name": "Git commits and history",
+      "name": "Commits & History",
       "kind": "skill",
       "parent_slug": "git",
       "level": "foundation",
@@ -54,7 +54,7 @@
     },
     {
       "slug": "git-branches",
-      "name": "Branches and merges",
+      "name": "Branches & Merges",
       "kind": "skill",
       "parent_slug": "git",
       "level": "foundation",
@@ -68,7 +68,7 @@
     },
     {
       "slug": "git-remotes",
-      "name": "Remotes and pull requests",
+      "name": "Remotes & Pull Requests",
       "kind": "skill",
       "parent_slug": "git",
       "level": "foundation",
@@ -83,7 +83,7 @@
     },
     {
       "slug": "git-recovery",
-      "name": "Revert and recover changes",
+      "name": "Reverting Changes",
       "kind": "skill",
       "parent_slug": "git",
       "level": "intermediate",
@@ -106,7 +106,7 @@
     },
     {
       "slug": "html-document",
-      "name": "HTML document structure",
+      "name": "Page Structure",
       "kind": "skill",
       "parent_slug": "html",
       "level": "foundation",
@@ -132,7 +132,7 @@
     },
     {
       "slug": "html-media",
-      "name": "Images and responsive media",
+      "name": "Responsive Images",
       "kind": "skill",
       "parent_slug": "html",
       "level": "foundation",
@@ -146,7 +146,7 @@
     },
     {
       "slug": "html-forms",
-      "name": "HTML forms and constraints",
+      "name": "HTML Forms",
       "kind": "skill",
       "parent_slug": "html",
       "level": "foundation",
@@ -170,7 +170,7 @@
     },
     {
       "slug": "css-cascade",
-      "name": "Selectors, cascade and specificity",
+      "name": "Selectors & Specificity",
       "kind": "skill",
       "parent_slug": "css",
       "level": "foundation",
@@ -184,7 +184,7 @@
     },
     {
       "slug": "css-box-model",
-      "name": "Box model, sizing and units",
+      "name": "Box Model & Units",
       "kind": "skill",
       "parent_slug": "css",
       "level": "foundation",
@@ -226,7 +226,7 @@
     },
     {
       "slug": "css-responsive",
-      "name": "Responsive design and media queries",
+      "name": "Responsive Design",
       "kind": "skill",
       "parent_slug": "css",
       "level": "foundation",
@@ -241,7 +241,7 @@
     },
     {
       "slug": "css-variables",
-      "name": "Custom properties and design tokens",
+      "name": "CSS Variables",
       "kind": "skill",
       "parent_slug": "css",
       "level": "intermediate",
@@ -255,7 +255,7 @@
     },
     {
       "slug": "css-transitions",
-      "name": "Transitions and reduced motion",
+      "name": "CSS Transitions",
       "kind": "skill",
       "parent_slug": "css",
       "level": "intermediate",
@@ -282,7 +282,7 @@
     },
     {
       "slug": "js-values",
-      "name": "JavaScript values and operators",
+      "name": "Values & Operators",
       "kind": "skill",
       "parent_slug": "js",
       "level": "foundation",
@@ -294,7 +294,7 @@
     },
     {
       "slug": "js-control-flow",
-      "name": "Control flow and iteration",
+      "name": "Conditionals & Loops",
       "kind": "skill",
       "parent_slug": "js",
       "level": "foundation",
@@ -308,7 +308,7 @@
     },
     {
       "slug": "js-functions",
-      "name": "Functions, scope and closures",
+      "name": "Functions & Scope",
       "kind": "skill",
       "parent_slug": "js",
       "level": "foundation",
@@ -322,7 +322,7 @@
     },
     {
       "slug": "js-collections",
-      "name": "Arrays, objects and collection methods",
+      "name": "Arrays & Objects",
       "kind": "skill",
       "parent_slug": "js",
       "level": "foundation",
@@ -336,7 +336,7 @@
     },
     {
       "slug": "js-modules",
-      "name": "ES modules and imports",
+      "name": "ES Modules",
       "kind": "skill",
       "parent_slug": "js",
       "level": "foundation",
@@ -350,7 +350,7 @@
     },
     {
       "slug": "js-errors",
-      "name": "Exceptions and error handling",
+      "name": "Handling Errors",
       "kind": "skill",
       "parent_slug": "js",
       "level": "foundation",
@@ -364,7 +364,7 @@
     },
     {
       "slug": "js-async",
-      "name": "Promises and async/await",
+      "name": "Promises & async/await",
       "kind": "skill",
       "parent_slug": "js",
       "level": "intermediate",
@@ -378,7 +378,7 @@
     },
     {
       "slug": "js-classes",
-      "name": "Prototypes and classes",
+      "name": "Classes & Prototypes",
       "kind": "skill",
       "parent_slug": "js",
       "level": "intermediate",
@@ -401,7 +401,7 @@
     },
     {
       "slug": "ts-basics",
-      "name": "Type annotations and strict checking",
+      "name": "Type Annotations",
       "kind": "skill",
       "parent_slug": "typescript",
       "level": "foundation",
@@ -415,7 +415,7 @@
     },
     {
       "slug": "ts-types",
-      "name": "Object types, interfaces and unions",
+      "name": "Interfaces & Unions",
       "kind": "skill",
       "parent_slug": "typescript",
       "level": "intermediate",
@@ -429,7 +429,7 @@
     },
     {
       "slug": "ts-narrowing",
-      "name": "Narrowing and nullability",
+      "name": "Type Narrowing",
       "kind": "skill",
       "parent_slug": "typescript",
       "level": "intermediate",
@@ -443,7 +443,7 @@
     },
     {
       "slug": "ts-generics",
-      "name": "Generics for reusable code",
+      "name": "Generics",
       "kind": "skill",
       "parent_slug": "typescript",
       "level": "intermediate",
@@ -457,7 +457,7 @@
     },
     {
       "slug": "ts-tooling",
-      "name": "TypeScript project configuration",
+      "name": "tsconfig",
       "kind": "skill",
       "parent_slug": "typescript",
       "level": "intermediate",
@@ -472,7 +472,7 @@
     },
     {
       "slug": "http",
-      "name": "HTTP and the web",
+      "name": "HTTP",
       "kind": "group",
       "parent_slug": null,
       "source_ids": [
@@ -482,7 +482,7 @@
     },
     {
       "slug": "http-urls",
-      "name": "URLs, origins and request flow",
+      "name": "URLs & Origins",
       "kind": "skill",
       "parent_slug": "http",
       "level": "foundation",
@@ -494,7 +494,7 @@
     },
     {
       "slug": "http-requests",
-      "name": "HTTP methods, status codes and headers",
+      "name": "Methods, Status & Headers",
       "kind": "skill",
       "parent_slug": "http",
       "level": "foundation",
@@ -508,7 +508,7 @@
     },
     {
       "slug": "http-json",
-      "name": "JSON request and response bodies",
+      "name": "JSON",
       "kind": "skill",
       "parent_slug": "http",
       "level": "foundation",
@@ -522,7 +522,7 @@
     },
     {
       "slug": "http-state",
-      "name": "Cookies, sessions and bearer credentials",
+      "name": "Cookies & Sessions",
       "kind": "skill",
       "parent_slug": "http",
       "level": "intermediate",
@@ -537,7 +537,7 @@
     },
     {
       "slug": "http-cache",
-      "name": "HTTP caching and conditional requests",
+      "name": "HTTP Caching",
       "kind": "skill",
       "parent_slug": "http",
       "level": "intermediate",
@@ -552,7 +552,7 @@
     },
     {
       "slug": "browser",
-      "name": "Browser APIs and debugging",
+      "name": "Browser APIs",
       "kind": "group",
       "parent_slug": null,
       "source_ids": [
@@ -563,7 +563,7 @@
     },
     {
       "slug": "browser-dom",
-      "name": "DOM queries, updates and events",
+      "name": "DOM & Events",
       "kind": "skill",
       "parent_slug": "browser",
       "level": "foundation",
@@ -578,7 +578,7 @@
     },
     {
       "slug": "browser-devtools",
-      "name": "Browser developer tools",
+      "name": "DevTools",
       "kind": "skill",
       "parent_slug": "browser",
       "level": "foundation",
@@ -592,7 +592,7 @@
     },
     {
       "slug": "browser-forms",
-      "name": "Client-side form state and validation",
+      "name": "Form Validation",
       "kind": "skill",
       "parent_slug": "browser",
       "level": "intermediate",
@@ -608,7 +608,7 @@
     },
     {
       "slug": "browser-fetch",
-      "name": "Fetch, JSON and request cancellation",
+      "name": "Fetch",
       "kind": "skill",
       "parent_slug": "browser",
       "level": "intermediate",
@@ -623,7 +623,7 @@
     },
     {
       "slug": "browser-storage",
-      "name": "Web storage and its limits",
+      "name": "Web Storage",
       "kind": "skill",
       "parent_slug": "browser",
       "level": "intermediate",
@@ -638,7 +638,7 @@
     },
     {
       "slug": "a11y",
-      "name": "Accessibility and browser performance",
+      "name": "Accessibility & Performance",
       "kind": "group",
       "parent_slug": null,
       "source_ids": [
@@ -649,7 +649,7 @@
     },
     {
       "slug": "a11y-keyboard",
-      "name": "Keyboard navigation and focus",
+      "name": "Keyboard Navigation",
       "kind": "skill",
       "parent_slug": "a11y",
       "level": "foundation",
@@ -664,7 +664,7 @@
     },
     {
       "slug": "a11y-forms",
-      "name": "Accessible labels and error announcements",
+      "name": "Accessible Forms",
       "kind": "skill",
       "parent_slug": "a11y",
       "level": "foundation",
@@ -679,7 +679,7 @@
     },
     {
       "slug": "a11y-audit",
-      "name": "Accessibility testing",
+      "name": "Accessibility Testing",
       "kind": "skill",
       "parent_slug": "a11y",
       "level": "intermediate",
@@ -694,7 +694,7 @@
     },
     {
       "slug": "browser-performance",
-      "name": "Frontend performance measurement",
+      "name": "Web Performance",
       "kind": "skill",
       "parent_slug": "a11y",
       "level": "intermediate",
@@ -708,7 +708,7 @@
     },
     {
       "slug": "browser-optimization",
-      "name": "Asset and bundle optimization",
+      "name": "Asset Optimization",
       "kind": "skill",
       "parent_slug": "a11y",
       "level": "advanced",
@@ -722,7 +722,7 @@
     },
     {
       "slug": "sql",
-      "name": "SQL and relational design",
+      "name": "SQL",
       "kind": "group",
       "parent_slug": null,
       "source_ids": [
@@ -733,7 +733,7 @@
     },
     {
       "slug": "sql-modeling",
-      "name": "Relational schemas and keys",
+      "name": "Tables & Keys",
       "kind": "skill",
       "parent_slug": "sql",
       "level": "foundation",
@@ -745,7 +745,7 @@
     },
     {
       "slug": "sql-select",
-      "name": "SELECT, filters and sorting",
+      "name": "SELECT & Filters",
       "kind": "skill",
       "parent_slug": "sql",
       "level": "foundation",
@@ -773,7 +773,7 @@
     },
     {
       "slug": "sql-joins",
-      "name": "SQL joins",
+      "name": "Joins",
       "kind": "skill",
       "parent_slug": "sql",
       "level": "intermediate",
@@ -787,7 +787,7 @@
     },
     {
       "slug": "sql-aggregates",
-      "name": "Grouping and aggregation",
+      "name": "GROUP BY & Aggregates",
       "kind": "skill",
       "parent_slug": "sql",
       "level": "intermediate",
@@ -801,7 +801,7 @@
     },
     {
       "slug": "sql-normalization",
-      "name": "Normalization and integrity",
+      "name": "Normalization",
       "kind": "skill",
       "parent_slug": "sql",
       "level": "intermediate",
@@ -815,7 +815,7 @@
     },
     {
       "slug": "sql-transactions",
-      "name": "Transactions and isolation",
+      "name": "SQL Transactions",
       "kind": "skill",
       "parent_slug": "sql",
       "level": "intermediate",
@@ -829,7 +829,7 @@
     },
     {
       "slug": "sql-indexes",
-      "name": "Indexes and query plans",
+      "name": "Indexes & Query Plans",
       "kind": "skill",
       "parent_slug": "sql",
       "level": "intermediate",
@@ -844,7 +844,7 @@
     },
     {
       "slug": "sql-window-functions",
-      "name": "Window functions and analytical queries",
+      "name": "Window Functions",
       "kind": "skill",
       "parent_slug": "sql",
       "level": "advanced",
@@ -858,7 +858,7 @@
     },
     {
       "slug": "api-design",
-      "name": "Web API design",
+      "name": "REST APIs",
       "kind": "group",
       "parent_slug": null,
       "source_ids": [
@@ -870,7 +870,7 @@
     },
     {
       "slug": "api-resources",
-      "name": "REST resources and CRUD contracts",
+      "name": "REST & CRUD",
       "kind": "skill",
       "parent_slug": "api-design",
       "level": "foundation",
@@ -885,7 +885,7 @@
     },
     {
       "slug": "api-validation",
-      "name": "Request validation and error contracts",
+      "name": "API Validation & Errors",
       "kind": "skill",
       "parent_slug": "api-design",
       "level": "intermediate",
@@ -900,7 +900,7 @@
     },
     {
       "slug": "api-listing",
-      "name": "Pagination, filtering and sorting",
+      "name": "Pagination & Filters",
       "kind": "skill",
       "parent_slug": "api-design",
       "level": "intermediate",
@@ -914,7 +914,7 @@
     },
     {
       "slug": "api-openapi",
-      "name": "API documentation with OpenAPI",
+      "name": "OpenAPI",
       "kind": "skill",
       "parent_slug": "api-design",
       "level": "intermediate",
@@ -928,7 +928,7 @@
     },
     {
       "slug": "api-idempotency",
-      "name": "Idempotency and retries",
+      "name": "Idempotency & Retries",
       "kind": "skill",
       "parent_slug": "api-design",
       "level": "intermediate",
@@ -942,7 +942,7 @@
     },
     {
       "slug": "api-compatibility",
-      "name": "API compatibility and versioning",
+      "name": "API Versioning",
       "kind": "skill",
       "parent_slug": "api-design",
       "level": "advanced",
@@ -956,7 +956,7 @@
     },
     {
       "slug": "web-security",
-      "name": "Web application security",
+      "name": "API Security",
       "kind": "group",
       "parent_slug": null,
       "source_ids": [
@@ -967,7 +967,7 @@
     },
     {
       "slug": "security-authn-authz",
-      "name": "Authentication and authorization boundaries",
+      "name": "Authentication vs Authorization",
       "kind": "skill",
       "parent_slug": "web-security",
       "level": "foundation",
@@ -982,7 +982,7 @@
     },
     {
       "slug": "security-access-control",
-      "name": "Resource ownership and least privilege",
+      "name": "Access Control",
       "kind": "skill",
       "parent_slug": "web-security",
       "level": "intermediate",
@@ -997,7 +997,7 @@
     },
     {
       "slug": "security-input-output",
-      "name": "Input validation and safe output",
+      "name": "Safe Input & Output",
       "kind": "skill",
       "parent_slug": "web-security",
       "level": "intermediate",
@@ -1011,7 +1011,7 @@
     },
     {
       "slug": "security-passwords",
-      "name": "Password storage and account protection",
+      "name": "Password Security",
       "kind": "skill",
       "parent_slug": "web-security",
       "level": "intermediate",
@@ -1025,7 +1025,7 @@
     },
     {
       "slug": "security-cors-csrf",
-      "name": "CORS and CSRF controls",
+      "name": "CORS & CSRF",
       "kind": "skill",
       "parent_slug": "web-security",
       "level": "intermediate",
@@ -1040,7 +1040,7 @@
     },
     {
       "slug": "security-secrets",
-      "name": "Secrets and production configuration",
+      "name": "Managing Secrets",
       "kind": "skill",
       "parent_slug": "web-security",
       "level": "intermediate",
@@ -1052,7 +1052,7 @@
     },
     {
       "slug": "security-rate-limits",
-      "name": "Rate limiting and request bounds",
+      "name": "Rate Limiting",
       "kind": "skill",
       "parent_slug": "web-security",
       "level": "intermediate",
@@ -1066,7 +1066,7 @@
     },
     {
       "slug": "frontend-security",
-      "name": "Browser-side security practices",
+      "name": "Browser Security",
       "kind": "group",
       "parent_slug": null,
       "source_ids": [
@@ -1076,7 +1076,7 @@
     },
     {
       "slug": "frontend-safe-rendering",
-      "name": "Safe rendering and untrusted input",
+      "name": "Safe Rendering",
       "kind": "skill",
       "parent_slug": "frontend-security",
       "level": "intermediate",
@@ -1090,7 +1090,7 @@
     },
     {
       "slug": "frontend-auth-boundaries",
-      "name": "Browser authentication boundaries",
+      "name": "Browser Auth",
       "kind": "skill",
       "parent_slug": "frontend-security",
       "level": "intermediate",
@@ -1106,7 +1106,7 @@
     },
     {
       "slug": "delivery",
-      "name": "Testing, delivery and operations",
+      "name": "Delivery & Operations",
       "kind": "group",
       "parent_slug": null,
       "source_ids": [
@@ -1119,7 +1119,7 @@
     },
     {
       "slug": "delivery-ci",
-      "name": "Continuous integration checks",
+      "name": "CI Checks",
       "kind": "skill",
       "parent_slug": "delivery",
       "level": "intermediate",
@@ -1133,7 +1133,7 @@
     },
     {
       "slug": "delivery-containers",
-      "name": "Docker images and containers",
+      "name": "Docker Images & Containers",
       "kind": "skill",
       "parent_slug": "delivery",
       "level": "intermediate",
@@ -1145,7 +1145,7 @@
     },
     {
       "slug": "delivery-compose",
-      "name": "Local service orchestration with Compose",
+      "name": "Docker Compose",
       "kind": "skill",
       "parent_slug": "delivery",
       "level": "intermediate",
@@ -1159,7 +1159,7 @@
     },
     {
       "slug": "delivery-observability",
-      "name": "Logs, metrics and tracing",
+      "name": "Logs, Metrics & Traces",
       "kind": "skill",
       "parent_slug": "delivery",
       "level": "intermediate",
@@ -1171,7 +1171,7 @@
     },
     {
       "slug": "delivery-cache",
-      "name": "Caching and expiration with Redis",
+      "name": "Redis Caching",
       "kind": "skill",
       "parent_slug": "delivery",
       "level": "advanced",
@@ -1185,7 +1185,7 @@
     },
     {
       "slug": "fullstack-integration",
-      "name": "Full-stack application integration",
+      "name": "Frontend + Backend",
       "kind": "group",
       "parent_slug": null,
       "source_ids": [
@@ -1198,7 +1198,7 @@
     },
     {
       "slug": "fullstack-api-client",
-      "name": "Frontend-to-API contract integration",
+      "name": "API Client Integration",
       "kind": "skill",
       "parent_slug": "fullstack-integration",
       "level": "intermediate",
@@ -1214,7 +1214,7 @@
     },
     {
       "slug": "fullstack-validation",
-      "name": "Form validation across layers",
+      "name": "Frontend & Backend Validation",
       "kind": "skill",
       "parent_slug": "fullstack-integration",
       "level": "intermediate",
@@ -1230,7 +1230,7 @@
     },
     {
       "slug": "fullstack-auth",
-      "name": "End-to-end authentication and access",
+      "name": "Full-Stack Auth",
       "kind": "skill",
       "parent_slug": "fullstack-integration",
       "level": "intermediate",
@@ -1247,7 +1247,7 @@
     },
     {
       "slug": "fullstack-e2e",
-      "name": "End-to-end testing across the stack",
+      "name": "Full-Stack E2E Tests",
       "kind": "skill",
       "parent_slug": "fullstack-integration",
       "level": "intermediate",
@@ -1262,7 +1262,7 @@
     },
     {
       "slug": "fullstack-deploy",
-      "name": "Full-stack deployment and environment wiring",
+      "name": "Full-Stack Deployment",
       "kind": "skill",
       "parent_slug": "fullstack-integration",
       "level": "intermediate",
@@ -1289,7 +1289,7 @@
     },
     {
       "slug": "react-jsx",
-      "name": "JSX and component composition",
+      "name": "JSX & Components",
       "kind": "skill",
       "parent_slug": "react",
       "level": "foundation",
@@ -1304,7 +1304,7 @@
     },
     {
       "slug": "react-props",
-      "name": "Component props and children",
+      "name": "Props & Children",
       "kind": "skill",
       "parent_slug": "react",
       "level": "foundation",
@@ -1319,7 +1319,7 @@
     },
     {
       "slug": "react-rendering",
-      "name": "Conditional rendering and list keys",
+      "name": "Rendering Lists & Conditions",
       "kind": "skill",
       "parent_slug": "react",
       "level": "foundation",
@@ -1333,7 +1333,7 @@
     },
     {
       "slug": "react-events",
-      "name": "React events and interaction handlers",
+      "name": "React Events",
       "kind": "skill",
       "parent_slug": "react",
       "level": "foundation",
@@ -1415,7 +1415,7 @@
     },
     {
       "slug": "react-custom-hooks",
-      "name": "Custom React hooks",
+      "name": "Custom Hooks",
       "kind": "skill",
       "parent_slug": "react-hooks",
       "level": "intermediate",
@@ -1430,7 +1430,7 @@
     },
     {
       "slug": "react-controlled-forms",
-      "name": "Controlled forms and validation",
+      "name": "Controlled Forms",
       "kind": "skill",
       "parent_slug": "react",
       "level": "intermediate",
@@ -1445,7 +1445,7 @@
     },
     {
       "slug": "react-state-design",
-      "name": "State lifting and state structure",
+      "name": "Lifting State",
       "kind": "skill",
       "parent_slug": "react",
       "level": "intermediate",
@@ -1460,7 +1460,7 @@
     },
     {
       "slug": "react-context",
-      "name": "Context and useContext",
+      "name": "useContext",
       "kind": "skill",
       "parent_slug": "react",
       "level": "intermediate",
@@ -1475,7 +1475,7 @@
     },
     {
       "slug": "react-types",
-      "name": "Typing React components and hooks",
+      "name": "React Types",
       "kind": "skill",
       "parent_slug": "react",
       "level": "intermediate",
@@ -1491,7 +1491,7 @@
     },
     {
       "slug": "react-router",
-      "name": "Client routing with React Router",
+      "name": "React Router",
       "kind": "skill",
       "parent_slug": "react",
       "level": "intermediate",
@@ -1505,7 +1505,7 @@
     },
     {
       "slug": "react-server-state",
-      "name": "Server state and cache invalidation",
+      "name": "Server State",
       "kind": "skill",
       "parent_slug": "react",
       "level": "intermediate",
@@ -1520,7 +1520,7 @@
     },
     {
       "slug": "react-error-boundaries",
-      "name": "Error boundaries and recovery UI",
+      "name": "Error Boundaries",
       "kind": "skill",
       "parent_slug": "react",
       "level": "intermediate",
@@ -1535,7 +1535,7 @@
     },
     {
       "slug": "react-vite",
-      "name": "React build and environment setup with Vite",
+      "name": "Vite Setup",
       "kind": "skill",
       "parent_slug": "react",
       "level": "intermediate",
@@ -1550,7 +1550,7 @@
     },
     {
       "slug": "react-component-tests",
-      "name": "React component tests",
+      "name": "React Component Tests",
       "kind": "skill",
       "parent_slug": "react",
       "level": "intermediate",
@@ -1566,7 +1566,7 @@
     },
     {
       "slug": "react-redux",
-      "name": "Shared application state with Redux Toolkit",
+      "name": "Redux Toolkit",
       "kind": "skill",
       "parent_slug": "react",
       "level": "advanced",
@@ -1581,7 +1581,7 @@
     },
     {
       "slug": "react-memoization",
-      "name": "React performance profiling and memoization",
+      "name": "Memoization",
       "kind": "skill",
       "parent_slug": "react",
       "level": "advanced",
@@ -1607,7 +1607,7 @@
     },
     {
       "slug": "angular-project",
-      "name": "Angular CLI and application structure",
+      "name": "Angular CLI",
       "kind": "skill",
       "parent_slug": "angular",
       "level": "foundation",
@@ -1621,7 +1621,7 @@
     },
     {
       "slug": "angular-components",
-      "name": "Standalone components and templates",
+      "name": "Standalone Components",
       "kind": "skill",
       "parent_slug": "angular",
       "level": "foundation",
@@ -1635,7 +1635,7 @@
     },
     {
       "slug": "angular-bindings",
-      "name": "Template bindings, control flow and events",
+      "name": "Template Bindings",
       "kind": "skill",
       "parent_slug": "angular",
       "level": "foundation",
@@ -1649,7 +1649,7 @@
     },
     {
       "slug": "angular-input-output",
-      "name": "Component inputs and outputs",
+      "name": "Inputs & Outputs",
       "kind": "skill",
       "parent_slug": "angular",
       "level": "intermediate",
@@ -1663,7 +1663,7 @@
     },
     {
       "slug": "angular-di",
-      "name": "Dependency injection and services",
+      "name": "Angular Services & DI",
       "kind": "skill",
       "parent_slug": "angular",
       "level": "intermediate",
@@ -1678,7 +1678,7 @@
     },
     {
       "slug": "angular-reactivity",
-      "name": "Angular reactivity",
+      "name": "Angular Reactivity",
       "kind": "group",
       "parent_slug": "angular",
       "source_ids": [
@@ -1688,7 +1688,7 @@
     },
     {
       "slug": "angular-signals",
-      "name": "Signals and computed state",
+      "name": "Signals",
       "kind": "skill",
       "parent_slug": "angular-reactivity",
       "level": "intermediate",
@@ -1702,7 +1702,7 @@
     },
     {
       "slug": "angular-rxjs",
-      "name": "RxJS observables and operators",
+      "name": "RxJS",
       "kind": "skill",
       "parent_slug": "angular-reactivity",
       "level": "intermediate",
@@ -1717,7 +1717,7 @@
     },
     {
       "slug": "angular-state",
-      "name": "Service state and reactive component boundaries",
+      "name": "Service State",
       "kind": "skill",
       "parent_slug": "angular-reactivity",
       "level": "intermediate",
@@ -1735,7 +1735,7 @@
     },
     {
       "slug": "angular-forms",
-      "name": "Typed reactive forms",
+      "name": "Reactive Forms",
       "kind": "skill",
       "parent_slug": "angular",
       "level": "intermediate",
@@ -1751,7 +1751,7 @@
     },
     {
       "slug": "angular-router",
-      "name": "Angular routing and URL parameters",
+      "name": "Angular Router",
       "kind": "skill",
       "parent_slug": "angular",
       "level": "intermediate",
@@ -1766,7 +1766,7 @@
     },
     {
       "slug": "angular-router-guards",
-      "name": "Lazy routes, guards and navigation state",
+      "name": "Route Guards & Lazy Loading",
       "kind": "skill",
       "parent_slug": "angular",
       "level": "intermediate",
@@ -1781,7 +1781,7 @@
     },
     {
       "slug": "angular-http",
-      "name": "Angular HttpClient and interceptors",
+      "name": "HttpClient",
       "kind": "skill",
       "parent_slug": "angular",
       "level": "intermediate",
@@ -1797,7 +1797,7 @@
     },
     {
       "slug": "angular-testing",
-      "name": "Angular component and service testing",
+      "name": "Angular Tests",
       "kind": "skill",
       "parent_slug": "angular",
       "level": "intermediate",
@@ -1812,7 +1812,7 @@
     },
     {
       "slug": "angular-production-build",
-      "name": "Angular production builds and deployment",
+      "name": "Angular Builds",
       "kind": "skill",
       "parent_slug": "angular",
       "level": "intermediate",
@@ -1827,7 +1827,7 @@
     },
     {
       "slug": "angular-ssr",
-      "name": "Angular server rendering and hydration",
+      "name": "Server Rendering & Hydration",
       "kind": "skill",
       "parent_slug": "angular",
       "level": "advanced",
@@ -1842,7 +1842,7 @@
     },
     {
       "slug": "frontend-delivery",
-      "name": "Frontend testing and delivery",
+      "name": "Frontend Testing & Release",
       "kind": "group",
       "parent_slug": null,
       "source_ids": [
@@ -1853,7 +1853,7 @@
     },
     {
       "slug": "frontend-e2e",
-      "name": "Browser end-to-end testing",
+      "name": "Browser E2E Tests",
       "kind": "skill",
       "parent_slug": "frontend-delivery",
       "level": "intermediate",
@@ -1868,7 +1868,7 @@
     },
     {
       "slug": "frontend-ci-preview",
-      "name": "Build checks and release previews",
+      "name": "Build Previews",
       "kind": "skill",
       "parent_slug": "frontend-delivery",
       "level": "intermediate",
@@ -1884,7 +1884,7 @@
     },
     {
       "slug": "frontend-regression",
-      "name": "Cross-browser and responsive regression checks",
+      "name": "Cross-Browser Testing",
       "kind": "skill",
       "parent_slug": "frontend-delivery",
       "level": "intermediate",
@@ -1912,7 +1912,7 @@
     },
     {
       "slug": "php-basics",
-      "name": "PHP types and control flow",
+      "name": "PHP Basics",
       "kind": "skill",
       "parent_slug": "php",
       "level": "foundation",
@@ -1924,7 +1924,7 @@
     },
     {
       "slug": "php-collections",
-      "name": "PHP arrays and collection operations",
+      "name": "PHP Arrays",
       "kind": "skill",
       "parent_slug": "php",
       "level": "foundation",
@@ -1938,7 +1938,7 @@
     },
     {
       "slug": "php-functions",
-      "name": "PHP functions and type declarations",
+      "name": "PHP Functions",
       "kind": "skill",
       "parent_slug": "php",
       "level": "foundation",
@@ -1952,7 +1952,7 @@
     },
     {
       "slug": "php-oop",
-      "name": "Object-oriented PHP",
+      "name": "PHP Classes",
       "kind": "skill",
       "parent_slug": "php",
       "level": "foundation",
@@ -1966,7 +1966,7 @@
     },
     {
       "slug": "php-namespaces",
-      "name": "Namespaces and Composer autoloading",
+      "name": "Namespaces & Composer",
       "kind": "skill",
       "parent_slug": "php",
       "level": "foundation",
@@ -1981,7 +1981,7 @@
     },
     {
       "slug": "php-exceptions",
-      "name": "PHP exceptions and error handling",
+      "name": "PHP Exceptions",
       "kind": "skill",
       "parent_slug": "php",
       "level": "intermediate",
@@ -1995,7 +1995,7 @@
     },
     {
       "slug": "php-pdo",
-      "name": "PHP PDO and prepared statements",
+      "name": "PDO & Prepared Statements",
       "kind": "skill",
       "parent_slug": "php",
       "level": "intermediate",
@@ -2011,7 +2011,7 @@
     },
     {
       "slug": "php-password-hashing",
-      "name": "Password hashing in PHP",
+      "name": "Password Hashing",
       "kind": "skill",
       "parent_slug": "php",
       "level": "intermediate",
@@ -2035,7 +2035,7 @@
     },
     {
       "slug": "mysql-schema",
-      "name": "MySQL data types and schema setup",
+      "name": "MySQL Schemas",
       "kind": "skill",
       "parent_slug": "mysql",
       "level": "intermediate",
@@ -2049,7 +2049,7 @@
     },
     {
       "slug": "mysql-querying",
-      "name": "MySQL queries, transactions and indexes",
+      "name": "MySQL Querying",
       "kind": "skill",
       "parent_slug": "mysql",
       "level": "intermediate",
@@ -2065,7 +2065,7 @@
     },
     {
       "slug": "mysql-backups",
-      "name": "MySQL backups and restore verification",
+      "name": "MySQL Backups",
       "kind": "skill",
       "parent_slug": "mysql",
       "level": "advanced",
@@ -2091,7 +2091,7 @@
     },
     {
       "slug": "laravel-bootstrap",
-      "name": "Laravel project structure, Artisan and configuration",
+      "name": "Artisan & Project Setup",
       "kind": "skill",
       "parent_slug": "laravel",
       "level": "foundation",
@@ -2105,7 +2105,7 @@
     },
     {
       "slug": "laravel-container",
-      "name": "Service container, providers and dependency injection",
+      "name": "Service Container & Providers",
       "kind": "skill",
       "parent_slug": "laravel",
       "level": "intermediate",
@@ -2120,7 +2120,7 @@
     },
     {
       "slug": "laravel-routing",
-      "name": "Routes, controllers and model binding",
+      "name": "Laravel Routes & Controllers",
       "kind": "skill",
       "parent_slug": "laravel",
       "level": "foundation",
@@ -2135,7 +2135,7 @@
     },
     {
       "slug": "laravel-middleware",
-      "name": "Laravel middleware and request lifecycle",
+      "name": "Laravel Middleware",
       "kind": "skill",
       "parent_slug": "laravel",
       "level": "intermediate",
@@ -2150,7 +2150,7 @@
     },
     {
       "slug": "laravel-validation",
-      "name": "Form requests and server-side validation",
+      "name": "Form Requests",
       "kind": "skill",
       "parent_slug": "laravel",
       "level": "intermediate",
@@ -2165,7 +2165,7 @@
     },
     {
       "slug": "laravel-migrations",
-      "name": "Laravel migrations, seeders and factories",
+      "name": "Migrations, Seeders & Factories",
       "kind": "skill",
       "parent_slug": "laravel",
       "level": "intermediate",
@@ -2181,7 +2181,7 @@
     },
     {
       "slug": "laravel-models",
-      "name": "Eloquent models and persistence",
+      "name": "Eloquent Models",
       "kind": "skill",
       "parent_slug": "laravel",
       "level": "intermediate",
@@ -2195,7 +2195,7 @@
     },
     {
       "slug": "laravel-relationships",
-      "name": "Eloquent relationships and eager loading",
+      "name": "Eloquent Relationships",
       "kind": "skill",
       "parent_slug": "laravel",
       "level": "intermediate",
@@ -2209,7 +2209,7 @@
     },
     {
       "slug": "laravel-querying",
-      "name": "Eloquent scopes, pagination and transactions",
+      "name": "Eloquent Queries & Scopes",
       "kind": "skill",
       "parent_slug": "laravel",
       "level": "intermediate",
@@ -2226,7 +2226,7 @@
     },
     {
       "slug": "laravel-resources",
-      "name": "API resources and response transformation",
+      "name": "API Resources",
       "kind": "skill",
       "parent_slug": "laravel",
       "level": "intermediate",
@@ -2241,7 +2241,7 @@
     },
     {
       "slug": "laravel-policies",
-      "name": "Gates and policies",
+      "name": "Gates & Policies",
       "kind": "skill",
       "parent_slug": "laravel",
       "level": "intermediate",
@@ -2256,7 +2256,7 @@
     },
     {
       "slug": "laravel-sanctum",
-      "name": "Sanctum SPA sessions and API tokens",
+      "name": "Sanctum",
       "kind": "skill",
       "parent_slug": "laravel",
       "level": "intermediate",
@@ -2272,7 +2272,7 @@
     },
     {
       "slug": "laravel-feature-tests",
-      "name": "Laravel HTTP and database tests",
+      "name": "Laravel Feature Tests",
       "kind": "skill",
       "parent_slug": "laravel",
       "level": "intermediate",
@@ -2287,7 +2287,7 @@
     },
     {
       "slug": "laravel-storage",
-      "name": "Filesystem storage and file validation",
+      "name": "File Storage",
       "kind": "skill",
       "parent_slug": "laravel",
       "level": "intermediate",
@@ -2302,7 +2302,7 @@
     },
     {
       "slug": "laravel-jobs",
-      "name": "Queues, jobs and retry policies",
+      "name": "Queues & Jobs",
       "kind": "skill",
       "parent_slug": "laravel",
       "level": "intermediate",
@@ -2317,7 +2317,7 @@
     },
     {
       "slug": "laravel-events",
-      "name": "Events, listeners and scheduling",
+      "name": "Events & Scheduling",
       "kind": "skill",
       "parent_slug": "laravel",
       "level": "advanced",
@@ -2332,7 +2332,7 @@
     },
     {
       "slug": "laravel-operations",
-      "name": "Laravel deployment and application lifecycle",
+      "name": "Laravel Deployment",
       "kind": "skill",
       "parent_slug": "laravel",
       "level": "intermediate",
@@ -2348,7 +2348,7 @@
     },
     {
       "slug": "laravel-blade",
-      "name": "Server-rendered views with Blade",
+      "name": "Blade",
       "kind": "skill",
       "parent_slug": "laravel",
       "level": "intermediate",
@@ -2371,7 +2371,7 @@
     },
     {
       "slug": "csharp-basics",
-      "name": "C# types, expressions and control flow",
+      "name": "C# Basics",
       "kind": "skill",
       "parent_slug": "csharp",
       "level": "foundation",
@@ -2383,7 +2383,7 @@
     },
     {
       "slug": "csharp-methods",
-      "name": "C# methods and parameter contracts",
+      "name": "Methods & Parameters",
       "kind": "skill",
       "parent_slug": "csharp",
       "level": "foundation",
@@ -2397,7 +2397,7 @@
     },
     {
       "slug": "csharp-oop",
-      "name": "Classes, interfaces and records",
+      "name": "Classes, Interfaces & Records",
       "kind": "skill",
       "parent_slug": "csharp",
       "level": "foundation",
@@ -2411,7 +2411,7 @@
     },
     {
       "slug": "csharp-collections",
-      "name": "Generic collections and generics",
+      "name": "Generic Collections",
       "kind": "skill",
       "parent_slug": "csharp",
       "level": "foundation",
@@ -2425,7 +2425,7 @@
     },
     {
       "slug": "csharp-linq",
-      "name": "LINQ queries and projections",
+      "name": "LINQ",
       "kind": "skill",
       "parent_slug": "csharp",
       "level": "intermediate",
@@ -2439,7 +2439,7 @@
     },
     {
       "slug": "csharp-exceptions",
-      "name": "C# exceptions and resource disposal",
+      "name": "Exceptions & Disposal",
       "kind": "skill",
       "parent_slug": "csharp",
       "level": "intermediate",
@@ -2453,7 +2453,7 @@
     },
     {
       "slug": "csharp-async",
-      "name": "Async, tasks and cancellation",
+      "name": "Async & Cancellation",
       "kind": "skill",
       "parent_slug": "csharp",
       "level": "intermediate",
@@ -2467,7 +2467,7 @@
     },
     {
       "slug": "csharp-projects",
-      "name": ".NET projects, NuGet and the CLI",
+      "name": ".NET CLI & NuGet",
       "kind": "skill",
       "parent_slug": "csharp",
       "level": "foundation",
@@ -2482,7 +2482,7 @@
     },
     {
       "slug": "sql-server",
-      "name": "Microsoft SQL Server",
+      "name": "SQL Server",
       "kind": "group",
       "parent_slug": null,
       "source_ids": [
@@ -2491,7 +2491,7 @@
     },
     {
       "slug": "sqlserver-schema",
-      "name": "SQL Server schemas and T-SQL types",
+      "name": "SQL Server Schemas",
       "kind": "skill",
       "parent_slug": "sql-server",
       "level": "intermediate",
@@ -2505,7 +2505,7 @@
     },
     {
       "slug": "sqlserver-querying",
-      "name": "T-SQL queries, transactions and indexes",
+      "name": "T-SQL",
       "kind": "skill",
       "parent_slug": "sql-server",
       "level": "intermediate",
@@ -2521,7 +2521,7 @@
     },
     {
       "slug": "aspnet-core",
-      "name": "ASP.NET Core Web API",
+      "name": "ASP.NET Core",
       "kind": "group",
       "parent_slug": null,
       "source_ids": [
@@ -2532,7 +2532,7 @@
     },
     {
       "slug": "aspnet-bootstrap",
-      "name": "ASP.NET Core hosting and configuration",
+      "name": "ASP.NET Core Setup",
       "kind": "skill",
       "parent_slug": "aspnet-core",
       "level": "foundation",
@@ -2546,7 +2546,7 @@
     },
     {
       "slug": "aspnet-di",
-      "name": "Dependency injection and service lifetimes",
+      "name": "Services & Lifetimes",
       "kind": "skill",
       "parent_slug": "aspnet-core",
       "level": "intermediate",
@@ -2561,7 +2561,7 @@
     },
     {
       "slug": "aspnet-middleware",
-      "name": "ASP.NET Core middleware and request pipeline",
+      "name": "ASP.NET Middleware",
       "kind": "skill",
       "parent_slug": "aspnet-core",
       "level": "intermediate",
@@ -2576,7 +2576,7 @@
     },
     {
       "slug": "aspnet-controllers",
-      "name": "API controllers, routing and model binding",
+      "name": "API Controllers",
       "kind": "skill",
       "parent_slug": "aspnet-core",
       "level": "foundation",
@@ -2591,7 +2591,7 @@
     },
     {
       "slug": "aspnet-validation",
-      "name": "DTO validation and Problem Details",
+      "name": "DTO Validation",
       "kind": "skill",
       "parent_slug": "aspnet-core",
       "level": "intermediate",
@@ -2607,7 +2607,7 @@
     },
     {
       "slug": "aspnet-openapi",
-      "name": "ASP.NET Core OpenAPI integration",
+      "name": "ASP.NET OpenAPI",
       "kind": "skill",
       "parent_slug": "aspnet-core",
       "level": "intermediate",
@@ -2622,7 +2622,7 @@
     },
     {
       "slug": "aspnet-authorization",
-      "name": "Identity, claims and authorization policies",
+      "name": "Claims & Policies",
       "kind": "skill",
       "parent_slug": "aspnet-core",
       "level": "intermediate",
@@ -2638,7 +2638,7 @@
     },
     {
       "slug": "aspnet-authentication",
-      "name": "Cookie and token authentication schemes",
+      "name": "Cookies & Tokens",
       "kind": "skill",
       "parent_slug": "aspnet-core",
       "level": "intermediate",
@@ -2653,7 +2653,7 @@
     },
     {
       "slug": "aspnet-ef-context",
-      "name": "Entity Framework Core and DbContext",
+      "name": "DbContext",
       "kind": "skill",
       "parent_slug": "aspnet-core",
       "level": "intermediate",
@@ -2669,7 +2669,7 @@
     },
     {
       "slug": "aspnet-ef-migrations",
-      "name": "EF Core relationships and migrations",
+      "name": "EF Core Migrations",
       "kind": "skill",
       "parent_slug": "aspnet-core",
       "level": "intermediate",
@@ -2683,7 +2683,7 @@
     },
     {
       "slug": "aspnet-ef-queries",
-      "name": "EF Core queries, transactions and concurrency",
+      "name": "EF Core Queries",
       "kind": "skill",
       "parent_slug": "aspnet-core",
       "level": "intermediate",
@@ -2699,7 +2699,7 @@
     },
     {
       "slug": "aspnet-minimal-apis",
-      "name": "Minimal APIs and route groups",
+      "name": "Minimal APIs",
       "kind": "skill",
       "parent_slug": "aspnet-core",
       "level": "intermediate",
@@ -2713,7 +2713,7 @@
     },
     {
       "slug": "aspnet-tests",
-      "name": ".NET unit and ASP.NET integration tests",
+      "name": "ASP.NET Tests",
       "kind": "skill",
       "parent_slug": "aspnet-core",
       "level": "intermediate",
@@ -2729,7 +2729,7 @@
     },
     {
       "slug": "aspnet-workers",
-      "name": "Hosted background services",
+      "name": "Background Services",
       "kind": "skill",
       "parent_slug": "aspnet-core",
       "level": "advanced",
@@ -2745,7 +2745,7 @@
     },
     {
       "slug": "aspnet-deploy",
-      "name": "Publishing and running an ASP.NET Core API",
+      "name": "ASP.NET Deployment",
       "kind": "skill",
       "parent_slug": "aspnet-core",
       "level": "intermediate",
@@ -2773,7 +2773,7 @@
     },
     {
       "slug": "node-runtime",
-      "name": "Node.js runtime and event loop",
+      "name": "Node.js Event Loop",
       "kind": "skill",
       "parent_slug": "nodejs",
       "level": "foundation",
@@ -2790,7 +2790,7 @@
     },
     {
       "slug": "node-modules",
-      "name": "Node modules and package resolution",
+      "name": "Node.js Modules",
       "kind": "skill",
       "parent_slug": "nodejs",
       "level": "foundation",
@@ -2808,7 +2808,7 @@
     },
     {
       "slug": "node-npm",
-      "name": "npm packages, scripts and lockfiles",
+      "name": "npm & package.json",
       "kind": "skill",
       "parent_slug": "nodejs",
       "level": "foundation",
@@ -2823,7 +2823,7 @@
     },
     {
       "slug": "node-configuration",
-      "name": "Node process and environment configuration",
+      "name": "Environment Variables",
       "kind": "skill",
       "parent_slug": "nodejs",
       "level": "foundation",
@@ -2838,7 +2838,7 @@
     },
     {
       "slug": "node-file-system",
-      "name": "Asynchronous filesystem and paths",
+      "name": "Node.js File System",
       "kind": "skill",
       "parent_slug": "nodejs",
       "level": "intermediate",
@@ -2852,7 +2852,7 @@
     },
     {
       "slug": "node-http-server",
-      "name": "Node HTTP server basics",
+      "name": "HTTP Servers",
       "kind": "skill",
       "parent_slug": "nodejs",
       "level": "intermediate",
@@ -2867,7 +2867,7 @@
     },
     {
       "slug": "node-streams",
-      "name": "Streams, buffers and backpressure",
+      "name": "Streams & Buffers",
       "kind": "skill",
       "parent_slug": "nodejs",
       "level": "intermediate",
@@ -2881,7 +2881,7 @@
     },
     {
       "slug": "node-test-runner",
-      "name": "Node test runner and asynchronous tests",
+      "name": "Node.js Tests",
       "kind": "skill",
       "parent_slug": "nodejs",
       "level": "intermediate",
@@ -2896,7 +2896,7 @@
     },
     {
       "slug": "node-process-lifecycle",
-      "name": "Graceful shutdown and process lifecycle",
+      "name": "Graceful Shutdown",
       "kind": "skill",
       "parent_slug": "nodejs",
       "level": "intermediate",
@@ -2923,7 +2923,7 @@
     },
     {
       "slug": "express-routing",
-      "name": "Express routers and parameter handling",
+      "name": "Express Routing",
       "kind": "skill",
       "parent_slug": "express",
       "level": "foundation",
@@ -2938,7 +2938,7 @@
     },
     {
       "slug": "express-middleware",
-      "name": "Express middleware and request parsing",
+      "name": "Express Middleware",
       "kind": "skill",
       "parent_slug": "express",
       "level": "intermediate",
@@ -2952,7 +2952,7 @@
     },
     {
       "slug": "express-validation",
-      "name": "Express validation and error middleware",
+      "name": "Express Validation",
       "kind": "skill",
       "parent_slug": "express",
       "level": "intermediate",
@@ -2968,7 +2968,7 @@
     },
     {
       "slug": "express-auth",
-      "name": "Express authentication and authorization middleware",
+      "name": "Express Auth",
       "kind": "skill",
       "parent_slug": "express",
       "level": "intermediate",
@@ -2985,7 +2985,7 @@
     },
     {
       "slug": "express-rest-api",
-      "name": "Express REST resources and pagination",
+      "name": "REST Endpoints",
       "kind": "skill",
       "parent_slug": "express",
       "level": "intermediate",
@@ -3001,7 +3001,7 @@
     },
     {
       "slug": "express-http-tests",
-      "name": "Express API integration testing",
+      "name": "Express API Tests",
       "kind": "skill",
       "parent_slug": "express",
       "level": "intermediate",
@@ -3018,7 +3018,7 @@
     },
     {
       "slug": "express-production",
-      "name": "Production Express configuration",
+      "name": "Express Deployment",
       "kind": "skill",
       "parent_slug": "express",
       "level": "intermediate",
@@ -3035,7 +3035,7 @@
     },
     {
       "slug": "express-background-jobs",
-      "name": "Background jobs with BullMQ",
+      "name": "BullMQ",
       "kind": "skill",
       "parent_slug": "express",
       "level": "advanced",
@@ -3061,7 +3061,7 @@
     },
     {
       "slug": "mongo-documents",
-      "name": "Documents, collections and ObjectId",
+      "name": "Documents & Collections",
       "kind": "skill",
       "parent_slug": "mongodb",
       "level": "foundation",
@@ -3073,7 +3073,7 @@
     },
     {
       "slug": "mongo-modeling",
-      "name": "Document data modeling",
+      "name": "Document Modeling",
       "kind": "skill",
       "parent_slug": "mongodb",
       "level": "intermediate",
@@ -3088,7 +3088,7 @@
     },
     {
       "slug": "mongo-crud",
-      "name": "MongoDB CRUD and query operators",
+      "name": "MongoDB Queries",
       "kind": "skill",
       "parent_slug": "mongodb",
       "level": "intermediate",
@@ -3103,7 +3103,7 @@
     },
     {
       "slug": "mongo-indexes",
-      "name": "MongoDB indexes and explain plans",
+      "name": "MongoDB Indexes",
       "kind": "skill",
       "parent_slug": "mongodb",
       "level": "intermediate",
@@ -3118,7 +3118,7 @@
     },
     {
       "slug": "mongo-aggregation",
-      "name": "MongoDB aggregation pipelines",
+      "name": "Aggregation Pipelines",
       "kind": "skill",
       "parent_slug": "mongodb",
       "level": "intermediate",
@@ -3133,7 +3133,7 @@
     },
     {
       "slug": "mongo-transactions",
-      "name": "MongoDB atomicity and transactions",
+      "name": "MongoDB Transactions",
       "kind": "skill",
       "parent_slug": "mongodb",
       "level": "intermediate",
@@ -3149,7 +3149,7 @@
     },
     {
       "slug": "mern-persistence",
-      "name": "Node.js persistence with MongoDB",
+      "name": "MongoDB with Node.js",
       "kind": "group",
       "parent_slug": null,
       "source_ids": [
@@ -3159,7 +3159,7 @@
     },
     {
       "slug": "node-mongo-driver",
-      "name": "MongoDB driver connections and operations",
+      "name": "MongoDB Driver",
       "kind": "skill",
       "parent_slug": "mern-persistence",
       "level": "intermediate",
@@ -3174,7 +3174,7 @@
     },
     {
       "slug": "mongoose-models",
-      "name": "Mongoose schemas, validation and models",
+      "name": "Mongoose Models",
       "kind": "skill",
       "parent_slug": "mern-persistence",
       "level": "intermediate",
@@ -3189,7 +3189,7 @@
     },
     {
       "slug": "mongoose-queries",
-      "name": "Mongoose querying and relationship loading",
+      "name": "Mongoose Queries",
       "kind": "skill",
       "parent_slug": "mern-persistence",
       "level": "intermediate",
@@ -3204,7 +3204,7 @@
     },
     {
       "slug": "mern-api-persistence",
-      "name": "MongoDB-backed Express endpoints",
+      "name": "MongoDB in Express",
       "kind": "skill",
       "parent_slug": "mern-persistence",
       "level": "intermediate",
@@ -3231,7 +3231,7 @@
     },
     {
       "slug": "postgres-schema",
-      "name": "PostgreSQL types and schemas",
+      "name": "PostgreSQL Schemas",
       "kind": "skill",
       "parent_slug": "postgresql",
       "level": "intermediate",
@@ -3245,7 +3245,7 @@
     },
     {
       "slug": "postgres-querying",
-      "name": "PostgreSQL queries and EXPLAIN",
+      "name": "PostgreSQL Querying",
       "kind": "skill",
       "parent_slug": "postgresql",
       "level": "intermediate",
@@ -3260,7 +3260,7 @@
     },
     {
       "slug": "node-sql",
-      "name": "Node.js persistence with PostgreSQL",
+      "name": "PostgreSQL with Node.js",
       "kind": "group",
       "parent_slug": null,
       "source_ids": [
@@ -3269,7 +3269,7 @@
     },
     {
       "slug": "node-pg-pool",
-      "name": "PostgreSQL connection pools and parameterized queries",
+      "name": "Connections & Parameters",
       "kind": "skill",
       "parent_slug": "node-sql",
       "level": "intermediate",
@@ -3284,7 +3284,7 @@
     },
     {
       "slug": "node-pg-transactions",
-      "name": "PostgreSQL transactions in Node.js",
+      "name": "PostgreSQL Transactions",
       "kind": "skill",
       "parent_slug": "node-sql",
       "level": "intermediate",
@@ -3299,7 +3299,7 @@
     },
     {
       "slug": "node-pg-api",
-      "name": "PostgreSQL-backed Express endpoints",
+      "name": "PostgreSQL in Express",
       "kind": "skill",
       "parent_slug": "node-sql",
       "level": "intermediate",
@@ -3326,7 +3326,7 @@
     },
     {
       "slug": "python-basics",
-      "name": "Python types and control flow",
+      "name": "Python Basics",
       "kind": "skill",
       "parent_slug": "python",
       "level": "foundation",
@@ -3340,7 +3340,7 @@
     },
     {
       "slug": "python-collections",
-      "name": "Python collections and comprehensions",
+      "name": "Collections & Comprehensions",
       "kind": "skill",
       "parent_slug": "python",
       "level": "foundation",
@@ -3354,7 +3354,7 @@
     },
     {
       "slug": "python-functions",
-      "name": "Python functions and modules",
+      "name": "Python Functions & Modules",
       "kind": "skill",
       "parent_slug": "python",
       "level": "foundation",
@@ -3368,7 +3368,7 @@
     },
     {
       "slug": "python-oop",
-      "name": "Python classes and composition",
+      "name": "Python Classes",
       "kind": "skill",
       "parent_slug": "python",
       "level": "foundation",
@@ -3382,7 +3382,7 @@
     },
     {
       "slug": "python-exceptions",
-      "name": "Python exceptions and context managers",
+      "name": "Exceptions & Context Managers",
       "kind": "skill",
       "parent_slug": "python",
       "level": "intermediate",
@@ -3396,7 +3396,7 @@
     },
     {
       "slug": "python-environments",
-      "name": "Python virtual environments and dependencies",
+      "name": "Virtual Environments",
       "kind": "skill",
       "parent_slug": "python",
       "level": "foundation",
@@ -3410,7 +3410,7 @@
     },
     {
       "slug": "python-types",
-      "name": "Python type hints and data contracts",
+      "name": "Type Hints",
       "kind": "skill",
       "parent_slug": "python",
       "level": "intermediate",
@@ -3425,7 +3425,7 @@
     },
     {
       "slug": "python-async",
-      "name": "Python asynchronous I/O",
+      "name": "Async I/O",
       "kind": "skill",
       "parent_slug": "python",
       "level": "intermediate",
@@ -3440,7 +3440,7 @@
     },
     {
       "slug": "python-tests",
-      "name": "Python unit tests with pytest",
+      "name": "pytest",
       "kind": "skill",
       "parent_slug": "python",
       "level": "intermediate",
@@ -3455,7 +3455,7 @@
     },
     {
       "slug": "django",
-      "name": "Django and Django REST Framework",
+      "name": "Django & DRF",
       "kind": "group",
       "parent_slug": null,
       "source_ids": [
@@ -3466,7 +3466,7 @@
     },
     {
       "slug": "django-project",
-      "name": "Django project, apps and settings",
+      "name": "Django Setup",
       "kind": "skill",
       "parent_slug": "django",
       "level": "foundation",
@@ -3480,7 +3480,7 @@
     },
     {
       "slug": "django-models",
-      "name": "Django ORM models and migrations",
+      "name": "Django Models & Migrations",
       "kind": "skill",
       "parent_slug": "django",
       "level": "intermediate",
@@ -3496,7 +3496,7 @@
     },
     {
       "slug": "django-querysets",
-      "name": "QuerySets, relationships and transactions",
+      "name": "QuerySets",
       "kind": "skill",
       "parent_slug": "django",
       "level": "intermediate",
@@ -3511,7 +3511,7 @@
     },
     {
       "slug": "django-drf-serializers",
-      "name": "DRF serializers and validated data",
+      "name": "Serializers",
       "kind": "skill",
       "parent_slug": "django",
       "level": "intermediate",
@@ -3526,7 +3526,7 @@
     },
     {
       "slug": "django-drf-routing",
-      "name": "DRF views, viewsets and routers",
+      "name": "ViewSets & Routers",
       "kind": "skill",
       "parent_slug": "django",
       "level": "intermediate",
@@ -3542,7 +3542,7 @@
     },
     {
       "slug": "django-drf-auth",
-      "name": "DRF authentication and permissions",
+      "name": "DRF Auth",
       "kind": "skill",
       "parent_slug": "django",
       "level": "intermediate",
@@ -3559,7 +3559,7 @@
     },
     {
       "slug": "django-drf-listing",
-      "name": "DRF filtering and pagination",
+      "name": "DRF Filtering & Pagination",
       "kind": "skill",
       "parent_slug": "django",
       "level": "intermediate",
@@ -3575,7 +3575,7 @@
     },
     {
       "slug": "django-api-tests",
-      "name": "Django and DRF API tests",
+      "name": "Django API Tests",
       "kind": "skill",
       "parent_slug": "django",
       "level": "intermediate",
@@ -3592,7 +3592,7 @@
     },
     {
       "slug": "django-deploy",
-      "name": "Django deployment and production settings",
+      "name": "Django Deployment",
       "kind": "skill",
       "parent_slug": "django",
       "level": "intermediate",
@@ -3608,7 +3608,7 @@
     },
     {
       "slug": "django-background-jobs",
-      "name": "Django background tasks with Celery",
+      "name": "Celery",
       "kind": "skill",
       "parent_slug": "django",
       "level": "advanced",
@@ -3624,7 +3624,7 @@
     },
     {
       "slug": "fastapi",
-      "name": "FastAPI elective",
+      "name": "FastAPI",
       "kind": "group",
       "parent_slug": null,
       "source_ids": [
@@ -3633,7 +3633,7 @@
     },
     {
       "slug": "fastapi-routing",
-      "name": "FastAPI routes and request models",
+      "name": "FastAPI Routes & Models",
       "kind": "skill",
       "parent_slug": "fastapi",
       "level": "intermediate",
@@ -3649,7 +3649,7 @@
     },
     {
       "slug": "fastapi-dependencies",
-      "name": "FastAPI dependencies and validation",
+      "name": "FastAPI Dependencies",
       "kind": "skill",
       "parent_slug": "fastapi",
       "level": "intermediate",
@@ -3664,7 +3664,7 @@
     },
     {
       "slug": "fastapi-api-tests",
-      "name": "FastAPI OpenAPI and endpoint tests",
+      "name": "FastAPI Tests",
       "kind": "skill",
       "parent_slug": "fastapi",
       "level": "intermediate",
@@ -3688,8 +3688,7 @@
       "description": "Build a React frontend, a Laravel API and a MySQL database with end-to-end authentication, testing and deployment.",
       "stages": [
         {
-          "title": "Web fundamentals",
-          "sequence": 1,
+          "title": "Git",
           "skills": [
             {
               "skill_slug": "git-basics",
@@ -3714,7 +3713,12 @@
               "required": true,
               "importance_score": 0.9,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "HTML & CSS",
+          "skills": [
             {
               "skill_slug": "html-document",
               "required": true,
@@ -3780,7 +3784,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "JavaScript",
+          "skills": [
             {
               "skill_slug": "js-values",
               "required": true,
@@ -3828,7 +3837,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "HTTP",
+          "skills": [
             {
               "skill_slug": "http-urls",
               "required": true,
@@ -3862,8 +3876,7 @@
           ]
         },
         {
-          "title": "Browser APIs, accessibility and security",
-          "sequence": 2,
+          "title": "Browser APIs",
           "skills": [
             {
               "skill_slug": "browser-dom",
@@ -3894,7 +3907,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "Accessibility & Performance",
+          "skills": [
             {
               "skill_slug": "a11y-keyboard",
               "required": true,
@@ -3924,7 +3942,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.75
-            },
+            }
+          ]
+        },
+        {
+          "title": "Browser Security",
+          "skills": [
             {
               "skill_slug": "frontend-safe-rendering",
               "required": true,
@@ -3941,7 +3964,6 @@
         },
         {
           "title": "TypeScript",
-          "sequence": 3,
           "skills": [
             {
               "skill_slug": "ts-basics",
@@ -3976,8 +3998,7 @@
           ]
         },
         {
-          "title": "React application development",
-          "sequence": 4,
+          "title": "React",
           "skills": [
             {
               "skill_slug": "react-jsx",
@@ -4002,7 +4023,12 @@
               "required": true,
               "importance_score": 0.8,
               "target_mastery": 0.75
-            },
+            }
+          ]
+        },
+        {
+          "title": "React Hooks",
+          "skills": [
             {
               "skill_slug": "react-use-state",
               "required": true,
@@ -4032,7 +4058,12 @@
               "required": true,
               "importance_score": 0.9,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "React Apps",
+          "skills": [
             {
               "skill_slug": "react-controlled-forms",
               "required": true,
@@ -4102,8 +4133,7 @@
           ]
         },
         {
-          "title": "HTTP and service design",
-          "sequence": 5,
+          "title": "REST APIs",
           "skills": [
             {
               "skill_slug": "api-resources",
@@ -4140,7 +4170,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.75
-            },
+            }
+          ]
+        },
+        {
+          "title": "API Security",
+          "skills": [
             {
               "skill_slug": "security-authn-authz",
               "required": true,
@@ -4186,8 +4221,7 @@
           ]
         },
         {
-          "title": "Relational data and MySQL",
-          "sequence": 6,
+          "title": "SQL",
           "skills": [
             {
               "skill_slug": "sql-modeling",
@@ -4242,7 +4276,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.75
-            },
+            }
+          ]
+        },
+        {
+          "title": "MySQL",
+          "skills": [
             {
               "skill_slug": "mysql-schema",
               "required": true,
@@ -4264,8 +4303,7 @@
           ]
         },
         {
-          "title": "PHP development",
-          "sequence": 7,
+          "title": "PHP",
           "skills": [
             {
               "skill_slug": "php-basics",
@@ -4318,8 +4356,7 @@
           ]
         },
         {
-          "title": "Service delivery and operations",
-          "sequence": 8,
+          "title": "Delivery & Operations",
           "skills": [
             {
               "skill_slug": "delivery-ci",
@@ -4354,8 +4391,7 @@
           ]
         },
         {
-          "title": "Laravel APIs, persistence and deployment",
-          "sequence": 9,
+          "title": "Laravel",
           "skills": [
             {
               "skill_slug": "laravel-bootstrap",
@@ -4386,7 +4422,12 @@
               "required": true,
               "importance_score": 0.9,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "Eloquent",
+          "skills": [
             {
               "skill_slug": "laravel-migrations",
               "required": true,
@@ -4410,7 +4451,12 @@
               "required": true,
               "importance_score": 0.9,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "Laravel APIs & Tests",
+          "skills": [
             {
               "skill_slug": "laravel-resources",
               "required": true,
@@ -4434,7 +4480,12 @@
               "required": true,
               "importance_score": 0.9,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "Laravel in Practice",
+          "skills": [
             {
               "skill_slug": "laravel-storage",
               "required": false,
@@ -4468,8 +4519,7 @@
           ]
         },
         {
-          "title": "Frontend verification and release",
-          "sequence": 10,
+          "title": "Frontend Testing & Release",
           "skills": [
             {
               "skill_slug": "frontend-e2e",
@@ -4492,8 +4542,7 @@
           ]
         },
         {
-          "title": "Cross-layer integration",
-          "sequence": 11,
+          "title": "Frontend + Backend",
           "skills": [
             {
               "skill_slug": "fullstack-api-client",
@@ -4537,8 +4586,7 @@
       "description": "Build a full-stack application with MongoDB, Express, React and Node.js.",
       "stages": [
         {
-          "title": "Web fundamentals",
-          "sequence": 1,
+          "title": "Git",
           "skills": [
             {
               "skill_slug": "git-basics",
@@ -4563,7 +4611,12 @@
               "required": true,
               "importance_score": 0.9,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "HTML & CSS",
+          "skills": [
             {
               "skill_slug": "html-document",
               "required": true,
@@ -4629,7 +4682,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "JavaScript",
+          "skills": [
             {
               "skill_slug": "js-values",
               "required": true,
@@ -4677,7 +4735,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "HTTP",
+          "skills": [
             {
               "skill_slug": "http-urls",
               "required": true,
@@ -4711,8 +4774,7 @@
           ]
         },
         {
-          "title": "Browser APIs, accessibility and security",
-          "sequence": 2,
+          "title": "Browser APIs",
           "skills": [
             {
               "skill_slug": "browser-dom",
@@ -4743,7 +4805,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "Accessibility & Performance",
+          "skills": [
             {
               "skill_slug": "a11y-keyboard",
               "required": true,
@@ -4773,7 +4840,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.75
-            },
+            }
+          ]
+        },
+        {
+          "title": "Browser Security",
+          "skills": [
             {
               "skill_slug": "frontend-safe-rendering",
               "required": true,
@@ -4790,7 +4862,6 @@
         },
         {
           "title": "TypeScript",
-          "sequence": 3,
           "skills": [
             {
               "skill_slug": "ts-basics",
@@ -4825,8 +4896,7 @@
           ]
         },
         {
-          "title": "React application development",
-          "sequence": 4,
+          "title": "React",
           "skills": [
             {
               "skill_slug": "react-jsx",
@@ -4851,7 +4921,12 @@
               "required": true,
               "importance_score": 0.8,
               "target_mastery": 0.75
-            },
+            }
+          ]
+        },
+        {
+          "title": "React Hooks",
+          "skills": [
             {
               "skill_slug": "react-use-state",
               "required": true,
@@ -4881,7 +4956,12 @@
               "required": true,
               "importance_score": 0.9,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "React Apps",
+          "skills": [
             {
               "skill_slug": "react-controlled-forms",
               "required": true,
@@ -4951,8 +5031,7 @@
           ]
         },
         {
-          "title": "HTTP and service design",
-          "sequence": 5,
+          "title": "REST APIs",
           "skills": [
             {
               "skill_slug": "api-resources",
@@ -4989,7 +5068,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.75
-            },
+            }
+          ]
+        },
+        {
+          "title": "API Security",
+          "skills": [
             {
               "skill_slug": "security-authn-authz",
               "required": true,
@@ -5035,8 +5119,7 @@
           ]
         },
         {
-          "title": "MongoDB document data",
-          "sequence": 6,
+          "title": "MongoDB",
           "skills": [
             {
               "skill_slug": "mongo-documents",
@@ -5077,8 +5160,7 @@
           ]
         },
         {
-          "title": "Service delivery and operations",
-          "sequence": 7,
+          "title": "Delivery & Operations",
           "skills": [
             {
               "skill_slug": "delivery-ci",
@@ -5113,8 +5195,7 @@
           ]
         },
         {
-          "title": "Node.js and Express APIs",
-          "sequence": 8,
+          "title": "Node.js",
           "skills": [
             {
               "skill_slug": "node-runtime",
@@ -5169,7 +5250,12 @@
               "required": true,
               "importance_score": 0.9,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "Express",
+          "skills": [
             {
               "skill_slug": "express-routing",
               "required": true,
@@ -5221,8 +5307,7 @@
           ]
         },
         {
-          "title": "MongoDB integration with Node.js",
-          "sequence": 9,
+          "title": "MongoDB with Node.js",
           "skills": [
             {
               "skill_slug": "node-mongo-driver",
@@ -5251,8 +5336,7 @@
           ]
         },
         {
-          "title": "Frontend verification and release",
-          "sequence": 10,
+          "title": "Frontend Testing & Release",
           "skills": [
             {
               "skill_slug": "frontend-e2e",
@@ -5275,8 +5359,7 @@
           ]
         },
         {
-          "title": "Cross-layer integration",
-          "sequence": 11,
+          "title": "Frontend + Backend",
           "skills": [
             {
               "skill_slug": "fullstack-api-client",
@@ -5320,8 +5403,7 @@
       "description": "Build a React frontend and an ASP.NET Core Web API with Entity Framework Core and SQL Server.",
       "stages": [
         {
-          "title": "Web fundamentals",
-          "sequence": 1,
+          "title": "Git",
           "skills": [
             {
               "skill_slug": "git-basics",
@@ -5346,7 +5428,12 @@
               "required": true,
               "importance_score": 0.9,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "HTML & CSS",
+          "skills": [
             {
               "skill_slug": "html-document",
               "required": true,
@@ -5412,7 +5499,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "JavaScript",
+          "skills": [
             {
               "skill_slug": "js-values",
               "required": true,
@@ -5460,7 +5552,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "HTTP",
+          "skills": [
             {
               "skill_slug": "http-urls",
               "required": true,
@@ -5494,8 +5591,7 @@
           ]
         },
         {
-          "title": "Browser APIs, accessibility and security",
-          "sequence": 2,
+          "title": "Browser APIs",
           "skills": [
             {
               "skill_slug": "browser-dom",
@@ -5526,7 +5622,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "Accessibility & Performance",
+          "skills": [
             {
               "skill_slug": "a11y-keyboard",
               "required": true,
@@ -5556,7 +5657,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.75
-            },
+            }
+          ]
+        },
+        {
+          "title": "Browser Security",
+          "skills": [
             {
               "skill_slug": "frontend-safe-rendering",
               "required": true,
@@ -5573,7 +5679,6 @@
         },
         {
           "title": "TypeScript",
-          "sequence": 3,
           "skills": [
             {
               "skill_slug": "ts-basics",
@@ -5608,8 +5713,7 @@
           ]
         },
         {
-          "title": "React application development",
-          "sequence": 4,
+          "title": "React",
           "skills": [
             {
               "skill_slug": "react-jsx",
@@ -5634,7 +5738,12 @@
               "required": true,
               "importance_score": 0.8,
               "target_mastery": 0.75
-            },
+            }
+          ]
+        },
+        {
+          "title": "React Hooks",
+          "skills": [
             {
               "skill_slug": "react-use-state",
               "required": true,
@@ -5664,7 +5773,12 @@
               "required": true,
               "importance_score": 0.9,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "React Apps",
+          "skills": [
             {
               "skill_slug": "react-controlled-forms",
               "required": true,
@@ -5734,8 +5848,7 @@
           ]
         },
         {
-          "title": "HTTP and service design",
-          "sequence": 5,
+          "title": "REST APIs",
           "skills": [
             {
               "skill_slug": "api-resources",
@@ -5772,7 +5885,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.75
-            },
+            }
+          ]
+        },
+        {
+          "title": "API Security",
+          "skills": [
             {
               "skill_slug": "security-authn-authz",
               "required": true,
@@ -5818,8 +5936,7 @@
           ]
         },
         {
-          "title": "Relational data and SQL Server",
-          "sequence": 6,
+          "title": "SQL",
           "skills": [
             {
               "skill_slug": "sql-modeling",
@@ -5874,7 +5991,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.75
-            },
+            }
+          ]
+        },
+        {
+          "title": "SQL Server",
+          "skills": [
             {
               "skill_slug": "sqlserver-schema",
               "required": true,
@@ -5890,8 +6012,7 @@
           ]
         },
         {
-          "title": "C# and .NET development",
-          "sequence": 7,
+          "title": "C# & .NET",
           "skills": [
             {
               "skill_slug": "csharp-basics",
@@ -5944,8 +6065,7 @@
           ]
         },
         {
-          "title": "Service delivery and operations",
-          "sequence": 8,
+          "title": "Delivery & Operations",
           "skills": [
             {
               "skill_slug": "delivery-ci",
@@ -5980,8 +6100,7 @@
           ]
         },
         {
-          "title": "ASP.NET Core APIs, EF Core and deployment",
-          "sequence": 9,
+          "title": "ASP.NET Core",
           "skills": [
             {
               "skill_slug": "aspnet-bootstrap",
@@ -6030,7 +6149,12 @@
               "required": true,
               "importance_score": 0.9,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "EF Core",
+          "skills": [
             {
               "skill_slug": "aspnet-ef-context",
               "required": true,
@@ -6048,7 +6172,12 @@
               "required": true,
               "importance_score": 0.9,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "ASP.NET in Practice",
+          "skills": [
             {
               "skill_slug": "aspnet-minimal-apis",
               "required": false,
@@ -6076,8 +6205,7 @@
           ]
         },
         {
-          "title": "Frontend verification and release",
-          "sequence": 10,
+          "title": "Frontend Testing & Release",
           "skills": [
             {
               "skill_slug": "frontend-e2e",
@@ -6100,8 +6228,7 @@
           ]
         },
         {
-          "title": "Cross-layer integration",
-          "sequence": 11,
+          "title": "Frontend + Backend",
           "skills": [
             {
               "skill_slug": "fullstack-api-client",
@@ -6145,8 +6272,7 @@
       "description": "Build an Angular frontend and an ASP.NET Core Web API with Entity Framework Core and SQL Server.",
       "stages": [
         {
-          "title": "Web fundamentals",
-          "sequence": 1,
+          "title": "Git",
           "skills": [
             {
               "skill_slug": "git-basics",
@@ -6171,7 +6297,12 @@
               "required": true,
               "importance_score": 0.9,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "HTML & CSS",
+          "skills": [
             {
               "skill_slug": "html-document",
               "required": true,
@@ -6237,7 +6368,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "JavaScript",
+          "skills": [
             {
               "skill_slug": "js-values",
               "required": true,
@@ -6285,7 +6421,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "HTTP",
+          "skills": [
             {
               "skill_slug": "http-urls",
               "required": true,
@@ -6319,8 +6460,7 @@
           ]
         },
         {
-          "title": "Browser APIs, accessibility and security",
-          "sequence": 2,
+          "title": "Browser APIs",
           "skills": [
             {
               "skill_slug": "browser-dom",
@@ -6351,7 +6491,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "Accessibility & Performance",
+          "skills": [
             {
               "skill_slug": "a11y-keyboard",
               "required": true,
@@ -6381,7 +6526,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.75
-            },
+            }
+          ]
+        },
+        {
+          "title": "Browser Security",
+          "skills": [
             {
               "skill_slug": "frontend-safe-rendering",
               "required": true,
@@ -6398,7 +6548,6 @@
         },
         {
           "title": "TypeScript",
-          "sequence": 3,
           "skills": [
             {
               "skill_slug": "ts-basics",
@@ -6433,8 +6582,7 @@
           ]
         },
         {
-          "title": "Angular application development",
-          "sequence": 4,
+          "title": "Angular",
           "skills": [
             {
               "skill_slug": "angular-project",
@@ -6465,7 +6613,12 @@
               "required": true,
               "importance_score": 0.9,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "Signals & RxJS",
+          "skills": [
             {
               "skill_slug": "angular-signals",
               "required": true,
@@ -6483,7 +6636,12 @@
               "required": true,
               "importance_score": 0.9,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "Angular Apps",
+          "skills": [
             {
               "skill_slug": "angular-forms",
               "required": true,
@@ -6529,8 +6687,7 @@
           ]
         },
         {
-          "title": "HTTP and service design",
-          "sequence": 5,
+          "title": "REST APIs",
           "skills": [
             {
               "skill_slug": "api-resources",
@@ -6567,7 +6724,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.75
-            },
+            }
+          ]
+        },
+        {
+          "title": "API Security",
+          "skills": [
             {
               "skill_slug": "security-authn-authz",
               "required": true,
@@ -6613,8 +6775,7 @@
           ]
         },
         {
-          "title": "Relational data and SQL Server",
-          "sequence": 6,
+          "title": "SQL",
           "skills": [
             {
               "skill_slug": "sql-modeling",
@@ -6669,7 +6830,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.75
-            },
+            }
+          ]
+        },
+        {
+          "title": "SQL Server",
+          "skills": [
             {
               "skill_slug": "sqlserver-schema",
               "required": true,
@@ -6685,8 +6851,7 @@
           ]
         },
         {
-          "title": "C# and .NET development",
-          "sequence": 7,
+          "title": "C# & .NET",
           "skills": [
             {
               "skill_slug": "csharp-basics",
@@ -6739,8 +6904,7 @@
           ]
         },
         {
-          "title": "Service delivery and operations",
-          "sequence": 8,
+          "title": "Delivery & Operations",
           "skills": [
             {
               "skill_slug": "delivery-ci",
@@ -6775,8 +6939,7 @@
           ]
         },
         {
-          "title": "ASP.NET Core APIs, EF Core and deployment",
-          "sequence": 9,
+          "title": "ASP.NET Core",
           "skills": [
             {
               "skill_slug": "aspnet-bootstrap",
@@ -6825,7 +6988,12 @@
               "required": true,
               "importance_score": 0.9,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "EF Core",
+          "skills": [
             {
               "skill_slug": "aspnet-ef-context",
               "required": true,
@@ -6843,7 +7011,12 @@
               "required": true,
               "importance_score": 0.9,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "ASP.NET in Practice",
+          "skills": [
             {
               "skill_slug": "aspnet-minimal-apis",
               "required": false,
@@ -6871,8 +7044,7 @@
           ]
         },
         {
-          "title": "Frontend verification and release",
-          "sequence": 10,
+          "title": "Frontend Testing & Release",
           "skills": [
             {
               "skill_slug": "frontend-e2e",
@@ -6895,8 +7067,7 @@
           ]
         },
         {
-          "title": "Cross-layer integration",
-          "sequence": 11,
+          "title": "Frontend + Backend",
           "skills": [
             {
               "skill_slug": "fullstack-api-client",
@@ -6940,8 +7111,7 @@
       "description": "Develop, secure, test and deploy a Laravel API using PHP, Eloquent and MySQL.",
       "stages": [
         {
-          "title": "Version control and HTTP",
-          "sequence": 1,
+          "title": "Git",
           "skills": [
             {
               "skill_slug": "git-basics",
@@ -6966,7 +7136,12 @@
               "required": true,
               "importance_score": 0.9,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "HTTP",
+          "skills": [
             {
               "skill_slug": "http-urls",
               "required": true,
@@ -7000,8 +7175,7 @@
           ]
         },
         {
-          "title": "HTTP and service design",
-          "sequence": 2,
+          "title": "REST APIs",
           "skills": [
             {
               "skill_slug": "api-resources",
@@ -7038,7 +7212,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.75
-            },
+            }
+          ]
+        },
+        {
+          "title": "API Security",
+          "skills": [
             {
               "skill_slug": "security-authn-authz",
               "required": true,
@@ -7084,8 +7263,7 @@
           ]
         },
         {
-          "title": "Relational data and MySQL",
-          "sequence": 3,
+          "title": "SQL",
           "skills": [
             {
               "skill_slug": "sql-modeling",
@@ -7140,7 +7318,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.75
-            },
+            }
+          ]
+        },
+        {
+          "title": "MySQL",
+          "skills": [
             {
               "skill_slug": "mysql-schema",
               "required": true,
@@ -7162,8 +7345,7 @@
           ]
         },
         {
-          "title": "PHP development",
-          "sequence": 4,
+          "title": "PHP",
           "skills": [
             {
               "skill_slug": "php-basics",
@@ -7216,8 +7398,7 @@
           ]
         },
         {
-          "title": "Service delivery and operations",
-          "sequence": 5,
+          "title": "Delivery & Operations",
           "skills": [
             {
               "skill_slug": "delivery-ci",
@@ -7252,8 +7433,7 @@
           ]
         },
         {
-          "title": "Laravel APIs, persistence and deployment",
-          "sequence": 6,
+          "title": "Laravel",
           "skills": [
             {
               "skill_slug": "laravel-bootstrap",
@@ -7284,7 +7464,12 @@
               "required": true,
               "importance_score": 0.9,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "Eloquent",
+          "skills": [
             {
               "skill_slug": "laravel-migrations",
               "required": true,
@@ -7308,7 +7493,12 @@
               "required": true,
               "importance_score": 0.9,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "Laravel APIs & Tests",
+          "skills": [
             {
               "skill_slug": "laravel-resources",
               "required": true,
@@ -7332,7 +7522,12 @@
               "required": true,
               "importance_score": 0.9,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "Laravel in Practice",
+          "skills": [
             {
               "skill_slug": "laravel-storage",
               "required": false,
@@ -7375,8 +7570,7 @@
       "description": "Develop, secure, test and deploy ASP.NET Core Web APIs using C#, Entity Framework Core and SQL Server.",
       "stages": [
         {
-          "title": "Version control and HTTP",
-          "sequence": 1,
+          "title": "Git",
           "skills": [
             {
               "skill_slug": "git-basics",
@@ -7401,7 +7595,12 @@
               "required": true,
               "importance_score": 0.9,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "HTTP",
+          "skills": [
             {
               "skill_slug": "http-urls",
               "required": true,
@@ -7435,8 +7634,7 @@
           ]
         },
         {
-          "title": "HTTP and service design",
-          "sequence": 2,
+          "title": "REST APIs",
           "skills": [
             {
               "skill_slug": "api-resources",
@@ -7473,7 +7671,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.75
-            },
+            }
+          ]
+        },
+        {
+          "title": "API Security",
+          "skills": [
             {
               "skill_slug": "security-authn-authz",
               "required": true,
@@ -7519,8 +7722,7 @@
           ]
         },
         {
-          "title": "Relational data and SQL Server",
-          "sequence": 3,
+          "title": "SQL",
           "skills": [
             {
               "skill_slug": "sql-modeling",
@@ -7575,7 +7777,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.75
-            },
+            }
+          ]
+        },
+        {
+          "title": "SQL Server",
+          "skills": [
             {
               "skill_slug": "sqlserver-schema",
               "required": true,
@@ -7591,8 +7798,7 @@
           ]
         },
         {
-          "title": "C# and .NET development",
-          "sequence": 4,
+          "title": "C# & .NET",
           "skills": [
             {
               "skill_slug": "csharp-basics",
@@ -7645,8 +7851,7 @@
           ]
         },
         {
-          "title": "Service delivery and operations",
-          "sequence": 5,
+          "title": "Delivery & Operations",
           "skills": [
             {
               "skill_slug": "delivery-ci",
@@ -7681,8 +7886,7 @@
           ]
         },
         {
-          "title": "ASP.NET Core APIs, EF Core and deployment",
-          "sequence": 6,
+          "title": "ASP.NET Core",
           "skills": [
             {
               "skill_slug": "aspnet-bootstrap",
@@ -7731,7 +7935,12 @@
               "required": true,
               "importance_score": 0.9,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "EF Core",
+          "skills": [
             {
               "skill_slug": "aspnet-ef-context",
               "required": true,
@@ -7749,7 +7958,12 @@
               "required": true,
               "importance_score": 0.9,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "ASP.NET in Practice",
+          "skills": [
             {
               "skill_slug": "aspnet-minimal-apis",
               "required": false,
@@ -7786,8 +8000,7 @@
       "description": "Build asynchronous Node.js and Express APIs with PostgreSQL persistence and automated tests.",
       "stages": [
         {
-          "title": "Version control and HTTP",
-          "sequence": 1,
+          "title": "Git",
           "skills": [
             {
               "skill_slug": "git-basics",
@@ -7812,7 +8025,12 @@
               "required": true,
               "importance_score": 0.9,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "HTTP",
+          "skills": [
             {
               "skill_slug": "http-urls",
               "required": true,
@@ -7842,7 +8060,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "JavaScript",
+          "skills": [
             {
               "skill_slug": "js-values",
               "required": true,
@@ -7890,7 +8113,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "TypeScript",
+          "skills": [
             {
               "skill_slug": "ts-basics",
               "required": true,
@@ -7924,8 +8152,7 @@
           ]
         },
         {
-          "title": "HTTP and service design",
-          "sequence": 2,
+          "title": "REST APIs",
           "skills": [
             {
               "skill_slug": "api-resources",
@@ -7962,7 +8189,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.75
-            },
+            }
+          ]
+        },
+        {
+          "title": "API Security",
+          "skills": [
             {
               "skill_slug": "security-authn-authz",
               "required": true,
@@ -8008,8 +8240,7 @@
           ]
         },
         {
-          "title": "Relational data and PostgreSQL",
-          "sequence": 3,
+          "title": "SQL",
           "skills": [
             {
               "skill_slug": "sql-modeling",
@@ -8064,7 +8295,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.75
-            },
+            }
+          ]
+        },
+        {
+          "title": "PostgreSQL",
+          "skills": [
             {
               "skill_slug": "postgres-schema",
               "required": true,
@@ -8080,8 +8316,7 @@
           ]
         },
         {
-          "title": "Service delivery and operations",
-          "sequence": 4,
+          "title": "Delivery & Operations",
           "skills": [
             {
               "skill_slug": "delivery-ci",
@@ -8116,8 +8351,7 @@
           ]
         },
         {
-          "title": "Node.js and Express APIs",
-          "sequence": 5,
+          "title": "Node.js",
           "skills": [
             {
               "skill_slug": "node-runtime",
@@ -8172,7 +8406,12 @@
               "required": true,
               "importance_score": 0.9,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "Express",
+          "skills": [
             {
               "skill_slug": "express-routing",
               "required": true,
@@ -8224,8 +8463,7 @@
           ]
         },
         {
-          "title": "PostgreSQL integration with Node.js",
-          "sequence": 6,
+          "title": "PostgreSQL with Node.js",
           "skills": [
             {
               "skill_slug": "node-pg-pool",
@@ -8257,8 +8495,7 @@
       "description": "Build a Django REST Framework API on PostgreSQL, with FastAPI as an elective.",
       "stages": [
         {
-          "title": "Version control and HTTP",
-          "sequence": 1,
+          "title": "Git",
           "skills": [
             {
               "skill_slug": "git-basics",
@@ -8283,7 +8520,12 @@
               "required": true,
               "importance_score": 0.9,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "HTTP",
+          "skills": [
             {
               "skill_slug": "http-urls",
               "required": true,
@@ -8317,8 +8559,7 @@
           ]
         },
         {
-          "title": "HTTP and service design",
-          "sequence": 2,
+          "title": "REST APIs",
           "skills": [
             {
               "skill_slug": "api-resources",
@@ -8355,7 +8596,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.75
-            },
+            }
+          ]
+        },
+        {
+          "title": "API Security",
+          "skills": [
             {
               "skill_slug": "security-authn-authz",
               "required": true,
@@ -8401,8 +8647,7 @@
           ]
         },
         {
-          "title": "Relational data and PostgreSQL",
-          "sequence": 3,
+          "title": "SQL",
           "skills": [
             {
               "skill_slug": "sql-modeling",
@@ -8457,7 +8702,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.75
-            },
+            }
+          ]
+        },
+        {
+          "title": "PostgreSQL",
+          "skills": [
             {
               "skill_slug": "postgres-schema",
               "required": true,
@@ -8473,8 +8723,7 @@
           ]
         },
         {
-          "title": "Python development",
-          "sequence": 4,
+          "title": "Python",
           "skills": [
             {
               "skill_slug": "python-basics",
@@ -8533,8 +8782,7 @@
           ]
         },
         {
-          "title": "Service delivery and operations",
-          "sequence": 5,
+          "title": "Delivery & Operations",
           "skills": [
             {
               "skill_slug": "delivery-ci",
@@ -8569,8 +8817,7 @@
           ]
         },
         {
-          "title": "Django and Django REST Framework",
-          "sequence": 6,
+          "title": "Django",
           "skills": [
             {
               "skill_slug": "django-project",
@@ -8589,7 +8836,12 @@
               "required": true,
               "importance_score": 0.9,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "Django REST Framework",
+          "skills": [
             {
               "skill_slug": "django-drf-serializers",
               "required": true,
@@ -8635,8 +8887,7 @@
           ]
         },
         {
-          "title": "FastAPI elective",
-          "sequence": 7,
+          "title": "FastAPI",
           "skills": [
             {
               "skill_slug": "fastapi-routing",
@@ -8668,8 +8919,7 @@
       "description": "Build accessible React and TypeScript applications with routing, forms, API integration and automated tests.",
       "stages": [
         {
-          "title": "Web fundamentals",
-          "sequence": 1,
+          "title": "Git",
           "skills": [
             {
               "skill_slug": "git-basics",
@@ -8694,7 +8944,12 @@
               "required": true,
               "importance_score": 0.9,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "HTML & CSS",
+          "skills": [
             {
               "skill_slug": "html-document",
               "required": true,
@@ -8760,7 +9015,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "JavaScript",
+          "skills": [
             {
               "skill_slug": "js-values",
               "required": true,
@@ -8808,7 +9068,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "HTTP",
+          "skills": [
             {
               "skill_slug": "http-urls",
               "required": true,
@@ -8842,8 +9107,7 @@
           ]
         },
         {
-          "title": "Browser APIs, accessibility and security",
-          "sequence": 2,
+          "title": "Browser APIs",
           "skills": [
             {
               "skill_slug": "browser-dom",
@@ -8874,7 +9138,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "Accessibility & Performance",
+          "skills": [
             {
               "skill_slug": "a11y-keyboard",
               "required": true,
@@ -8904,7 +9173,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.75
-            },
+            }
+          ]
+        },
+        {
+          "title": "Browser Security",
+          "skills": [
             {
               "skill_slug": "frontend-safe-rendering",
               "required": true,
@@ -8921,7 +9195,6 @@
         },
         {
           "title": "TypeScript",
-          "sequence": 3,
           "skills": [
             {
               "skill_slug": "ts-basics",
@@ -8956,8 +9229,7 @@
           ]
         },
         {
-          "title": "React application development",
-          "sequence": 4,
+          "title": "React",
           "skills": [
             {
               "skill_slug": "react-jsx",
@@ -8982,7 +9254,12 @@
               "required": true,
               "importance_score": 0.8,
               "target_mastery": 0.75
-            },
+            }
+          ]
+        },
+        {
+          "title": "React Hooks",
+          "skills": [
             {
               "skill_slug": "react-use-state",
               "required": true,
@@ -9012,7 +9289,12 @@
               "required": true,
               "importance_score": 0.9,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "React Apps",
+          "skills": [
             {
               "skill_slug": "react-controlled-forms",
               "required": true,
@@ -9083,7 +9365,6 @@
         },
         {
           "title": "Continuous integration",
-          "sequence": 5,
           "skills": [
             {
               "skill_slug": "delivery-ci",
@@ -9094,8 +9375,7 @@
           ]
         },
         {
-          "title": "Frontend verification and release",
-          "sequence": 6,
+          "title": "Frontend Testing & Release",
           "skills": [
             {
               "skill_slug": "frontend-e2e",
@@ -9127,8 +9407,7 @@
       "description": "Build accessible Angular and TypeScript applications with standalone components, reactivity, routing, forms and automated tests.",
       "stages": [
         {
-          "title": "Web fundamentals",
-          "sequence": 1,
+          "title": "Git",
           "skills": [
             {
               "skill_slug": "git-basics",
@@ -9153,7 +9432,12 @@
               "required": true,
               "importance_score": 0.9,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "HTML & CSS",
+          "skills": [
             {
               "skill_slug": "html-document",
               "required": true,
@@ -9219,7 +9503,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "JavaScript",
+          "skills": [
             {
               "skill_slug": "js-values",
               "required": true,
@@ -9267,7 +9556,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "HTTP",
+          "skills": [
             {
               "skill_slug": "http-urls",
               "required": true,
@@ -9301,8 +9595,7 @@
           ]
         },
         {
-          "title": "Browser APIs, accessibility and security",
-          "sequence": 2,
+          "title": "Browser APIs",
           "skills": [
             {
               "skill_slug": "browser-dom",
@@ -9333,7 +9626,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "Accessibility & Performance",
+          "skills": [
             {
               "skill_slug": "a11y-keyboard",
               "required": true,
@@ -9363,7 +9661,12 @@
               "required": false,
               "importance_score": 0.45,
               "target_mastery": 0.75
-            },
+            }
+          ]
+        },
+        {
+          "title": "Browser Security",
+          "skills": [
             {
               "skill_slug": "frontend-safe-rendering",
               "required": true,
@@ -9380,7 +9683,6 @@
         },
         {
           "title": "TypeScript",
-          "sequence": 3,
           "skills": [
             {
               "skill_slug": "ts-basics",
@@ -9415,8 +9717,7 @@
           ]
         },
         {
-          "title": "Angular application development",
-          "sequence": 4,
+          "title": "Angular",
           "skills": [
             {
               "skill_slug": "angular-project",
@@ -9447,7 +9748,12 @@
               "required": true,
               "importance_score": 0.9,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "Signals & RxJS",
+          "skills": [
             {
               "skill_slug": "angular-signals",
               "required": true,
@@ -9465,7 +9771,12 @@
               "required": true,
               "importance_score": 0.9,
               "target_mastery": 0.8
-            },
+            }
+          ]
+        },
+        {
+          "title": "Angular Apps",
+          "skills": [
             {
               "skill_slug": "angular-forms",
               "required": true,
@@ -9512,7 +9823,6 @@
         },
         {
           "title": "Continuous integration",
-          "sequence": 5,
           "skills": [
             {
               "skill_slug": "delivery-ci",
@@ -9523,8 +9833,7 @@
           ]
         },
         {
-          "title": "Frontend verification and release",
-          "sequence": 6,
+          "title": "Frontend Testing & Release",
           "skills": [
             {
               "skill_slug": "frontend-e2e",

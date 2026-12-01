@@ -16,6 +16,8 @@ import TechnologyMark, {
   TechnologyStrip,
 } from "../components/ui/TechnologyMark";
 import { getCatalogPaths } from "../features/services/catalogService";
+import CareerGoalLabel from "../components/ui/CareerGoalLabel";
+import { pathIcon, rootSkills } from "./explore/pathPresentation";
 import "../styles/Home.css";
 
 const benefits = [
@@ -65,9 +67,6 @@ const journey = [
 function Icon({ icon, ...props }) {
   return <FontAwesomeIcon icon={icon} aria-hidden="true" {...props} />;
 }
-function pathIcon(path) {
-  return path.skills.find((skill) => skill.parent_id === null && skill.icon_url)?.icon_url ?? path.career_goal.icon_url;
-}
 export default function Home() {
   const [paths, setPaths] = useState([]);
   const [catalogStatus, setCatalogStatus] = useState("loading");
@@ -77,7 +76,7 @@ export default function Home() {
   const searchRequest = useRef(null);
   const selected = selectedPath ?? paths[0];
   const featuredPaths = paths.slice(0, 3);
-  const technologySkills = paths.flatMap((path) => path.skills.filter((skill) => skill.parent_id === null));
+  const technologySkills = paths.flatMap(rootSkills);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -192,7 +191,7 @@ export default function Home() {
                 <div className="lh-plan-title">
                   <TechnologyMark technology={selected.slug} iconUrl={pathIcon(selected)} size="lg" />
                   <div>
-                    <span>{selected.career_goal.name}</span>
+                    <CareerGoalLabel goal={selected.career_goal} />
                     <h2>{selected.title}</h2>
                   </div>
                 </div>
@@ -204,7 +203,7 @@ export default function Home() {
                   </span>
                 </div>
                 <ol className="lh-plan-steps">
-                  {selected.skills.filter((skill) => skill.parent_id === null).map((skill, index) => (
+                  {rootSkills(selected).slice(0, 4).map((skill, index) => (
                     <li key={skill.id}>
                       <span className="lh-step-index">
                         {String(index + 1).padStart(2, "0")}
@@ -276,15 +275,15 @@ export default function Home() {
                   <TechnologyMark technology={path.slug} iconUrl={pathIcon(path)} />
                 </div>
                 <p className="lh-career">
-                  {path.career_goal.name}
+                  <CareerGoalLabel goal={path.career_goal} />
                 </p>
                 <h3>
                   <Link to={"/paths/" + path.slug}>{path.title}</Link>
                 </h3>
                 <p className="lh-path-description">{path.description}</p>
                 <ul aria-label="Skills in this path">
-                  {path.skills.filter((skill) => skill.parent_id === null).slice(0, 4).map((skill) => (
-                    <li key={skill.id}><TechnologyMark technology={skill.slug} iconUrl={skill.icon_url} size="xs" /> {skill.name}</li>
+                  {rootSkills(path).slice(0, 4).map((skill) => (
+                    <li key={skill.id}><TechnologyMark technology={skill.catalog_key ?? skill.slug} name={skill.name} iconUrl={skill.icon_url} size="xs" /> {skill.name}</li>
                   ))}
                 </ul>
                 <div className="lh-path-card-bottom">

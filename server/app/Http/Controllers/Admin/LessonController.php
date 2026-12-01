@@ -4,6 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Lesson;
+use App\Services\VideoVerificationService;
+use Closure;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -30,24 +33,23 @@ class LessonController extends Controller
 
     public function show(Lesson $lesson)
     {
-        return $lesson->load('skill:id,name,icon_url', 'instructor:id,name')->loadCount('pathItems', 'guidedPaths', 'generatedQuizzes');
+        return $lesson->load('skill:id,name,icon_url', 'instructor:id,name')
+            ->loadCount('pathItems', 'guidedPaths', 'generatedQuizzes')->append('video_playback_url');
     }
 
-    public function store(Request $request)
+    public function store(Request $request, VideoVerificationService $verification)
     {
-        return response()->json($this->save($request, new Lesson), 201);
+        return response()->json($this->save($request, new Lesson, $verification), 201);
     }
 
-    public function update(Request $request, Lesson $lesson)
+    public function update(Request $request, Lesson $lesson, VideoVerificationService $verification)
     {
-        return $this->save($request, $lesson);
+        return $this->save($request, $lesson, $verification);
     }
 
-    private function save(Request $request, Lesson $lesson): Lesson
+    private function save(Request $request, Lesson $lesson, VideoVerificationService $verification): Lesson
     {
         $media = ['nullable', 'url:https', 'max:255', 'regex:~^https://res\.cloudinary\.com/[^/]+/%s/upload/~i'];
-        $video = $media;
-        $video[3] = sprintf($media[3], 'video');
         $thumbnail = $media;
         $thumbnail[3] = sprintf($media[3], 'image');
         $data = $request->validate([
@@ -57,29 +59,61 @@ class LessonController extends Controller
             'instructor_id' => ['required', 'integer', Rule::exists('users', 'id')->where('role', 'instructor')],
             'difficulty_level' => ['nullable', 'in:beginner,intermediate,advanced'],
             'status' => ['required', 'in:draft,published,archived'],
-            'video_url' => $video,
+            'video_public_id' => ['nullable', 'string', 'max:255', Rule::unique('lessons', 'video_public_id')->ignore($lesson->id)],
+            'video_url' => ['bail', 'nullable', 'url:https', 'max:255', function (string $attribute, string $value, Closure $fail) use ($lesson): void {
+                if ($value !== $lesson->video_url && ! preg_match('~^https://res\.cloudinary\.com/[^/]+/video/upload/~i', $value)) {
+                    $fail('Use the uploader to attach a video, or enter a public Cloudinary video URL.');
+                }
+            }],
             'thumbnail_url' => $thumbnail,
             'duration_seconds' => ['nullable', 'integer', 'min:1', 'max:2147483647'],
             'transcript' => ['nullable', 'string', 'max:200000'],
             'summary' => ['nullable', 'string', 'max:10000'],
         ]);
 
-        $record = $lesson->getConnection()->transaction(function () use ($lesson, $data) {
-            $record = $lesson->exists ? Lesson::query()->lockForUpdate()->findOrFail($lesson->id) : $lesson;
-            $record->fill($data);
-            $processing = $record->processing_status ?? 'uploaded';
-            if ($record->isDirty(['video_url', 'transcript'])) {
-                $processing = filled($record->video_url) && filled($record->transcript) ? 'ready' : 'uploaded';
-            }
-            if ($record->status === 'published' && ($processing !== 'ready' || blank($record->video_url))) {
-                throw ValidationException::withMessages(['status' => 'Publish a lesson after its video and transcript are ready.']);
-            }
-            $record->processing_status = $processing;
-            $record->saveOrFail();
+        $userId = $request->user()->id;
+        try {
+            $record = $lesson->getConnection()->transaction(function () use ($lesson, $data, $verification, $userId) {
+                $record = $lesson->exists ? Lesson::query()->lockForUpdate()->findOrFail($lesson->id) : $lesson;
+                $record->fill($this->withVerifiedVideo($record, $data, $verification, $userId));
+                $hasVideo = filled($record->video_public_id) || filled($record->video_url);
+                $processing = $record->processing_status ?? 'uploaded';
+                if ($record->isDirty(['video_public_id', 'video_url', 'transcript'])) {
+                    $processing = $hasVideo && filled($record->transcript) ? 'ready' : 'uploaded';
+                }
+                if ($record->status === 'published' && ($processing !== 'ready' || ! $hasVideo)) {
+                    throw ValidationException::withMessages(['status' => 'Publish a lesson after its video and transcript are ready.']);
+                }
+                $record->processing_status = $processing;
+                $record->saveOrFail();
 
-            return $record;
-        });
+                return $record;
+            });
+        } catch (UniqueConstraintViolationException) {
+            throw ValidationException::withMessages(['video_public_id' => 'This video is already attached to a lesson.']);
+        }
 
         return $this->show($record);
+    }
+
+    private function withVerifiedVideo(Lesson $lesson, array $data, VideoVerificationService $verification, int $userId): array
+    {
+        $publicId = array_key_exists('video_public_id', $data) ? $data['video_public_id'] : $lesson->video_public_id;
+        if ($publicId === null) {
+            return $data;
+        }
+
+        $data['video_url'] = null;
+        if ($publicId === $lesson->video_public_id) {
+            unset($data['duration_seconds']);
+
+            return $data;
+        }
+
+        $video = $verification->verify($publicId, $userId);
+        $data['video_public_id'] = $video['video_public_id'];
+        $data['duration_seconds'] = $video['duration_seconds'];
+
+        return $data;
     }
 }

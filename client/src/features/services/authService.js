@@ -1,8 +1,7 @@
 import api from "./api";
-
 // CSRF Protection
-export async function getCsrfCookie() {
-    await api.get("/sanctum/csrf-cookie");
+export async function getCsrfCookie(signal) {
+    await api.get("/sanctum/csrf-cookie", { signal });
 }
 
 // Register

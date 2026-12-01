@@ -25,12 +25,14 @@ class PathController extends Controller
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:255'],
             'career_goal_id' => ['nullable', 'integer'],
+            'skill_id' => ['nullable', 'integer', 'min:1'],
             'is_active' => ['nullable', 'boolean'],
         ]);
 
-        return Path::with('careerGoal:id,name', 'skills:id,parent_id,name,icon_url')->withCount('enrollments')
+        return Path::with('careerGoal:'.CareerGoal::SUMMARY_COLUMNS, 'skills:id,parent_id,name,slug,icon_url,catalog_key')->withCount('enrollments')
             ->when($filters['search'] ?? null, fn ($query, $search) => $query->where('title', 'like', "%{$search}%"))
             ->when($filters['career_goal_id'] ?? null, fn ($query, $goal) => $query->where('career_goal_id', $goal))
+            ->when($filters['skill_id'] ?? null, fn ($query, $skill) => $query->whereHas('skills', fn ($skills) => $skills->whereKey($skill)))
             ->when($request->filled('is_active'), fn ($query) => $query->where('is_active', $request->boolean('is_active')))
             ->orderBy('title')->orderBy('id')->paginate(20);
     }
@@ -43,8 +45,8 @@ class PathController extends Controller
     public function show(Path $path)
     {
         return $path->load([
-            'careerGoal:id,name',
-            'skills' => fn ($skills) => $skills->select('skills.id', 'parent_id', 'name', 'icon_url')
+            'careerGoal:'.CareerGoal::SUMMARY_COLUMNS,
+            'skills' => fn ($skills) => $skills->select('skills.id', 'parent_id', 'name', 'skills.slug', 'icon_url', 'skills.catalog_key')
                 ->orderBy('path_skills.sequence')->orderBy('skills.id'),
             'projectGuideLesson:id,title',
         ])

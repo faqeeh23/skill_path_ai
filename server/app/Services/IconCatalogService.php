@@ -5,6 +5,8 @@ namespace App\Services;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
 class IconCatalogService
 {
     private const BASE_URL = 'https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons';

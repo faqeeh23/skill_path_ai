@@ -2,6 +2,7 @@ import { useState } from "react";
 import { faListCheck } from "@fortawesome/free-solid-svg-icons";
 import { Link, useSearchParams } from "react-router";
 import RecordManager from "../components/RecordManager";
+import { AdminStatus } from "../components/AdminData";
 
 export default function Enrollments() {
   const [status, setStatus] = useState("");
@@ -22,9 +23,9 @@ export default function Enrollments() {
     columns={["Student", "Learning path", "Enrolled", "Completed lessons", "Submitted assessments", "Status"]}
     cells={(row) => <><th scope="row">{row.user?.name}</th><td>{row.path?.title}</td>
       <td>{new Date(row.enrolled_at).toLocaleDateString()}</td><td>{row.completed_lessons_count} / {row.path_items_count}</td>
-      <td>{row.completed_assessments_count}</td><td>{row.status}</td></>}
+      <td>{row.completed_assessments_count}</td><td><AdminStatus value={row.status} /></td></>}
     details={(row) => <>
-      <p>{row.user?.name} · {row.path?.title} · {row.status}</p>
+      <p>{row.user?.name} · {row.path?.title} <AdminStatus value={row.status} /></p>
       <h3>Assigned lessons</h3>
       {row.path_items.length ? <ol>{row.path_items.map((item) => <li key={item.id}>{item.lesson.title} ·
         {item.completed_at ? " Completed" : " Incomplete"}</li>)}</ol> : <p>No lessons assigned.</p>}

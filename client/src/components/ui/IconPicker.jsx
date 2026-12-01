@@ -18,7 +18,7 @@ function IconPreview({ url, size = 40, lazy = false }) {
 }
 
 export default function IconPicker({
-  value, onChange, currentIconUrl = null, currentLibraryIcons, multiple = false, disabled = false,
+  value, onChange, currentIconUrl = null, currentLibraryIcons, multiple = false, disabled = false, automaticIcon,
 }) {
   const [icons, setIcons] = useState(null);
   const [search, setSearch] = useState("");
@@ -76,7 +76,7 @@ export default function IconPicker({
       <div className="icon-picker-tabs" role="group" aria-label="Icon source">
         {modes.map(([key, label]) => (
           <button key={key} type="button" className="icon-tab" aria-pressed={mode === key} onClick={() => changeMode(key)}>
-            {label}
+            {key === "remove" && automaticIcon ? "Use automatic" : label}
           </button>
         ))}
       </div>
@@ -84,8 +84,8 @@ export default function IconPicker({
       {mode === "keep" && (
         <div className="icon-preview">
           {currentLibraryIcons?.length ? currentLibraryIcons.map(({ key, url }) => <IconPreview key={key} url={url} />)
-            : currentIconUrl ? <IconPreview key={currentIconUrl} url={currentIconUrl} /> : <Icon icon={faCode} />}
-          <span>{currentLibraryIcons?.length > 1 ? "Current icons" : currentIconUrl ? "Current icon" : "Default icon"}</span>
+            : currentIconUrl ? <IconPreview key={currentIconUrl} url={currentIconUrl} /> : automaticIcon ?? <Icon icon={faCode} />}
+          <span>{currentLibraryIcons?.length > 1 ? "Current icons" : currentLibraryIcons?.length || currentIconUrl ? "Current icon" : automaticIcon ? "Automatic icon" : "Default icon"}</span>
         </div>
       )}
 
@@ -104,9 +104,12 @@ export default function IconPicker({
             </div>
           )}
           {!results && !error && <p role="status">Loading icons…</p>}
-          {results?.length === 0 && <p role="status">No icons match your search.</p>}
+          {results?.length === 0 && <p role="status">No icons match your search. Try a technology name.</p>}
           {results?.length > 0 && (
             <>
+              <p className="admin-record-count" role="status">
+                Showing {Math.min(limit, results.length)} of {results.length} icons
+              </p>
               <div className="icon-grid" role="group" aria-label="Technology icons">
                 {results.slice(0, limit).map((icon) => (
                   <button key={icon.key} type="button" className="icon-option"
@@ -153,7 +156,9 @@ export default function IconPicker({
         </label>
       )}
 
-      {mode === "remove" && <p>The default icon will be displayed.</p>}
+      {mode === "remove" && (automaticIcon
+        ? <div className="icon-preview">{automaticIcon}<span>Automatic icon</span></div>
+        : <p>The default icon will be displayed.</p>)}
     </fieldset>
   );
 }

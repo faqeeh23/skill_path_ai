@@ -13,6 +13,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
+use Illuminate\Support\Facades\Route;
 class SkillController extends Controller
 {
     private const DEPENDENCIES = ['children', 'paths', 'users', 'lessons', 'quizzes', 'quizQuestions'];
@@ -36,7 +37,7 @@ class SkillController extends Controller
     public function options(Request $request, CurriculumCatalog $catalog)
     {
         return Skill::query()
-            ->when($request->boolean('assignable'), fn ($skills) => $skills->where(
+            ->when($request->boolean('assignable'), fn ($skills) => $skills->with('parent:id,name')->where(
                 fn ($query) => $query->whereNull('catalog_key')->orWhereNotIn('catalog_key', $catalog->groupKeys())
             ))
             ->orderBy('name')->orderBy('id')->get(['id', 'name', 'parent_id']);

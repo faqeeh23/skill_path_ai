@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\CareerGoal;
+use App\Models\Skill;
 use App\Models\User;
 use App\Services\CloudinaryService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -40,6 +41,42 @@ class CareerGoalIconsTest extends TestCase
             ->assertUnprocessable()->assertJsonValidationErrors('icon_keys');
         $this->putJson($url, ['name' => 'Full Stack Developer', 'icon_mode' => 'remove'])
             ->assertOk()->assertJsonPath('icon_url', null)->assertJsonPath('library_icons', null);
+    }
+
+    public function test_saved_goal_icons_are_available_in_catalog_and_student_paths(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $goal = CareerGoal::create(['name' => 'Full Stack Developer', 'slug' => 'full-stack-developer']);
+        $path = $goal->paths()->create([
+            'title' => 'Full Stack with React', 'slug' => 'full-stack-with-react', 'is_active' => true,
+        ]);
+        $skill = Skill::create(['name' => 'React Hooks', 'slug' => 'react-hooks']);
+        $path->skills()->attach($skill->id);
+
+        $icons = [self::LARAVEL_ICON, self::REACT_ICON];
+        $this->actingAs($admin)->post(self::ENDPOINT.'/'.$goal->id, [
+            '_method' => 'PUT', 'name' => $goal->name, 'icon_mode' => 'library', 'icon_keys' => $icons,
+        ], ['Accept' => 'application/json'])->assertOk();
+
+        $this->getJson('/api/catalog/goals')->assertOk()
+            ->assertJsonPath('0.icon_url', self::BASE_URL.self::LARAVEL_ICON)
+            ->assertJsonPath('0.library_icons.1.key', self::REACT_ICON)
+            ->assertJsonMissingPath('0.icon_public_id');
+        $this->getJson('/api/catalog/paths')->assertOk()
+            ->assertJsonPath('data.0.career_goal.library_icons.1.url', self::BASE_URL.self::REACT_ICON);
+        $this->getJson('/api/catalog/paths/'.$path->slug)->assertOk()
+            ->assertJsonPath('career_goal.library_icons.0.key', self::LARAVEL_ICON);
+        $this->getJson('/api/admin/paths/'.$path->id)->assertOk()
+            ->assertJsonPath('career_goal.library_icons.1.key', self::REACT_ICON);
+
+        $student = User::factory()->create();
+        $student->enrollments()->create(['path_id' => $path->id]);
+        $this->actingAs($student)->getJson('/api/student/dashboard')->assertOk()
+            ->assertJsonPath('path.career_goal.library_icons.1.key', self::REACT_ICON);
+        $this->getJson('/api/student/paths')->assertOk()
+            ->assertJsonPath('enrollments.0.path.career_goal.library_icons.1.key', self::REACT_ICON);
+        $this->getJson('/api/student/skills')->assertOk()
+            ->assertJsonPath('path.career_goal.library_icons.1.key', self::REACT_ICON);
     }
 
     public function test_career_goal_name_collisions_have_a_clear_error_and_edits_can_keep_their_name(): void

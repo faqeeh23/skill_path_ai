@@ -10,6 +10,8 @@ use App\Http\Controllers\Admin\SkillController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\EmailChangeController;
 use App\Http\Controllers\LearningCatalogController;
+use App\Http\Controllers\Media\LessonPlaybackController;
+use App\Http\Controllers\Media\VideoUploadController;
 use App\Http\Controllers\StudentDashboardController;
 use App\Http\Controllers\StudentPathController;
 use App\Http\Controllers\StudentSkillController;
@@ -114,4 +116,10 @@ Route::middleware(['auth:sanctum', 'can:active-account', 'verified'])->group(fun
         ]);
     });
 
+    Route::post('/media/videos/signature', [VideoUploadController::class, 'signature'])
+        ->middleware('throttle:10,1');
+    Route::post('/media/videos/verify', [VideoUploadController::class, 'verify'])
+        ->middleware('throttle:10,1');
+    Route::get('/lessons/{lesson}/playback', [LessonPlaybackController::class, 'show'])
+        ->middleware('throttle:30,1');
 });

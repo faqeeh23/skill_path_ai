@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { Empty, Header, Notice } from "../../components/ui/SharedUi";
-import SkillTree from "../../components/ui/SkillTree";
-import TechnologyMark, { TechnologyStrip } from "../../components/ui/TechnologyMark";
+import { faArrowDown, faArrowLeft, faDiagramProject, faListCheck, faRoute } from "@fortawesome/free-solid-svg-icons";
+import { Empty, Icon, Notice } from "../../components/ui/SharedUi";
+import CareerGoalLabel from "../../components/ui/CareerGoalLabel";
 import { activateStudentPath, getCatalogPath } from "../../features/services/catalogService";
 import { useAuth } from "../../hooks/useAuth";
+import PathRoadmap from "./PathRoadmap";
+import { roadmapModules } from "./pathPresentation";
+import "./CatalogPathDetail.css";
 
 export default function CatalogPathDetail({ dashboard }) {
   const { pathId } = useParams();
@@ -34,42 +37,45 @@ export default function CatalogPathDetail({ dashboard }) {
   </div>;
 
   const { path } = current;
-  const tree = path.skill_tree ?? path.skills;
-  const skills = Object.fromEntries(tree.map((skill) => [skill.id, { ...skill, title: skill.name, children: [] }]));
-  const roots = [];
-  for (const skill of tree) {
-    if (skills[skill.parent_id]) skills[skill.parent_id].children.push(skill.id);
-    else roots.push(skill.id);
+  const modules = roadmapModules(path);
+  const hasSequence = Boolean(path.curriculum?.length);
+
+  function viewRoadmap() {
+    const heading = document.getElementById("path-roadmap");
+    heading?.focus({ preventScroll: true });
+    heading?.scrollIntoView({ block: "start" });
   }
-  const technologies = roots.map((id) => skills[id]);
 
-  return <div className={dashboard ? "" : "sp-public"}>
-    <Link className="sp-back" to={base}>Back to learning paths</Link>
-    <Header eyebrow={path.career_goal.name} title={path.title} action={dashboard
-      ? <JoinPath key={path.slug} slug={path.slug} />
-      : !loading && (!user || user.role === "student") && <Link className="btn btn-primary"
-        to={`/dashboard/explore/${path.slug}`}>{user ? "Choose this path" : "Sign in to choose this path"}</Link>}>
-      {path.description}
-    </Header>
-    {dashboard && <p>Choosing this path pauses another active enrollment and keeps its progress.</p>}
-    {technologies.length > 0 && <TechnologyStrip technologies={technologies} />}
+  return <div className={`path-detail${dashboard ? " path-detail--dashboard" : ""}`}>
+    <Link className="path-detail-back" to={base}><Icon icon={faArrowLeft} /> All learning paths</Link>
+    <header className="path-detail-hero">
+      <div className="path-detail-intro">
+        <CareerGoalLabel className="path-detail-goal" goal={path.career_goal} fallback={<Icon icon={faRoute} />} />
+        <h1>{path.title}</h1>
+        {path.description && <p className="path-detail-description">{path.description}</p>}
+        <ul className="path-detail-facts" aria-label="Curriculum at a glance">
+          <li><Icon icon={faDiagramProject} /> {modules.length} {hasSequence ? "modules" : "skill groups"}</li>
+          <li><Icon icon={faListCheck} /> {path.skills.length} skills</li>
+        </ul>
+      </div>
+      <div className="path-detail-action-area">
+        <div className="path-detail-actions">
+          {dashboard ? <JoinPath key={path.slug} slug={path.slug} /> : !loading && (!user || user.role === "student") && (
+            <Link className="btn btn-primary" to={`/dashboard/explore/${path.slug}`}>
+              {user ? "Choose this path" : "Sign in to choose this path"}
+            </Link>
+          )}
+          {modules.length > 0 && <button type="button" className="btn path-detail-roadmap-button" onClick={viewRoadmap}>
+            View roadmap <Icon icon={faArrowDown} />
+          </button>}
+        </div>
+        {dashboard && <p className="path-detail-enrollment-note">Choosing this path pauses any other active enrollment and saves its progress.</p>}
+      </div>
+    </header>
 
-    {path.curriculum?.length > 0 && <section className="sp-panel">
-      <h2>Curriculum</h2>
-      {path.curriculum.map((stage) => <details key={stage.skills[0].id}>
-        <summary>{stage.title} · {stage.skills.length} {stage.skills.length === 1 ? "skill" : "skills"}</summary>
-        <ol>{stage.skills.map((skill) => <li key={skill.id}>
-          {skill.name}{!skill.is_required && <> · Optional</>}
-        </li>)}</ol>
-      </details>)}
-    </section>}
-
-    <section className="sp-panel">
-      <h2>Skills in this path</h2>
-      {roots.length ? <SkillTree roots={roots} skills={skills} renderMark={(id) =>
-        <TechnologyMark technology={skills[id].slug} name={skills[id].name} iconUrl={skills[id].icon_url} size="xs" />}
-      /> : <p>No skills have been assigned yet.</p>}
-    </section>
+    {modules.length > 0
+      ? <PathRoadmap key={path.slug} modules={modules} hasSequence={hasSequence} />
+      : <section className="path-detail-empty"><h2>Learning roadmap</h2><p>No skills have been assigned to this path yet.</p></section>}
   </div>;
 }
 
@@ -92,10 +98,10 @@ function JoinPath({ slug }) {
     }
   }
 
-  return <div>
+  return <>
     <button type="button" className="btn btn-primary" onClick={join} disabled={saving}>
       {saving ? "Saving…" : "Choose this path"}
     </button>
-    {error && <p role="alert">{error}</p>}
-  </div>;
+    {error && <p className="path-detail-join-error" role="alert">{error}</p>}
+  </>;
 }

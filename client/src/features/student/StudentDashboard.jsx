@@ -5,6 +5,7 @@ import { faBookOpen, faClipboardCheck, faFolderOpen, faRoute } from "@fortawesom
 import { useAuth } from "../../hooks/useAuth";
 import api from "../services/api";
 import { TechnologyStrip } from "../../components/ui/TechnologyMark";
+import CareerGoalLabel from "../../components/ui/CareerGoalLabel";
 import "./student-dashboard.css";
 
 const projectStatuses = {
@@ -69,7 +70,7 @@ function LearningOverview({ data: { path, lessons, next_lesson: lesson, checkpoi
       <section className="student-dash-path" aria-labelledby="student-path-title">
         <p><FontAwesomeIcon icon={faRoute} aria-hidden="true" /> Active learning path</p>
         <h2 id="student-path-title">{path.title}</h2>
-        {path.career_goal && <p>{path.career_goal.name}</p>}
+        {path.career_goal && <p><CareerGoalLabel goal={path.career_goal} /></p>}
         {path.description && <p>{path.description}</p>}
         {path.skills?.length > 0 && <TechnologyStrip technologies={path.skills} />}
         <div className="student-dash-progress">

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router";
 import {
-  faArrowRightFromBracket, faBell, faBookOpen, faChartLine, faCompass,
+  faArrowRightFromBracket, faBars, faBell, faBookOpen, faChartLine, faCompass,
   faHouse, faRoute, faSliders, faUser,
-  faBullseye, faChalkboardUser, faClipboardCheck, faCode, faCreditCard, faFolderOpen, faGraduationCap, faListCheck, faUsers,
+  faChalkboardUser, faClipboardCheck, faCreditCard, faFolderOpen, faGraduationCap, faListCheck, faUsers, faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import { useAuth } from "../hooks/useAuth";
 import { useTheme } from "../hooks/useTheme";
@@ -11,6 +11,7 @@ import { Icon, ThemeToggle } from "../components/ui/SharedUi";
 import lightLogo from "../assets/skillPathAI_logo_light_mode.png";
 import darkLogo from "../assets/skillPathAI_logo_dark_mode.png";
 import "../features/admin/admin.css";
+import "../features/admin/admin-interface.css";
 
 const navigation = {
   student: [
@@ -33,22 +34,30 @@ const navigation = {
     ["students", "Student progress"],
     ["projects", "Project reviews"],
   ],
-  admin: [
-    ["", "Overview", faHouse],
+};
+
+const adminSections = [
+  { items: [["", "Overview", faHouse]] },
+  { label: "People", items: [
     ["users", "Users", faUsers],
     ["students", "Students", faGraduationCap],
     ["instructors", "Instructors", faChalkboardUser],
-    ["goals", "Career goals", faBullseye],
-    ["skills", "Skills", faCode],
-    ["paths", "Learning paths", faRoute],
-    ["content", "Platform content", faBookOpen],
+  ] },
+  { label: "Learning", items: [
+    ["curriculum", "Curriculum", faRoute],
+    ["content", "Lessons", faBookOpen],
     ["assessments", "Assessments", faClipboardCheck],
+  ] },
+  { label: "Activity", items: [
     ["enrollments", "Enrollments", faListCheck],
     ["projects", "Projects", faFolderOpen],
-    ["subscriptions", "Subscriptions", faCreditCard],
+  ] },
+  { label: "Platform", items: [
     ["analytics", "Analytics", faChartLine],
-  ],
-};
+    ["subscriptions", "Subscriptions", faCreditCard],
+  ] },
+];
+const adminLinks = adminSections.flatMap(({ items }) => items);
 
 export default function Workspace({ role = "student" }) {
   const { user, logout } = useAuth();
@@ -56,6 +65,8 @@ export default function Workspace({ role = "student" }) {
   const navigate = useNavigate();
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState(false);
+  const [menuPath, setMenuPath] = useState(null);
+  const menuButton = useRef(null);
 
   async function signOut() {
     setSigningOut(true);
@@ -72,8 +83,16 @@ export default function Workspace({ role = "student" }) {
   const main = useRef(null);
   const base = role === "student" ? "/dashboard" : `/${role}`;
   const segment = location.pathname.slice(base.length + 1).split("/")[0];
-  const current = navigation[role].find(([slug]) => slug === segment);
+  const admin = role === "admin";
+  const current = (admin ? adminLinks : navigation[role]).find(([slug]) => slug === segment);
+  const menuOpen = menuPath === location.pathname;
   const dark = theme === "dark";
+
+  function closeMenu(event) {
+    if (event.key !== "Escape" || !menuOpen || !menuButton.current?.getClientRects().length) return;
+    setMenuPath(null);
+    menuButton.current.focus();
+  }
   useEffect(() => {
     document.title = `${current?.[1] ?? "Learning workspace"} | SkillPath AI`;
     window.scrollTo(0, 0);
@@ -91,24 +110,43 @@ export default function Workspace({ role = "student" }) {
     faSliders,
   ];
   return (
-    <div className={role === "admin" ? "sp-workspace admin-workspace" : "sp-workspace"}>
+    <div className={admin ? "sp-workspace admin-workspace" : "sp-workspace"}>
       <a className="skip-link" href="#workspace-main">
         Skip to content
       </a>
-      <aside className="sp-sidebar">
-        <Link to="/" aria-label="SkillPath AI home">
-          <img
-            className="sp-logo"
-            src={dark ? darkLogo : lightLogo}
-            width="180"
-            height="52"
-            alt="SkillPath AI"
-          />
-        </Link>
-        <p className="sp-workspace-label">
+      <aside className="sp-sidebar" data-menu-open={admin ? menuOpen : undefined} onKeyDown={admin ? closeMenu : undefined}>
+        <div className={admin ? "admin-sidebar-brand" : undefined}>
+          <Link to="/" aria-label="SkillPath AI home">
+            <img
+              className="sp-logo"
+              src={admin || dark ? darkLogo : lightLogo}
+              width="180"
+              height="52"
+              alt="SkillPath AI"
+            />
+          </Link>
+          {admin && <button type="button" ref={menuButton} className="admin-menu-button"
+            aria-controls="admin-navigation" aria-expanded={menuOpen}
+            onClick={() => setMenuPath(menuOpen ? null : location.pathname)}>
+            <Icon icon={menuOpen ? faXmark : faBars} /> Menu
+          </button>}
+        </div>
+        {!admin && <p className="sp-workspace-label">
           {role[0].toUpperCase() + role.slice(1)} workspace
-        </p>
-        <nav aria-label={`${role} navigation`}>
+        </p>}
+        {admin ? <nav id="admin-navigation" aria-label="admin navigation" className="admin-navigation">
+          {adminSections.map(({ label, items }) => (
+            <div key={label ?? "overview"} className="admin-nav-group">
+              {label && <p>{label}</p>}
+              <ul>{items.map(([slug, name, icon]) => (
+                <li key={slug}><Link to={slug ? `/admin/${slug}` : "/admin"} data-section={slug || "overview"}
+                  aria-current={segment === slug ? "page" : undefined} onClick={() => setMenuPath(null)}>
+                  <Icon icon={icon} /> <span>{name}</span>
+                </Link></li>
+              ))}</ul>
+            </div>
+          ))}
+        </nav> : <nav aria-label={`${role} navigation`}>
           {navigation[role].map(([slug, label, icon], index) => (
             <Link
               key={slug}
@@ -120,7 +158,7 @@ export default function Workspace({ role = "student" }) {
               <span>{label}</span>
             </Link>
           ))}
-        </nav>
+        </nav>}
         <div className="sp-sidebar-footer">
           <strong>{user.name}</strong>
 
@@ -133,7 +171,7 @@ export default function Workspace({ role = "student" }) {
       <main ref={main} id="workspace-main" className="sp-main" tabIndex={-1}>
         <div className="sp-topbar">
           <span>
-            {role === "student" ? "Your learning space" : `${role} workspace`} /{" "}
+            {role === "student" ? "Your learning space" : admin ? "Administration" : "Instructor workspace"} /{" "}
             <strong>{current?.[1] ?? "Lesson"}</strong>
           </span>
           <div>

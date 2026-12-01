@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CareerGoal;
 use App\Models\Skill;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -15,8 +16,8 @@ class StudentDashboardController extends Controller
 
         $enrollment = $student->enrollments()->where('status', 'active')->with([
             'path:id,career_goal_id,title,slug,description',
-            'path.careerGoal:id,name',
-            'path.skills:id,parent_id,name,slug,icon_url',
+            'path.careerGoal:'.CareerGoal::SUMMARY_COLUMNS,
+            'path.skills:id,parent_id,name,slug,icon_url,catalog_key',
             'project:id,enrollment_id,title,status',
         ])->first();
 
@@ -25,7 +26,7 @@ class StudentDashboardController extends Controller
         }
 
         $items = $enrollment->visiblePathItems()
-            ->with('lesson:id,title,description,duration_seconds,video_url')
+            ->with('lesson:id,title,description,duration_seconds,video_url,video_public_id')
             ->get(['id', 'lesson_id', 'completed_at', 'last_position_seconds']);
 
         $next = $items->firstWhere('completed_at', null);
@@ -38,7 +39,7 @@ class StudentDashboardController extends Controller
 
         $path = $enrollment->path;
         $technologies = Skill::includingAncestors($path->skills)->whereNull('parent_id')
-            ->sortBy('name')->values()->map(fn (Skill $skill) => $skill->only(['id', 'name', 'slug', 'icon_url']));
+            ->sortBy('name')->values()->map(fn (Skill $skill) => $skill->only(['id', 'name', 'slug', 'icon_url', 'catalog_key']));
 
         return response()->json([
             'path' => $path->withoutRelations()->toArray() + [
@@ -50,7 +51,8 @@ class StudentDashboardController extends Controller
                 'completed' => $items->whereNotNull('completed_at')->count(),
             ],
             'next_lesson' => $next ? [
-                ...$next->lesson->toArray(),
+                ...$next->lesson->makeHidden('video_public_id')->toArray(),
+                'video_url' => $next->lesson->video_playback_url,
                 'resume_at' => $next->last_position_seconds,
             ] : null,
             'checkpoint' => [

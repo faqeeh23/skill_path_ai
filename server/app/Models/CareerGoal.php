@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CareerGoal extends Model
 {
+    public const SUMMARY_COLUMNS = 'id,name,slug,icon_url,library_icons';
+
     public $timestamps = false;
 
     protected $fillable = [

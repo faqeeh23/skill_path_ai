@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { Header, Empty, Notice, Confirm } from "../../../components/ui/SharedUi";
+import CareerGoalLabel from "../../../components/ui/CareerGoalLabel";
 import { activateStudentPath, getStudentPaths } from "../../services/catalogService";
 
 export default function LearningPaths() {
@@ -55,7 +56,7 @@ export default function LearningPaths() {
       {enrollments.map((item) => <section className="sp-panel" key={item.id}>
         <span className="sp-tag">{item.status === "active" ? "Active enrollment" : "Paused enrollment"}</span>
         <h2>{item.path.title}</h2>
-        <p>{item.path.career_goal.name}</p>
+        <p><CareerGoalLabel goal={item.path.career_goal} /></p>
         <p>{item.completed_lessons_count} of {item.lessons_count} lessons completed</p>
         {item.path.is_active && item.status === "active" && <Link className="btn btn-outline"
           to={`/dashboard/explore/${item.path.slug}`}>View path skills</Link>}

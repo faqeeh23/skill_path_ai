@@ -1,18 +1,28 @@
-import { Fragment, useEffect, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Notice } from "../../../components/ui/SharedUi";
+import { AdminFeedback } from "./AdminData";
+import AdminPanelHeading from "./AdminPanelHeading";
 import { adminError, getAdminOptions, saveAdmin } from "../services/adminService";
 
-export default function RecordForm({ resource, noun, record, fields, extra, toPayload, onCancel, onSaved }) {
+export default function RecordForm({ resource, noun, record, fields, extra, toPayload, canSubmit, onCancel, onSaved }) {
   const [values, setValues] = useState(record);
   const [options, setOptions] = useState(null);
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
+  const formRef = useRef(null);
+  const errorSummary = useRef(null);
+  const headingId = useId();
   const [busy, setBusy] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const isEditing = Boolean(record.id);
+  const activeFields = useMemo(() => fields.filter(({ createOnly, editOnly }) =>
+    isEditing ? !createOnly : !editOnly,
+  ), [fields, isEditing]);
+  const saveDisabled = busy || !options || canSubmit?.(values) === false;
 
   useEffect(() => {
     const controller = new AbortController();
-    const lookups = fields.filter(({ resource: lookup, createOnly }) => lookup && !(isEditing && createOnly));
+    const lookups = activeFields.filter(({ resource: lookup }) => lookup);
     Promise.all(lookups.map(async ({ name, resource: lookup, filters }) => [
       name,
       await getAdminOptions(lookup, controller.signal, filters),
@@ -20,10 +30,20 @@ export default function RecordForm({ resource, noun, record, fields, extra, toPa
       .then((data) => { if (!controller.signal.aborted) setOptions(Object.fromEntries(data)); })
       .catch((failure) => { if (!controller.signal.aborted) setError(adminError(failure, "Unable to load form choices.")); });
     return () => controller.abort();
-  }, [fields, attempt, isEditing]);
+  }, [activeFields, attempt]);
+
+  useEffect(() => {
+    if (!error) return;
+    const first = formRef.current?.querySelector('[aria-invalid="true"]');
+    (first ?? errorSummary.current)?.focus();
+  }, [error]);
 
   function update(patch) {
     setValues((previous) => ({ ...previous, ...patch }));
+    setFieldErrors((previous) => {
+      if (!Object.keys(previous).some((field) => field in patch)) return previous;
+      return Object.fromEntries(Object.entries(previous).filter(([field]) => !(field in patch)));
+    });
   }
 
   function change(name, value) {
@@ -32,12 +52,13 @@ export default function RecordForm({ resource, noun, record, fields, extra, toPa
 
   async function submit(event) {
     event.preventDefault();
-    if (busy || !options) return;
+    if (saveDisabled) return;
     setBusy(true);
     setError("");
+    setFieldErrors({});
     try {
-      const data = Object.fromEntries(fields
-        .filter(({ type, createOnly }) => type !== "hidden" && !(isEditing && createOnly))
+      const data = Object.fromEntries(activeFields
+        .filter(({ type }) => type !== "hidden")
         .map(({ name, type, initial }) => [
           name,
           type === "checkbox" ? Boolean(values[name] ?? initial) : (values[name] ?? initial ?? ""),
@@ -45,21 +66,28 @@ export default function RecordForm({ resource, noun, record, fields, extra, toPa
       await saveAdmin(resource, record.id, toPayload ? toPayload(data, values) : data);
       onSaved();
     } catch (failure) {
+      setFieldErrors(failure.response?.data?.errors ?? {});
       setError(adminError(failure, `Unable to save the ${noun}.`));
     } finally {
       setBusy(false);
     }
   }
 
+  function revealInvalidField(event) {
+    const group = event.target.closest("details");
+    if (group) group.open = true;
+  }
+
   const form = { record, values, change, update, options, busy };
 
   return (
-    <form className="sp-panel sp-form" onSubmit={submit}>
-      <h2>{record.id ? "Edit" : "Add"} {noun}</h2>
-      {!options && <p role="status">{error ? "Form choices unavailable." : "Loading form choices…"}</p>}
-      {fields.map(({ name, label, type = "text", initial, choices, resource: lookup, required, maxLength, min, readOnly, render, onChange, createOnly }) => {
-        if (isEditing && createOnly) return null;
-        if (render) return <Fragment key={name}>{render(form)}</Fragment>;
+    <form ref={formRef} className="sp-panel sp-form admin-editor" aria-labelledby={headingId}
+      onInvalidCapture={revealInvalidField} onSubmit={submit}>
+      <AdminPanelHeading id={headingId} title={`${record.id ? "Edit" : "Add"} ${noun}`} />
+      {!options && !error && <AdminFeedback title="Loading form choices…" loading />}
+      <div className="admin-field-grid">
+      {activeFields.map(({ name, label, type = "text", initial, choices, resource: lookup, required, maxLength, min, readOnly, render, onChange }) => {
+        if (render) return <div className="admin-field-wide" key={name}>{render(form)}</div>;
         if (type === "hidden") return null;
         const value = values[name] ?? initial ?? "";
         const locked = busy || (typeof readOnly === "function" ? readOnly(form) : readOnly);
@@ -72,23 +100,28 @@ export default function RecordForm({ resource, noun, record, fields, extra, toPa
           name, required, maxLength, value, disabled: locked,
           onChange: (event) => handleChange(event.target.value),
         };
+        const errorId = `${headingId}-${name}-error`;
+        const fieldError = fieldErrors[name]?.[0];
+        const accessible = { "aria-invalid": fieldError ? true : undefined, "aria-describedby": fieldError ? errorId : undefined };
         const available = choices ?? options?.[name]?.map((item) => [item.id, item.name ?? item.title]);
         return (
           <label key={name} className={type === "checkbox" ? "sp-check" : undefined}>
-            {type === "checkbox" ? <><input name={name} type="checkbox" checked={Boolean(value)} disabled={locked} onChange={(event) => handleChange(event.target.checked)} /> {label}</> : <>{label}
-              {type === "textarea" ? <textarea {...props} />
-                : choices || lookup ? <select {...props} disabled={locked || !options}><option value="">Select {label.toLowerCase()}</option>
+            {type === "checkbox" ? <><input name={name} {...accessible} type="checkbox" checked={Boolean(value)} disabled={locked} onChange={(event) => handleChange(event.target.checked)} /> {label}</> : <>{label}
+              {type === "textarea" ? <textarea {...props} {...accessible} />
+                : choices || lookup ? <select {...props} {...accessible} disabled={locked || !options}><option value="">Select {label.toLowerCase()}</option>
                   {available && value !== "" && !available.some(([id]) => String(id) === String(value)) && <option value={value}>Current selection (#{value})</option>}
                   {available?.map(([id, text]) => <option key={id} value={id}>{text}</option>)}
-                </select> : <input {...props} type={type} min={min} />}
+                </select> : <input {...props} {...accessible} type={type} min={min} />}
             </>}
+            {fieldError && <span id={errorId} className="admin-field-error">{fieldError}</span>}
           </label>
         );
       })}
+      </div>
       {extra?.(form)}
-      <Notice error>{error}</Notice>
-      <div className="sp-actions">
-        <button className="btn btn-primary" disabled={!options || busy}>{busy ? "Saving…" : `Save ${noun}`}</button>
+      {error && <div ref={errorSummary} tabIndex={-1}><Notice error>{error}</Notice></div>}
+      <div className="sp-actions admin-form-actions">
+        <button className="btn btn-primary" disabled={saveDisabled}>{busy ? "Saving…" : `Save ${noun}`}</button>
         {!options && error && <button className="btn btn-outline" type="button" onClick={() => {
           setError("");
           setAttempt((value) => value + 1);

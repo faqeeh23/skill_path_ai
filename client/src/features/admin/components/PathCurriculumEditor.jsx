@@ -24,7 +24,14 @@ export default function PathCurriculumEditor({ assigned, choices = emptyChoices,
   const names = new Map(choices.map(({ id, name }) => [String(id), name]));
   const assignedIds = new Set(assigned.map(({ id }) => String(id)));
   const query = search.trim().toLowerCase();
-  const matches = choices.filter(({ id, name }) => !assignedIds.has(String(id)) && name.toLowerCase().includes(query));
+  const matches = choices.filter(({ id, name, parent }) => !assignedIds.has(String(id))
+    && (name.toLowerCase().includes(query) || parent?.name.toLowerCase().includes(query)));
+  const groups = new Map();
+  for (const skill of matches) {
+    const group = skill.parent?.name ?? "Other skills";
+    if (!groups.has(group)) groups.set(group, []);
+    groups.get(group).push(skill);
+  }
   const selected = matches.find(({ id }) => String(id) === selection);
   const requiredCount = assigned.filter(({ is_required }) => is_required !== false).length;
 
@@ -62,15 +69,9 @@ export default function PathCurriculumEditor({ assigned, choices = emptyChoices,
     });
   }
 
-  return <fieldset className="icon-picker" disabled={disabled}>
+  return <fieldset className="admin-editor-group" disabled={disabled}>
     <legend>Assigned skills</legend>
-    <p>{assigned.length} assigned · {requiredCount} required</p>
-    {groupStages(assigned).map(({ title, skills }) => title
-      ? <details className="admin-curriculum-stage" key={skills[0].id}>
-        <summary>{title} · {skills.length} {skills.length === 1 ? "skill" : "skills"}</summary>
-        {renderSkills(skills)}
-      </details>
-      : <div key={skills[0].id}>{renderSkills(skills)}</div>)}
+    <p role="status">{assigned.length} assigned · {requiredCount} required</p>
     <div className="admin-assignments">
       <label>Find a skill <input type="search" value={search} onChange={(event) => {
         setSearch(event.target.value);
@@ -78,10 +79,21 @@ export default function PathCurriculumEditor({ assigned, choices = emptyChoices,
       }} /></label>
       <label>Skill <select value={selected ? selection : ""} onChange={(event) => setSelection(event.target.value)}>
         <option value="">{matches.length ? "Choose skill" : "No matching skills"}</option>
-        {matches.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+        {[...groups].sort(([first], [second]) => first.localeCompare(second)).map(([group, skills]) => (
+          <optgroup key={group} label={group}>
+            {skills.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+          </optgroup>
+        ))}
       </select></label>
       <button type="button" className="btn btn-outline" disabled={!selected || assigned.length >= assignmentLimit}
         onClick={addSkill}>Assign skill</button>
     </div>
+    {groupStages(assigned).map(({ title, skills }) => title
+      ? <details className="admin-curriculum-stage" key={skills[0].id}>
+        <summary>{title} · {skills.length} {skills.length === 1 ? "skill" : "skills"}</summary>
+        {renderSkills(skills)}
+      </details>
+      : <div key={skills[0].id}>{renderSkills(skills)}</div>)}
+    {!assigned.length && <p>Choose a template or add skills individually.</p>}
   </fieldset>;
 }

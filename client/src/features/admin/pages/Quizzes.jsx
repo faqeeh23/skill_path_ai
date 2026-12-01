@@ -2,6 +2,7 @@ import { useState } from "react";
 import { faClipboardCheck } from "@fortawesome/free-solid-svg-icons";
 import { Confirm } from "../../../components/ui/SharedUi";
 import AdminTable from "../components/AdminTable";
+import { AdminStatus } from "../components/AdminData";
 import RecordManager from "../components/RecordManager";
 import { adminError, saveAdmin } from "../services/adminService";
 
@@ -27,10 +28,10 @@ function QuestionEditor({ values, change, busy, options }) {
     change("questions", questions.map((item, position) => position === index ? { ...item, ...changes } : item));
   }
 
-  return <fieldset className="icon-picker" disabled={busy || !options}>
+  return <fieldset className="admin-editor-group" disabled={busy || !options}>
     <legend>Questions</legend>
-    <p>Assign the assessment to one skill or learning path. Each question has one correct answer.</p>
-    {questions.map((question, index) => <fieldset className="icon-picker" key={index}>
+    <p>{skills.length ? "Each question has one correct answer." : "Select a skill or learning path to start adding questions."}</p>
+    {questions.map((question, index) => <fieldset className="admin-editor-group admin-question" key={index}>
       <legend>Question {index + 1}</legend>
       <label>Question <textarea required maxLength={4000} value={question.text} onChange={(event) => update(index, { text: event.target.value })} /></label>
       <label>Skill <select value={question.skill_id} required onChange={(event) => update(index, { skill_id: event.target.value })}>
@@ -43,14 +44,14 @@ function QuestionEditor({ values, change, busy, options }) {
         <label>Option {position + 1} <input required maxLength={2000} value={option.text} onChange={(event) =>
           update(index, { options: question.options.map((item, slot) => slot === position ? { text: event.target.value } : item) })} /></label>
         <label className="sp-check"><input type="radio" name={`correct-${index}`} checked={question.correct === position} onChange={() => update(index, { correct: position })} /> Correct answer {position + 1}</label>
-        {question.options.length > 2 && <button type="button" onClick={() => update(index, {
+        {question.options.length > 2 && <button className="btn btn-outline" type="button" onClick={() => update(index, {
           options: question.options.filter((_, slot) => slot !== position),
           correct: question.correct === position ? 0 : question.correct - Number(question.correct > position),
         })}>Remove option</button>}
       </div>)}
       <div className="sp-actions">
-        <button type="button" disabled={question.options.length >= 10} onClick={() => update(index, { options: [...question.options, { text: "" }] })}>Add option</button>
-        <button type="button" onClick={() => change("questions", questions.filter((_, position) => position !== index))}>Remove question</button>
+        <button className="btn btn-outline" type="button" disabled={question.options.length >= 10} onClick={() => update(index, { options: [...question.options, { text: "" }] })}>Add option</button>
+        <button className="btn btn-outline" type="button" onClick={() => change("questions", questions.filter((_, position) => position !== index))}>Remove question</button>
       </div>
     </fieldset>)}
     <button className="btn btn-outline" type="button" disabled={questions.length >= 100 || !skills.length} onClick={() =>
@@ -108,7 +109,7 @@ export default function Quizzes() {
     }}><option value="">All statuses</option><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></label>}
     canEdit={(record) => record.status === "draft" && !record.submissions_count}
     cells={(row) => <><th scope="row">{row.title}</th><td>{row.path?.title ?? row.skill?.name}</td>
-      <td>{row.status}</td><td>{row.questions_count}</td><td>{row.submissions_count}</td></>}
+      <td><AdminStatus value={row.status} /></td><td>{row.questions_count}</td><td>{row.submissions_count}</td></>}
     prepare={(record) => ({ ...record, questions: record.questions?.map((question) => ({
       ...question, correct: question.options.findIndex((option) => option.is_correct),
     })) ?? [] })}
