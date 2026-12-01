@@ -1,5 +1,5 @@
 import { interfaceText } from "../../../lib/interfaceText";
-import TechnologyMark from "../../demo/TechnologyMark";
+import TechnologyMark from "../../../components/ui/TechnologyMark";
 import { Link } from "react-router";
 import { skillById } from "../../demo/catalog";
 import { useDemo, activeEnrollment } from "../../demo/store";

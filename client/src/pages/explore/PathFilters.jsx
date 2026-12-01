@@ -2,7 +2,6 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faMagnifyingGlass,
   faLayerGroup,
-  faArrowDownWideShort,
   faCode,
   faChartPie,
   faPalette,
@@ -29,11 +28,6 @@ export default function PathFilters({
   category,
   categories,
   onCategoryChange,
-  level,
-  levels,
-  onLevelChange,
-  sort,
-  onSortChange,
   children,
 }) {
   return (
@@ -53,49 +47,11 @@ export default function PathFilters({
             type="search"
             name="q"
             value={search}
+            maxLength={160}
             autoComplete="off"
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="e.g. React, SQL, or design…"
           />
-        </div>
-
-        <div className="filter-selects">
-          <label className="filter-select">
-            <span>
-              <FontAwesomeIcon icon={faLayerGroup} className="select-icon" />{" "}
-              Level
-            </span>
-            <select
-              name="level"
-              value={level}
-              onChange={(e) => onLevelChange(e.target.value)}
-            >
-              {levels.map((l) => (
-                <option key={l} value={l}>
-                  {l}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="filter-select">
-            <span>
-              <FontAwesomeIcon
-                icon={faArrowDownWideShort}
-                className="select-icon"
-              />{" "}
-              Sort by
-            </span>
-            <select
-              name="sort"
-              value={sort}
-              onChange={(e) => onSortChange(e.target.value)}
-            >
-              <option value="default">Recommended</option>
-              <option value="name">Name</option>
-              <option value="shortest">Shortest first</option>
-              <option value="longest">Longest first</option>
-            </select>
-          </label>
         </div>
 
         <div className="filter-chips" role="group" aria-label="Career goal">

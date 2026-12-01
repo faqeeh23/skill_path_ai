@@ -43,6 +43,12 @@ class Enrollment extends Model
             ->orderBy('sequence')->orderBy('id');
     }
 
+    public function visiblePathItems(): HasMany
+    {
+        return $this->pathItems()->where(fn ($items) => $items->whereNotNull('completed_at')
+            ->orWhereHas('lesson', fn ($lesson) => $lesson->where('status', 'published')));
+    }
+
     public function quizSubmissions(): HasMany
     {
         return $this->hasMany(QuizSubmission::class);

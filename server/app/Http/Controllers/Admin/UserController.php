@@ -20,6 +20,7 @@ class UserController extends Controller
             'search' => ['nullable', 'string', 'max:100'],
             'role' => ['nullable', 'in:admin,student,instructor'],
             'is_active' => ['nullable', 'boolean'],
+            'verified' => ['nullable', 'boolean'],
         ]);
 
         $query = User::query()->select($this->userFields);
@@ -30,6 +31,10 @@ class UserController extends Controller
                 $q->where('name', 'like', "%{$search}%")
                   ->orWhere('email', 'like', "%{$search}%");
             });
+        }
+
+        if ($request->filled('verified')) {
+            $request->boolean('verified') ? $query->whereNotNull('email_verified_at') : $query->whereNull('email_verified_at');
         }
 
         if ($request->filled('role')) {
@@ -51,7 +56,9 @@ class UserController extends Controller
 
     public function show(User $user): JsonResponse
     {
-        return response()->json($user->only($this->userFields));
+        return response()->json($user->only($this->userFields) + $user
+            ->loadCount('enrollments', 'instructedLessons', 'createdQuizzes', 'reviewedQuizzes')
+            ->only(['enrollments_count', 'instructed_lessons_count', 'created_quizzes_count', 'reviewed_quizzes_count']));
     }
 
     public function update(Request $request, User $user): JsonResponse
@@ -91,7 +98,7 @@ class UserController extends Controller
             $target->save();
 
             return [$target, $changes];
-        });
+        }, 3);
 
         if ($changes) {
             Log::info('Admin updated a user account.', [

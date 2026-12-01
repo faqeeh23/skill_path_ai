@@ -23,6 +23,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Gate::define('active-account', fn (User $user) => $user->isActive());
+
         Gate::define('access-student', function (User $user) {
             return $user->role === 'student';
         });

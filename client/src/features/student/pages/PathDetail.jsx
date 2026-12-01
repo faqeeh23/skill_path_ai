@@ -1,4 +1,4 @@
-import { TechnologyStrip } from "../../demo/TechnologyMark";
+import { TechnologyStrip } from "../../../components/ui/TechnologyMark";
 import { Link, useParams } from "react-router";
 import { resolvePath } from "../../demo/catalog";
 import { useDemo } from "../../demo/store";

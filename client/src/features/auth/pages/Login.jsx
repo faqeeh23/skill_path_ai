@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link, Navigate } from "react-router";
+import { Link, Navigate, useLocation } from "react-router";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
     faRightToBracket,
@@ -22,6 +22,7 @@ const dashboardByRole = { admin: "/admin", instructor: "/instructor", student: "
 
 export default function Login() {
     const { login, user, loading, refreshUser } = useAuth();
+    const location = useLocation();
 
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -139,7 +140,10 @@ export default function Login() {
     }
 
     if (user) {
-        const destination = user.email_verified_at ? dashboardByRole[user.role] ?? "/" : "/verify-email";
+        const from = location.state?.from?.pathname;
+        const catalogPath = user.role === "student" && typeof from === "string" && /^\/dashboard\/explore\/[^/]+$/.test(from);
+        const home = catalogPath ? from : dashboardByRole[user.role] ?? "/";
+        const destination = user.email_verified_at ? home : "/verify-email";
         return <Navigate to={destination} replace />;
     }
 

@@ -15,7 +15,7 @@ function SkillBranch({ id, skills, isAssessed, renderMark }) {
   return (
     <div className="sp-skill-branch">
       <span className="sp-skill-label">
-        {skill.children.length > 0 && renderMark?.(id)}
+        {(skill.children.length > 0 || skill.icon_url) && renderMark?.(id)}
         <strong>{skill.title}</strong>
       </span>
       {skill.children.length ? (
@@ -25,7 +25,7 @@ function SkillBranch({ id, skills, isAssessed, renderMark }) {
           ))}
         </div>
       ) : (
-        <span className="sp-tag">{isAssessed(id) ? "Assessed" : "Not assessed"}</span>
+        isAssessed && <span className="sp-tag">{isAssessed(id) ? "Assessed" : "Not assessed"}</span>
       )}
     </div>
   );

@@ -106,10 +106,37 @@ class CareerGoalIconsTest extends TestCase
             ->assertUnprocessable()->assertJsonValidationErrors('icon_key');
         $this->putJson($url, ['name' => 'Existing', 'icon_mode' => 'unknown'])
             ->assertUnprocessable()->assertJsonValidationErrors('icon_mode');
+        $this->putJson($url, ['name' => 'Existing', 'icon_mode' => 'keep', 'icon_url' => 'https://example.test/untrusted.svg'])
+            ->assertUnprocessable()->assertJsonValidationErrors('icon_url');
         $this->post($url, [
             '_method' => 'PUT', 'name' => 'Changed', 'icon_mode' => 'upload',
             'icon' => UploadedFile::fake()->create('icon.png', 5, 'image/png'),
         ], ['Accept' => 'application/json'])->assertServerError();
+        $this->assertSame('original', $goal->fresh()->icon_public_id);
+        $this->assertSame('Existing', $goal->fresh()->name);
+    }
+
+    public function test_failed_database_update_cleans_up_the_new_image_and_keeps_the_old_one(): void
+    {
+        $this->mock(CloudinaryService::class, function (MockInterface $mock) {
+            $mock->shouldReceive('uploadImage')->once()->andReturn([
+                'url' => 'https://example.test/new.png', 'public_id' => 'new-icon',
+            ]);
+            $mock->shouldReceive('deleteImage')->once()->with('new-icon');
+        });
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $goal = CareerGoal::create(['name' => 'Existing', 'slug' => 'existing', 'icon_public_id' => 'original']);
+        CareerGoal::updating(static function (CareerGoal $record): void {
+            if ($record->slug === 'fail-save') {
+                throw new RuntimeException('Simulated persistence failure');
+            }
+        });
+
+        $this->post(self::ENDPOINT.'/'.$goal->id, [
+            '_method' => 'PUT', 'name' => 'Fail save', 'icon_mode' => 'upload',
+            'icon' => UploadedFile::fake()->create('icon.png', 5, 'image/png'),
+        ], ['Accept' => 'application/json'])->assertServerError();
+
         $this->assertSame('original', $goal->fresh()->icon_public_id);
         $this->assertSame('Existing', $goal->fresh()->name);
     }

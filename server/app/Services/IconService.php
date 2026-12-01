@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Throwable;
 
@@ -16,6 +17,9 @@ class IconService
     public function resolve(Request $request, string $folder, bool $multiple = false): array
     {
         $validated = $request->validate([
+            'icon_url' => ['prohibited'],
+            'icon_public_id' => ['prohibited'],
+            'library_icons' => ['prohibited'],
             'icon_mode' => ['required', Rule::in(['keep', 'library', 'upload', 'remove'])],
             'icon_key' => [
                 Rule::requiredIf($request->input('icon_mode') === 'library' && (! $multiple || ! $request->filled('icon_keys'))),
@@ -48,7 +52,12 @@ class IconService
 
     private function upload(Request $request, string $folder): array
     {
-        $image = $this->cloudinary->uploadImage($request->file('icon'), $folder);
+        try {
+            $image = $this->cloudinary->uploadImage($request->file('icon'), $folder);
+        } catch (Throwable $error) {
+            Log::warning('Icon upload failed.', ['folder' => $folder, 'exception' => $error::class]);
+            abort(500, 'Unable to upload the icon. Try again.');
+        }
 
         return ['icon_url' => $image['url'], 'icon_public_id' => $image['public_id']];
     }
@@ -62,7 +71,7 @@ class IconService
         try {
             $this->cloudinary->deleteImage($publicId);
         } catch (Throwable $error) {
-            report($error);
+            Log::warning('Icon cleanup failed.', ['public_id' => $publicId, 'exception' => $error::class]);
         }
     }
 }

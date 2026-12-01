@@ -1,4 +1,4 @@
-import { TechnologyStrip } from "./TechnologyMark";
+import { TechnologyStrip } from "../../components/ui/TechnologyMark";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faArrowRight,

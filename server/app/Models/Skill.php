@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 
 class Skill extends Model
 {
@@ -22,6 +23,27 @@ class Skill extends Model
     protected $hidden = [
         'icon_public_id',
     ];
+
+    public static function includingAncestors(Collection $skills): Collection
+    {
+        $hierarchy = $skills->keyBy('id');
+        $pending = $hierarchy;
+
+        while ($pending->isNotEmpty()) {
+            $parentIds = $pending->pluck('parent_id')
+                ->filter(fn ($id) => $id !== null && ! $hierarchy->has($id))
+                ->unique()->values();
+            if ($parentIds->isEmpty()) {
+                break;
+            }
+
+            $pending = self::query()->whereKey($parentIds->all())
+                ->get(['id', 'parent_id', 'name', 'slug', 'icon_url'])->keyBy('id');
+            $hierarchy = $hierarchy->union($pending);
+        }
+
+        return $hierarchy;
+    }
 
     public function parent(): BelongsTo
     {

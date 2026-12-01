@@ -1,4 +1,5 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { useState } from "react";
 import {
   faReact,
   faLaravel,
@@ -46,30 +47,45 @@ function resolveTechnology(value = "") {
   if (/sql|data|visualization/.test(text)) return "sql";
   return "code";
 }
-export default function TechnologyMark({ technology, size = "md" }) {
+function TechnologyImage({ url, fallback }) {
+  const [failed, setFailed] = useState(false);
+  return failed ? fallback : <img className="technology-logo" src={url} alt="" loading="lazy" width="24" height="24" onError={() => setFailed(true)} />;
+}
+
+export default function TechnologyMark({ technology, iconUrl, name, size = "md" }) {
   const key = resolveTechnology(technology);
   const brand = technologies[key];
   return (
     <span
       className={`sp-tech-mark tech-${key} size-${size}`}
-      title={brand.name}
+      title={name ?? brand.name}
       aria-hidden="true"
     >
-      <FontAwesomeIcon icon={brand.icon} />
+      {iconUrl && /^https:\/\//i.test(iconUrl)
+        ? <TechnologyImage key={iconUrl} url={iconUrl} fallback={<FontAwesomeIcon icon={brand.icon} />} />
+        : <FontAwesomeIcon icon={brand.icon} />}
     </span>
   );
 }
 export function TechnologyStrip({ technologies: values }) {
-  const unique = [...new Set(values.map(resolveTechnology))];
+  const unique = new Map();
+  for (const value of values) {
+    if (typeof value === "string") {
+      const key = resolveTechnology(value);
+      unique.set(key, { technology: key, name: technologies[key].name });
+    } else {
+      unique.set(value.id, { technology: value.slug, name: value.name, iconUrl: value.icon_url });
+    }
+  }
   return (
     <div
       className="sp-technology-strip"
       aria-label="Technologies in this curriculum"
     >
-      {unique.map((key) => (
+      {Array.from(unique, ([key, props]) => (
         <span className="sp-technology-item" key={key}>
-          <TechnologyMark technology={key} size="sm" />
-          <span>{technologies[key].name}</span>
+          <TechnologyMark {...props} size="sm" />
+          <span>{props.name}</span>
         </span>
       ))}
     </div>

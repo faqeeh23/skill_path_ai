@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Skill;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -13,7 +14,9 @@ class StudentDashboardController extends Controller
         abort_unless($student->role === 'student', 403);
 
         $enrollment = $student->enrollments()->where('status', 'active')->with([
-            'path:id,title,description',
+            'path:id,career_goal_id,title,slug,description',
+            'path.careerGoal:id,name',
+            'path.skills:id,parent_id,name,slug,icon_url',
             'project:id,enrollment_id,title,status',
         ])->first();
 
@@ -21,19 +24,27 @@ class StudentDashboardController extends Controller
             return response()->json(['path' => null]);
         }
 
-        $items = $enrollment->pathItems()
-            ->whereHas('lesson', fn ($query) => $query->where('status', 'published'))
+        $items = $enrollment->visiblePathItems()
             ->with('lesson:id,title,description,duration_seconds,video_url')
             ->get(['id', 'lesson_id', 'completed_at', 'last_position_seconds']);
 
         $next = $items->firstWhere('completed_at', null);
-        $checkpoints = $enrollment->path->quizzes()->where('status', 'published')
-            ->orderBy('id')->get(['id', 'title']);
-        $submitted = $enrollment->quizSubmissions()->whereNotNull('submitted_at')
-            ->whereIn('quiz_id', $checkpoints->modelKeys())->distinct()->pluck('quiz_id');
+        $submissionIds = $enrollment->quizSubmissions()->whereNotNull('submitted_at')->select('quiz_id');
+        $checkpoints = $enrollment->path->quizzes()
+            ->where(fn ($query) => $query->where('status', 'published')->orWhereIn('id', $submissionIds))
+            ->withExists(['submissions as submitted' => fn ($query) => $query
+                ->where('enrollment_id', $enrollment->id)->whereNotNull('submitted_at')])
+            ->orderBy('id')->get();
+
+        $path = $enrollment->path;
+        $technologies = Skill::includingAncestors($path->skills)->whereNull('parent_id')
+            ->sortBy('name')->values()->map(fn (Skill $skill) => $skill->only(['id', 'name', 'slug', 'icon_url']));
 
         return response()->json([
-            'path' => $enrollment->path,
+            'path' => $path->withoutRelations()->toArray() + [
+                'career_goal' => $path->careerGoal,
+                'skills' => $technologies,
+            ],
             'lessons' => [
                 'total' => $items->count(),
                 'completed' => $items->whereNotNull('completed_at')->count(),
@@ -44,8 +55,8 @@ class StudentDashboardController extends Controller
             ] : null,
             'checkpoint' => [
                 'total' => $checkpoints->count(),
-                'submitted' => $submitted->count(),
-                'next' => $checkpoints->whereNotIn('id', $submitted)->first()?->title,
+                'submitted' => $checkpoints->where('submitted', true)->count(),
+                'next' => $checkpoints->firstWhere('submitted', false)?->title,
             ],
             'project' => $enrollment->project,
         ]);

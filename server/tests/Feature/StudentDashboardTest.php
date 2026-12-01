@@ -22,6 +22,66 @@ class StudentDashboardTest extends TestCase
         $this->actingAs($instructor)->getJson('/api/student/dashboard')->assertForbidden();
     }
 
+    public function test_catalog_selection_activates_a_single_enrollment_and_keeps_the_skill_hierarchy(): void
+    {
+        $goal = CareerGoal::create(['name' => 'Full-Stack Developer', 'slug' => 'full-stack-developer']);
+        $path = $goal->paths()->create(['title' => 'Full-Stack with React', 'slug' => 'full-stack-with-react']);
+        $other = $goal->paths()->create(['title' => 'Full-Stack with Vue', 'slug' => 'full-stack-with-vue']);
+        $draft = $goal->paths()->create(['title' => 'Empty curriculum', 'slug' => 'empty-curriculum']);
+        $parent = Skill::create(['name' => 'React', 'slug' => 'react']);
+        $child = Skill::create(['name' => 'React Components', 'slug' => 'react-components', 'parent_id' => $parent->id]);
+        $vue = Skill::create(['name' => 'Vue', 'slug' => 'vue']);
+        $path->skills()->attach($child->id, ['importance_score' => 0.8, 'target_mastery' => 0.75]);
+        $other->skills()->attach($vue->id, ['importance_score' => 0.8, 'target_mastery' => 0.75]);
+
+        $this->getJson("/api/catalog/paths?career_goal_id={$goal->id}")->assertOk()->assertJsonPath('total', 2);
+        $this->getJson("/api/catalog/paths/{$draft->slug}")->assertNotFound();
+        $this->getJson("/api/catalog/paths/{$path->slug}")->assertOk()
+            ->assertJsonPath('career_goal.id', $goal->id)
+            ->assertJsonCount(1, 'skills')
+            ->assertJsonPath('skills.0.id', $child->id)
+            ->assertJsonPath('skill_tree.0.id', $parent->id)
+            ->assertJsonPath('skill_tree.1.parent_id', $parent->id);
+
+        $this->putJson("/api/student/paths/{$path->slug}")->assertUnauthorized();
+        $student = User::factory()->create();
+        $this->actingAs($student)->putJson("/api/student/paths/{$path->slug}")->assertNoContent();
+        $enrollment = $student->enrollments()->where('path_id', $path->id)->firstOrFail();
+        $lesson = Lesson::create([
+            'skill_id' => $child->id,
+            'instructor_id' => User::factory()->create(['role' => 'instructor'])->id,
+            'title' => 'Introduction to components',
+            'processing_status' => 'ready',
+            'status' => 'published',
+        ]);
+        $enrollment->pathItems()->create(['lesson_id' => $lesson->id, 'sequence' => 1, 'completed_at' => now()]);
+
+        $this->putJson("/api/student/paths/{$draft->slug}")->assertNotFound();
+        $this->getJson('/api/student/dashboard')->assertOk()
+            ->assertJsonPath('path.career_goal.id', $goal->id)
+            ->assertJsonPath('path.skills.0.id', $parent->id);
+        $this->getJson('/api/student/skills')->assertOk()
+            ->assertJsonPath('skills.0.id', $child->id)
+            ->assertJsonPath('skills.0.target_mastery', '0.7500')
+            ->assertJsonPath('skills.0.mastery_score', null);
+
+        $this->putJson("/api/student/paths/{$other->slug}")->assertNoContent();
+        $this->assertDatabaseHas('enrollments', ['id' => $enrollment->id, 'status' => 'paused']);
+        $this->putJson("/api/student/paths/{$path->slug}")->assertNoContent();
+        $this->putJson("/api/student/paths/{$path->slug}")->assertNoContent();
+        $this->assertSame(2, $student->enrollments()->count());
+        $this->assertSame(1, $student->enrollments()->where('status', 'active')->count());
+        $this->getJson('/api/student/paths')->assertOk()
+            ->assertJsonPath('lessons.0.lesson.id', $lesson->id)
+            ->assertJsonPath('enrollments.1.completed_lessons_count', 1);
+
+        $path->update(['is_active' => false]);
+        $this->putJson("/api/student/paths/{$path->slug}")->assertNotFound();
+        $this->getJson('/api/student/paths')->assertOk()->assertJsonPath('lessons.0.lesson.id', $lesson->id);
+        $this->actingAs(User::factory()->create())->getJson('/api/student/paths')
+            ->assertExactJson(['enrollments' => [], 'lessons' => []]);
+    }
+
     public function test_dashboard_reports_only_the_signed_in_students_published_learning_progress(): void
     {
         $student = User::factory()->create();
@@ -62,6 +122,16 @@ class StudentDashboardTest extends TestCase
             ->assertJsonPath('checkpoint.submitted', 1)
             ->assertJsonPath('checkpoint.next', 'Next checkpoint')
             ->assertJsonPath('project.status', 'approved');
+
+        Lesson::where('title', 'Completed')->update(['status' => 'archived']);
+        $checkpoint->update(['status' => 'archived']);
+        $this->getJson('/api/student/dashboard')->assertOk()
+            ->assertJsonPath('lessons.completed', 1)
+            ->assertJsonPath('lessons.total', 2)
+            ->assertJsonPath('next_lesson.title', 'Next')
+            ->assertJsonPath('checkpoint.submitted', 1)
+            ->assertJsonPath('checkpoint.total', 2)
+            ->assertJsonPath('checkpoint.next', 'Next checkpoint');
 
         $this->actingAs($otherStudent)->getJson('/api/student/dashboard')->assertOk()
             ->assertExactJson(['path' => null]);

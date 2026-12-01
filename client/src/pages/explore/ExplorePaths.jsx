@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -6,45 +7,61 @@ import {
   faBoxOpen,
   faRotateLeft,
 } from "@fortawesome/free-solid-svg-icons";
-import { useDemo } from "../../features/demo/store";
-import { skillById } from "../../features/demo/catalog";
+import { getCatalogGoals, getCatalogPaths } from "../../features/services/catalogService";
 import PathCard from "../../pages/explore/PathCard";
 import PathFilters from "../../pages/explore/PathFilters";
 import "../../styles/explorePaths.css";
 
 export default function ExplorePaths({ basePath = "/paths" }) {
-  const { state } = useDemo();
-  const learningPaths = state.catalog
-    .filter(
-      (path) =>
-        path.status !== "archived" &&
-        state.goals.some(
-          (goal) => goal.id === path.goalId && goal.status !== "archived",
-        ),
-    )
-    .map((path) => ({
-      ...path,
-      category:
-        state.goals.find((goal) => goal.id === path.goalId)?.title ??
-        "Learning path",
-      durationWeeks: path.weeks,
-      skills: path.roots.map((id) => skillById[id].title),
-    }));
-  const categories = ["All", ...new Set(learningPaths.map((p) => p.category))];
-  const levels = ["All", ...new Set(learningPaths.map((p) => p.level))];
   const [params, setParams] = useSearchParams();
   const search = params.get("q") ?? "";
-  const category = categories.includes(params.get("category"))
-    ? params.get("category")
-    : "All";
-  const level = levels.includes(params.get("level"))
-    ? params.get("level")
-    : "All";
-  const sort = params.get("sort") ?? "default";
+  const category = params.get("category") || "All";
+  const page = Math.max(1, Number.parseInt(params.get("page"), 10) || 1);
+  const [goals, setGoals] = useState([]);
+  const [result, setResult] = useState(null);
+  const [attempt, setAttempt] = useState(0);
+  const selectedGoal = goals.find((goal) => goal.name === category)?.id;
+  const requestKey = JSON.stringify([search, selectedGoal, page, attempt]);
+  const current = result?.key === requestKey ? result : null;
+
+  useEffect(() => {
+    const controller = new AbortController();
+    getCatalogGoals(controller.signal)
+      .then((records) => { if (!controller.signal.aborted) setGoals(records); })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [attempt]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      getCatalogPaths({ search: search.trim().slice(0, 160) || undefined, career_goal_id: selectedGoal, page }, controller.signal)
+        .then((data) => {
+          if (controller.signal.aborted) return;
+          if (page > data.last_page) {
+            setParams((previous) => {
+              const next = new URLSearchParams(previous);
+              if (data.last_page === 1) next.delete("page");
+              else next.set("page", String(data.last_page));
+              return next;
+            }, { replace: true });
+            return;
+          }
+          setResult({ key: requestKey, data });
+        })
+        .catch(() => { if (!controller.signal.aborted) setResult({ key: requestKey, error: true }); });
+    }, 200);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [search, selectedGoal, page, requestKey, setParams]);
+
   function updateFilter(name, value, fallback) {
     setParams(
       (current) => {
         const next = new URLSearchParams(current);
+        if (name !== "page") next.delete("page");
         if (value === fallback) next.delete(name);
         else next.set(name, value);
         return next;
@@ -53,25 +70,8 @@ export default function ExplorePaths({ basePath = "/paths" }) {
     );
   }
 
-  const query = search.trim().toLowerCase();
-  const filteredPaths = learningPaths
-    .filter((path) => {
-      const matchesSearch =
-        path.title.toLowerCase().includes(query) ||
-        path.description.toLowerCase().includes(query) ||
-        path.skills.some((skill) => skill.toLowerCase().includes(query));
-      return (
-        matchesSearch &&
-        (category === "All" || path.category === category) &&
-        (level === "All" || path.level === level)
-      );
-    })
-    .sort((a, b) => {
-      if (sort === "name") return a.title.localeCompare(b.title);
-      if (sort === "shortest") return a.durationWeeks - b.durationWeeks;
-      if (sort === "longest") return b.durationWeeks - a.durationWeeks;
-      return 0;
-    });
+  const total = current?.data?.total;
+  const paths = current?.data?.data ?? [];
 
   function resetFilters() {
     setParams({});
@@ -99,29 +99,24 @@ export default function ExplorePaths({ basePath = "/paths" }) {
           search={search}
           onSearchChange={(value) => updateFilter("q", value, "")}
           category={category}
-          categories={categories}
+          categories={["All", ...goals.map(({ name }) => name)]}
           onCategoryChange={(value) => updateFilter("category", value, "All")}
-          level={level}
-          levels={levels}
-          onLevelChange={(value) => updateFilter("level", value, "All")}
-          sort={sort}
-          onSortChange={(value) => updateFilter("sort", value, "default")}
         >
           <div className="explore-results-header">
             <h2>
               <FontAwesomeIcon icon={faRoute} className="results-header-icon" />
               <span>Available paths</span>
             </h2>
-            <span role="status">
-              {filteredPaths.length}{" "}
-              {filteredPaths.length === 1 ? "path" : "paths"} found
-            </span>
+            {total !== undefined && <span role="status">{total} {total === 1 ? "path" : "paths"} found</span>}
           </div>
 
-          {filteredPaths.length > 0 ? (
+          {!current ? <p role="status">Loading learning paths…</p>
+            : current.error ? <div className="explore-empty"><p role="alert">Unable to load the learning catalog.</p>
+              <button className="btn btn-outline" onClick={() => setAttempt(attempt + 1)}>Try again</button></div>
+            : paths.length > 0 ? (
             <div className="explore-grid">
-              {filteredPaths.map((path) => (
-                <PathCard key={path.id} path={path} basePath={basePath} />
+              {paths.map((path) => (
+                <PathCard key={path.slug} path={path} basePath={basePath} />
               ))}
             </div>
           ) : (
@@ -139,6 +134,11 @@ export default function ExplorePaths({ basePath = "/paths" }) {
               </button>
             </div>
           )}
+          {current?.data?.last_page > 1 && <nav className="sp-actions" aria-label="Learning catalog pages">
+            <button className="btn btn-outline" disabled={page === 1} onClick={() => updateFilter("page", String(page - 1), "1")}>Previous</button>
+            <span>Page {page} of {current.data.last_page}</span>
+            <button className="btn btn-outline" disabled={page >= current.data.last_page} onClick={() => updateFilter("page", String(page + 1), "1")}>Next</button>
+          </nav>}
         </PathFilters>
       </section>
     </div>

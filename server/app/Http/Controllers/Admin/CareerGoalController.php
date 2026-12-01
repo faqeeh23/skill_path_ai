@@ -48,7 +48,7 @@ class CareerGoalController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
-            'description' => ['nullable', 'string'],
+            'description' => ['nullable', 'string', 'max:16000'],
         ]);
         $slug = Str::slug($validated['name']);
 
@@ -89,9 +89,9 @@ class CareerGoalController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show(CareerGoal $careerGoal)
     {
-        //
+        return response()->json($careerGoal->loadCount('paths')->load('paths:id,career_goal_id,title,is_active'));
     }
 
     /**
@@ -126,14 +126,13 @@ class CareerGoalController extends Controller
      */
     public function destroy(CareerGoal $careerGoal)
     {
-        if ($careerGoal->paths()->exists()) {
-            return response()->json([
-                'message' => 'Cannot delete a career goal associated with learning paths.',
-            ], 409);
-        }
+        $publicId = $careerGoal->getConnection()->transaction(function () use ($careerGoal) {
+            $goal = CareerGoal::query()->lockForUpdate()->findOrFail($careerGoal->id);
+            abort_if($goal->paths()->exists(), 409, 'Cannot delete a career goal associated with learning paths.');
+            $goal->delete();
 
-        $publicId = $careerGoal->icon_public_id;
-        $careerGoal->delete();
+            return $goal->icon_public_id;
+        });
         $this->icons->cleanup($publicId);
 
         return response()->json([

@@ -1,41 +1,55 @@
-import { faBookOpen, faChartLine, faUsers } from "@fortawesome/free-solid-svg-icons";
-import { Header, Icon } from "../../../components/ui/SharedUi";
-import { useDemo } from "../../demo/store";
+import { faBookOpen, faChartLine, faClipboardCheck, faGraduationCap, faUsers } from "@fortawesome/free-solid-svg-icons";
+import { Header, Icon, Notice } from "../../../components/ui/SharedUi";
+import useAdminStatistics from "../hooks/useAdminStatistics";
 
 export default function Analytics() {
-  const { state } = useDemo();
-  const users = state.users.filter((user) => user.status !== "archived");
+  const [days, setDays] = useState(30);
+  const { data, error, retry } = useAdminStatistics(days);
+  const breakdown = (source, labels) => labels.map(([key, label]) => [label, source?.[key] ?? 0]);
+  const publishing = [["published", "Published"], ["draft", "Draft"], ["archived", "Archived"]];
   const groups = [
     {
       title: "Accounts by role",
       icon: faUsers,
-      total: users.length,
-      rows: [
-        ["Students", users.filter((user) => user.role === "student").length],
-        ["Instructors", users.filter((user) => user.role === "instructor").length],
-        ["Admins", users.filter((user) => user.role === "admin").length],
-      ],
+      rows: breakdown(data?.users_by_role, [["student", "Students"], ["instructor", "Instructors"], ["admin", "Admins"]]),
     },
     {
       title: "Lessons by status",
       icon: faBookOpen,
-      total: state.lessons.length,
-      rows: [
-        ["Published", state.lessons.filter((lesson) => lesson.status === "published").length],
-        ["Draft", state.lessons.filter((lesson) => lesson.status === "draft").length],
-        ["Archived", state.lessons.filter((lesson) => lesson.status === "archived").length],
-      ],
+      rows: breakdown(data?.lessons_by_status, publishing),
     },
+    { title: "Enrollments by status", icon: faGraduationCap, rows: breakdown(data?.enrollments_by_status, [["active", "Active"], ["paused", "Paused"]]) },
+    { title: "Assessments by status", icon: faClipboardCheck, rows: breakdown(data?.quizzes_by_status, publishing) },
   ];
 
   return (
     <div className="admin-overview">
       <Header title={<><Icon icon={faChartLine} /> Platform analytics</>}>
-        Review the distribution of current accounts and lesson publishing status.
+        Review enrollment, publishing, account, and AI tutor activity.
       </Header>
-      <p className="admin-data-note">Demo data</p>
+      <div className="sp-toolbar admin-record-toolbar"><label>Trend period
+        <select value={days} onChange={(event) => setDays(Number(event.target.value))}>
+          <option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option>
+        </select>
+      </label></div>
+      <Notice error>{error}</Notice>
+      {error && <button className="btn btn-outline" onClick={retry}>Try again</button>}
+      {!data && !error && <p role="status">Loading platform statistics…</p>}
+      {data && <>
       <div className="admin-overview-grid">
-        {groups.map(({ title, icon, total, rows }) => (
+        <section className="admin-overview-panel">
+          <header><h2>Registration and enrollment trends</h2></header>
+          {data.trends.some((day) => day.registrations || day.enrollments)
+            ? <TrendChart data={data.trends} /> : <p>No registrations or enrollments in this period.</p>}
+        </section>
+        <section className="admin-overview-panel">
+          <header><h2>Paths by new enrollments</h2></header>
+          {data.popular_paths.length > 0 ? <dl className="admin-activity">{data.popular_paths.map((path) =>
+            <div key={path.id}><dt>{path.title}</dt><dd>{path.enrollments_count}</dd></div>)}</dl> : <p>No enrollments in this period.</p>}
+        </section>
+      </div>
+      <div className="admin-overview-grid">
+        {groups.map(({ title, icon, rows }) => (
           <section className="admin-overview-panel" key={title}>
             <header><h2><Icon icon={icon} /> {title}</h2></header>
             <dl className="admin-activity admin-breakdown">
@@ -43,13 +57,39 @@ export default function Analytics() {
                 <div key={label}>
                   <dt>{label}</dt>
                   <dd>{count.toLocaleString()}</dd>
-                  <meter aria-hidden="true" min={0} max={Math.max(total, 1)} value={count} />
+                  <meter aria-hidden="true" min={0} max={Math.max(rows.reduce((total, [, value]) => total + value, 0), 1)} value={count} />
                 </div>
               ))}
             </dl>
           </section>
         ))}
       </div>
+      <section className="admin-overview-panel">
+        <header><h2>AI activity</h2></header>
+        <dl className="admin-activity">
+          <div><dt>AI-generated assessments</dt><dd>{data.ai_quizzes.toLocaleString()}</dd></div>
+          <div><dt>Lessons per learner with tutor activity (unique pairs)</dt><dd>{data.tutor_learner_lesson_pairs.toLocaleString()}</dd></div>
+          {breakdown(data.tutor_messages_by_role, [["user", "Learner messages"], ["assistant", "Tutor replies"]]).map(([label, count]) =>
+            <div key={label}><dt>{label}</dt><dd>{count.toLocaleString()}</dd></div>)}
+        </dl>
+      </section>
+      </>}
     </div>
   );
+}
+import { useState } from "react";
+
+function TrendChart({ data }) {
+  const max = Math.max(1, ...data.map((day) => Math.max(day.registrations, day.enrollments)));
+  return <div>
+    <p className="admin-trend-legend"><span>Registrations</span><span>Enrollments</span></p>
+    <div className="admin-trend" aria-hidden="true">{data.map((day) => <div key={day.date} title={`${day.date} · ${day.registrations} registrations, ${day.enrollments} enrollments`}>
+      <span style={{ height: day.registrations / max * 100 + "%" }} />
+      <span style={{ height: day.enrollments / max * 100 + "%" }} />
+    </div>)}</div>
+    <p className="admin-trend-dates"><span>{data[0].date}</span><span>{data.at(-1).date}</span></p>
+    <details><summary>Daily counts</summary><dl className="admin-activity">{data.map((day) => (
+      <div key={day.date}><dt>{day.date}</dt><dd>{day.registrations} registered · {day.enrollments} enrolled</dd></div>
+    ))}</dl></details>
+  </div>;
 }

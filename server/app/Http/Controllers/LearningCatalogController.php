@@ -1,0 +1,76 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\CareerGoal;
+use App\Models\Path;
+use App\Models\Skill;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+
+class LearningCatalogController extends Controller
+{
+    public function goals()
+    {
+        return CareerGoal::query()->select('id', 'name')->whereHas('paths', fn ($paths) => $paths->availableToLearners())
+            ->orderBy('name')->orderBy('id')->get();
+    }
+
+    public function index(Request $request)
+    {
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:160'],
+            'career_goal_id' => ['nullable', 'integer', 'min:1'],
+        ]);
+
+        $paths = $this->publishedPaths()
+            ->when($filters['career_goal_id'] ?? null, fn ($paths, $id) => $paths->where('career_goal_id', $id))
+            ->when($filters['search'] ?? null, function ($paths, $search) {
+                $pattern = "%{$search}%";
+                $paths->where(fn ($query) => $query->where('title', 'like', $pattern)
+                    ->orWhere('description', 'like', $pattern)
+                    ->orWhereHas('careerGoal', fn ($goals) => $goals->where('name', 'like', $pattern))
+                    ->orWhereHas('skills', fn ($skills) => $skills->where('name', 'like', $pattern)));
+            })
+            ->orderBy('title')->orderBy('id')->paginate(12);
+        $hierarchy = Skill::includingAncestors($paths->getCollection()->flatMap->skills);
+
+        return $paths->through(fn (Path $path) => $this->present($path, $hierarchy));
+    }
+
+    public function show(string $slug): array
+    {
+        $path = $this->publishedPaths()->where('slug', $slug)->firstOrFail();
+
+        return $this->present($path, Skill::includingAncestors($path->skills));
+    }
+
+    private function publishedPaths(): Builder
+    {
+        return Path::query()->select('id', 'career_goal_id', 'title', 'slug', 'description', 'thumbnail_url')
+            ->availableToLearners()->with('careerGoal:id,name,icon_url', 'skills:id,parent_id,name,slug,icon_url');
+    }
+
+    private function present(Path $path, Collection $hierarchy): array
+    {
+        $tree = $path->skills->keyBy('id');
+        foreach ($path->skills as $skill) {
+            while ($skill->parent_id !== null && ! $tree->has($skill->parent_id) && $hierarchy->has($skill->parent_id)) {
+                $skill = $hierarchy->get($skill->parent_id);
+                $tree->put($skill->id, $skill);
+            }
+        }
+
+        $presentSkill = fn (Skill $skill) => $skill->only(['id', 'parent_id', 'name', 'slug', 'icon_url']);
+        return [
+            'slug' => $path->slug,
+            'title' => $path->title,
+            'description' => $path->description,
+            'thumbnail_url' => $path->thumbnail_url,
+            'career_goal' => $path->careerGoal,
+            'skills' => $path->skills->sortBy('name')->values()->map($presentSkill),
+            'skill_tree' => $tree->sortBy('name')->values()->map($presentSkill),
+        ];
+    }
+}

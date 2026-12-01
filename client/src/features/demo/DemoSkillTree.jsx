@@ -1,7 +1,7 @@
 import SkillTree from "../../components/ui/SkillTree";
 import { skillById } from "./catalog";
 import { useDemo } from "./store";
-import TechnologyMark from "./TechnologyMark";
+import TechnologyMark from "../../components/ui/TechnologyMark";
 
 export default function DemoSkillTree({ path }) {
   const { state } = useDemo();

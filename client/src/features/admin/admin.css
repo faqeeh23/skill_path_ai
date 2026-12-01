@@ -435,3 +435,96 @@
     border-top: 1px solid var(--border);
   }
 }
+.admin-workspace .sp-tech-mark {
+  background: transparent;
+  border: 0;
+}
+
+.technology-logo {
+  object-fit: contain;
+}
+
+.admin-workspace .icon-preview-fallback {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.admin-workspace .admin-assignments {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  align-items: end;
+  padding-block: 0.5rem;
+}
+
+.admin-workspace .admin-pagination {
+  align-items: center;
+  margin-block: 1rem;
+}
+
+.admin-workspace .admin-path-thumbnail,
+.admin-workspace video {
+  max-width: 100%;
+  height: auto;
+}
+
+.admin-break-word {
+  overflow-wrap: anywhere;
+}
+
+.admin-trend,
+.admin-trend > div,
+.admin-trend-dates,
+.admin-trend-legend {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.admin-trend {
+  height: 8rem;
+  border-block-end: 1px solid var(--border);
+  gap: 1px;
+}
+
+.admin-trend > div {
+  flex: 1;
+  align-items: end;
+  gap: 1px;
+}
+
+.admin-trend > div > span {
+  flex: 1;
+  background: var(--accent);
+}
+
+.admin-trend > div > span:nth-child(2) {
+  background: #8fabd4;
+}
+
+.admin-trend-dates {
+  justify-content: space-between;
+}
+
+.admin-trend-legend {
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.admin-trend-legend span::before {
+  content: "";
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-inline-end: 0.35rem;
+  background: var(--accent);
+}
+
+.admin-trend-legend span:nth-child(2)::before {
+  background: #8fabd4;
+}
+
+.admin-workspace .sp-panel + .sp-panel {
+  margin-block-start: 1rem;
+}

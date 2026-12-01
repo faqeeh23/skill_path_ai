@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useReducer } from "react";
+import { Outlet } from "react-router";
 import { initialDemo, demoReducer } from "./core";
 
 const KEY = "skillpath_frontend_demo_v3";
@@ -23,6 +24,10 @@ export function DemoProvider({ children }) {
   return (
     <Context.Provider value={{ state, dispatch }}>{children}</Context.Provider>
   );
+}
+
+export default function DemoOutlet() {
+  return <DemoProvider><Outlet /></DemoProvider>;
 }
 // This hook does not authenticate or authorize a real user.
 // eslint-disable-next-line react-refresh/only-export-components

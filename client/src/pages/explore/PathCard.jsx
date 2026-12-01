@@ -1,10 +1,8 @@
-import TechnologyMark from "../../features/demo/TechnologyMark";
+import TechnologyMark from "../../components/ui/TechnologyMark";
 import { Link } from "react-router";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
-  faClock,
   faArrowRight,
-  faGraduationCap,
   faCode,
   faChartPie,
   faPalette,
@@ -25,43 +23,37 @@ function getCategoryIcon(cat) {
 }
 
 export default function PathCard({ path, basePath = "/paths" }) {
-  const extra = path.skills.length - 4;
+  const technologies = (path.skill_tree ?? path.skills).filter((skill) => skill.parent_id === null);
+  const extra = technologies.length - 4;
+  const category = path.career_goal.name;
   return (
     <article className="path-card">
       <div className="path-card-top">
         <div className="path-identity">
-          <TechnologyMark technology={path.id} />
+          <TechnologyMark technology={path.slug} iconUrl={technologies.find((skill) => skill.icon_url)?.icon_url ?? path.career_goal.icon_url} />
           <span className="path-category">
             <FontAwesomeIcon
-              icon={getCategoryIcon(path.category)}
+              icon={getCategoryIcon(category)}
               className="category-icon"
             />
-            <span>{path.category}</span>
+            <span>{category}</span>
           </span>
         </div>
-        <span className="path-level">
-          <FontAwesomeIcon icon={faGraduationCap} className="level-icon" />
-          <span>{path.level}</span>
-        </span>
       </div>
       <h3>{path.title}</h3>
       <p className="path-description">{path.description}</p>
-      <ul className="path-skills" aria-label="Skills you will learn">
-        {path.skills.slice(0, 4).map((s) => (
-          <li key={s}>
-            <TechnologyMark technology={s} size="xs" />
-            <span>{s}</span>
+      {technologies.length > 0 && <ul className="path-skills" aria-label="Technology skills">
+        {technologies.slice(0, 4).map((skill) => (
+          <li key={skill.id}>
+            <TechnologyMark technology={skill.slug} iconUrl={skill.icon_url} size="xs" />
+            <span>{skill.name}</span>
           </li>
         ))}
         {extra > 0 && <li className="more">+{extra}</li>}
-      </ul>
+      </ul>}
       <div className="path-card-footer">
-        <span className="path-duration">
-          <FontAwesomeIcon icon={faClock} aria-hidden="true" />
-          <span>{path.durationWeeks} weeks</span>
-        </span>
         <Link
-          to={`${basePath}/${path.id}`}
+          to={`${basePath}/${path.slug}`}
           className="path-link"
           aria-label={`View ${path.title} path`}
         >

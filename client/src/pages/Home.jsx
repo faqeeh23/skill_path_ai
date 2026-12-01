@@ -1,10 +1,9 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faArrowRight,
   faArrowUpRightFromSquare,
-  faClock,
   faBookOpen,
   faRoute,
   faSliders,
@@ -15,9 +14,8 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import TechnologyMark, {
   TechnologyStrip,
-} from "../features/demo/TechnologyMark";
-import { useDemo } from "../features/demo/store";
-import { skillById } from "../features/demo/catalog";
+} from "../components/ui/TechnologyMark";
+import { getCatalogPaths } from "../features/services/catalogService";
 import "../styles/Home.css";
 
 const benefits = [
@@ -67,53 +65,60 @@ const journey = [
 function Icon({ icon, ...props }) {
   return <FontAwesomeIcon icon={icon} aria-hidden="true" {...props} />;
 }
-function matchPath(query, paths, goals) {
-  const text = query.trim().toLowerCase();
-  return paths.find((path) => {
-    const career = goals
-      .find((goal) => goal.id === path.goalId)
-      ?.title.toLowerCase();
-    return (
-      path.title.toLowerCase().includes(text) ||
-      (career && (text.includes(career) || career.includes(text))) ||
-      [path.id, ...path.roots].some(
-        (key) => key.length > 2 && text.includes(key.replaceAll("-", " ")),
-      )
-    );
-  });
+function pathIcon(path) {
+  return path.skills.find((skill) => skill.parent_id === null && skill.icon_url)?.icon_url ?? path.career_goal.icon_url;
 }
 export default function Home() {
-  const { state } = useDemo();
-  const paths = state.catalog.filter(
-    (path) =>
-      path.status !== "archived" &&
-      state.goals.some(
-        (goal) => goal.id === path.goalId && goal.status !== "archived",
-      ),
-  );
-  const [selectedId, setSelectedId] = useState(paths[0]?.id);
+  const [paths, setPaths] = useState([]);
+  const [catalogStatus, setCatalogStatus] = useState("loading");
+  const [selectedPath, setSelectedPath] = useState(null);
   const [goal, setGoal] = useState("");
   const [feedback, setFeedback] = useState("");
-  const selected = paths.find((path) => path.id === selectedId) ?? paths[0];
-  const featuredIds = ["react", "laravel", "python-ml"];
-  const featured = paths.filter((path) => featuredIds.includes(path.id));
-  const featuredPaths = (featured.length ? featured : paths).slice(0, 3);
+  const searchRequest = useRef(null);
+  const selected = selectedPath ?? paths[0];
+  const featuredPaths = paths.slice(0, 3);
+  const technologySkills = paths.flatMap((path) => path.skills.filter((skill) => skill.parent_id === null));
+
+  useEffect(() => {
+    const controller = new AbortController();
+    getCatalogPaths({}, controller.signal)
+      .then(({ data }) => {
+        if (controller.signal.aborted) return;
+        setPaths(data);
+        setCatalogStatus("ready");
+      })
+      .catch(() => { if (!controller.signal.aborted) setCatalogStatus("failed"); });
+    return () => {
+      controller.abort();
+      searchRequest.current?.abort();
+    };
+  }, []);
+
   function choose(path) {
-    setSelectedId(path.id);
+    searchRequest.current?.abort();
+    setSelectedPath(path);
     setGoal(path.title);
     setFeedback("Your path is ready to explore: " + path.title + ".");
   }
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault();
     if (!goal.trim()) return;
-    const match = matchPath(goal, paths, state.goals);
-    if (match) {
-      setSelectedId(match.id);
-      setFeedback("Your path is ready to explore: " + match.title + ".");
-    } else
-      setFeedback(
-        "No matching path found. Try a technology such as React or Python, or browse all learning paths.",
-      );
+    searchRequest.current?.abort();
+    const controller = new AbortController();
+    searchRequest.current = controller;
+    setFeedback("Searching learning paths…");
+    try {
+      const { data } = await getCatalogPaths({ search: goal.trim() }, controller.signal);
+      if (controller.signal.aborted) return;
+      if (data.length) {
+        setSelectedPath(data[0]);
+        setFeedback("Your path is ready to explore: " + data[0].title + ".");
+      } else {
+        setFeedback("No matching path found. Try searching by a skill or career goal.");
+      }
+    } catch {
+      if (!controller.signal.aborted) setFeedback("Unable to search learning paths. Try again.");
+    }
   }
   return (
     <div className="lh-home">
@@ -137,7 +142,11 @@ export default function Home() {
                   id="goal-input"
                   name="goal"
                   value={goal}
-                  onChange={(event) => setGoal(event.target.value)}
+                  onChange={(event) => {
+                    searchRequest.current?.abort();
+                    setFeedback("");
+                    setGoal(event.target.value);
+                  }}
                   placeholder="Try React or become a data analyst…"
                   autoComplete="off"
                   maxLength={160}
@@ -156,17 +165,13 @@ export default function Home() {
               <span>Start with</span>
               {paths.slice(0, 4).map((path) => (
                 <button
-                  key={path.id}
+                  key={path.slug}
                   type="button"
                   onClick={() => choose(path)}
-                  aria-pressed={selected?.id === path.id}
+                  aria-pressed={selected?.slug === path.slug}
                 >
-                  <TechnologyMark technology={path.id} size="xs" />
-                  {path.id === "node-api"
-                    ? "Node.js"
-                    : path.id === "python-ml"
-                      ? "Python"
-                      : path.id.charAt(0).toUpperCase() + path.id.slice(1)}
+                  <TechnologyMark technology={path.slug} iconUrl={pathIcon(path)} size="xs" />
+                  {path.title}
                 </button>
               ))}
             </div>
@@ -185,31 +190,26 @@ export default function Home() {
             {selected ? (
               <>
                 <div className="lh-plan-title">
-                  <TechnologyMark technology={selected.id} size="lg" />
+                  <TechnologyMark technology={selected.slug} iconUrl={pathIcon(selected)} size="lg" />
                   <div>
-                    <span>{selected.level}</span>
+                    <span>{selected.career_goal.name}</span>
                     <h2>{selected.title}</h2>
                   </div>
                 </div>
                 <p className="lh-plan-description">{selected.description}</p>
                 <div className="lh-plan-meta">
                   <span>
-                    <Icon icon={faClock} />
-                    {selected.weeks} weeks
-                  </span>
-                  <span>
                     <Icon icon={faBookOpen} />
-                    {selected.roots.length} skill groups
+                    {selected.skills.length} skills
                   </span>
                 </div>
                 <ol className="lh-plan-steps">
-                  {selected.roots.map((id, index) => (
-                    <li key={id}>
+                  {selected.skills.filter((skill) => skill.parent_id === null).map((skill, index) => (
+                    <li key={skill.id}>
                       <span className="lh-step-index">
                         {String(index + 1).padStart(2, "0")}
                       </span>
-                      <span>{skillById[id]?.title ?? id}</span>
-                      {index === 0 && <small>Start here</small>}
+                      <span>{skill.name}</span>
                     </li>
                   ))}
                 </ol>
@@ -220,7 +220,7 @@ export default function Home() {
                     Then make the path your own.
                   </p>
                   <Link
-                    to={"/paths/" + selected.id}
+                    to={"/paths/" + selected.slug}
                     aria-label={"Explore " + selected.title}
                   >
                     Explore this path <Icon icon={faArrowRight} />
@@ -230,7 +230,9 @@ export default function Home() {
             ) : (
               <div className="lh-plan-empty">
                 <h2>Your next chapter starts with a goal.</h2>
-                <p>Available learning paths will appear here.</p>
+                {catalogStatus === "loading" && <p role="status">Loading learning paths…</p>}
+                {catalogStatus === "failed" && <p role="alert">Unable to load learning paths. Open the catalog to try again.</p>}
+                {catalogStatus === "ready" && <p>Available learning paths will appear here.</p>}
                 <Link to="/paths">
                   Browse learning paths <Icon icon={faArrowRight} />
                 </Link>
@@ -239,24 +241,15 @@ export default function Home() {
           </aside>
         </div>
       </section>
-      <section
+      {technologySkills.length > 0 && <section
         className="lh-technologies"
         aria-label="Technology learning areas"
       >
         <div className="lh-shell">
           <p>Build practical skills in the tools you want to work with.</p>
-          <TechnologyStrip
-            technologies={[
-              "react",
-              "angular",
-              "laravel",
-              "node",
-              "python",
-              "figma",
-            ]}
-          />
+          <TechnologyStrip technologies={technologySkills} />
         </div>
-      </section>
+      </section>}
       <section
         className="lh-section lh-paths"
         id="learning-paths"
@@ -278,30 +271,25 @@ export default function Home() {
           </div>
           <div className="lh-path-grid">
             {featuredPaths.map((path) => (
-              <article className="lh-path-card" key={path.id}>
+              <article className="lh-path-card" key={path.slug}>
                 <div className="lh-path-card-top">
-                  <TechnologyMark technology={path.id} />
-                  <span>{path.level}</span>
+                  <TechnologyMark technology={path.slug} iconUrl={pathIcon(path)} />
                 </div>
                 <p className="lh-career">
-                  {state.goals.find((goal) => goal.id === path.goalId)?.title}
+                  {path.career_goal.name}
                 </p>
                 <h3>
-                  <Link to={"/paths/" + path.id}>{path.title}</Link>
+                  <Link to={"/paths/" + path.slug}>{path.title}</Link>
                 </h3>
                 <p className="lh-path-description">{path.description}</p>
                 <ul aria-label="Skills in this path">
-                  {path.roots.slice(0, 4).map((id) => (
-                    <li key={id}>{skillById[id]?.title ?? id}</li>
+                  {path.skills.filter((skill) => skill.parent_id === null).slice(0, 4).map((skill) => (
+                    <li key={skill.id}><TechnologyMark technology={skill.slug} iconUrl={skill.icon_url} size="xs" /> {skill.name}</li>
                   ))}
                 </ul>
                 <div className="lh-path-card-bottom">
-                  <span>
-                    <Icon icon={faClock} />
-                    {path.weeks} weeks
-                  </span>
                   <Link
-                    to={"/paths/" + path.id}
+                    to={"/paths/" + path.slug}
                     aria-label={"View " + path.title}
                   >
                     View path <Icon icon={faArrowRight} />

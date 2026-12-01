@@ -4,6 +4,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faBookOpen, faClipboardCheck, faFolderOpen, faRoute } from "@fortawesome/free-solid-svg-icons";
 import { useAuth } from "../../hooks/useAuth";
 import api from "../services/api";
+import { TechnologyStrip } from "../../components/ui/TechnologyMark";
 import "./student-dashboard.css";
 
 const projectStatuses = {
@@ -51,7 +52,7 @@ export default function StudentDashboard() {
           <FontAwesomeIcon icon={faRoute} aria-hidden="true" />
           <h2>No active learning path</h2>
           <p>Explore the available paths to find one that fits your career goal.</p>
-          <Link className="student-dash-action" to="/paths">Explore learning paths</Link>
+          <Link className="student-dash-action" to="/dashboard/explore">Explore learning paths</Link>
         </section>
       )}
     </div>
@@ -68,7 +69,9 @@ function LearningOverview({ data: { path, lessons, next_lesson: lesson, checkpoi
       <section className="student-dash-path" aria-labelledby="student-path-title">
         <p><FontAwesomeIcon icon={faRoute} aria-hidden="true" /> Active learning path</p>
         <h2 id="student-path-title">{path.title}</h2>
+        {path.career_goal && <p>{path.career_goal.name}</p>}
         {path.description && <p>{path.description}</p>}
+        {path.skills?.length > 0 && <TechnologyStrip technologies={path.skills} />}
         <div className="student-dash-progress">
           <label htmlFor="student-path-progress">Lesson progress</label>
           <strong>{percent}%</strong>
@@ -103,7 +106,7 @@ function LearningOverview({ data: { path, lessons, next_lesson: lesson, checkpoi
               )}
             </>
           ) : (
-            <p>{lessons.total ? "You’ve completed all available lessons." : "Your path has no published lessons yet."}</p>
+            <p>{lessons.total ? "You’ve completed all available lessons." : "No lessons have been assigned to your enrollment yet."}</p>
           )}
         </section>
         <section className="student-dash-card">

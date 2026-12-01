@@ -3,7 +3,7 @@ import { Link, Outlet, useLocation, useNavigate } from "react-router";
 import {
   faArrowRightFromBracket, faBell, faBookOpen, faChartLine, faCompass,
   faHouse, faRoute, faSliders, faUser,
-  faBullseye, faChalkboardUser, faCreditCard, faUsers,
+  faBullseye, faChalkboardUser, faClipboardCheck, faCode, faCreditCard, faFolderOpen, faGraduationCap, faListCheck, faUsers,
 } from "@fortawesome/free-solid-svg-icons";
 import { useAuth } from "../hooks/useAuth";
 import { useTheme } from "../hooks/useTheme";
@@ -36,10 +36,15 @@ const navigation = {
   admin: [
     ["", "Overview", faHouse],
     ["users", "Users", faUsers],
+    ["students", "Students", faGraduationCap],
     ["instructors", "Instructors", faChalkboardUser],
     ["goals", "Career goals", faBullseye],
+    ["skills", "Skills", faCode],
     ["paths", "Learning paths", faRoute],
     ["content", "Platform content", faBookOpen],
+    ["assessments", "Assessments", faClipboardCheck],
+    ["enrollments", "Enrollments", faListCheck],
+    ["projects", "Projects", faFolderOpen],
     ["subscriptions", "Subscriptions", faCreditCard],
     ["analytics", "Analytics", faChartLine],
   ],

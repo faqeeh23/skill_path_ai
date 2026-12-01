@@ -1,4 +1,4 @@
-import TechnologyMark from "./TechnologyMark";
+import TechnologyMark from "../../components/ui/TechnologyMark";
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { useDemo } from "./store";

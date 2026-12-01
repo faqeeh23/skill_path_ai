@@ -1,16 +1,30 @@
 <?php
 
 use App\Http\Controllers\Admin\CareerGoalController;
+use App\Http\Controllers\Admin\ActivityController;
 use App\Http\Controllers\Admin\IconController;
+use App\Http\Controllers\Admin\LessonController;
+use App\Http\Controllers\Admin\PathController;
+use App\Http\Controllers\Admin\QuizController;
+use App\Http\Controllers\Admin\SkillController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\EmailChangeController;
 use App\Http\Controllers\StudentDashboardController;
+use App\Http\Controllers\StudentPathController;
+use App\Http\Controllers\StudentSkillController;
+use App\Http\Controllers\LearningCatalogController;
 use App\Services\EmailVerificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
+Route::middleware('throttle:90,1')->group(function () {
+    Route::get('/catalog/goals', [LearningCatalogController::class, 'goals']);
+    Route::get('/catalog/paths', [LearningCatalogController::class, 'index']);
+    Route::get('/catalog/paths/{slug}', [LearningCatalogController::class, 'show']);
+});
+
 // Authenticated users
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'can:active-account'])->group(function () {
 
     Route::get('/user', function (Request $request) {
         return $request->user();
@@ -35,7 +49,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
 });
 
-Route::middleware(['auth:sanctum', 'auth:web', 'verified', 'password.confirm'])
+Route::middleware(['auth:sanctum', 'auth:web', 'can:active-account', 'verified', 'password.confirm'])
     ->prefix('email/change')
     ->group(function () {
         Route::post('/request', [EmailChangeController::class, 'send'])
@@ -45,7 +59,7 @@ Route::middleware(['auth:sanctum', 'auth:web', 'verified', 'password.confirm'])
     });
 
 // Authenticated and verified users
-Route::middleware(['auth:sanctum', 'verified'])->group(function () {
+Route::middleware(['auth:sanctum', 'can:active-account', 'verified'])->group(function () {
 
     // Student Routes
     Route::prefix('student')
@@ -53,6 +67,9 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
         ->group(function () {
 
             Route::get('/dashboard', StudentDashboardController::class);
+            Route::get('/skills', StudentSkillController::class);
+            Route::get('/paths', [StudentPathController::class, 'index']);
+            Route::put('/paths/{path:slug}', [StudentPathController::class, 'activate']);
 
         });
 
@@ -73,6 +90,18 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
 
             Route::apiResource('career-goals', CareerGoalController::class)->only(['index', 'store']);
             Route::put('/career-goals/{careerGoal}', [CareerGoalController::class, 'update']);
+            Route::get('/career-goals/{careerGoal}', [CareerGoalController::class, 'show']);
+            Route::delete('/career-goals/{careerGoal}', [CareerGoalController::class, 'destroy']);
+            Route::apiResource('skills', SkillController::class);
+            Route::apiResource('paths', PathController::class)->only(['index', 'show', 'store', 'update']);
+            Route::apiResource('lessons', LessonController::class)->only(['index', 'show', 'store', 'update']);
+            Route::get('/quizzes/{quiz}/submissions', [QuizController::class, 'submissions']);
+            Route::apiResource('quizzes', QuizController::class)->only(['index', 'show', 'store', 'update']);
+            Route::get('/enrollments', [ActivityController::class, 'enrollments']);
+            Route::get('/enrollments/{enrollment}', [ActivityController::class, 'enrollment']);
+            Route::get('/projects', [ActivityController::class, 'projects']);
+            Route::get('/projects/{project}', [ActivityController::class, 'project']);
+            Route::get('/statistics', [ActivityController::class, 'statistics']);
             Route::get('/icons', [IconController::class, 'index']);
         });
 

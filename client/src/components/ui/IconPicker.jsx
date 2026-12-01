@@ -11,6 +11,12 @@ const modes = [
 ];
 const pageSize = 48;
 
+function IconPreview({ url, size = 40, lazy = false }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return <span className="icon-preview-fallback" title="Image unavailable"><Icon icon={faCode} /></span>;
+  return <img src={url} alt="" width={size} height={size} loading={lazy ? "lazy" : undefined} onError={() => setFailed(true)} />;
+}
+
 export default function IconPicker({
   value, onChange, currentIconUrl = null, currentLibraryIcons, multiple = false, disabled = false,
 }) {
@@ -77,8 +83,8 @@ export default function IconPicker({
 
       {mode === "keep" && (
         <div className="icon-preview">
-          {currentLibraryIcons?.length ? currentLibraryIcons.map(({ key, url }) => <img key={key} src={url} alt="" />)
-            : currentIconUrl ? <img src={currentIconUrl} alt="" /> : <Icon icon={faCode} />}
+          {currentLibraryIcons?.length ? currentLibraryIcons.map(({ key, url }) => <IconPreview key={key} url={url} />)
+            : currentIconUrl ? <IconPreview key={currentIconUrl} url={currentIconUrl} /> : <Icon icon={faCode} />}
           <span>{currentLibraryIcons?.length > 1 ? "Current icons" : currentIconUrl ? "Current icon" : "Default icon"}</span>
         </div>
       )}
@@ -106,7 +112,7 @@ export default function IconPicker({
                   <button key={icon.key} type="button" className="icon-option"
                     aria-pressed={multiple ? selected.some(({ key }) => key === icon.key) : value.key === icon.key}
                     onClick={() => selectIcon(icon)}>
-                    <img src={icon.url} alt="" width={40} height={40} loading="lazy" />
+                    <IconPreview url={icon.url} lazy />
                     <span>{icon.name}</span>
                     <small>{icon.variant}</small>
                   </button>
@@ -124,14 +130,14 @@ export default function IconPicker({
               {selected.map(({ key, url }) => (
                 <button key={key} type="button" className="icon-tab" aria-label={`Remove ${key}`}
                   onClick={() => selectIcon({ key, url })}>
-                  <img src={url} alt="" />
+                  <IconPreview url={url} />
                 </button>
               ))}
             </div>
           )}
           {!multiple && value.url && (
             <div className="icon-preview">
-              <img src={value.url} alt="" />
+              <IconPreview key={value.url} url={value.url} />
               <span>Selected icon</span>
             </div>
           )}
