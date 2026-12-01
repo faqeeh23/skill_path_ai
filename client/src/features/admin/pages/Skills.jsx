@@ -24,7 +24,7 @@ export default function Skills() {
   useEffect(() => {
     if (!draft) return;
     const controller = new AbortController();
-    getAdminOptions("skills", controller.signal)
+    getAdminOptions("skill-options", controller.signal)
       .then((records) => { if (!controller.signal.aborted) setParents(records); })
       .catch((failure) => { if (!controller.signal.aborted) setError(adminError(failure, "Unable to load parent skills.")); });
     return () => controller.abort();
@@ -116,7 +116,7 @@ export default function Skills() {
     {detailId && <section className="sp-panel">
       <div className="sp-actions"><h2>{detail?.name ?? "Skill details"}</h2>
         <button type="button" onClick={() => { setDetail(null); setDetailId(null); }}>Close details</button></div>
-      {detail ? <dl>{[["Child skills", detail.children], ["Learning paths", detail.paths], ["Lessons", detail.lessons], ["Assessments", detail.quizzes]].map(
+      {detail ? <dl>{[["Child skills", detail.children], ["Prerequisites", detail.prerequisites], ["Learning paths", detail.paths], ["Lessons", detail.lessons], ["Assessments", detail.quizzes]].map(
         ([label, records]) => <div key={label}><dt>{label}</dt><dd>{records.map((record) => record.name ?? record.title).join(", ") || "None"}</dd></div>,
       )}</dl> : <p role="status">Loading skill details…</p>}
     </section>}
@@ -136,7 +136,8 @@ export default function Skills() {
             setDetailId(record.id);
           }}>Details</button>
           <button type="button" aria-label={`Edit ${record.name}`} disabled={Boolean(draft)} onClick={() => open(record)}><Icon icon={faPenToSquare} /> Edit</button>
-          <button type="button" aria-label={`Delete ${record.name}`} disabled={Boolean(draft)} onClick={() => { setError(""); setDeleting(record); }}>Delete</button>
+          <button type="button" aria-label={`Delete ${record.name}`} disabled={Boolean(draft || record.catalog_key)}
+            title={record.catalog_key ? "Part of the shared curriculum catalog" : undefined} onClick={() => { setError(""); setDeleting(record); }}>Delete</button>
         </div></td>
       </tr>} />
     {deleting && <Confirm title={`Delete ${deleting.name}?`} label="Delete skill" busy={busy}

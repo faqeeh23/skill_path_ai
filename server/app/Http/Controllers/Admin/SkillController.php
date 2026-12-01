@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Skill;
+use App\Services\CurriculumCatalog;
 use App\Services\IconService;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
@@ -32,9 +33,18 @@ class SkillController extends Controller
             ->orderBy('name')->orderBy('id')->paginate(20);
     }
 
+    public function options(Request $request, CurriculumCatalog $catalog)
+    {
+        return Skill::query()
+            ->when($request->boolean('assignable'), fn ($skills) => $skills->where(
+                fn ($query) => $query->whereNull('catalog_key')->orWhereNotIn('catalog_key', $catalog->groupKeys())
+            ))
+            ->orderBy('name')->orderBy('id')->get(['id', 'name', 'parent_id']);
+    }
+
     public function show(Skill $skill)
     {
-        return $skill->loadCount(self::DEPENDENCIES)->load('parent:id,name', 'children:id,parent_id,name',
+        return $skill->loadCount(self::DEPENDENCIES)->load('parent:id,name', 'children:id,parent_id,name', 'prerequisites:id,name',
             'paths:id,title,is_active', 'lessons:id,skill_id,title,status', 'quizzes:id,skill_id,title,status');
     }
 
@@ -52,6 +62,7 @@ class SkillController extends Controller
     {
         $publicId = $skill->getConnection()->transaction(function () use ($skill) {
             $record = Skill::query()->lockForUpdate()->findOrFail($skill->id);
+            abort_if($record->catalog_key !== null, 409, 'This skill is part of the shared curriculum catalog.');
             foreach (self::DEPENDENCIES as $relationship) {
                 abort_if($record->{$relationship}()->exists(), 409, 'This skill is still used by other records.');
             }

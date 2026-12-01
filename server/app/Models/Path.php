@@ -18,18 +18,22 @@ class Path extends Model
         'thumbnail_url',
         'project_guide_lesson_id',
         'is_active',
+        'template_slug',
+        'template_version',
     ];
 
     protected function casts(): array
     {
         return [
             'is_active' => 'boolean',
+            'template_version' => 'integer',
         ];
     }
 
     public function scopeAvailableToLearners(Builder $query): Builder
     {
-        return $query->where('is_active', true)->whereHas('skills');
+        return $query->where('is_active', true)
+            ->whereHas('skills', fn ($skills) => $skills->where('path_skills.is_required', true));
     }
 
     public function careerGoal(): BelongsTo
@@ -45,7 +49,7 @@ class Path extends Model
     public function skills(): BelongsToMany
     {
         return $this->belongsToMany(Skill::class, 'path_skills')
-            ->using(PathSkill::class)->withPivot('importance_score', 'target_mastery');
+            ->using(PathSkill::class)->withPivot('importance_score', 'target_mastery', 'sequence', 'stage', 'is_required');
     }
 
     public function enrollments(): HasMany

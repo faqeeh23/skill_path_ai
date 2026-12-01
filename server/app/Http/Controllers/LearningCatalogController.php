@@ -43,7 +43,16 @@ class LearningCatalogController extends Controller
     {
         $path = $this->publishedPaths()->where('slug', $slug)->firstOrFail();
 
-        return $this->present($path, Skill::includingAncestors($path->skills));
+        $curriculum = $path->skills->whereNotNull('pivot.sequence')->sortBy('pivot.sequence')
+            ->chunkWhile(fn (Skill $skill, $key, $stage) => $skill->pivot->stage === $stage->last()->pivot->stage)
+            ->map(fn ($skills) => [
+                'title' => $skills->first()->pivot->stage ?? 'Assigned skills',
+                'skills' => $skills->map(fn (Skill $skill) => $skill->only(['id', 'name']) + [
+                    'is_required' => $skill->pivot->is_required,
+                ])->values(),
+            ])->values();
+
+        return $this->present($path, Skill::includingAncestors($path->skills)) + ['curriculum' => $curriculum];
     }
 
     private function publishedPaths(): Builder
@@ -63,6 +72,7 @@ class LearningCatalogController extends Controller
         }
 
         $presentSkill = fn (Skill $skill) => $skill->only(['id', 'parent_id', 'name', 'slug', 'icon_url']);
+
         return [
             'slug' => $path->slug,
             'title' => $path->title,

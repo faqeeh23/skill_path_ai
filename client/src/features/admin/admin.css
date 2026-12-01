@@ -459,6 +459,16 @@
   padding-block: 0.5rem;
 }
 
+.admin-workspace .admin-curriculum-stage {
+  border-block-end: 1px solid var(--border);
+  padding-block: 0.65rem;
+}
+
+.admin-workspace .admin-curriculum-stage summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
 .admin-workspace .admin-pagination {
   align-items: center;
   margin-block: 1rem;

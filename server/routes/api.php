@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Controllers\Admin\CareerGoalController;
 use App\Http\Controllers\Admin\ActivityController;
+use App\Http\Controllers\Admin\CareerGoalController;
 use App\Http\Controllers\Admin\IconController;
 use App\Http\Controllers\Admin\LessonController;
 use App\Http\Controllers\Admin\PathController;
@@ -9,10 +9,10 @@ use App\Http\Controllers\Admin\QuizController;
 use App\Http\Controllers\Admin\SkillController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\EmailChangeController;
+use App\Http\Controllers\LearningCatalogController;
 use App\Http\Controllers\StudentDashboardController;
 use App\Http\Controllers\StudentPathController;
 use App\Http\Controllers\StudentSkillController;
-use App\Http\Controllers\LearningCatalogController;
 use App\Services\EmailVerificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -93,6 +93,8 @@ Route::middleware(['auth:sanctum', 'can:active-account', 'verified'])->group(fun
             Route::get('/career-goals/{careerGoal}', [CareerGoalController::class, 'show']);
             Route::delete('/career-goals/{careerGoal}', [CareerGoalController::class, 'destroy']);
             Route::apiResource('skills', SkillController::class);
+            Route::get('/skill-options', [SkillController::class, 'options']);
+            Route::get('/path-templates', [PathController::class, 'templates']);
             Route::apiResource('paths', PathController::class)->only(['index', 'show', 'store', 'update']);
             Route::apiResource('lessons', LessonController::class)->only(['index', 'show', 'store', 'update']);
             Route::get('/quizzes/{quiz}/submissions', [QuizController::class, 'submissions']);
@@ -111,7 +113,5 @@ Route::middleware(['auth:sanctum', 'can:active-account', 'verified'])->group(fun
             'message' => 'Your email is verified.',
         ]);
     });
-
-
 
 });

@@ -54,6 +54,16 @@ export default function CatalogPathDetail({ dashboard }) {
     {dashboard && <p>Choosing this path pauses another active enrollment and keeps its progress.</p>}
     {technologies.length > 0 && <TechnologyStrip technologies={technologies} />}
 
+    {path.curriculum?.length > 0 && <section className="sp-panel">
+      <h2>Curriculum</h2>
+      {path.curriculum.map((stage) => <details key={stage.skills[0].id}>
+        <summary>{stage.title} · {stage.skills.length} {stage.skills.length === 1 ? "skill" : "skills"}</summary>
+        <ol>{stage.skills.map((skill) => <li key={skill.id}>
+          {skill.name}{!skill.is_required && <> · Optional</>}
+        </li>)}</ol>
+      </details>)}
+    </section>}
+
     <section className="sp-panel">
       <h2>Skills in this path</h2>
       {roots.length ? <SkillTree roots={roots} skills={skills} renderMark={(id) =>

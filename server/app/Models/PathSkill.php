@@ -16,6 +16,9 @@ class PathSkill extends Pivot
         'skill_id',
         'importance_score',
         'target_mastery',
+        'sequence',
+        'stage',
+        'is_required',
     ];
 
     protected function casts(): array
@@ -23,6 +26,8 @@ class PathSkill extends Pivot
         return [
             'importance_score' => 'decimal:4',
             'target_mastery' => 'decimal:4',
+            'sequence' => 'integer',
+            'is_required' => 'boolean',
         ];
     }
 

@@ -19,6 +19,7 @@ class CareerGoalController extends Controller
     public function __construct(
         private IconService $icons
     ) {}
+
     /**
      * Display a listing of the resource.
      */
@@ -128,6 +129,7 @@ class CareerGoalController extends Controller
     {
         $publicId = $careerGoal->getConnection()->transaction(function () use ($careerGoal) {
             $goal = CareerGoal::query()->lockForUpdate()->findOrFail($careerGoal->id);
+            abort_if($goal->catalog_key !== null, 409, 'This career goal is used by curriculum templates.');
             abort_if($goal->paths()->exists(), 409, 'Cannot delete a career goal associated with learning paths.');
             $goal->delete();
 

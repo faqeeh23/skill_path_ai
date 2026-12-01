@@ -128,7 +128,7 @@ export default function Navbar() {
     navigate = useNavigate();
   const { theme, toggle: toggleTheme } = useTheme();
   const { user } = useAuth();
-  const dashboard = user?.role === "student" ? "/dashboard" : null;
+  const dashboard = user?.role === "admin" ? "/admin" : user?.role === "student" ? "/dashboard" : null;
   function closeAll() {
     setOpen(null);
     setMobile(false);

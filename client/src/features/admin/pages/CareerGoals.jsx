@@ -160,7 +160,7 @@ export default function CareerGoals() {
         {!details && <p role="status">Loading associated paths…</p>}
         {details?.error && <Notice error>{details.error}</Notice>}
         {details?.paths && (details.paths.length
-          ? <><ul>{details.paths.map((path) => <li key={path.id}>{path.title} · {path.is_active ? "Active" : "Archived"}</li>)}</ul>
+          ? <><ul>{details.paths.map((path) => <li key={path.id}>{path.title} · {path.is_active ? "Active" : "Inactive"}</li>)}</ul>
             <Link to={`/admin/paths?career_goal_id=${details.id}`}>Manage paths for this career goal</Link></>
           : <p>No paths are assigned to this career goal.</p>)}
       </section>}
@@ -223,7 +223,8 @@ export default function CareerGoals() {
                           onClick={() => openForm(goal)}>
                           <Icon icon={faPenToSquare} /> Edit
                         </button>
-                        <button type="button" disabled={Boolean(draft || goal.paths_count)} aria-label={`Delete ${goal.name}`}
+                        <button type="button" disabled={Boolean(draft || goal.paths_count || goal.catalog_key)} aria-label={`Delete ${goal.name}`}
+                          title={goal.catalog_key ? "Used by curriculum templates" : undefined}
                           onClick={() => { setError(""); setDeleting(goal); }}>Delete</button>
                         </div>
                       </td>

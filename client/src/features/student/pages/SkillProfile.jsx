@@ -26,6 +26,8 @@ export default function SkillProfile() {
       return <section className="sp-panel" key={skill.id}>
         <TechnologyMark technology={skill.slug} name={skill.name} iconUrl={skill.icon_url} size="sm" />
         <h2>{skill.name}</h2>
+        {skill.is_required === false && <p>Optional path skill</p>}
+        {skill.is_required === null && current.data.path && <p>Outside your active path</p>}
         {skill.target_mastery != null && <p>Path target {Math.round(Number(skill.target_mastery) * 100)}%</p>}
         {score === null ? <p className="sp-unassessed">No mastery score recorded.</p> : <>
           <p>{score}% recorded mastery</p>

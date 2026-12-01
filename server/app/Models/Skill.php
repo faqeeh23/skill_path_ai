@@ -55,6 +55,11 @@ class Skill extends Model
         return $this->hasMany(Skill::class, 'parent_id');
     }
 
+    public function prerequisites(): BelongsToMany
+    {
+        return $this->belongsToMany(self::class, 'skill_prerequisites', 'skill_id', 'prerequisite_skill_id');
+    }
+
     public function paths(): BelongsToMany
     {
         return $this->belongsToMany(Path::class, 'path_skills')
