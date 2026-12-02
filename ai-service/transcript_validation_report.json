@@ -1,0 +1,13 @@
+{
+    "is_valid": true,
+    "requires_review": true,
+    "original_segments_count": 39,
+    "refined_segments_count": 39,
+    "changed_segments": 31,
+    "unchanged_segments": 8,
+    "unclear_segments": 0,
+    "errors_count": 0,
+    "warnings_count": 0,
+    "errors": [],
+    "warnings": []
+}
