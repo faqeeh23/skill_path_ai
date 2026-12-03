@@ -18,7 +18,10 @@ class LLMService:
         self,
         prompt: str,
         system_prompt: str | None = None,
-        temperature: float = 0.2
+        temperature: float = 0.2,
+        *,
+        response_schema: dict | None = None,
+        max_output_tokens: int | None = None
     ) -> str:
 
         messages = []
@@ -44,6 +47,11 @@ class LLMService:
             }
         }
 
+        if response_schema is not None:
+            payload["format"] = response_schema
+        if max_output_tokens is not None:
+            payload["options"]["num_predict"] = max_output_tokens
+
         try:
 
             response = httpx.post(
@@ -55,6 +63,8 @@ class LLMService:
             response.raise_for_status()
 
             data = response.json()
+            if max_output_tokens is not None and data.get("done_reason") == "length":
+                raise RuntimeError("Ollama reached the response token limit before finishing.")
 
             content = data["message"]["content"].strip()
 

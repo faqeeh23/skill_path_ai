@@ -5,3 +5,6 @@ __pycache__/
 temp/
 models/
 .pytest_cache/
+/retrieval_results.json
+/context_builder_results.json
+/evaluations/reports/

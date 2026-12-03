@@ -1,0 +1,60 @@
+<?php
+
+namespace App\Http\Controllers\Student;
+
+use App\Http\Controllers\Controller;
+use App\Models\Lesson;
+use App\Models\TutorMessage;
+use App\Services\AI\AIServiceClient;
+use App\Services\Learning\LessonAccess;
+use Illuminate\Http\Client\HttpClientException;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+
+class TutorController extends Controller
+{
+    public function index(Request $request, Lesson $lesson, LessonAccess $access): array
+    {
+        $access->item($request->user(), $lesson);
+        $messages = TutorMessage::where('user_id', $request->user()->id)->where('lesson_id', $lesson->id)
+            ->latest('id')->limit(50)->get()->reverse()->values();
+
+        return ['messages' => $messages];
+    }
+
+    public function store(Request $request, Lesson $lesson, LessonAccess $access, AIServiceClient $ai)
+    {
+        $data = $request->validate(['question' => 'required|string|max:2000']);
+        $access->item($request->user(), $lesson);
+        abort_unless($lesson->content_version, 409, 'This lesson has not been indexed yet.');
+        $user = $request->user();
+        $lock = Cache::lock('tutor-user:'.$user->id, config('ai.timeout') + 15);
+        abort_unless($lock->get(), 429, 'A tutor request is already in progress.');
+        try {
+            $used = TutorMessage::where('user_id', $user->id)->where('role', 'assistant')->where('created_at', '>=', today())->count();
+            abort_if($used >= config('ai.daily_tutor_limit'), 429, 'Daily tutor limit reached.');
+            $history = TutorMessage::where('user_id', $user->id)->where('lesson_id', $lesson->id)
+                ->latest('id')->limit(6)->get()->reverse()->map(fn ($message) => ['role' => $message->role, 'content' => mb_substr($message->content, 0, 2000)])->values()->all();
+            try {
+                $result = $ai->answer(['question' => trim($data['question']), 'lesson_id' => $lesson->id,
+                    'content_version' => (int) $lesson->content_version, 'lesson_title' => $lesson->title,
+                    'skill_name' => $lesson->skill->name, 'history' => $history]);
+            } catch (HttpClientException $error) {
+                Log::warning('Tutor upstream unavailable', ['lesson_id' => $lesson->id, 'exception' => $error::class]);
+                abort(503, 'The tutor is temporarily unavailable. Please try again.');
+            }
+            DB::transaction(function () use ($user, $lesson, $data, $result) {
+                $current = Lesson::lockForUpdate()->findOrFail($lesson->id);
+                abort_unless($current->content_version === $lesson->content_version && $current->status === 'published', 409, 'Lesson content changed. Please retry.');
+                TutorMessage::create(['user_id' => $user->id, 'lesson_id' => $lesson->id, 'role' => 'user', 'content' => trim($data['question'])]);
+                TutorMessage::create(['user_id' => $user->id, 'lesson_id' => $lesson->id, 'role' => 'assistant', 'content' => $result['answer']]);
+            });
+
+            return response()->json($result, 201);
+        } finally {
+            $lock->release();
+        }
+    }
+}

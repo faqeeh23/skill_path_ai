@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\ActivityController;
 use App\Http\Controllers\Admin\CareerGoalController;
 use App\Http\Controllers\Admin\IconController;
 use App\Http\Controllers\Admin\LessonController;
+use App\Http\Controllers\Admin\LessonIndexController;
 use App\Http\Controllers\Admin\PathController;
 use App\Http\Controllers\Admin\QuizController;
 use App\Http\Controllers\Admin\SkillController;
@@ -12,6 +13,8 @@ use App\Http\Controllers\Auth\EmailChangeController;
 use App\Http\Controllers\LearningCatalogController;
 use App\Http\Controllers\Media\LessonPlaybackController;
 use App\Http\Controllers\Media\VideoUploadController;
+use App\Http\Controllers\Student\AssessmentController;
+use App\Http\Controllers\Student\TutorController;
 use App\Http\Controllers\StudentDashboardController;
 use App\Http\Controllers\StudentPathController;
 use App\Http\Controllers\StudentSkillController;
@@ -68,6 +71,13 @@ Route::middleware(['auth:sanctum', 'can:active-account', 'verified'])->group(fun
         ->middleware('can:access-student')
         ->group(function () {
 
+            Route::get('/lessons/{lesson}', [App\Http\Controllers\Student\LessonController::class, 'show']);
+            Route::put('/lessons/{lesson}/progress', [App\Http\Controllers\Student\LessonController::class, 'progress']);
+            Route::get('/lessons/{lesson}/tutor/messages', [TutorController::class, 'index']);
+            Route::post('/lessons/{lesson}/tutor/messages', [TutorController::class, 'store'])->middleware('throttle:10,1');
+            Route::get('/assessments', [AssessmentController::class, 'index']);
+            Route::post('/assessments/{quiz}/attempts', [AssessmentController::class, 'start'])->middleware('throttle:10,1');
+            Route::post('/assessment-attempts/{attempt}/submit', [AssessmentController::class, 'submit'])->middleware('throttle:10,1');
             Route::get('/dashboard', StudentDashboardController::class);
             Route::get('/skills', StudentSkillController::class);
             Route::get('/paths', [StudentPathController::class, 'index']);
@@ -98,6 +108,7 @@ Route::middleware(['auth:sanctum', 'can:active-account', 'verified'])->group(fun
             Route::get('/skill-options', [SkillController::class, 'options']);
             Route::get('/path-templates', [PathController::class, 'templates']);
             Route::apiResource('paths', PathController::class)->only(['index', 'show', 'store', 'update']);
+            Route::post('/lessons/{lesson}/index', LessonIndexController::class)->middleware('throttle:5,1');
             Route::apiResource('lessons', LessonController::class)->only(['index', 'show', 'store', 'update']);
             Route::get('/quizzes/{quiz}/submissions', [QuizController::class, 'submissions']);
             Route::apiResource('quizzes', QuizController::class)->only(['index', 'show', 'store', 'update']);

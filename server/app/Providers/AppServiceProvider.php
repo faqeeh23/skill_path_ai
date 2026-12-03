@@ -2,11 +2,11 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -15,7 +15,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        config(['queue.connections.ai' => config('queue_ai.connection')]);
     }
 
     /**
@@ -28,11 +28,11 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('access-student', function (User $user) {
             return $user->role === 'student';
         });
-        
+
         Gate::define('access-instructor', function (User $user) {
             return $user->role === 'instructor';
         });
-        
+
         Gate::define('access-admin', function (User $user) {
             return $user->isActive() && $user->role === 'admin';
         });

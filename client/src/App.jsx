@@ -24,8 +24,8 @@ const SkillProfile = lazy(() => import("./features/student/pages/SkillProfile"))
 const Notifications = lazy(() => import("./features/student/pages/Notifications"));
 const Profile = lazy(() => import("./features/student/pages/Profile"));
 const Settings = lazy(() => import("./features/student/pages/Settings"));
-const Lesson = lazy(() => import("./features/demo/lesson"));
-const Assessment = lazy(() => import("./features/demo/assessment"));
+const Lesson = lazy(() => import("./features/student/pages/LessonPage"));
+const Assessment = lazy(() => import("./features/student/pages/AssessmentPage"));
 const Projects = lazy(() => import("./features/demo/projects"));
 const Management = lazy(() => import("./features/demo/management"));
 

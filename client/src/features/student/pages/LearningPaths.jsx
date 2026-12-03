@@ -69,7 +69,7 @@ export default function LearningPaths() {
       <h2>Lesson plan for {active.path.title}</h2>
       {lessons.length ? <ol>{lessons.map((item) => <li className="sp-list-row" key={item.id}>
         <div>
-          <h3>{item.lesson.title}</h3>
+          <h3><Link to={`/dashboard/lessons/${item.lesson.id}`}>{item.lesson.title}</Link></h3>
           {item.reason && <p>{item.reason}</p>}
         </div>
         <span className="sp-tag">{item.completed_at ? "Completed" : "Upcoming"}</span>

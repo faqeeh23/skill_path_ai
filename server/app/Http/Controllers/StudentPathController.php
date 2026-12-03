@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\CareerGoal;
 use App\Models\Path;
+use App\Services\Learning\PersonalizedPathService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
@@ -38,7 +39,8 @@ class StudentPathController extends Controller
 
             $student->enrollments()->where('status', 'active')
                 ->where('path_id', '<>', $available->id)->update(['status' => 'paused']);
-            $student->enrollments()->updateOrCreate(['path_id' => $available->id], ['status' => 'active']);
+            $enrollment = $student->enrollments()->updateOrCreate(['path_id' => $available->id], ['status' => 'active']);
+            app(PersonalizedPathService::class)->generate($enrollment);
         }, 3);
 
         return response()->noContent();
