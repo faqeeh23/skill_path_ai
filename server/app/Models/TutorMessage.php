@@ -7,6 +7,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class TutorMessage extends Model
 {
+    protected function casts(): array
+    {
+        return ['sources' => 'array'];
+    }
+
     public const UPDATED_AT = null;
 
     protected $fillable = [
@@ -14,6 +19,7 @@ class TutorMessage extends Model
         'lesson_id',
         'role',
         'content',
+        'sources',
     ];
 
     public function user(): BelongsTo

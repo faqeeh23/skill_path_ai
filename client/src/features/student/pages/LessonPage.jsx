@@ -95,6 +95,7 @@ function LessonPage({ lessonId }) {
             <TutorPanel
               key={lessonId}
               lessonId={lessonId}
+              contentVersion={result.lesson.content_version}
               onSeek={(seconds) => {
                 if (video.current && Number.isFinite(seconds) && seconds >= 0) {
                   video.current.currentTime = seconds;

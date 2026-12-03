@@ -34,7 +34,8 @@ class PathController extends Controller
             ->when($filters['career_goal_id'] ?? null, fn ($query, $goal) => $query->where('career_goal_id', $goal))
             ->when($filters['skill_id'] ?? null, fn ($query, $skill) => $query->whereHas('skills', fn ($skills) => $skills->whereKey($skill)))
             ->when($request->filled('is_active'), fn ($query) => $query->where('is_active', $request->boolean('is_active')))
-            ->orderBy('title')->orderBy('id')->paginate(20);
+            ->orderBy('title')->orderBy('id')->paginate(20)
+            ->through(fn (Path $path) => $this->present($path));
     }
 
     public function templates(): array
@@ -42,9 +43,9 @@ class PathController extends Controller
         return $this->catalog->templates();
     }
 
-    public function show(Path $path)
+    public function show(Path $path): array
     {
-        return $path->load([
+        $path->load([
             'careerGoal:'.CareerGoal::SUMMARY_COLUMNS,
             'skills' => fn ($skills) => $skills->select('skills.id', 'parent_id', 'name', 'skills.slug', 'icon_url', 'skills.catalog_key')
                 ->orderBy('path_skills.sequence')->orderBy('skills.id'),
@@ -52,6 +53,13 @@ class PathController extends Controller
         ])
             ->loadCount(['enrollments', 'enrollments as completed_curricula_count' => fn ($query) => $query
                 ->whereHas('pathItems')->whereDoesntHave('pathItems', fn ($items) => $items->whereNull('completed_at'))]);
+
+        return $this->present($path);
+    }
+
+    private function present(Path $path): array
+    {
+        return $path->toArray() + ['technology_keys' => $this->catalog->technologyKeys($path->template_slug)];
     }
 
     public function store(Request $request)
@@ -64,7 +72,7 @@ class PathController extends Controller
         return $this->save($request, $path);
     }
 
-    private function save(Request $request, Path $path): Path
+    private function save(Request $request, Path $path): array
     {
         $data = $request->validate([
             'title' => ['required', 'string', 'max:255'],

@@ -96,16 +96,17 @@ class CloudinaryService
             [
                 'resource_type' => 'video',
                 'type' => 'authenticated',
+                'media_metadata' => true,
             ]
         );
 
         return [
-            'public_id' => $result['public_id'],
-            'duration' => $result['duration'],
-            'format' => $result['format'],
-            'bytes' => $result['bytes'],
-            'width' => $result['width'],
-            'height' => $result['height'],
+            'public_id' => $result['public_id'] ?? null,
+            'duration' => $result['duration'] ?? null,
+            'format' => $result['format'] ?? null,
+            'bytes' => $result['bytes'] ?? null,
+            'width' => $result['width'] ?? null,
+            'height' => $result['height'] ?? null,
         ];
     }
 

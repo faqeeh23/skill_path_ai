@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Header, Empty, Notice } from "../../../components/ui/SharedUi";
 import TechnologyMark from "../../../components/ui/TechnologyMark";
-import CareerGoalLabel from "../../../components/ui/CareerGoalLabel";
 import { getStudentSkills } from "../../services/catalogService";
 
 export default function SkillProfile() {
@@ -19,7 +18,7 @@ export default function SkillProfile() {
 
   const path = current?.data?.path;
   return <>
-    <Header title="Your skills" eyebrow={path?.career_goal && <CareerGoalLabel goal={path.career_goal} />}>{path?.title}</Header>
+    <Header title="Your skills" eyebrow={path?.career_goal?.name}>{path?.title}</Header>
     {!current && <p role="status">Loading your skill profile…</p>}
     {current?.error && <><Notice error>Unable to load your skill profile.</Notice>
       <button className="btn btn-outline" onClick={() => setAttempt(attempt + 1)}>Try again</button></>}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import api from "../services/api";
 
-export default function TutorPanel({ lessonId, onSeek }) {
+export default function TutorPanel({ lessonId, contentVersion, onSeek }) {
   const [messages, setMessages] = useState([]);
   const [question, setQuestion] = useState("");
   const [error, setError] = useState("");
@@ -64,6 +64,14 @@ export default function TutorPanel({ lessonId, onSeek }) {
                 type="button"
                 className="btn btn-outline"
                 key={source.source_id}
+                disabled={
+                  Number(source.content_version) !== Number(contentVersion)
+                }
+                title={
+                  Number(source.content_version) !== Number(contentVersion)
+                    ? "This citation refers to an older lesson version."
+                    : "Jump to the cited video segment"
+                }
                 onClick={() => onSeek(source.start)}
               >
                 {source.timestamp ?? `${Math.floor(source.start ?? 0)}s`}

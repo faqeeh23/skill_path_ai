@@ -5,12 +5,15 @@ namespace App\Http\Controllers;
 use App\Models\CareerGoal;
 use App\Models\Path;
 use App\Models\Skill;
+use App\Services\CurriculumCatalog;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 
 class LearningCatalogController extends Controller
 {
+    public function __construct(private CurriculumCatalog $catalog) {}
+
     public function goals()
     {
         return CareerGoal::query()->select(explode(',', CareerGoal::SUMMARY_COLUMNS))
@@ -58,7 +61,7 @@ class LearningCatalogController extends Controller
 
     private function publishedPaths(): Builder
     {
-        return Path::query()->select('id', 'career_goal_id', 'title', 'slug', 'description', 'thumbnail_url')
+        return Path::query()->select('id', 'career_goal_id', 'title', 'slug', 'description', 'thumbnail_url', 'template_slug')
             ->availableToLearners()->with('careerGoal:'.CareerGoal::SUMMARY_COLUMNS, 'skills:id,parent_id,name,slug,icon_url,catalog_key');
     }
 
@@ -79,6 +82,7 @@ class LearningCatalogController extends Controller
             'title' => $path->title,
             'description' => $path->description,
             'thumbnail_url' => $path->thumbnail_url,
+            'technology_keys' => $this->catalog->technologyKeys($path->template_slug),
             'career_goal' => $path->careerGoal,
             'skills' => $path->skills->sortBy('name')->values()->map($presentSkill),
             'skill_tree' => $tree->sortBy('name')->values()->map($presentSkill),

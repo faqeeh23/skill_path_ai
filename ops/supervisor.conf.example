@@ -1,0 +1,31 @@
+; Replace /srv/skillpath and the service account for your host. FastAPI stays private.
+[program:skillpath-ai]
+directory=/srv/skillpath/ai-service
+command=/srv/skillpath/ai-service/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8001 --workers 1
+user=skillpath
+autostart=true
+autorestart=true
+stopwaitsecs=600
+redirect_stderr=true
+stdout_logfile=/var/log/skillpath/ai.log
+environment=AI_ARTIFACT_ROOT="/srv/skillpath/shared/ai-artifacts"
+
+[program:skillpath-video]
+directory=/srv/skillpath/server
+command=php artisan queue:work ai --queue=video-processing --timeout=60 --tries=250 --sleep=2 --max-time=3600
+user=skillpath
+autostart=true
+autorestart=true
+stopwaitsecs=90
+redirect_stderr=true
+stdout_logfile=/var/log/skillpath/video.log
+
+[program:skillpath-ai-jobs]
+directory=/srv/skillpath/server
+command=php artisan queue:work ai --queue=lesson-indexing,quiz-generation,proposal-review --timeout=310 --tries=3 --sleep=2 --max-time=3600
+user=skillpath
+autostart=true
+autorestart=true
+stopwaitsecs=340
+redirect_stderr=true
+stdout_logfile=/var/log/skillpath/jobs.log

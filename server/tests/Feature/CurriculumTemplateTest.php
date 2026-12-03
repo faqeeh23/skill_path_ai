@@ -13,6 +13,39 @@ class CurriculumTemplateTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_path_technology_icons_follow_the_saved_template_across_the_catalog(): void
+    {
+        $goal = CareerGoal::create(['name' => 'Full-stack developer', 'slug' => 'full-stack-developer']);
+        $skill = Skill::create(['name' => 'CSS', 'slug' => 'css', 'icon_url' => 'https://example.test/css.svg']);
+        $expected = [
+            'angular-path' => ['angular', 'dotnet'],
+            'mern-path' => ['mongodb', 'express', 'react', 'node'],
+            'custom-path' => [],
+        ];
+        $templates = ['angular-path' => 'full-stack-dotnet-angular', 'mern-path' => 'full-stack-mern'];
+
+        foreach ($expected as $slug => $keys) {
+            $path = $goal->paths()->create([
+                'title' => 'Renamed '.$slug, 'slug' => $slug, 'is_active' => true,
+                'template_slug' => $templates[$slug] ?? null,
+                'template_version' => isset($templates[$slug]) ? 1 : null,
+            ]);
+            $path->skills()->attach($skill, ['importance_score' => .8, 'target_mastery' => .8, 'is_required' => true]);
+            $this->getJson('/api/catalog/paths/'.$slug)->assertOk()->assertJsonPath('technology_keys', $keys);
+        }
+
+        $public = $this->getJson('/api/catalog/paths')->assertOk()->json('data');
+        $admin = $this->actingAs(User::factory()->create(['role' => 'admin']))
+            ->getJson('/api/admin/paths')->assertOk()->json('data');
+
+        ksort($expected);
+        foreach ([$public, $admin] as $paths) {
+            $bySlug = array_column($paths, 'technology_keys', 'slug');
+            ksort($bySlug);
+            $this->assertSame($expected, $bySlug);
+        }
+    }
+
     public function test_import_reuses_renamed_records_and_keeps_existing_paths(): void
     {
         $goal = CareerGoal::create(['name' => 'Web developer', 'slug' => 'full-stack-developer']);

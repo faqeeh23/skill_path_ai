@@ -83,7 +83,7 @@ class TranscriptionService:
             )
 
             print(
-                f"Progress: {progress:.2f}% | {text}",
+                f"Progress: {progress:.2f}%",
                 flush=True
             )
 

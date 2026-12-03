@@ -41,6 +41,7 @@ class LearningIntegrationTest extends TestCase
         $this->postJson("/api/student/lessons/{$lesson->id}/tutor/messages", ['question' => 'Explain colspan', 'content_version' => 999])->assertCreated();
         Http::assertSent(fn ($request) => $request['content_version'] === 2 && $request['lesson_id'] === $lesson->id);
         $this->assertDatabaseCount('tutor_messages', 2);
+        $this->getJson("/api/student/lessons/{$lesson->id}/tutor/messages")->assertOk()->assertJsonPath('messages.1.sources.0.content_version', 2)->assertJsonPath('messages.1.sources.0.start', 0);
         $this->actingAs(User::factory()->create())->getJson("/api/student/lessons/{$lesson->id}/tutor/messages")->assertNotFound();
     }
 }

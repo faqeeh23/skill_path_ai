@@ -46,3 +46,9 @@ def ready():
 
 from app.api.quizzes import router as quiz_router
 app.include_router(quiz_router)
+
+from app.api.processing import router as processing_router
+app.include_router(processing_router)
+
+from app.api.proposals import router as proposal_router
+app.include_router(proposal_router)

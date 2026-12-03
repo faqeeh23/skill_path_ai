@@ -19,6 +19,7 @@ const navigation = {
     ["path", "My learning paths"],
     ["explore", "Explore paths"],
     ["skills", "Skill profile"],
+    ["progress", "My progress"],
     ["assessment", "Assessments"],
     ["projects", "Final project"],
     ["notifications", "Notifications"],
@@ -33,6 +34,7 @@ const navigation = {
     ["quizzes", "Quiz management"],
     ["students", "Student progress"],
     ["projects", "Project reviews"],
+    ["notifications", "Notifications"],
   ],
 };
 
@@ -55,6 +57,7 @@ const adminSections = [
   { label: "Platform", items: [
     ["analytics", "Analytics", faChartLine],
     ["subscriptions", "Subscriptions", faCreditCard],
+    ["notifications", "Notifications", faBell],
   ] },
 ];
 const adminLinks = adminSections.flatMap(({ items }) => items);

@@ -16,6 +16,11 @@ class Project extends Model
         'ai_feedback',
     ];
 
+    protected function casts(): array
+    {
+        return ['proposal_revision' => 'integer', 'ai_review' => 'array'];
+    }
+
     public function enrollment(): BelongsTo
     {
         return $this->belongsTo(Enrollment::class);

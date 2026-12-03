@@ -63,6 +63,11 @@ class CurriculumCatalog
         return collect($this->data()['learning_paths'])->firstWhere('slug', $slug);
     }
 
+    public function technologyKeys(?string $templateSlug): array
+    {
+        return $templateSlug === null ? [] : ($this->template($templateSlug)['technology_keys'] ?? []);
+    }
+
     public function import(): array
     {
         $data = $this->data();

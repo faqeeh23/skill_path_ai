@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\CareerGoal;
 use App\Models\Skill;
+use App\Models\Quiz;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -31,7 +32,7 @@ class StudentDashboardController extends Controller
 
         $next = $items->firstWhere('completed_at', null);
         $submissionIds = $enrollment->quizSubmissions()->whereNotNull('submitted_at')->select('quiz_id');
-        $checkpoints = $enrollment->path->quizzes()
+        $checkpoints = Quiz::where(fn ($query) => $query->where('path_id', $enrollment->path_id)->orWhereIn('skill_id', $enrollment->path->skills->pluck('id')))
             ->where(fn ($query) => $query->where('status', 'published')->orWhereIn('id', $submissionIds))
             ->withExists(['submissions as submitted' => fn ($query) => $query
                 ->where('enrollment_id', $enrollment->id)->whereNotNull('submitted_at')])

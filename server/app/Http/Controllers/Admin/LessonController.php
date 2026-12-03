@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\ProcessLessonVideoJob;
 use App\Models\Lesson;
 use App\Services\VideoVerificationService;
 use Closure;
@@ -76,16 +77,32 @@ class LessonController extends Controller
             $record = $lesson->getConnection()->transaction(function () use ($lesson, $data, $verification, $userId) {
                 $record = $lesson->exists ? Lesson::query()->lockForUpdate()->findOrFail($lesson->id) : $lesson;
                 $record->fill($this->withVerifiedVideo($record, $data, $verification, $userId));
+                $videoChanged = ! $record->exists || $record->isDirty(['video_public_id', 'video_url']);
                 $hasVideo = filled($record->video_public_id) || filled($record->video_url);
+                if ($record->exists && $videoChanged) {
+                    if ($record->status === 'published') {
+                        throw ValidationException::withMessages(['status' => 'Save a replacement video as a draft, then process and review it before publishing.']);
+                    }
+                    $record->transcript = null;
+                    $record->summary = null;
+                }
+                if ($record->pending_content_version && ! $videoChanged && $record->isDirty(['title', 'skill_id', 'transcript'])) {
+                    throw ValidationException::withMessages(['transcript' => 'Wait for processing to finish before changing the lesson title, skill, or transcript.']);
+                }
                 $processing = $record->processing_status ?? 'uploaded';
                 if ($record->isDirty(['video_public_id', 'video_url', 'transcript'])) {
                     $processing = $hasVideo && filled($record->transcript) ? 'ready' : 'uploaded';
                 }
-                if ($record->status === 'published' && ($processing !== 'ready' || ! $hasVideo)) {
+                if ($record->status === 'published' && ($processing !== 'ready' || ! $hasVideo || $record->pending_content_version)) {
                     throw ValidationException::withMessages(['status' => 'Publish a lesson after its video and transcript are ready.']);
                 }
                 $record->processing_status = $processing;
                 $record->saveOrFail();
+                if ($videoChanged && $hasVideo && $record->status === 'draft' && config('ai.token')) {
+                    $version = max((int) $record->content_version, (int) $record->pending_content_version) + 1;
+                    $record->forceFill(['pending_content_version' => $version, 'processing_stage' => 'queued', 'processing_error' => null, 'processing_status' => 'transcribing'])->save();
+                    ProcessLessonVideoJob::dispatch($record->id, $version)->afterCommit();
+                }
 
                 return $record;
             });

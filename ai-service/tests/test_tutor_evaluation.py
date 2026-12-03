@@ -74,11 +74,14 @@ class TutorEvaluationTests(unittest.TestCase):
         with patch.object(LLMService, "generate", side_effect=RuntimeError("model unavailable")):
             report = run_suite(self.dataset, retrieve, args)
         summary = report["summary"]
-        self.assertEqual(summary["passed"], 0)
-        self.assertEqual(summary["metrics"]["schema_compliance"], {"samples": 6, "mean": 0})
-        self.assertEqual(summary["latency_ms"]["llm"]["samples"], 6)
+        self.assertEqual(summary["passed"], 1)
+        self.assertEqual(summary["metrics"]["schema_compliance"], {"samples": 5, "mean": 0})
+        self.assertEqual(summary["latency_ms"]["llm"]["samples"], 5)
         self.assertNotIn("embedding", summary["latency_ms"])
-        self.assertTrue(all(case["error"]["phase"] == "tutor" for case in report["cases"]))
+        self.assertEqual(sum(case["error"] is not None for case in report["cases"]), 5)
+        refused = next(case for case in report["cases"] if case["id"] == "question-injection-ar")
+        self.assertTrue(refused["passed"])
+        self.assertNotIn("llm", refused["latency_ms"])
 
     def test_nearest_rank_p95(self):
         cases = [{"latency_ms": {"llm": duration}} for duration in (1, 2, 10)]

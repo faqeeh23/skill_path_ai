@@ -13,7 +13,7 @@ class LessonController extends Controller
     {
         $item = $access->item($request->user(), $lesson);
 
-        return ['lesson' => $lesson->only(['id', 'title', 'description', 'transcript', 'summary', 'duration_seconds']),
+        return ['lesson' => $lesson->only(['id', 'title', 'description', 'transcript', 'summary', 'duration_seconds', 'content_version']),
             'playback_url' => $lesson->video_playback_url,
             'position_seconds' => $item->last_position_seconds, 'completed_at' => $item->completed_at];
     }

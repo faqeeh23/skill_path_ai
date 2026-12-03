@@ -97,9 +97,11 @@ function QuizDetails({ record, onArchive }) {
   </>;
 }
 
+import QuizGeneration from "../../learning/components/QuizGeneration";
+
 export default function Quizzes() {
   const [status, setStatus] = useState("");
-  return <RecordManager resource="quizzes" title="Assessments" noun="assessment" icon={faClipboardCheck}
+  return <><QuizGeneration base="/api/admin"/><RecordManager resource="quizzes" title="Assessments" noun="assessment" icon={faClipboardCheck}
     description="Write and publish assessments, and review learner attempts."
     fields={fields} columns={["Assessment", "Assigned to", "Status", "Questions", "Attempts"]}
     filters={{ status: status || undefined }}
@@ -118,5 +120,5 @@ export default function Quizzes() {
       skill_id, points, text, explanation, options: options.map((option, index) => ({ text: option.text, is_correct: index === correct })),
     })) })}
     details={(record, onArchive) => <QuizDetails record={record} onArchive={onArchive} />}
-  />;
+  /></>;
 }

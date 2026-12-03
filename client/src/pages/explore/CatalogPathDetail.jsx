@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { faArrowDown, faArrowLeft, faDiagramProject, faListCheck, faRoute } from "@fortawesome/free-solid-svg-icons";
+import { faArrowDown, faArrowLeft, faDiagramProject, faListCheck } from "@fortawesome/free-solid-svg-icons";
 import { Empty, Icon, Notice } from "../../components/ui/SharedUi";
-import CareerGoalLabel from "../../components/ui/CareerGoalLabel";
+import PathTechnologyMarks from "../../components/ui/PathTechnologyMarks";
 import { activateStudentPath, getCatalogPath } from "../../features/services/catalogService";
 import { useAuth } from "../../hooks/useAuth";
 import PathRoadmap from "./PathRoadmap";
@@ -50,7 +50,10 @@ export default function CatalogPathDetail({ dashboard }) {
     <Link className="path-detail-back" to={base}><Icon icon={faArrowLeft} /> All learning paths</Link>
     <header className="path-detail-hero">
       <div className="path-detail-intro">
-        <CareerGoalLabel className="path-detail-goal" goal={path.career_goal} fallback={<Icon icon={faRoute} />} />
+        <div className="path-detail-goal">
+          <PathTechnologyMarks path={path} size="xs" />
+          <span>{path.career_goal?.name}</span>
+        </div>
         <h1>{path.title}</h1>
         {path.description && <p className="path-detail-description">{path.description}</p>}
         <ul className="path-detail-facts" aria-label="Curriculum at a glance">

@@ -7,14 +7,18 @@ use App\Http\Controllers\Admin\IconController;
 use App\Http\Controllers\Admin\LessonController;
 use App\Http\Controllers\Admin\LessonIndexController;
 use App\Http\Controllers\Admin\PathController;
+use App\Http\Controllers\Admin\ProcessVideoController;
 use App\Http\Controllers\Admin\QuizController;
 use App\Http\Controllers\Admin\SkillController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\EmailChangeController;
+use App\Http\Controllers\InstructorWorkspaceController;
 use App\Http\Controllers\LearningCatalogController;
 use App\Http\Controllers\Media\LessonPlaybackController;
 use App\Http\Controllers\Media\VideoUploadController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Student\AssessmentController;
+use App\Http\Controllers\Student\ProjectProposalController;
 use App\Http\Controllers\Student\TutorController;
 use App\Http\Controllers\StudentDashboardController;
 use App\Http\Controllers\StudentPathController;
@@ -77,6 +81,8 @@ Route::middleware(['auth:sanctum', 'can:active-account', 'verified'])->group(fun
             Route::get('/lessons/{lesson}/tutor/messages', [TutorController::class, 'index']);
             Route::post('/lessons/{lesson}/tutor/messages', [TutorController::class, 'store'])->middleware('throttle:10,1');
             Route::get('/assessments', [AssessmentController::class, 'index']);
+            Route::get('/assessment-attempts/{attempt}', [AssessmentController::class, 'showAttempt']);
+            Route::put('/assessment-attempts/{attempt}/draft', [AssessmentController::class, 'draft'])->middleware('throttle:90,1');
             Route::post('/assessments/{quiz}/attempts', [AssessmentController::class, 'start'])->middleware('throttle:10,1');
             Route::post('/assessment-attempts/{attempt}/submit', [AssessmentController::class, 'submit'])->middleware('throttle:10,1');
             Route::get('/dashboard', StudentDashboardController::class);
@@ -111,6 +117,7 @@ Route::middleware(['auth:sanctum', 'can:active-account', 'verified'])->group(fun
             Route::get('/path-templates', [PathController::class, 'templates']);
             Route::apiResource('paths', PathController::class)->only(['index', 'show', 'store', 'update']);
             Route::post('/lessons/{lesson}/index', LessonIndexController::class)->middleware('throttle:5,1');
+            Route::post('/lessons/{lesson}/process', ProcessVideoController::class)->middleware('throttle:5,1');
             Route::apiResource('lessons', LessonController::class)->only(['index', 'show', 'store', 'update']);
             Route::get('/quizzes/{quiz}/submissions', [QuizController::class, 'submissions']);
             Route::apiResource('quizzes', QuizController::class)->only(['index', 'show', 'store', 'update']);
@@ -135,4 +142,33 @@ Route::middleware(['auth:sanctum', 'can:active-account', 'verified'])->group(fun
         ->middleware('throttle:10,1');
     Route::get('/lessons/{lesson}/playback', [LessonPlaybackController::class, 'show'])
         ->middleware('throttle:30,1');
+});
+
+Route::middleware(['auth:sanctum', 'can:active-account', 'verified'])->group(function () {
+    Route::get('/learning-preferences', [App\Http\Controllers\LearningPreferencesController::class, 'show']);
+    Route::put('/learning-preferences', [App\Http\Controllers\LearningPreferencesController::class, 'update']);
+    Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::put('/notifications/read', [NotificationController::class, 'read']);
+    Route::middleware('can:access-student')->prefix('student')->group(function () {
+        Route::get('/project-proposals', [ProjectProposalController::class, 'index']);
+        Route::post('/project-proposals', [ProjectProposalController::class, 'store'])->middleware('throttle:10,1');
+    });
+    Route::middleware('can:access-instructor')->prefix('instructor')->controller(InstructorWorkspaceController::class)->group(function () {
+        Route::get('/overview', 'overview');
+        Route::get('/skills', 'skills');
+        Route::get('/paths', 'paths');
+        Route::get('/lessons', 'lessons');
+        Route::get('/lessons/{lesson}', 'lesson');
+        Route::post('/lessons', 'saveLesson');
+        Route::put('/lessons/{lesson}', 'saveLesson');
+        Route::post('/lessons/{lesson}/process', ProcessVideoController::class)->middleware('throttle:5,1');
+        Route::get('/quizzes', 'quizzes');
+        Route::get('/quizzes/{quiz}', 'quiz');
+        Route::post('/quizzes', 'saveQuiz');
+        Route::put('/quizzes/{quiz}', 'saveQuiz');
+        Route::post('/skills/{skill}/quizzes/generate', 'generate')->middleware('throttle:3,1');
+        Route::get('/students', 'students');
+        Route::get('/projects', 'projects');
+        Route::put('/projects/{project}', 'review');
+    });
 });

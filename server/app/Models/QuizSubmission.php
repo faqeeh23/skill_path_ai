@@ -22,6 +22,8 @@ class QuizSubmission extends Model
         return [
             'started_at' => 'datetime',
             'question_snapshot' => 'array',
+            'draft_answers' => 'array',
+            'score_result' => 'array',
             'submitted_at' => 'datetime',
         ];
     }

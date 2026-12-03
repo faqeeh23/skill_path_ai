@@ -8,3 +8,5 @@ models/
 /retrieval_results.json
 /context_builder_results.json
 /evaluations/reports/
+
+/artifacts/

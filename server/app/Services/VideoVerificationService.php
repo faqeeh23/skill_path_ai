@@ -42,33 +42,38 @@ class VideoVerificationService
             ]);
         }
 
-        if ($video['public_id'] !== $publicId || $video['bytes'] <= 0 || $video['bytes'] > self::MAX_SIZE) {
+        $bytes = $video['bytes'] ?? null;
+        if (($video['public_id'] ?? null) !== $publicId || ! is_numeric($bytes) || $bytes <= 0 || $bytes > self::MAX_SIZE) {
             throw ValidationException::withMessages([
                 'video_public_id' => 'The uploaded video is invalid or exceeds the maximum size.',
             ]);
         }
 
-        if (! in_array(
-            strtolower($video['format']),
-            self::ALLOWED_FORMATS,
-            true
-        )) {
+        $format = $video['format'] ?? null;
+        if (! is_string($format) || ! in_array(strtolower($format), self::ALLOWED_FORMATS, true)) {
             throw ValidationException::withMessages([
                 'video_public_id' => 'Unsupported video format.',
             ]);
         }
 
-        if (! is_numeric($video['duration']) || $video['duration'] <= 0 || $video['duration'] > 2147483647) {
+        $duration = $video['duration'] ?? null;
+        if ($duration === null) {
+            throw ValidationException::withMessages([
+                'video_public_id' => 'Cloudinary has not returned the video duration yet. Try again in a moment.',
+            ]);
+        }
+
+        if (! is_numeric($duration) || ! is_finite((float) $duration) || $duration <= 0 || $duration > 2147483647) {
             throw ValidationException::withMessages([
                 'video_public_id' => 'Invalid video duration.',
             ]);
         }
 
         return [
-            'video_public_id' => $video['public_id'],
-            'duration_seconds' => (int) ceil($video['duration']),
-            'format' => $video['format'],
-            'bytes' => $video['bytes'],
+            'video_public_id' => $publicId,
+            'duration_seconds' => (int) ceil((float) $duration),
+            'format' => $format,
+            'bytes' => $bytes,
         ];
     }
 }

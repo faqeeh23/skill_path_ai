@@ -1,3 +1,4 @@
+import ProposalReview from "../../projects/ProposalReview";
 import { useState } from "react";
 import { faFolderOpen } from "@fortawesome/free-solid-svg-icons";
 import { useSearchParams } from "react-router";
@@ -21,7 +22,8 @@ export default function Projects() {
       <td>{row.submissions_count}</td><td><AdminStatus value={row.status} /></td></>}
     details={(row) => <>
       <p>{row.description}</p>
-      {row.ai_feedback && <section><h3>AI feedback</h3><p>{row.ai_feedback}</p></section>}
+      <ProposalReview project={row} />
+      {row.ai_feedback && <section><h3>Instructor feedback</h3><p>{row.ai_feedback}</p></section>}
       <h3>Submissions</h3>
       {row.submissions.length ? <ul>{row.submissions.map((item) => <li key={item.id}>
         <p>{new Date(item.submitted_at).toLocaleString()} <AdminStatus value={item.status} /></p>

@@ -53,8 +53,8 @@ export default function RecordManager({ resource, title, noun, icon, description
         action={<button type="button" className="btn btn-outline" onClick={closeEditor}>Cancel</button>} />}
       {editor?.mode === "details" && record && <section className="sp-panel admin-editor" aria-labelledby="admin-record-details">
         <AdminPanelHeading id="admin-record-details" title={record.title ?? record.name ?? `Record #${record.id}`} onClose={closeEditor} />
-        {details(record, () => {
-          closeEditor();
+        {details(record, ({ keepOpen = false } = {}) => {
+          if (!keepOpen) closeEditor();
           setVersion((value) => value + 1);
         })}
       </section>}

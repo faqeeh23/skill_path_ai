@@ -7,12 +7,11 @@ import ExplorePaths from "./pages/explore/ExplorePaths";
 import Guard from "./routes/Guard";
 import CatalogPathDetail from "./pages/explore/CatalogPathDetail";
 import "./styles/Landing.css";
-import "./features/demo/styles.css";
+import "./styles/WorkspaceUi.css";
 
 const Workspace = lazy(() => import("./layouts/Workspace"));
-const DemoOutlet = lazy(() => import("./features/demo/store"));
-const Pricing = lazy(() => import("./features/demo/auth").then((module) => ({ default: module.Pricing })));
-const Checkout = lazy(() => import("./features/demo/auth").then((module) => ({ default: module.Checkout })));
+const Pricing = lazy(() => import("./features/subscription/Pricing"));
+const Checkout = lazy(() => import("./features/subscription/Checkout"));
 const ForgotPassword = lazy(() => import("./features/auth/pages/ForgotPassword"));
 const ResetPassword = lazy(() => import("./features/auth/pages/ResetPassword"));
 const Register = lazy(() => import("./features/auth/pages/Register"));
@@ -26,8 +25,10 @@ const Profile = lazy(() => import("./features/student/pages/Profile"));
 const Settings = lazy(() => import("./features/student/pages/Settings"));
 const Lesson = lazy(() => import("./features/student/pages/LessonPage"));
 const Assessment = lazy(() => import("./features/student/pages/AssessmentPage"));
-const Projects = lazy(() => import("./features/demo/projects"));
-const Management = lazy(() => import("./features/demo/management"));
+const Projects = lazy(() => import("./features/student/pages/ProjectProposals"));
+const ProgressPage = lazy(() => import("./features/student/pages/ProgressPage"));
+const InstructorWorkspace = lazy(() => import("./features/instructor/InstructorWorkspace"));
+import "./features/learning/learning-ui.css";
 
 const AdminOverview = lazy(() => import("./features/admin/pages/Overview"));
 const AdminUsers = lazy(() => import("./features/admin/pages/Users"));
@@ -70,7 +71,7 @@ export default function App() {
             <Route path="forbidden" element={<ErrorPage status={403} />} />
             <Route path="*" element={<ErrorPage />} />
           </Route>
-          <Route element={<DemoOutlet />}>
+          <Route element={<Outlet />}>
             <Route element={<PublicLayout />}>
               <Route path="pricing" element={<Pricing />} />
               <Route path="checkout" element={<Checkout />} />
@@ -101,7 +102,7 @@ export default function App() {
               <Route path="lessons/:lessonId" element={<Lesson />} />
               <Route path="assessment" element={<Assessment />} />
               <Route path="skills" element={<SkillProfile />} />
-              <Route path="progress" element={<SkillProfile />} />
+              <Route path="progress" element={<ProgressPage />} />
               <Route path="projects" element={<Projects />} />
               <Route path="notifications" element={<Notifications />} />
               <Route path="profile" element={<Profile />} />
@@ -151,7 +152,8 @@ export default function App() {
                 </Guard>
               }
             >
-              <Route index element={<Management role="instructor" />} />
+              <Route index element={<InstructorWorkspace />} />
+              <Route path="notifications" element={<Notifications />} />
               {[
                 "paths",
                 "lessons",
@@ -163,7 +165,7 @@ export default function App() {
                 <Route
                   key={p}
                   path={p}
-                  element={<Management role="instructor" />}
+                  element={<InstructorWorkspace />}
                 />
               ))}
               <Route path="*" element={<ErrorPage />} />
@@ -197,6 +199,7 @@ export default function App() {
               <Route path="projects" element={<AdminProjects />} />
               <Route path="subscriptions" element={<AdminSubscriptions />} />
               <Route path="analytics" element={<AdminAnalytics />} />
+              <Route path="notifications" element={<Notifications />} />
             </Route>
             <Route path="*" element={<ErrorPage />} />
           </Route>

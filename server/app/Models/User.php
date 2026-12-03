@@ -46,6 +46,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'datetime',
             'password_hash' => 'hashed',
             'is_active' => 'boolean',
+            'learning_preferences' => 'array',
         ];
     }
 

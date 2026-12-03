@@ -301,6 +301,16 @@
   white-space: nowrap;
 }
 
+.admin-path-name {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+}
+
+.admin-path-name > .path-technology-marks {
+  flex: none;
+}
+
 .admin-status::before {
   flex: 0 0 .375rem;
   height: .375rem;

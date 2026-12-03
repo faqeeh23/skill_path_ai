@@ -2,12 +2,6 @@ export function rootSkills(path) {
   return (path.skill_tree ?? path.skills).filter((skill) => skill.parent_id === null);
 }
 
-export function pathIcon(path) {
-  return rootSkills(path).find((skill) => skill.icon_url)?.icon_url
-    ?? path.career_goal.library_icons?.[0]?.url
-    ?? path.career_goal.icon_url;
-}
-
 function rootFor(skill, hierarchy) {
   let root = hierarchy.get(skill.id) ?? skill;
   const visited = new Set([root.id]);

@@ -1,0 +1,217 @@
+.admin-editor:has(> .lesson-detail) {
+  border-block-start-color: var(--border);
+  border-block-start-width: 1px;
+}
+
+.admin-editor:has(> .lesson-detail) > .admin-panel-heading {
+  align-items: center;
+  margin-block-end: 0;
+  padding-block-end: 1rem;
+}
+
+.admin-editor:has(> .lesson-detail) > .admin-panel-heading h2 {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.1vw, 1.85rem);
+  text-wrap: wrap;
+}
+
+.lesson-detail {
+  --lesson-panel: color-mix(in srgb, var(--surface) 65%, var(--surface2));
+  --lesson-gap: clamp(1rem, 2.5vw, 2rem);
+}
+
+.lesson-detail-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .75rem 1.5rem;
+  margin: 0 0 var(--lesson-gap);
+  padding-block: 1rem;
+  border-block-end: 1px solid var(--border);
+}
+
+.lesson-detail dt {
+  color: var(--text-muted);
+  font-size: .8125rem;
+}
+
+.lesson-detail dd {
+  margin: .22rem 0 0;
+  color: var(--text);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.lesson-detail-level {
+  text-transform: capitalize;
+}
+
+.lesson-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 19rem);
+  gap: var(--lesson-gap);
+  align-items: start;
+}
+
+.lesson-detail-media {
+  min-width: 0;
+}
+
+.lesson-detail-section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem .75rem;
+}
+
+.lesson-detail .lesson-detail-section-heading h3,
+.lesson-detail .lesson-detail-summary h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.lesson-detail-section-heading h3 svg {
+  margin-inline-end: .35rem;
+  color: var(--accent);
+}
+
+.lesson-detail-duration {
+  color: var(--text-muted);
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.lesson-detail-player,
+.lesson-detail-no-video {
+  box-sizing: border-box;
+  width: 100%;
+  margin-block-start: .75rem;
+  border: 1px solid var(--border);
+  border-radius: .75rem;
+}
+
+.lesson-detail-player {
+  display: block;
+  max-block-size: 25rem;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: #101a2b;
+}
+
+.lesson-detail-no-video {
+  display: grid;
+  min-block-size: 10rem;
+  align-content: center;
+  justify-items: center;
+  gap: .5rem;
+  padding: 1rem;
+  background: var(--lesson-panel);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.lesson-detail-no-video svg {
+  color: var(--accent);
+}
+
+.lesson-detail .lesson-detail-description,
+.lesson-detail-summary p {
+  margin: .75rem 0 0;
+  max-inline-size: 72ch;
+  overflow-wrap: anywhere;
+}
+
+.lesson-detail-summary {
+  margin-block-start: 1.25rem;
+}
+
+.lesson-detail details.lesson-detail-transcript {
+  margin-block-start: 1rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: .6rem;
+}
+
+.lesson-detail-transcript summary {
+  padding: .65rem .85rem;
+  border-radius: .6rem;
+}
+
+.lesson-detail-transcript summary:focus-visible,
+.lesson-detail-player:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.lesson-detail-transcript p {
+  margin: 0;
+  padding: .85rem;
+  border-block-start: 1px solid var(--border);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.lesson-detail-processing {
+  display: grid;
+  gap: .9rem;
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: .75rem;
+  background: var(--lesson-panel);
+}
+
+.lesson-detail-processing p {
+  margin: 0;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.lesson-detail-processing .lesson-detail-state {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin-block-end: .45rem;
+}
+
+.lesson-detail-state .admin-loading-indicator {
+  width: .875rem;
+}
+
+.lesson-detail-versions {
+  display: grid;
+  gap: .4rem;
+  margin: 0;
+  padding-block-start: .8rem;
+  border-block-start: 1px solid var(--border);
+}
+
+.lesson-detail-versions > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .5rem;
+}
+
+.lesson-detail-versions dd {
+  margin: 0;
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.lesson-detail-processing .btn {
+  justify-self: start;
+}
+
+@media (max-width: 900px) {
+  .lesson-detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .lesson-detail-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

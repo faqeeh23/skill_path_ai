@@ -5,6 +5,14 @@
   gap: 0.35rem;
 }
 
+.path-technology-marks {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem;
+  color: var(--accent);
+}
+
 .sp-workspace {
   display: grid;
   grid-template-columns: 250px minmax(0, 1fr);

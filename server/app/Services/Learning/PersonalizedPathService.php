@@ -12,9 +12,11 @@ class PersonalizedPathService
     {
         DB::transaction(function () use ($enrollment) {
             $enrollment = Enrollment::lockForUpdate()->findOrFail($enrollment->id);
-            $requirements = $enrollment->path->skills()->wherePivot('is_required', true)->get();
+            $requirements = $enrollment->path->skills()->wherePivot('is_required', true)->orderByPivot('sequence')->orderBy('skills.id')->get();
             $mastery = DB::table('user_skills')->where('user_id', $enrollment->user_id)->pluck('mastery_score', 'skill_id')->all();
             $gaps = app(MasteryService::class)->gaps($requirements, $mastery);
+            $order = $requirements->pluck('id')->flip();
+            usort($gaps, fn ($a, $b) => $order[$a['skill_id']] <=> $order[$b['skill_id']]);
             $sequence = (int) $enrollment->pathItems()->max('sequence');
             foreach ($gaps as $gap) {
                 $lesson = Lesson::where('skill_id', $gap['skill_id'])->where('status', 'published')->where('processing_status', 'ready')->orderBy('id')->first();

@@ -1,4 +1,3 @@
-import { interfaceText } from "../../lib/interfaceText";
 import { createPortal } from "react-dom";
 import {
   confirmAction,
@@ -28,8 +27,7 @@ export function Header({ eyebrow, title, children, action, as: Heading = "h1" })
     </header>
   );
 }
-export function Notice({ children: rawChildren, error = false }) {
-  const children = interfaceText(rawChildren);
+export function Notice({ children, error = false }) {
   const last = useRef(children);
   useEffect(() => {
     if (children !== last.current && typeof children === "string" && children) {

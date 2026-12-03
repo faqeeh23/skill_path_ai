@@ -5,6 +5,8 @@ namespace App\Jobs;
 use App\Models\Lesson;
 use App\Models\Quiz;
 use App\Models\Skill;
+use App\Models\User;
+use App\Notifications\LearningUpdate;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\Middleware\WithoutOverlapping;
@@ -65,6 +67,7 @@ class GenerateQuizJob implements ShouldQueue
                 'created_by' => $this->creatorId, 'source_lesson_id' => $lessons->first()->id]);
             $quiz->generation_key = $this->generationKey;
             $quiz->save();
+            User::findOrFail($this->creatorId)->notify(new LearningUpdate('Assessment draft ready', $data['title'].' is ready for your review.'));
             foreach ($data['questions'] as $position => $item) {
                 $question = $quiz->questions()->create(['skill_id' => $this->skillId, 'text' => $item['text'], 'explanation' => $item['explanation'], 'points' => $item['points'], 'position' => $position]);
                 foreach ($item['options'] as $index => $option) {

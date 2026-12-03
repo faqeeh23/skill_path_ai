@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router";
 import VideoUploader from "../../../components/VideoUploader/VideoUploader";
 import RecordManager from "../components/RecordManager";
 import { AdminStatus } from "../components/AdminData";
+import LessonDetails from "../components/LessonDetails";
 
 const statuses = [["draft", "Draft"], ["published", "Published"], ["archived", "Archived"]];
 const hasVerifiedVideo = ({ record, values }) => Boolean(record.video_public_id || values.video_public_id);
@@ -52,12 +53,6 @@ export default function PlatformContent() {
       {instructorId && <button className="btn btn-outline" onClick={() => { setParams({}); resetPage(); }}>Show all instructors</button>}</>}
     cells={(row) => <><th scope="row">{row.title}</th><td>{row.skill?.name}</td><td>{row.instructor?.name}</td>
       <td><AdminStatus value={row.processing_status} /></td><td><AdminStatus value={row.status} /></td></>}
-    details={(row) => <>
-      <p>{row.description || "No description."}</p>
-      <p>{row.difficulty_level ?? "Difficulty unassigned"} · {row.duration_seconds ?? "Unknown"} seconds · {row.path_items_count} learner assignments</p>
-      {row.video_playback_url && <video controls preload="metadata" aria-label={row.title} src={row.video_playback_url} />}
-      {row.summary && <p>{row.summary}</p>}
-      {row.transcript && <details><summary>Transcript</summary><p>{row.transcript}</p></details>}
-    </>}
+    details={(row, onProcessed) => <LessonDetails key={row.id} record={row} onProcessed={onProcessed} />}
   />;
 }

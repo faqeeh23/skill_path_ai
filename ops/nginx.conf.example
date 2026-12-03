@@ -1,0 +1,36 @@
+# Replace domains, certificate paths, deployment root and the PHP-FPM socket for your host.
+server {
+    listen 443 ssl;
+    server_name learn.example.com;
+    ssl_certificate /etc/ssl/skillpath/fullchain.pem;
+    ssl_certificate_key /etc/ssl/skillpath/privkey.pem;
+    root /srv/skillpath/client/dist;
+    index index.html;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+    location / { try_files $uri $uri/ /index.html; }
+    location ~ /\. { deny all; }
+}
+server {
+    listen 443 ssl;
+    server_name api.example.com;
+    ssl_certificate /etc/ssl/skillpath/fullchain.pem;
+    ssl_certificate_key /etc/ssl/skillpath/privkey.pem;
+    root /srv/skillpath/server/public;
+    index index.php;
+    client_max_body_size 2m;
+    add_header X-Content-Type-Options nosniff always;
+    location / { try_files $uri $uri/ /index.php?$query_string; }
+    location = /index.php {
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $document_root/index.php;
+        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+    }
+    location ~ \.php$ { return 404; }
+    location ~ /\. { deny all; }
+}
+server {
+    listen 80;
+    server_name learn.example.com api.example.com;
+    return 301 https://$host$request_uri;
+}

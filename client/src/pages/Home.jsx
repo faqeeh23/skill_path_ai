@@ -16,8 +16,8 @@ import TechnologyMark, {
   TechnologyStrip,
 } from "../components/ui/TechnologyMark";
 import { getCatalogPaths } from "../features/services/catalogService";
-import CareerGoalLabel from "../components/ui/CareerGoalLabel";
-import { pathIcon, rootSkills } from "./explore/pathPresentation";
+import PathTechnologyMarks from "../components/ui/PathTechnologyMarks";
+import { rootSkills } from "./explore/pathPresentation";
 import "../styles/Home.css";
 
 const benefits = [
@@ -169,7 +169,7 @@ export default function Home() {
                   onClick={() => choose(path)}
                   aria-pressed={selected?.slug === path.slug}
                 >
-                  <TechnologyMark technology={path.slug} iconUrl={pathIcon(path)} size="xs" />
+                  <PathTechnologyMarks path={path} size="xs" primaryOnly />
                   {path.title}
                 </button>
               ))}
@@ -189,9 +189,9 @@ export default function Home() {
             {selected ? (
               <>
                 <div className="lh-plan-title">
-                  <TechnologyMark technology={selected.slug} iconUrl={pathIcon(selected)} size="lg" />
+                  <PathTechnologyMarks path={selected} size="lg" primaryOnly />
                   <div>
-                    <CareerGoalLabel goal={selected.career_goal} />
+                    <span>{selected.career_goal?.name}</span>
                     <h2>{selected.title}</h2>
                   </div>
                 </div>
@@ -272,10 +272,10 @@ export default function Home() {
             {featuredPaths.map((path) => (
               <article className="lh-path-card" key={path.slug}>
                 <div className="lh-path-card-top">
-                  <TechnologyMark technology={path.slug} iconUrl={pathIcon(path)} />
+                  <PathTechnologyMarks path={path} size="sm" />
                 </div>
                 <p className="lh-career">
-                  <CareerGoalLabel goal={path.career_goal} />
+                  {path.career_goal?.name}
                 </p>
                 <h3>
                   <Link to={"/paths/" + path.slug}>{path.title}</Link>

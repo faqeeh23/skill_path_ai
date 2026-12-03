@@ -49,7 +49,7 @@ class TutorController extends Controller
                 $current = Lesson::lockForUpdate()->findOrFail($lesson->id);
                 abort_unless($current->content_version === $lesson->content_version && $current->status === 'published', 409, 'Lesson content changed. Please retry.');
                 TutorMessage::create(['user_id' => $user->id, 'lesson_id' => $lesson->id, 'role' => 'user', 'content' => trim($data['question'])]);
-                TutorMessage::create(['user_id' => $user->id, 'lesson_id' => $lesson->id, 'role' => 'assistant', 'content' => $result['answer']]);
+                TutorMessage::create(['user_id' => $user->id, 'lesson_id' => $lesson->id, 'role' => 'assistant', 'content' => $result['answer'], 'sources' => $result['sources'] ?? []]);
             });
 
             return response()->json($result, 201);

@@ -7,6 +7,8 @@ use App\Models\Quiz;
 use App\Models\QuizSubmission;
 use App\Services\Learning\MasteryService;
 use App\Services\Learning\PersonalizedPathService;
+use App\Services\Learning\RemediationService;
+use App\Notifications\LearningUpdate;
 use Illuminate\Support\Facades\DB;
 
 class QuizSubmissionService
@@ -62,10 +64,13 @@ class QuizSubmissionService
                 $mastery = app(MasteryService::class)->update($previous === null ? null : (float) $previous, $value);
                 DB::table('user_skills')->updateOrInsert(['user_id' => $attempt->enrollment->user_id, 'skill_id' => $skillId], ['mastery_score' => $mastery, 'updated_at' => now()]);
                 if ($value < 0.7) {
-                    $attempt->enrollment->pathItems()->whereHas('lesson', fn ($query) => $query->where('skill_id', $skillId))
-                        ->update(['completed_at' => null, 'source' => 'remedial', 'reason' => 'Checkpoint evidence suggests more practice.', 'trigger_submission_id' => $attempt->id]);
+                    if (app(RemediationService::class)->assign($attempt->enrollment, (int) $skillId, $attempt->id)) {
+                        $attempt->enrollment->user->notify(new LearningUpdate('Practice recommendation updated', 'Your learning path includes practice based on your latest checkpoint.'));
+                    }
                 }
             }
+            $attempt->score_result = $score;
+            $attempt->draft_answers = $answers;
             $attempt->submitted_at = now();
             $attempt->save();
             app(PersonalizedPathService::class)->generate($attempt->enrollment);

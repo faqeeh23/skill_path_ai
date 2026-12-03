@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { faRoute } from "@fortawesome/free-solid-svg-icons";
 import { Link, useSearchParams } from "react-router";
-import CareerGoalLabel from "../../../components/ui/CareerGoalLabel";
+import PathTechnologyMarks from "../../../components/ui/PathTechnologyMarks";
 import { listCareerGoals } from "../../services/careerGoalService";
 import PathCurriculumEditor from "../components/PathCurriculumEditor";
 import RecordManager from "../components/RecordManager";
@@ -135,13 +135,16 @@ export default function LearningPaths() {
     })}
     extra={({ values, change, busy, options }) => <PathCurriculumEditor assigned={values.assigned}
       onChange={(assigned) => change("assigned", assigned)} choices={options?.assignments} disabled={busy || !options} />}
-    cells={(row) => <><th scope="row">{row.title}</th><td>{row.career_goal && <CareerGoalLabel goal={row.career_goal} />}</td><td>{row.skills.length}</td>
+    cells={(row) => <><th scope="row"><span className="admin-path-name">
+      <PathTechnologyMarks path={row} size="xs" /><span>{row.title}</span>
+    </span></th><td>{row.career_goal?.name}</td><td>{row.skills.length}</td>
       <td>{row.enrollments_count}</td><td><AdminStatus value={row.is_active ? "active" : "inactive"} /></td></>}
     details={(record) => <>
+      <PathTechnologyMarks path={record} size="sm" />
       {record.thumbnail_url && /^https:\/\/res\.cloudinary\.com\//i.test(record.thumbnail_url)
         && <img className="admin-path-thumbnail" src={record.thumbnail_url} alt="" width="240" loading="lazy" />}
       <p>{record.description || "No description."}</p>
-      <p>Career goal · {record.career_goal && <CareerGoalLabel goal={record.career_goal} />}</p>
+      {record.career_goal && <p>Career goal · {record.career_goal.name}</p>}
       <p>{record.enrollments_count} enrollments · {record.completed_curricula_count} with every assigned lesson completed</p>
       <Link to={`/admin/enrollments?path_id=${record.id}`}>View enrollments</Link>
       {record.project_guide_lesson && <p>Project guide · {record.project_guide_lesson.title}</p>}

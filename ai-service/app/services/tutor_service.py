@@ -36,6 +36,16 @@ class TutorService:
         if not question.strip():
             raise ValueError("Question cannot be empty.")
 
+        from app.services.tutor_safety_service import has_instruction_override
+        if has_instruction_override(question):
+            return {
+                "answer": "يمكنني المساعدة في محتوى الدرس فقط." if any("\u0600" <= char <= "\u06ff" for char in question) else "I can help with lesson content only.",
+                "status": "insufficient_context", "sources": [],
+                "lesson_id": prepared_context["lesson_id"],
+                "content_version": prepared_context["content_version"],
+                "metrics": {"llm_seconds": 0, "total_seconds": round(perf_counter() - started_at, 3)},
+            }
+
         if not prepared_context["has_context"]:
 
             return {

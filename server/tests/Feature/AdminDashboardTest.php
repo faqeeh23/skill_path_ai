@@ -130,8 +130,8 @@ class AdminDashboardTest extends TestCase
             $path->skills()->attach($skill, ['importance_score' => .8, 'target_mastery' => .8]);
         }
 
-        $this->getJson("/api/admin/paths?skill_id={$skill->id}")->assertOk()
-            ->assertJsonPath('total', 2)->assertJsonMissing(['id' => $unrelated->id, 'title' => $unrelated->title]);
+        $response = $this->getJson("/api/admin/paths?skill_id={$skill->id}")->assertOk()->assertJsonPath('total', 2);
+        $this->assertNotContains($unrelated->id, array_column($response->json('data'), 'id'));
         $this->getJson("/api/admin/paths?skill_id={$skill->id}&career_goal_id={$frontend->id}")->assertOk()
             ->assertJsonPath('total', 1)->assertJsonPath('data.0.id', $frontendPath->id);
         $this->getJson('/api/admin/paths?skill_id=0')->assertUnprocessable()->assertJsonValidationErrors('skill_id');
@@ -176,7 +176,7 @@ class AdminDashboardTest extends TestCase
             ->assertUnprocessable()->assertJsonValidationErrors('video_url');
         $lesson = $this->postJson('/api/admin/lessons', $payload + ['video_public_id' => $publicId])->assertCreated()
             ->assertJsonPath('video_public_id', $publicId)->assertJsonPath('duration_seconds', 882)
-            ->assertJsonPath('video_url', null)->assertJsonPath('processing_status', 'uploaded')->json();
+            ->assertJsonPath('video_url', null)->assertJsonPath('processing_status', 'transcribing')->json();
         $this->assertDatabaseHas('lessons', ['id' => $lesson['id'], 'video_public_id' => $publicId, 'duration_seconds' => 882]);
         $this->assertMatchesRegularExpression('~^https://res\.cloudinary\.com/skillpath-test/video/authenticated/s--[^/]+--/~',
             $lesson['video_playback_url']);
@@ -185,17 +185,19 @@ class AdminDashboardTest extends TestCase
         $this->getJson($lessonUrl)->assertOk()
             ->assertJsonPath('video_playback_url', $lesson['video_playback_url']);
         $this->getJson($playbackUrl)->assertOk()->assertJsonPath('playback_url', $lesson['video_playback_url']);
-        $this->putJson($lessonUrl, array_replace($payload, ['title' => 'Renamed lesson']))->assertOk()
-            ->assertJsonPath('video_public_id', $publicId)->assertJsonPath('duration_seconds', 882);
+        $this->putJson($lessonUrl, array_replace($payload, ['title' => 'Renamed lesson']))
+            ->assertUnprocessable()->assertJsonValidationErrors('transcript');
 
         $replacement = $this->postJson($signatureUrl)->assertOk()->json('public_id');
         $cloudinary->shouldReceive('getVideoDetails')->with($replacement)->once()->andReturn([
             'public_id' => $replacement, 'duration' => 95, 'format' => 'webm', 'bytes' => 2500000,
         ]);
         $updated = $this->putJson($lessonUrl, array_replace($payload, [
-            'status' => 'published', 'transcript' => 'Caption text.', 'video_public_id' => $replacement,
+            'status' => 'draft', 'transcript' => 'Caption text.', 'video_public_id' => $replacement,
         ]))->assertOk()->assertJsonPath('video_public_id', $replacement)->assertJsonPath('duration_seconds', 95)
-            ->assertJsonPath('processing_status', 'ready')->json();
+            ->assertJsonPath('processing_status', 'transcribing')->json();
+        // Publish only after the replacement has completed processing.
+        \App\Models\Lesson::findOrFail($lesson['id'])->forceFill(['pending_content_version' => null, 'processing_status' => 'ready', 'status' => 'published', 'transcript' => 'Verified replacement transcript.'])->save();
 
         $goal = CareerGoal::create(['name' => 'Video goal', 'slug' => 'video-goal']);
         $path = $goal->paths()->create(['title' => 'Video path', 'slug' => 'video-path']);

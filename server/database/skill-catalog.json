@@ -3683,6 +3683,7 @@
     {
       "slug": "full-stack-web-development",
       "title": "Full-Stack Web Development with Laravel and React",
+      "technology_keys": ["laravel","react"],
       "career_goal_slug": "full-stack-developer",
       "curriculum_version": 1,
       "description": "Build a React frontend, a Laravel API and a MySQL database with end-to-end authentication, testing and deployment.",
@@ -4581,6 +4582,7 @@
     {
       "slug": "full-stack-mern",
       "title": "Full-Stack Development with the MERN Stack",
+      "technology_keys": ["mongodb","express","react","node"],
       "career_goal_slug": "full-stack-developer",
       "curriculum_version": 1,
       "description": "Build a full-stack application with MongoDB, Express, React and Node.js.",
@@ -5398,6 +5400,7 @@
     {
       "slug": "full-stack-dotnet-react",
       "title": "Full-Stack Development with .NET and React",
+      "technology_keys": ["dotnet","react"],
       "career_goal_slug": "full-stack-developer",
       "curriculum_version": 1,
       "description": "Build a React frontend and an ASP.NET Core Web API with Entity Framework Core and SQL Server.",
@@ -6267,6 +6270,7 @@
     {
       "slug": "full-stack-dotnet-angular",
       "title": "Full-Stack Development with Angular and .NET",
+      "technology_keys": ["angular","dotnet"],
       "career_goal_slug": "full-stack-developer",
       "curriculum_version": 1,
       "description": "Build an Angular frontend and an ASP.NET Core Web API with Entity Framework Core and SQL Server.",
@@ -7106,6 +7110,7 @@
     {
       "slug": "backend-laravel",
       "title": "Backend Development with Laravel",
+      "technology_keys": ["laravel"],
       "career_goal_slug": "backend-developer",
       "curriculum_version": 1,
       "description": "Develop, secure, test and deploy a Laravel API using PHP, Eloquent and MySQL.",
@@ -7565,6 +7570,7 @@
     {
       "slug": "backend-dotnet",
       "title": "Backend Development with .NET",
+      "technology_keys": ["dotnet"],
       "career_goal_slug": "backend-developer",
       "curriculum_version": 1,
       "description": "Develop, secure, test and deploy ASP.NET Core Web APIs using C#, Entity Framework Core and SQL Server.",
@@ -7995,6 +8001,7 @@
     {
       "slug": "backend-node",
       "title": "Backend Development with Node.js",
+      "technology_keys": ["node"],
       "career_goal_slug": "backend-developer",
       "curriculum_version": 1,
       "description": "Build asynchronous Node.js and Express APIs with PostgreSQL persistence and automated tests.",
@@ -8490,6 +8497,7 @@
     {
       "slug": "backend-python",
       "title": "Backend Development with Python",
+      "technology_keys": ["python"],
       "career_goal_slug": "backend-developer",
       "curriculum_version": 1,
       "description": "Build a Django REST Framework API on PostgreSQL, with FastAPI as an elective.",
@@ -8914,6 +8922,7 @@
     {
       "slug": "frontend-react",
       "title": "Frontend Development with React",
+      "technology_keys": ["react"],
       "career_goal_slug": "frontend-developer",
       "curriculum_version": 1,
       "description": "Build accessible React and TypeScript applications with routing, forms, API integration and automated tests.",
@@ -9402,6 +9411,7 @@
     {
       "slug": "frontend-angular",
       "title": "Frontend Development with Angular",
+      "technology_keys": ["angular"],
       "career_goal_slug": "frontend-developer",
       "curriculum_version": 1,
       "description": "Build accessible Angular and TypeScript applications with standalone components, reactivity, routing, forms and automated tests.",

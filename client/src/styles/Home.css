@@ -196,7 +196,10 @@
   letter-spacing: -0.7px;
   color: var(--nav-ink);
 }
-.lh-plan-title > .sp-tech-mark {
+.lh-plan-title > .path-technology-marks {
+  flex: none;
+}
+.lh-plan-title > .path-technology-marks .sp-tech-mark {
   width: 44px;
   height: 50px;
   font-size: 34px;
