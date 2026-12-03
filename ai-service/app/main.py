@@ -43,3 +43,6 @@ def ready():
     except Exception as error:
         raise HTTPException(503, "AI dependencies are not ready.") from error
     return {"status": "ready"}
+
+from app.api.quizzes import router as quiz_router
+app.include_router(quiz_router)

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\ActivityController;
 use App\Http\Controllers\Admin\CareerGoalController;
+use App\Http\Controllers\Admin\GenerateQuizController;
 use App\Http\Controllers\Admin\IconController;
 use App\Http\Controllers\Admin\LessonController;
 use App\Http\Controllers\Admin\LessonIndexController;
@@ -106,6 +107,7 @@ Route::middleware(['auth:sanctum', 'can:active-account', 'verified'])->group(fun
             Route::delete('/career-goals/{careerGoal}', [CareerGoalController::class, 'destroy']);
             Route::apiResource('skills', SkillController::class);
             Route::get('/skill-options', [SkillController::class, 'options']);
+            Route::post('/skills/{skill}/quizzes/generate', GenerateQuizController::class)->middleware('throttle:3,1');
             Route::get('/path-templates', [PathController::class, 'templates']);
             Route::apiResource('paths', PathController::class)->only(['index', 'show', 'store', 'update']);
             Route::post('/lessons/{lesson}/index', LessonIndexController::class)->middleware('throttle:5,1');

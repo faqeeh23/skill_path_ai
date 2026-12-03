@@ -1,4 +1,5 @@
 """Private Laravel-to-AI boundary. Never expose service credentials to React."""
+from app import config  # Load environment configuration before authorization dependencies run.
 import logging
 import os
 import secrets

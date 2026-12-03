@@ -47,7 +47,7 @@ Low-scoring evidence reopens existing lessons for remediation. This is an initia
 ## Roadmap items still requiring implementation or live validation
 
 - Automated download/Whisper/refinement pipeline with durable stage artifacts and recovery.
-- AI quiz generation and human draft review workflow.
+- Instructor-facing generation controls and live question-quality evaluation; the generation API/job now saves AI drafts for the existing admin review workflow.
 - Project proposal review, isolated repository runner, and evidence-based final evaluation.
 - Complete instructor UI integration, persisted citations, assessment timer/resume UI, notification delivery.
 - Baseline/holdout live evaluation, 256/512-token comparison, model benchmarking and load testing.
@@ -55,3 +55,5 @@ Low-scoring evidence reopens existing lessons for remediation. This is an initia
 - Docker and Stripe are owner-managed and not implemented here.
 
 CI performs builds and isolated tests only. Passing CI is not proof of live AI accuracy or production readiness.
+
+Quiz generation: POST `/api/admin/skills/{skill}/quizzes/generate`; run `php artisan queue:work ai --queue=quiz-generation --timeout=310 --tries=3`. Generated quizzes are always drafts and retain the existing human publishing checks.
