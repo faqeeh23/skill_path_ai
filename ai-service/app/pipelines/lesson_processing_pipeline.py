@@ -104,5 +104,7 @@ class LessonProcessingPipeline:
                 media.unlink(missing_ok=True)
                 return complete
             except Exception:
-                atomic_json(directory / 'state.json', {'status': 'failed', 'message': 'Processing failed. Retry to resume completed stages.'})
+                state_path = directory / 'state.json'
+                state = json.loads(state_path.read_text(encoding='utf-8')) if state_path.exists() else {}
+                atomic_json(state_path, {**state, 'status': 'failed', 'message': 'Processing failed. Retry to resume completed stages.'})
                 raise

@@ -16,5 +16,5 @@ class TranscriptionLoggingTests(unittest.TestCase):
             result = TranscriptionService().transcribe("fixture.wav")
         self.assertEqual(result["transcript"], text)
         console.flush()
-        self.assertIn(b"Progress: 100.00%", buffer.getvalue())
+        self.assertEqual(buffer.getvalue(), b"")
         self.assertNotIn(text.encode("utf-8"), buffer.getvalue())

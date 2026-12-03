@@ -12,12 +12,11 @@ import {
   faCheck,
   faBullseye,
 } from "@fortawesome/free-solid-svg-icons";
-import TechnologyMark, {
-  TechnologyStrip,
-} from "../components/ui/TechnologyMark";
+import TechnologyMark from "../components/ui/TechnologyMark";
 import { getCatalogPaths } from "../features/services/catalogService";
 import PathTechnologyMarks from "../components/ui/PathTechnologyMarks";
 import { rootSkills } from "./explore/pathPresentation";
+import HomeTechnologyBrowser from "./HomeTechnologyBrowser";
 import "../styles/Home.css";
 
 const benefits = [
@@ -76,7 +75,6 @@ export default function Home() {
   const searchRequest = useRef(null);
   const selected = selectedPath ?? paths[0];
   const featuredPaths = paths.slice(0, 3);
-  const technologySkills = paths.flatMap(rootSkills);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -240,15 +238,7 @@ export default function Home() {
           </aside>
         </div>
       </section>
-      {technologySkills.length > 0 && <section
-        className="lh-technologies"
-        aria-label="Technology learning areas"
-      >
-        <div className="lh-shell">
-          <p>Build practical skills in the tools you want to work with.</p>
-          <TechnologyStrip technologies={technologySkills} />
-        </div>
-      </section>}
+      <HomeTechnologyBrowser paths={paths} />
       <section
         className="lh-section lh-paths"
         id="learning-paths"

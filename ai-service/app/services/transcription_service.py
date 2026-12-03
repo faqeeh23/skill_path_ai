@@ -1,3 +1,5 @@
+import logging
+logger = logging.getLogger(__name__)
 from faster_whisper import WhisperModel
 from functools import lru_cache
 
@@ -12,7 +14,7 @@ from app.config import (
 @lru_cache(maxsize=1)
 def get_whisper_model():
 
-    print(f"Loading model: {WHISPER_MODEL}", flush=True)
+    logger.info(f"Loading model: {WHISPER_MODEL}")
 
     model = WhisperModel(
         WHISPER_MODEL,
@@ -21,7 +23,7 @@ def get_whisper_model():
         cpu_threads=WHISPER_CPU_THREADS
     )
 
-    print("Model loaded successfully.", flush=True)
+    logger.info("Model loaded successfully.")
 
     return model
 
@@ -37,7 +39,7 @@ class TranscriptionService:
 
         model = get_whisper_model()
 
-        print("Preparing audio...", flush=True)
+        logger.info("Preparing audio...")
 
         segments, info = model.transcribe(
             file_path,
@@ -49,9 +51,9 @@ class TranscriptionService:
             hotwords=hotwords
         )
 
-        print("Starting transcription...", flush=True)
-        print(f"Language: {info.language}", flush=True)
-        print(f"Duration: {info.duration:.2f}s", flush=True)
+        logger.info("Starting transcription...")
+        logger.info(f"Language: {info.language}")
+        logger.info(f"Duration: {info.duration:.2f}s")
 
         transcription_segments = []
 
@@ -82,9 +84,8 @@ class TranscriptionService:
                 100
             )
 
-            print(
-                f"Progress: {progress:.2f}%",
-                flush=True
+            logger.info(
+                f"Progress: {progress:.2f}%"
             )
 
         transcript = " ".join(
@@ -92,7 +93,7 @@ class TranscriptionService:
             for segment in transcription_segments
         )
 
-        print("Transcription completed!", flush=True)
+        logger.info("Transcription completed!")
 
         return {
             "language": info.language,

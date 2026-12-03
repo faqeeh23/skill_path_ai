@@ -6,7 +6,9 @@ use App\Models\Lesson;
 use App\Notifications\LearningUpdate;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Http\Client\HttpClientException;
 use Illuminate\Queue\Middleware\WithoutOverlapping;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 
@@ -28,7 +30,7 @@ class ProcessLessonVideoJob implements ShouldQueue
 
     public function retryUntil(): \DateTimeInterface
     {
-        return \Illuminate\Support\Carbon::createFromTimestamp($this->deadline);
+        return Carbon::createFromTimestamp($this->deadline);
     }
 
     public function backoff(): array
@@ -48,16 +50,26 @@ class ProcessLessonVideoJob implements ShouldQueue
             return;
         }
         $client = Http::baseUrl(config('ai.url'))->withToken(config('ai.token'))->acceptJson()->connectTimeout(5)->timeout(20);
-        $client->post('/internal/v1/processing/lessons', ['lesson_id' => $lesson->id, 'skill_id' => $lesson->skill_id,
-            'content_version' => $this->version, 'media_url' => $lesson->video_playback_url, 'media_key' => $lesson->video_public_id ?: $lesson->video_url, 'lesson_title' => $lesson->title])->throw();
-        $state = $client->get('/internal/v1/processing/lessons/'.$lesson->id.'/'.$this->version)->throw()->json();
+        try {
+            $state = $client->get('/internal/v1/processing/lessons/'.$lesson->id.'/'.$this->version)->throw()->json();
+            if (in_array($state['status'] ?? '', ['not_started', 'interrupted'], true) || ($this->attempts() === 1 && ($state['status'] ?? '') === 'failed')) {
+                $state = $client->post('/internal/v1/processing/lessons', ['lesson_id' => $lesson->id, 'skill_id' => $lesson->skill_id,
+                    'content_version' => $this->version, 'media_url' => $lesson->video_playback_url, 'media_key' => $lesson->video_public_id ?: $lesson->video_url,
+                    'lesson_title' => $lesson->title, 'retry_failed' => $this->attempts() === 1])->throw()->json();
+            }
+        } catch (HttpClientException $error) {
+            Lesson::whereKey($lesson->id)->where('pending_content_version', $this->version)->update(['processing_stage' => 'retrying', 'processing_error' => 'The AI service is temporarily unavailable. Processing will retry automatically.']);
+            throw $error;
+        }
         $stage = $state['stage'] ?? 'queued';
         if (in_array($stage, ['queued', 'download', 'transcription', 'refinement', 'validation', 'chunks', 'index', 'ready'], true)) {
-            Lesson::whereKey($lesson->id)->where('pending_content_version', $this->version)->update(['processing_stage' => $stage, 'processing_error' => null]);
+            Lesson::whereKey($lesson->id)->where('pending_content_version', $this->version)->update(['processing_stage' => $stage, 'processing_error' => null,
+                'transcription_progress' => $stage === 'transcription' && is_numeric($state['progress_percent'] ?? null) ? max(0, min(100, (int) $state['progress_percent'])) : null]);
         }
         if (($state['status'] ?? '') === 'failed') {
-            Lesson::whereKey($lesson->id)->where('pending_content_version', $this->version)->update(['processing_stage' => 'retrying', 'processing_error' => 'The last attempt failed. An automatic retry is scheduled; saved stages will be reused.']);
-            throw new \RuntimeException('Video processing failed; durable checkpoints are retained.');
+            $this->failed(new \RuntimeException('Video processing failed.'));
+
+            return;
         }
         if (($state['status'] ?? '') !== 'completed') {
             $this->release(20);
