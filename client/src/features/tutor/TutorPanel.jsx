@@ -1,100 +1,244 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { faArrowUp, faComments, faPlay, faRotateRight } from "@fortawesome/free-solid-svg-icons";
+import { Icon } from "../../components/ui/SharedUi";
 import api from "../services/api";
 
-export default function TutorPanel({ lessonId, contentVersion, onSeek }) {
+const starters = [
+  "Summarize the key points.",
+  "Explain a concept with an example.",
+  "Give me a practice exercise.",
+];
+
+function timestampLabel(source) {
+  if (source.timestamp) return source.timestamp;
+  const seconds = Math.floor(source.start);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
+function Message({ message, contentVersion, hasVideo, onSeek }) {
+  const fromLearner = message.role === "user";
+  const sources = message.sources?.filter(({ start }) => Number.isFinite(start) && start >= 0) ?? [];
+
+  return (
+    <article className="lesson-tutor-message" data-role={fromLearner ? "user" : "assistant"} aria-label={fromLearner ? "You" : "Tutor"}>
+      <div className="lesson-tutor-message-inner">
+        <strong>{fromLearner ? "You" : "Tutor"}</strong>
+        <p dir="auto">{message.content}</p>
+        {sources.length > 0 && (
+          <div className="lesson-tutor-sources">
+            <span>In the video</span>
+            <ul>
+              {sources.map((source, index) => {
+                const older = Number(source.content_version) !== Number(contentVersion);
+                const label = timestampLabel(source);
+                const reason = older ? "older lesson version" : !hasVideo ? "video unavailable" : "";
+                return (
+                  <li key={source.source_id ?? index}>
+                    {reason ? (
+                      <span className="lesson-tutor-citation" data-unavailable="true" title={reason} aria-label={`${label}, ${reason}`}>
+                        {label}
+                      </span>
+                    ) : (
+                      <button type="button" className="lesson-tutor-citation" aria-label={`Play lesson from ${label}`} onClick={() => onSeek(source.start)}>
+                        <Icon icon={faPlay} /> {label}
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
+      </div>
+    </article>
+  );
+}
+
+function sendError(failure) {
+  const { status, data } = failure.response ?? {};
+  if (status === 429) {
+    return data?.message === "Daily tutor limit reached."
+      ? "You’ve reached today’s tutor limit. Come back tomorrow."
+      : "The tutor is handling another request or too many requests. Wait a moment and retry.";
+  }
+  if (status === 409) return data?.message ?? "The lesson has changed. Reload it and try again.";
+  if (status === 401 || status === 419) return "Your session expired. Sign in again to continue.";
+  return "The tutor couldn’t answer right now. You can retry or edit your question.";
+}
+
+export default function TutorPanel({ lessonId, contentVersion, hasVideo, onSeek }) {
+  const url = `/api/student/lessons/${lessonId}/tutor/messages`;
   const [messages, setMessages] = useState([]);
+  const [historyState, setHistoryState] = useState("loading");
+  const [historyAttempt, setHistoryAttempt] = useState(0);
   const [question, setQuestion] = useState("");
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [delivery, setDelivery] = useState(null);
+  const history = useRef(null);
+  const composer = useRef(null);
+  const stickToBottom = useRef(true);
+  const activeRequest = useRef(null);
+  const requestNumber = useRef(0);
+  const busy = delivery?.status === "sending";
+  const ready = Boolean(contentVersion) && historyState === "loaded";
+  const canSend = ready && !busy && Boolean(question.trim());
+  const visibleMessages = delivery
+    ? [...messages, { id: delivery.id, role: "user", content: delivery.question }]
+    : messages;
+
   useEffect(() => {
     const controller = new AbortController();
-    api
-      .get(`/api/student/lessons/${lessonId}/tutor/messages`, {
-        signal: controller.signal,
-      })
-      .then(({ data }) => {
-        if (!controller.signal.aborted) setMessages(data.messages);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted)
-          setError("Unable to load the conversation.");
-      });
+    api.get(url, { signal: controller.signal }).then(({ data }) => {
+      if (controller.signal.aborted) return;
+      setMessages(data.messages);
+      setHistoryState("loaded");
+    }).catch(() => {
+      if (!controller.signal.aborted) setHistoryState("failed");
+    });
     return () => controller.abort();
-  }, [lessonId]);
-  async function send(event) {
-    event.preventDefault();
-    if (busy || !question.trim()) return;
-    setBusy(true);
-    setError("");
+  }, [url, historyAttempt]);
+
+  useEffect(() => () => activeRequest.current?.abort(), []);
+
+  useLayoutEffect(() => {
+    if (history.current && stickToBottom.current) {
+      history.current.scrollTop = history.current.scrollHeight;
+    }
+  }, [messages, delivery, historyState]);
+
+  async function send(text) {
+    if (!ready || !text || activeRequest.current) return;
+    const controller = new AbortController();
+    activeRequest.current = controller;
+    const id = `local-${++requestNumber.current}`;
+    stickToBottom.current = true;
+    setQuestion("");
+    setDelivery({ id, question: text, status: "sending" });
+
     try {
-      const { data } = await api.post(
-        `/api/student/lessons/${lessonId}/tutor/messages`,
-        { question: question.trim() },
-      );
+      const { data } = await api.post(url, { question: text }, { signal: controller.signal });
+      if (controller.signal.aborted) return;
       setMessages((previous) => [
         ...previous,
-        { id: crypto.randomUUID(), role: "user", content: question },
-        {
-          id: crypto.randomUUID(),
-          role: "assistant",
-          content: data.answer,
-          sources: data.sources,
-        },
+        { id, role: "user", content: text },
+        { id: `${id}-answer`, role: "assistant", content: data.answer, sources: data.sources },
       ]);
-      setQuestion("");
+      setDelivery(null);
     } catch (failure) {
-      setError(
-        failure.response?.data?.message ??
-          "The tutor is unavailable. Your question has been kept for retry.",
-      );
+      if (!controller.signal.aborted) {
+        setDelivery({ id, question: text, status: "failed", error: sendError(failure) });
+      }
     } finally {
-      setBusy(false);
+      if (activeRequest.current === controller) activeRequest.current = null;
     }
   }
+
+  function editFailedQuestion() {
+    setQuestion(delivery.question);
+    setDelivery(null);
+    composer.current?.focus();
+  }
+
   return (
-    <aside className="sp-panel sp-tutor">
-      <h2>Lesson tutor</h2>
-      <div role="log" aria-live="polite" aria-label="Lesson conversation">
-        {messages.map((message) => (
-          <article key={message.id} className={`sp-message ${message.role}`}>
-            <strong>{message.role === "user" ? "You" : "Tutor"}</strong>
-            <p style={{ whiteSpace: "pre-wrap" }}>{message.content}</p>
-            {message.sources?.map((source) => (
-              <button
-                type="button"
-                className="btn btn-outline"
-                key={source.source_id}
-                disabled={
-                  Number(source.content_version) !== Number(contentVersion)
-                }
-                title={
-                  Number(source.content_version) !== Number(contentVersion)
-                    ? "This citation refers to an older lesson version."
-                    : "Jump to the cited video segment"
-                }
-                onClick={() => onSeek(source.start)}
-              >
-                {source.timestamp ?? `${Math.floor(source.start ?? 0)}s`}
-              </button>
-            ))}
-          </article>
-        ))}
+    <aside className="lesson-tutor" id="lesson-tutor" tabIndex={-1} aria-labelledby="lesson-tutor-heading">
+      <header className="lesson-tutor-header">
+        <span className="lesson-tutor-icon"><Icon icon={faComments} /></span>
+        <div>
+          <h2 id="lesson-tutor-heading">Lesson tutor</h2>
+          <p>Ask a question about this lesson.</p>
+        </div>
+      </header>
+      <div
+        className="lesson-tutor-history"
+        ref={history}
+        role="region"
+        aria-label="Conversation history"
+        tabIndex={0}
+        onScroll={(event) => {
+          const { scrollTop, scrollHeight, clientHeight } = event.currentTarget;
+          stickToBottom.current = scrollHeight - scrollTop - clientHeight < 48;
+        }}
+      >
+        {historyState === "loading" && <div className="lesson-tutor-empty" role="status">Loading conversation…</div>}
+        {historyState === "failed" && (
+          <div className="lesson-tutor-empty">
+            <p role="alert">Couldn’t load the conversation.</p>
+            <button type="button" className="btn btn-outline" onClick={() => {
+              setHistoryState("loading");
+              setHistoryAttempt((attempt) => attempt + 1);
+            }}>Retry history</button>
+          </div>
+        )}
+        {historyState === "loaded" && !contentVersion && (
+          <p className="lesson-tutor-empty">The tutor will be available once this lesson finishes processing.</p>
+        )}
+        {historyState === "loaded" && !contentVersion && (
+          <div className="lesson-tutor-empty"><p>The tutor will be available when this lesson finishes processing.</p></div>
+        )}
+        {ready && !messages.length && !delivery && (
+          <div className="lesson-tutor-empty">
+            <p>Start with a question or choose a prompt.</p>
+            <div className="lesson-tutor-prompts">
+              {starters.map((prompt) => (
+                <button type="button" key={prompt} onClick={() => {
+                  setQuestion(prompt);
+                  composer.current?.focus();
+                }}>{prompt}</button>
+              ))}
+            </div>
+          </div>
+        )}
+        <div className="lesson-tutor-thread" role="log" aria-label="Lesson messages">
+          {visibleMessages.map((message) => (
+            <Message key={message.id} message={message} contentVersion={contentVersion} hasVideo={hasVideo} onSeek={onSeek} />
+          ))}
+        </div>
+        {busy && <p className="lesson-tutor-pending" role="status">Preparing an answer…</p>}
+        {delivery?.status === "failed" && (
+          <div className="lesson-tutor-retry">
+            <p role="alert">{delivery.error}</p>
+            <div>
+              <button type="button" className="btn btn-outline" onClick={() => {
+                composer.current?.focus();
+                void send(delivery.question);
+              }}><Icon icon={faRotateRight} /> Retry</button>
+              <button type="button" className="btn btn-outline" onClick={editFailedQuestion}>Edit question</button>
+            </div>
+          </div>
+        )}
       </div>
-      {busy && <p role="status">Preparing an answer…</p>}
-      {error && <p role="alert">{error}</p>}
-      <form onSubmit={send} className="sp-form">
-        <label>
-          Ask about this lesson
+      <form className="lesson-tutor-form" onSubmit={(event) => {
+        event.preventDefault();
+        if (!canSend) return;
+        composer.current?.focus();
+        void send(question.trim());
+      }}>
+        <label htmlFor="lesson-tutor-question">Your question</label>
+        <div className="lesson-tutor-compose">
           <textarea
+            id="lesson-tutor-question"
+            ref={composer}
+            rows={2}
+            dir="auto"
             required
             maxLength={2000}
             value={question}
+            readOnly={!ready || busy}
             onChange={(event) => setQuestion(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
+              if (canSend) event.currentTarget.form.requestSubmit();
+              event.preventDefault();
+            }}
+            placeholder="Ask about the video…"
           />
-        </label>
-        <button className="btn btn-primary" disabled={busy || !question.trim()}>
-          Send question
-        </button>
+          <button type="submit" className="btn btn-primary lesson-tutor-send" disabled={!canSend} aria-label="Send question">
+            <Icon icon={faArrowUp} />
+          </button>
+        </div>
+        <div className="lesson-tutor-compose-meta">
+          <span>Enter to send · Shift + Enter for a new line</span>
+          {question.length >= 1800 && <span>{question.length}/2000</span>}
+        </div>
       </form>
     </aside>
   );

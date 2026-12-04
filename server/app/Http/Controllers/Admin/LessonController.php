@@ -9,6 +9,8 @@ use App\Services\VideoVerificationService;
 use Closure;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
+use Illuminate\Database\ForeignKeyConstraintViolationException;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -23,7 +25,7 @@ class LessonController extends Controller
             'skill_id' => ['nullable', 'integer'],
         ]);
 
-        return Lesson::select('id', 'title', 'skill_id', 'instructor_id', 'difficulty_level', 'processing_status', 'status')
+        return Lesson::select('id', 'title', 'skill_id', 'instructor_id', 'difficulty_level', 'processing_status', 'processing_stage', 'status')
             ->with('skill:id,name,icon_url', 'instructor:id,name')->withCount('pathItems')
             ->when($filters['search'] ?? null, fn ($query, $search) => $query->where('title', 'like', "%{$search}%"))
             ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
@@ -35,7 +37,7 @@ class LessonController extends Controller
     public function show(Lesson $lesson)
     {
         return $lesson->load('skill:id,name,icon_url', 'instructor:id,name')
-            ->loadCount('pathItems', 'guidedPaths', 'generatedQuizzes')->append('video_playback_url');
+            ->loadCount('pathItems', 'guidedPaths', 'generatedQuizzes')->loadExists('tutorMessages')->append('video_playback_url');
     }
 
     public function store(Request $request, VideoVerificationService $verification)
@@ -46,6 +48,37 @@ class LessonController extends Controller
     public function update(Request $request, Lesson $lesson, VideoVerificationService $verification)
     {
         return $this->save($request, $lesson, $verification);
+    }
+
+    public function archive(Lesson $lesson)
+    {
+        Gate::authorize('update', $lesson);
+        $lesson->getConnection()->transaction(function () use ($lesson) {
+            $current = Lesson::lockForUpdate()->findOrFail($lesson->id);
+            abort_if($current->processing_status === 'transcribing', 409, 'Stop processing before archiving this lesson.');
+            $current->update(['status' => 'archived']);
+        });
+
+        return $this->show($lesson->refresh());
+    }
+
+    public function destroy(Lesson $lesson)
+    {
+        Gate::authorize('delete', $lesson);
+        $linkedMessage = 'This lesson is linked to learner assignments, tutor history, a path, or an assessment. Archive it to preserve those records.';
+        try {
+            $lesson->getConnection()->transaction(function () use ($lesson, $linkedMessage) {
+                $current = Lesson::lockForUpdate()->findOrFail($lesson->id);
+                abort_if($current->processing_status === 'transcribing', 409, 'Stop processing before deleting this lesson.');
+                abort_if($current->pathItems()->exists() || $current->tutorMessages()->exists()
+                    || $current->guidedPaths()->exists() || $current->generatedQuizzes()->exists(), 409, $linkedMessage);
+                $current->deleteOrFail();
+            });
+        } catch (ForeignKeyConstraintViolationException) {
+            abort(409, $linkedMessage);
+        }
+
+        return response()->noContent();
     }
 
     private function save(Request $request, Lesson $lesson, VideoVerificationService $verification): Lesson
@@ -99,7 +132,7 @@ class LessonController extends Controller
                 $record->processing_status = $processing;
                 $record->saveOrFail();
                 if ($videoChanged && $hasVideo && $record->status === 'draft' && config('ai.token')) {
-                    $version = max((int) $record->content_version, (int) $record->pending_content_version) + 1;
+                    $version = $record->nextContentVersion();
                     $record->forceFill(['pending_content_version' => $version, 'processing_stage' => 'queued', 'processing_error' => null, 'processing_status' => 'transcribing'])->save();
                     ProcessLessonVideoJob::dispatch($record->id, $version)->afterCommit();
                 }

@@ -31,11 +31,15 @@ class LearningIntegrationTest extends TestCase
         $goal = CareerGoal::create(['name' => 'Frontend', 'slug' => 'frontend']);
         $path = $goal->paths()->create(['title' => 'Web', 'slug' => 'web']);
         $lesson = Lesson::create(['title' => 'Tables', 'skill_id' => $skill->id, 'instructor_id' => User::factory()->create(['role' => 'instructor'])->id,
-            'status' => 'published', 'processing_status' => 'ready']);
+            'status' => 'published', 'processing_status' => 'ready', 'transcript' => 'Private teaching transcript', 'summary' => 'Private teaching summary']);
         $lesson->forceFill(['content_version' => 2])->save();
         $this->actingAs($student)->postJson("/api/student/lessons/{$lesson->id}/tutor/messages", ['question' => 'Explain colspan'])->assertNotFound();
         $enrollment = $student->enrollments()->create(['path_id' => $path->id, 'status' => 'active']);
         $enrollment->pathItems()->create(['lesson_id' => $lesson->id, 'sequence' => 1]);
+        $this->getJson("/api/student/lessons/{$lesson->id}")->assertOk()
+            ->assertJsonPath('lesson.content_version', 2)
+            ->assertJsonMissingPath('lesson.transcript')
+            ->assertJsonMissingPath('lesson.summary');
         Http::fake(['*/internal/v1/tutor/answer' => Http::response(['answer' => 'Merge columns.', 'status' => 'answered', 'lesson_id' => $lesson->id, 'content_version' => 2,
             'sources' => [['source_id' => 'C1', 'lesson_id' => $lesson->id, 'content_version' => 2, 'start' => 0, 'end' => 10]]])]);
         $this->postJson("/api/student/lessons/{$lesson->id}/tutor/messages", ['question' => 'Explain colspan', 'content_version' => 999])->assertCreated();

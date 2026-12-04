@@ -45,6 +45,7 @@ function LessonEditor({ lesson, onClose, onSaved }) {
   const heading = useRef(null);
   const replacingVideo = editing.video_public_id !== lesson.video_public_id;
   const processing = Boolean(lesson.pending_content_version) && !replacingVideo;
+  const processingFailed = processing && lesson.processing_status === "failed";
   const hasVideo = Boolean(editing.video_public_id || editing.video_url);
   const canPublish = hasVideo && !processing && !replacingVideo && Boolean(editing.transcript?.trim());
   const published = lesson.status === "published";
@@ -127,11 +128,19 @@ function LessonEditor({ lesson, onClose, onSaved }) {
                 </>}
               </section>
             )}
+            {!lesson.id && <details className="sp-panel">
+              <summary>Add an existing transcript or summary</summary>
+              <div className="sp-form instructor-transcript-fields">
+                <label>Transcript<textarea rows={5} maxLength={200000} value={editing.transcript} onChange={(e) => change("transcript", e.target.value)} /></label>
+                <label>Summary<textarea rows={3} maxLength={10000} value={editing.summary} onChange={(e) => change("summary", e.target.value)} /></label>
+              </div>
+            </details>}
           </div>
           <aside className="sp-panel instructor-editor-aside">
             <h2>Publishing</h2>
-            {processing ? <p>Processing is running in the background. Check Video processing for live progress.</p>
-              : replacingVideo || !lesson.id ? <p>Save the draft to start processing the video. You can continue working while it runs.</p>
+            {processingFailed ? <p>Video processing failed. <Link to="/instructor/resources?filter=failed">Review and retry</Link>.</p>
+              : processing ? <p>Processing is running in the background. <Link to="/instructor/resources?filter=processing">Track progress</Link>.</p>
+              : replacingVideo || !lesson.id ? <p>Attach a video and save the draft to start processing. You can continue working while it runs.</p>
                 : canPublish && !published ? <p>Review the transcript, then publish the lesson to make it available to learners.</p>
                   : !published && <p>Add a video and a transcript before publishing.</p>}
             {lesson.id && <label>Lesson visibility<select value={editing.status} onChange={(e) => change("status", e.target.value)}>
@@ -165,7 +174,8 @@ function LoadLessonEditor({ id, onClose, onSaved }) {
 
 export default function InstructorLessons({ resourcesOnly = false }) {
   const list = useInstructorList("lessons", { filterName: "stage", ...(resourcesOnly && { videos: 1 }) });
-  const id = list.params.get("edit");
+  const editId = list.params.get("edit") ?? "";
+  const id = /^\d+$/.test(editId) ? editId : null;
   const creating = list.params.has("new");
   const editing = Boolean(id || creating);
   const resource = useResource(editing ? null : list.url, 10000);
@@ -247,8 +257,8 @@ export default function InstructorLessons({ resourcesOnly = false }) {
                   {(processingActive || failed) && <LessonProcessingState lesson={row} showVersion={false} />}
                 </div>
                 <div className="instructor-meta instructor-record-status">
-                  <StatusPill value={ready ? "Ready to publish" : row.status} />
-                  {(resourcesOnly || processingActive || failed) && !ready && <StatusPill value={processingActive ? "Processing" : row.processing_status} />}
+                  <StatusPill value={ready ? "ready" : row.status} label={ready ? "Ready to publish" : undefined} />
+                  {(resourcesOnly || processingActive || failed) && !ready && <StatusPill value={row.processing_status} label={processingActive ? "Processing" : undefined} />}
                 </div>
                 <div className="instructor-row-actions">
                   {showProcess && <button type="button" className="btn btn-outline" onClick={() => { setNotice(null); setProcessing(row); }}>

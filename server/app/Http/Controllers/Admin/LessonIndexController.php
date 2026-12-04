@@ -21,8 +21,9 @@ class LessonIndexController extends Controller
         DB::transaction(function () use ($lesson, $data) {
             $lesson = Lesson::lockForUpdate()->findOrFail($lesson->id);
             abort_if($lesson->pending_content_version !== null && $lesson->processing_status !== 'failed', 409, 'An indexing operation is already pending.');
-            $version = max((int) $lesson->content_version, (int) $lesson->pending_content_version) + 1;
-            $lesson->forceFill(['pending_content_version' => $version, 'status' => 'draft', 'processing_status' => 'transcribing'])->save();
+            $version = $lesson->nextContentVersion();
+            $lesson->forceFill(['pending_content_version' => $version, 'status' => 'draft', 'processing_status' => 'transcribing',
+                'processing_stage' => 'queued', 'processing_error' => null, 'transcription_progress' => null])->save();
             IndexLessonJob::dispatch($lesson->id, $version, $data['segments'])->afterCommit();
         });
 

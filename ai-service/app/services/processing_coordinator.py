@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from threading import BoundedSemaphore, Lock
 import portalocker
-from app.pipelines.lesson_processing_pipeline import atomic_json
+from app.pipelines.lesson_processing_pipeline import ProcessingCancelled, atomic_json, check_cancelled
 
 class ProcessingBusy(RuntimeError):
     pass
@@ -29,6 +29,8 @@ class ProcessingCoordinator:
         return portalocker.Lock(str(directory/'dispatch.lock'), timeout=0)
 
     def read(self, directory):
+        if (directory/'cancelled').exists():
+            return {'status': 'cancelled'}
         path = directory/'state.json'
         return json.loads(path.read_text(encoding='utf-8')) if path.exists() else {'status': 'not_started'}
 
@@ -56,7 +58,7 @@ class ProcessingCoordinator:
             except portalocker.exceptions.LockException:
                 return self.read(directory)
             state = self.read(directory)
-            if state['status'] == 'completed' or (state['status'] == 'failed' and not retry_failed):
+            if state['status'] in ('completed', 'cancelled') or (state['status'] == 'failed' and not retry_failed):
                 lease.release()
                 return state
             if not self.capacity.acquire(blocking=False):
@@ -73,9 +75,17 @@ class ProcessingCoordinator:
                 raise
             return queued
 
+    def cancel(self, lesson, version):
+        directory = self.directory(lesson, version)
+        with self.lock:
+            (directory/'cancelled').touch()
+
     def run(self, request, directory, lease):
         try:
+            check_cancelled(directory)
             self.factory(self.root).run(request)
+        except ProcessingCancelled:
+            pass
         except Exception:
             logging.getLogger(__name__).exception('Processing failed for lesson %s version %s', request['lesson_id'], request['content_version'])
             state = self.read(directory)

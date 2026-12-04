@@ -1,0 +1,4230 @@
+{
+  "title": "SkillPath AI — Complete Product Requirements and UI/UX Audit",
+  "date": "2026-12-04",
+  "timezone": "Asia/Amman",
+  "project": "C:\\xampp\\htdocs\\skill_path_ai",
+  "commit": "a484ecfa41780285a15981c7fda4ad3ccce20467",
+  "concurrent_working_tree": "M client/src/features/instructor/InstructorWorkspace.css\n M client/src/features/instructor/Lessons.jsx\n M client/src/features/instructor/Quizzes.jsx\n M client/src/features/instructor/Records.jsx\n M client/src/features/learning/components/FeatureUi.jsx\n M client/src/features/student/pages/LessonPage.jsx\n M client/src/features/student/pages/Notifications.jsx\n M client/src/features/tutor/TutorPanel.jsx\n M server/app/Http/Controllers/Student/LessonController.php\n M server/tests/Feature/LearningIntegrationTest.php\n?? client/src/features/student/pages/LessonPage.css\n?? docs/audits/\n?? server/database/demo_data.sql",
+  "summary": "Working technical foundation, incomplete adaptive educational journey. React and Laravel are connected. The main blockers are placement orchestration, usable curriculum coverage, mastered-item reconciliation, checkpoint policy and proposal API size. Passing isolated tests is not proof of product completion.",
+  "authority": "The two latest user-supplied audit/design documents govern current scope/palette. Original SkillPath_AI_Complete_Documentation_EN.docx governs educational rules except superseded GitHub/completion scope. Relevant extracted paragraphs19,45,49–53,68–98,160–178,273,377; these are extraction paragraph positions, not source lines. Runtime docs are evidence, not overriding requirements.",
+  "checks": {
+    "Laravel": "Latest rerun after concurrent lesson/test edits:59 passed /711 assertions /9.78s. Earlier run was59/707. phpunit forces SQLite :memory: with array mail/session/cache. No real DB migration/reset.",
+    "React": "Fresh npm run lint exit0. No fresh build claim; build was not rerun during this audit.",
+    "Python": "Fresh21 unittest tests passed /0.205s. Isolated, not live inference/accuracy or throughput validation.",
+    "Browser": "Real5173→8000 public/checkout and actual admin instructor directory. Existing isolated5175→8005 student/instructor fixtures; one new assessment attempt2 saved/reloaded/submitted100%/reloaded. Existing proposal response and tutor history inspected. No new real accounts, lesson publish/edit, project decision or credentials changed.",
+    "Responsive": "Desktop1440×1000/tablet768×1024/mobile390×844 sampled, not every route/device. Tablet document753 within inner768: no confirmed horizontal document overflow. Native cropped screenshots are not app defects.",
+    "Limits": "Screenshots inspected inline, not exported in this package. No full screen-reader/WCAG, complete real journey, live email/OAuth/recovery, fresh media upload/real citation seek, load/security certification or deployment validation.",
+    "Scope": "Audit/planning only. No application source/schema changes. Excludes Docker, Stripe/payment processing, GitHub evaluation/Safe Runner and unrelated AI performance work.",
+    "Report validation": "Internal links, referenced files/lines, required matrices and embedded JavaScript syntax checked statically. The browser blocks file-protocol preview; no workaround attempted and no claim of rendered-report validation. Application screenshots were inspected earlier via permitted HTTP.",
+    "Concurrent updates": "LessonPage/TutorPanel/LessonController/tests changed independently during the audit. F16 records the source correction; F35 records transcript removal. These are not changes made by this audit. Snapshot-specific evidence and retest limits are explicit.",
+    "Proposal contract": "Direct local Pydantic validation with101 synthetic skill identifiers rejects the request as too_long before any LLM/network call. Actual required counts110/103/107 therefore exceed this same boundary."
+  },
+  "findings": [
+    {
+      "id": "F01",
+      "severity": "P1",
+      "title": "Onboarding and placement are bypassed",
+      "evidence": "/onboarding redirects to Explore. Activation generates lessons immediately. Assessment list mixes path and skill quizzes without purpose.",
+      "impact": "The core assess-before-personalize journey is absent.",
+      "recommendation": "Introduce a resumable goal/path/placement journey, with explicit placement eligibility and generation after assessment.",
+      "acceptance": [
+        "New learner completes relevant placement before receiving a plan.",
+        "Refresh resumes the correct step without duplicate enrollment.",
+        "Missing placement/content is explained honestly."
+      ],
+      "refs": [
+        {
+          "file": "client/src/App.jsx",
+          "line": 79,
+          "excerpt": "path=\"onboarding\""
+        },
+        {
+          "file": "server/app/Http/Controllers/StudentPathController.php",
+          "line": 7,
+          "excerpt": "use App\\Services\\Learning\\PersonalizedPathService;"
+        },
+        {
+          "file": "server/app/Http/Controllers/Student/AssessmentController.php",
+          "line": 49,
+          "excerpt": "public function index(Request $request)"
+        }
+      ],
+      "verification": "Source verified",
+      "phase": 1
+    },
+    {
+      "id": "F02",
+      "severity": "P1",
+      "title": "Current paths lack ready curriculum content",
+      "evidence": "Final read-only database snapshot: path7/8/9/10 required leaves110/54/103/107; matching published-ready lessons0/0/0/0; published quizzes2/0/2/2. Ready lesson6 targets HTML parent6 with4 children; new leaf lessons7–10 are drafts.",
+      "impact": "Enrollment succeeds into an empty plan despite a published video existing.",
+      "recommendation": "Add derived curriculum coverage/readiness and validate leaf identities. Manually review parent-linked legacy material before remapping outcomes.",
+      "acceptance": [
+        "All required leaf outcomes have an explicit content/assessment readiness state.",
+        "Parent categories cannot be new assessable lesson/question/path references.",
+        "Unavailable content cannot masquerade as a usable personal plan.",
+        "Preserve video/transcript/history; no guessed mappings."
+      ],
+      "refs": [
+        {
+          "file": "server/app/Models/Path.php",
+          "line": 33,
+          "excerpt": "public function scopeAvailableToLearners(Builder $query): Builder"
+        },
+        {
+          "file": "server/app/Services/Learning/PersonalizedPathService.php",
+          "line": 23,
+          "excerpt": "if (! $lesson) {"
+        },
+        {
+          "file": "server/app/Http/Controllers/Admin/LessonController.php",
+          "line": 59,
+          "excerpt": "'skill_id' => ['required', 'integer', 'exists:skills,id'],"
+        }
+      ],
+      "verification": "Database + source verified",
+      "phase": 1
+    },
+    {
+      "id": "F03",
+      "severity": "P1",
+      "title": "Assigned lessons remain after mastery reaches target",
+      "evidence": "Fixture browser: Semantic HTML100%, target80%, both assigned lessons still Upcoming. generate uses firstOrCreate without removing/reclassifying obsolete pending recommendations.",
+      "impact": "Mastered skipping works only before items exist.",
+      "recommendation": "Reconcile pending recommendations after evidence changes, preserving completed history and voluntary review access.",
+      "acceptance": [
+        "Mastered outcomes have no required pending work.",
+        "Completed learning remains reviewable.",
+        "A later justified remediation can reintroduce work once; retries are idempotent."
+      ],
+      "refs": [
+        {
+          "file": "server/app/Services/Learning/PersonalizedPathService.php",
+          "line": 26,
+          "excerpt": "$enrollment->pathItems()->firstOrCreate(['lesson_id' => $lesson->id], ['sequence' => ++$sequence,"
+        },
+        {
+          "file": "server/app/Services/Assessment/QuizSubmissionService.php",
+          "line": 9,
+          "excerpt": "use App\\Services\\Learning\\PersonalizedPathService;"
+        },
+        {
+          "file": "client/src/features/student/pages/LearningPaths.jsx",
+          "line": 74,
+          "excerpt": "<span className=\"sp-tag\">{item.completed_at ? \"Completed\" : \"Upcoming\"}</span>"
+        }
+      ],
+      "verification": "Browser + source verified",
+      "phase": 1
+    },
+    {
+      "id": "F04",
+      "severity": "P1",
+      "title": "Second-path placement repeats assessed skills",
+      "evidence": "start snapshots all quiz questions without filtering missing user_skills. Original DOCX paragraph177 requires assessing only previously unassessed relevant skills.",
+      "impact": "Returning students repeat unnecessary placement.",
+      "recommendation": "Build eligible placement snapshots; keep checkpoint retakes a separate purpose.",
+      "acceptance": [
+        "Shared assessed skills excluded on second-path placement.",
+        "Unassessed remains distinct from measured0.",
+        "All-assessed path skips placement with an explanation.",
+        "Preserve immutable snapshots and private answer keys."
+      ],
+      "refs": [
+        {
+          "file": "server/app/Services/Assessment/QuizSubmissionService.php",
+          "line": 30,
+          "excerpt": "$snapshot = $quiz->questions->map(fn ($q) => ['id' => $q->id, 'skill_id' => $q->skill_id, 'text' => $q->text,"
+        },
+        {
+          "file": "server/app/Services/Learning/MasteryService.php",
+          "line": 24,
+          "excerpt": "$known = array_key_exists($skill->id, $mastery);"
+        }
+      ],
+      "verification": "Source verified",
+      "phase": 1
+    },
+    {
+      "id": "F05",
+      "severity": "P1",
+      "title": "Remediation trigger conflicts with the original rule",
+      "evidence": "Code uses per-skill weighted score<0.7 for any quiz. Original DOCX paragraphs53/174 specify two or more wrong answers in one checkpoint.",
+      "impact": "Two wrong of10 at80% does not trigger; one heavy wrong can trigger, even in placement.",
+      "recommendation": "Implement the documented checkpoint error-count policy or explicitly approve a revised policy. Keep scoring/EMA separate.",
+      "acceptance": [
+        "0/1 wrong checkpoint do not trigger;2 wrong do.",
+        "Placement does not use checkpoint remediation.",
+        "Prefer another ready same-skill lesson, otherwise reopen with reason and source attempt."
+      ],
+      "refs": [
+        {
+          "file": "server/app/Services/Assessment/QuizSubmissionService.php",
+          "line": 66,
+          "excerpt": "if ($value < 0.7) {"
+        },
+        {
+          "file": "server/app/Services/Learning/RemediationService.php",
+          "line": 10,
+          "excerpt": "public function assign(Enrollment $enrollment, int $skillId, int $submissionId): bool"
+        }
+      ],
+      "verification": "Source verified",
+      "phase": 1
+    },
+    {
+      "id": "F06",
+      "severity": "P1",
+      "title": "Proposal contract rejects three current curricula",
+      "evidence": "FastAPI required_skills max_length100; Laravel sends all required outcomes. Current paths7/9/10 have110/103/107.",
+      "impact": "Request validation rejects review before inference, regardless of model speed.",
+      "recommendation": "Define supported project outcome scope and align cross-service contract. Do not truncate silently or blindly raise a limit.",
+      "acceptance": [
+        "Largest supported curriculum produces a valid request.",
+        "Reviewed and omitted outcomes have an approved explicit policy.",
+        "Incompatibility is diagnosed before queuing.",
+        "Contract test covers more than100 skills and human fallback."
+      ],
+      "refs": [
+        {
+          "file": "ai-service/app/api/proposals.py",
+          "line": 18,
+          "excerpt": "required_skills: list[RequiredSkill] = Field(min_length=1, max_length=100)"
+        },
+        {
+          "file": "server/app/Jobs/ReviewProjectProposalJob.php",
+          "line": 48,
+          "excerpt": "'required_skills' => $skills->map->only(['id', 'name'])->values()->all()])->throw()->json();"
+        }
+      ],
+      "verification": "Database + source + local request-validator reproduction",
+      "phase": 1
+    },
+    {
+      "id": "F07",
+      "severity": "P1",
+      "title": "Primary dashboard action has invisible text",
+      "evidence": "Computed Open lesson foreground/background equal rgb(60,97,160) light and rgb(168,201,255) dark: contrast1:1. .sp-content a:not(.btn) overrides custom action text.",
+      "impact": "Main learning action looks blank.",
+      "recommendation": "Give action variants ownership of foreground/background; restrict prose-link styling.",
+      "acceptance": [
+        "All action labels visible in both themes and focus/hover states.",
+        "Normal text contrast>=4.5:1.",
+        "Check anchor/button variants, no-path and checkpoint actions."
+      ],
+      "refs": [
+        {
+          "file": "client/src/features/student/StudentDashboard.jsx",
+          "line": 89,
+          "excerpt": "<Link className=\"student-dash-action\" to={`/dashboard/lessons/${lesson.id}`}>Open lesson</Link>"
+        },
+        {
+          "file": "client/src/features/student/student-dashboard.css",
+          "line": 100,
+          "excerpt": ".student-dash-action,"
+        },
+        {
+          "file": "client/src/styles/WorkspaceUi.css",
+          "line": 109,
+          "excerpt": ".sp-content a:not(.btn),"
+        }
+      ],
+      "verification": "Browser computed-style + source verified",
+      "phase": 1
+    },
+    {
+      "id": "F08",
+      "severity": "P1",
+      "title": "Completion is undefined in proposal-only scope",
+      "evidence": "Original completion depended on repository evaluation, now excluded. Enrollment active/paused and proposal approval do not provide a reviewed replacement completion journey.",
+      "impact": "Student cannot know when learning is finished.",
+      "recommendation": "Approve an evidence-based completion definition. Compute derived state where possible; do not add an enum or award mastery from an idea automatically.",
+      "acceptance": [
+        "Completion explicitly excludes GitHub/runner.",
+        "Remaining conditions have contextual actions.",
+        "Approved idea never claims code execution or implementation certification.",
+        "Status reconstructable from evidence."
+      ],
+      "refs": [
+        {
+          "file": "server/app/Models/Enrollment.php",
+          "line": 10,
+          "excerpt": "class Enrollment extends Model"
+        },
+        {
+          "file": "server/app/Http/Controllers/InstructorWorkspaceController.php",
+          "line": 162,
+          "excerpt": "public function review(Request $r, Project $project)"
+        },
+        {
+          "file": "client/src/features/student/pages/ProgressPage.jsx",
+          "line": 11,
+          "excerpt": "Track lesson completion across your learning paths. Skill mastery is"
+        }
+      ],
+      "verification": "Source verified; product decision needed",
+      "phase": 1
+    },
+    {
+      "id": "F09",
+      "severity": "P2",
+      "title": "Expiry strands saved assessment work",
+      "evidence": "At zero client disables submit; server rejects late submission. Expired unfinished attempts count toward max_attempts with no explicit final expired outcome/recovery.",
+      "impact": "Student may exhaust attempts without a scored result.",
+      "recommendation": "Define server-authoritative expiry, saved-answer treatment and cap policy, then expose a clear terminal outcome.",
+      "acceptance": [
+        "Background/refresh/expiry while saving yield the same outcome.",
+        "Cap/deadline rules clear before start.",
+        "Return/retry/help action always available.",
+        "Client clock cannot permit unauthorized late scoring."
+      ],
+      "refs": [
+        {
+          "file": "server/app/Services/Assessment/QuizSubmissionService.php",
+          "line": 48,
+          "excerpt": "abort_if($attempt->started_at->addMinutes($attempt->quiz->time_limit_minutes ?? 10)->isPast(), 409, 'Assessment time expired.');"
+        },
+        {
+          "file": "client/src/features/student/pages/AssessmentPage.jsx",
+          "line": 179,
+          "excerpt": "Time has expired. Answers can no longer be submitted."
+        }
+      ],
+      "verification": "Source verified",
+      "phase": 2
+    },
+    {
+      "id": "F10",
+      "severity": "P2",
+      "title": "Results hide adaptive explanation and historical evidence gaps",
+      "evidence": "New fixture attempt2 autosaved/resumed/submitted100% and persisted after refresh. Result shows points/generic update only. Historic fixture attempt1 lacks score_result and shows completion text only.",
+      "impact": "Student cannot see how assessment changes learning.",
+      "recommendation": "Show skill before/after/target/gap and next action; reconstruct historic result only from trustworthy evidence.",
+      "acceptance": [
+        "New results persist and explain per-skill change.",
+        "Old missing evidence is explicit rather than invented.",
+        "Scoring stays based on displayed snapshot weights."
+      ],
+      "refs": [
+        {
+          "file": "client/src/features/student/pages/AssessmentPage.jsx",
+          "line": 86,
+          "excerpt": "<h2>Assessment complete</h2>"
+        },
+        {
+          "file": "server/app/Http/Controllers/Student/AssessmentController.php",
+          "line": 20,
+          "excerpt": "'submitted_at' => $attempt->submitted_at, 'result' => $attempt->submitted_at ? $attempt->score_result : null, 'draft_answers' => $attempt->draft_answers ?? new \\stdClass, 'draft_re"
+        },
+        {
+          "file": "server/app/Services/Assessment/WeightedScoringService.php",
+          "line": 39,
+          "excerpt": "return ['earned' => $earned, 'total' => $total, 'score' => $earned / $total,"
+        }
+      ],
+      "verification": "Browser + source verified",
+      "phase": 2
+    },
+    {
+      "id": "F11",
+      "severity": "P2",
+      "title": "Mobile student navigation dominates content",
+      "evidence": "390px sample spends roughly430px on the full student navigation before content. Teacher has a compact Menu pattern. At768px DOM width753 within768, so no verified document overflow.",
+      "impact": "Learning and assessment content is pushed below the first viewport.",
+      "recommendation": "Compact accessible student menu; focused assessment mode with visible exit and timer.",
+      "acceptance": [
+        "390×844 shows task content without full nav preceding it.",
+        "Keyboard/Escape/focus return work.",
+        "390/768/1440 and200% zoom show no clipped actions."
+      ],
+      "refs": [
+        {
+          "file": "client/src/layouts/Workspace.jsx",
+          "line": 19,
+          "excerpt": "student: ["
+        },
+        {
+          "file": "client/src/styles/Workspace.css",
+          "line": 23,
+          "excerpt": ".sp-sidebar {"
+        },
+        {
+          "file": "client/src/features/student/pages/AssessmentPage.jsx",
+          "line": 115,
+          "excerpt": "<div className=\"learning-assessment-layout\">"
+        }
+      ],
+      "verification": "Browser + source verified",
+      "phase": 2
+    },
+    {
+      "id": "F12",
+      "severity": "P2",
+      "title": "Student overview favors banner over next action",
+      "evidence": "Large greeting/active-path panel dominates; mastery/gaps/recommendation reasoning not summarized.",
+      "impact": "Reads as a course dashboard rather than adaptive guidance.",
+      "recommendation": "Lead with current goal, next action and why; compact evidence and lesson-progress summary.",
+      "acceptance": [
+        "Next action visible on desktop/mobile.",
+        "Assessed/unassessed and priority gaps link to evidence.",
+        "No fabricated streaks or decorative metrics."
+      ],
+      "refs": [
+        {
+          "file": "client/src/features/student/StudentDashboard.jsx",
+          "line": 62,
+          "excerpt": "function LearningOverview({ data: { path, lessons, next_lesson: lesson, checkpoint, project } }) {"
+        }
+      ],
+      "verification": "Browser + source verified",
+      "phase": 2
+    },
+    {
+      "id": "F13",
+      "severity": "P2",
+      "title": "Personal roadmap lacks skill progression",
+      "evidence": "Public PathRoadmap has useful Map/List and module disclosure. Personal plan is a flat lesson list with reason and Completed/Upcoming.",
+      "impact": "Mastery, skipped outcomes, gaps and checkpoints are disconnected.",
+      "recommendation": "Reuse curriculum model for personal state and accessible list-first progression.",
+      "acceptance": [
+        "Lesson shows skill/gap/recommendation reason.",
+        "Mastered/optional/remedial states not color-only.",
+        "Map/list agree and keyboard/narrow layout works."
+      ],
+      "refs": [
+        {
+          "file": "client/src/features/student/pages/LearningPaths.jsx",
+          "line": 68,
+          "excerpt": "<h2>Lesson plan for {active.path.title}</h2>"
+        },
+        {
+          "file": "client/src/pages/explore/PathRoadmap.jsx",
+          "line": 12,
+          "excerpt": "export default function PathRoadmap({ modules, hasSequence }) {"
+        }
+      ],
+      "verification": "Source verified",
+      "phase": 2
+    },
+    {
+      "id": "F14",
+      "severity": "P2",
+      "title": "Skill profile lacks triage and follow-up",
+      "evidence": "Displays mastery/target/date but no explicit gap/mastered status/evidence drill-down/action; current curricula can produce hundreds of cards.",
+      "impact": "Manual percentage comparisons do not tell the student what next.",
+      "recommendation": "Group/filter rows by unassessed/below-target/mastered/optional, with evidence and learning links.",
+      "acceptance": [
+        "Missing evidence never displayed as measured0.",
+        "Target80/mastery100 shows mastered gap0; mastery50 shows30 percentage-point gap.",
+        "Links retain skill/path context."
+      ],
+      "refs": [
+        {
+          "file": "client/src/features/student/pages/SkillProfile.jsx",
+          "line": 33,
+          "excerpt": "{score === null ? <p className=\"sp-unassessed\">No mastery score recorded.</p> : <>"
+        },
+        {
+          "file": "server/app/Http/Controllers/StudentSkillController.php",
+          "line": 8,
+          "excerpt": "class StudentSkillController extends Controller"
+        }
+      ],
+      "verification": "Browser + source verified",
+      "phase": 2
+    },
+    {
+      "id": "F15",
+      "severity": "P2",
+      "title": "Playback progress can be lost on navigation",
+      "evidence": "Lesson saves on pause/end, with no periodic/page-leave durable-save path. Completion is explicitly separate, which is not itself a defect. Real media playback was not newly exercised.",
+      "impact": "Leaving while playing can lose resume position.",
+      "recommendation": "Define reliable save boundary, error/retry feedback and next-step guidance; do not invent forced watching thresholds.",
+      "acceptance": [
+        "Resume near last reliably saved position.",
+        "Failed save never claims saved.",
+        "Completion behavior explicit and policy-consistent."
+      ],
+      "refs": [
+        {
+          "file": "client/src/features/student/pages/LessonPage.jsx",
+          "line": 92,
+          "excerpt": "onPause={(event) => { if (!event.currentTarget.ended) saveProgress(); }}"
+        },
+        {
+          "file": "client/src/features/student/pages/LessonPage.jsx",
+          "line": 93,
+          "excerpt": "onEnded={() => saveProgress()}"
+        }
+      ],
+      "verification": "Source verified",
+      "phase": 2
+    },
+    {
+      "id": "F16",
+      "severity": "P2",
+      "title": "Tutor citation fallback and code presentation remain incomplete",
+      "evidence": "Initial browser snapshot showed a clickable citation without media. Concurrent independent edits now render unavailable citations as noninteractive text with an explanation and add playback/history retry. This specific no-op has a source-level correction, not a new browser verification. Code examples still render as plain text and transcript excerpt fallback is absent.",
+      "impact": "Current remaining gap is readable technical explanation and inspectable source fallback, not a claim the earlier no-op is still in current source.",
+      "recommendation": "Preserve the new media/version guards and retry states; verify them in-browser and provide safe code formatting and meaningful source excerpt fallback.",
+      "acceptance": [
+        "Playable citation seeks actual segment.",
+        "No media has useful fallback or explained disabled state.",
+        "Persisted source/version survives refresh.",
+        "Generated HTML is not executed."
+      ],
+      "refs": [
+        {
+          "file": "client/src/features/tutor/TutorPanel.jsx",
+          "line": 42,
+          "excerpt": "<button type=\"button\" className=\"lesson-tutor-citation\" aria-label={`Play lesson from ${label}`} onClick={() => onSeek(source.start)}>"
+        },
+        {
+          "file": "client/src/features/student/pages/LessonPage.jsx",
+          "line": 8,
+          "excerpt": "import TutorPanel from \"../../tutor/TutorPanel\";"
+        }
+      ],
+      "verification": "Earlier browser observation; concurrent source correction inspected, runtime retest pending",
+      "phase": 2
+    },
+    {
+      "id": "F17",
+      "severity": "P2",
+      "title": "Proposal revision starts with a blank form",
+      "evidence": "Existing idea/review appears below an empty form; save overwrites current idea, increments revision and clears reviews.",
+      "impact": "Students retype and may replace reviewed work unintentionally.",
+      "recommendation": "Explicit prefilled revision editor, cancel, current revision context and separate AI/human feedback. Assess history storage requirement before schema change.",
+      "acceptance": [
+        "Revise preloads current values.",
+        "Cancel does not mutate.",
+        "Reviews carry revision/provenance.",
+        "Stale teacher/model output cannot attach to newer idea."
+      ],
+      "refs": [
+        {
+          "file": "client/src/features/student/pages/ProjectProposals.jsx",
+          "line": 10,
+          "excerpt": "const [form, setForm] = useState({ title: \"\", description: \"\" });"
+        },
+        {
+          "file": "server/app/Http/Controllers/Student/ProjectProposalController.php",
+          "line": 27,
+          "excerpt": "$project->forceFill(['proposal_revision' => (int) $project->proposal_revision + 1,"
+        }
+      ],
+      "verification": "Browser + source verified",
+      "phase": 2
+    },
+    {
+      "id": "F18",
+      "severity": "P2",
+      "title": "One observed AI response contradicts readiness",
+      "evidence": "Stored fixture says ready/all required skills covered but narrative says concrete evidence lacking. A milestone reverses HTML label for/input id relation. Single response, not an accuracy benchmark.",
+      "impact": "Technically wrong or contradictory guidance undermines trust.",
+      "recommendation": "Validate feedback on an annotated proposal corpus; reconcile readiness with coverage and keep final decision human.",
+      "acceptance": [
+        "Claims quote actual idea and only supplied outcomes.",
+        "Known HTML guidance correct.",
+        "Readiness and narrative consistent.",
+        "No repository inspection or proficiency award claimed."
+      ],
+      "refs": [
+        {
+          "file": "client/src/features/projects/ProposalReview.jsx",
+          "line": 8,
+          "excerpt": "return <section aria-label=\"AI idea suggestions\">"
+        },
+        {
+          "file": "ai-service/app/api/proposals.py",
+          "line": 38,
+          "excerpt": "def validate_review(request: ProposalRequest, review: ProposalReview) -> ProposalReview:"
+        },
+        {
+          "file": "server/app/Jobs/ReviewProjectProposalJob.php",
+          "line": 63,
+          "excerpt": "$data['recommendation'] = count($data['missing_skills']) ? 'needs_changes' : 'ready_for_instructor_review';"
+        }
+      ],
+      "verification": "Browser observation; general quality untested",
+      "phase": 2
+    },
+    {
+      "id": "F19",
+      "severity": "P2",
+      "title": "Generated quiz request has no visible final failure",
+      "evidence": "GenerateQuizJob retries/notifies success, but no failed handler or persistent UI-facing generation state.",
+      "impact": "Accepted request can silently fail while teacher waits.",
+      "recommendation": "Expose idempotent queued/running/completed/failed request lifecycle and safe retry.",
+      "acceptance": [
+        "Request revisitable after navigation.",
+        "Final failure visible with retry.",
+        "Retry cannot create duplicate drafts.",
+        "Manual drafts preserved."
+      ],
+      "refs": [
+        {
+          "file": "server/app/Jobs/GenerateQuizJob.php",
+          "line": 16,
+          "excerpt": "class GenerateQuizJob implements ShouldQueue"
+        },
+        {
+          "file": "client/src/features/learning/components/QuizGeneration.jsx",
+          "line": 6,
+          "excerpt": "export default function QuizGeneration({"
+        }
+      ],
+      "verification": "Source verified",
+      "phase": 2
+    },
+    {
+      "id": "F20",
+      "severity": "P2",
+      "title": "Human review responsibility depends on lesson assignments",
+      "evidence": "Instructor students/projects scope through pathItems.lesson ownership; empty personal plans have no instructor visibility.",
+      "impact": "Content readiness can also block human fallback for AI failure.",
+      "recommendation": "Define explicit teaching/review responsibility independently of incidental plan creation; preserve least privilege.",
+      "acceptance": [
+        "Responsible teacher sees proposal before lesson recommendations exist.",
+        "Unassigned teacher cannot review.",
+        "proposal_revision conflict guard remains."
+      ],
+      "refs": [
+        {
+          "file": "server/app/Http/Controllers/InstructorWorkspaceController.php",
+          "line": 126,
+          "excerpt": "private function enrolled(Request $r)"
+        },
+        {
+          "file": "server/app/Http/Controllers/InstructorWorkspaceController.php",
+          "line": 150,
+          "excerpt": "private function projectQuery(Request $r): Builder"
+        }
+      ],
+      "verification": "Source verified",
+      "phase": 1
+    },
+    {
+      "id": "F21",
+      "severity": "P2",
+      "title": "Study target is saved without shaping learning",
+      "evidence": "Preferences persist minutes; plan generator does not consume them. Notification opt-out actually works.",
+      "impact": "Setting has no visible educational effect.",
+      "recommendation": "Clarify whether target is a personal reminder or implement an approved duration-based daily slice.",
+      "acceptance": [
+        "Target survives reload.",
+        "Actual effect explained.",
+        "No invented study-time or recommendation claim."
+      ],
+      "refs": [
+        {
+          "file": "server/app/Http/Controllers/LearningPreferencesController.php",
+          "line": 8,
+          "excerpt": "return [...['minutes' => 30, 'notifications' => true], ...($request->user()->learning_preferences ?? [])];"
+        },
+        {
+          "file": "client/src/features/student/pages/Settings.jsx",
+          "line": 41,
+          "excerpt": "<label className=\"student-account-time\">Daily study target<select value={form.minutes} onChange={e => setForm({ ...form, minutes: Number(e.target.value) })}>{[15,20,30,45,60].map(n"
+        },
+        {
+          "file": "server/app/Services/Learning/PersonalizedPathService.php",
+          "line": 11,
+          "excerpt": "public function generate(Enrollment $enrollment): void"
+        }
+      ],
+      "verification": "Source verified",
+      "phase": 3
+    },
+    {
+      "id": "F22",
+      "severity": "P2",
+      "title": "Student notifications lack contextual destination",
+      "evidence": "Instructor action_url renders scoped links; student/admin variants show status only.",
+      "impact": "User must search for proposal feedback or remediation.",
+      "recommendation": "Add role-safe subject links and relevant context.",
+      "acceptance": [
+        "Feedback opens correct proposal.",
+        "Remediation opens corresponding lesson and source checkpoint.",
+        "Unread/pagination/opt-out remain correct."
+      ],
+      "refs": [
+        {
+          "file": "client/src/features/student/pages/Notifications.jsx",
+          "line": 64,
+          "excerpt": "{instructor && notification.data.action_url?.startsWith(\"/instructor/\") &&"
+        },
+        {
+          "file": "server/app/Notifications/LearningUpdate.php",
+          "line": 7,
+          "excerpt": "class LearningUpdate extends Notification"
+        }
+      ],
+      "verification": "Source verified",
+      "phase": 3
+    },
+    {
+      "id": "F23",
+      "severity": "P2",
+      "title": "Trial/pricing promises lead to unavailable checkout",
+      "evidence": "Public pricing/registration advertise trial/paid offers; checkout honestly reports unavailable. Billing excluded.",
+      "impact": "Unsupported commercial expectations and dead-end action.",
+      "recommendation": "Align availability copy/CTAs; no Stripe implementation.",
+      "acceptance": [
+        "No activated trial/paid entitlement claimed without service.",
+        "Availability known before CTA.",
+        "No payment provider/schema/Docker added."
+      ],
+      "refs": [
+        {
+          "file": "client/src/features/subscription/Pricing.jsx",
+          "line": 8,
+          "excerpt": "export default function Pricing() {"
+        },
+        {
+          "file": "client/src/features/subscription/Checkout.jsx",
+          "line": 3,
+          "excerpt": "export default function Checkout() {"
+        },
+        {
+          "file": "client/src/features/auth/pages/Register.jsx",
+          "line": 215,
+          "excerpt": "<p>Start with a free trial. No payment required today.</p>"
+        }
+      ],
+      "verification": "Browser + source verified",
+      "phase": 2
+    },
+    {
+      "id": "F24",
+      "severity": "P2",
+      "title": "Registration policies are not navigable",
+      "evidence": "Terms/Privacy referenced as checkbox text without matching links/routes.",
+      "impact": "User cannot inspect referenced terms before agreeing.",
+      "recommendation": "Provide genuine accessible policy links/content and retain form data.",
+      "acceptance": [
+        "Both documents inspectable before submit.",
+        "Consent error keyboard/screen-reader usable.",
+        "Disposable registration/verification test follows approved content."
+      ],
+      "refs": [
+        {
+          "file": "client/src/features/auth/pages/Register.jsx",
+          "line": 51,
+          "excerpt": "const [acceptedTerms, setAcceptedTerms] = useState(false);"
+        },
+        {
+          "file": "client/src/App.jsx",
+          "line": 58,
+          "excerpt": "<Route path=\"register\" element={<Register />} />"
+        }
+      ],
+      "verification": "Browser + source verified",
+      "phase": 2
+    },
+    {
+      "id": "F25",
+      "severity": "P2",
+      "title": "Palette and action token ownership drift",
+      "evidence": "index.css background #f7f6f1 and bg #f5f7fb differ from official #EFECE3. Global/workspace/feature CSS overlap; semantic and technology tokens already exist.",
+      "impact": "Inconsistency and cascade failures such as F07.",
+      "recommendation": "One semantic token contract mapped to official brand; scoped styling and shared action variants.",
+      "acceptance": [
+        "Official light palette mapping explicit.",
+        "Dark equivalents meet contrast.",
+        "Load order cannot override action text.",
+        "Meaningful semantic/technology diversity retained."
+      ],
+      "refs": [
+        {
+          "file": "client/src/index.css",
+          "line": 5,
+          "excerpt": "--color-background: #f7f6f1;"
+        },
+        {
+          "file": "client/src/styles/WorkspaceUi.css",
+          "line": 109,
+          "excerpt": ".sp-content a:not(.btn),"
+        }
+      ],
+      "verification": "Source verified",
+      "phase": 2
+    },
+    {
+      "id": "F26",
+      "severity": "P3",
+      "title": "Decorative material needs selective restraint",
+      "evidence": "Auth has blur/glass/glow and repeated benefit decoration; some student pages repeat panels. Current instructor rows/admin strips are positive existing direction.",
+      "impact": "Decoration competes with educational content.",
+      "recommendation": "Glass for nav/overlays; opaque reading surfaces; standalone FA icons; justify each grouping.",
+      "acceptance": [
+        "No default icon wrapper.",
+        "No blur on long learning/assessment/table content.",
+        "Reduced motion/transparency usable.",
+        "No generic blue-purple/fake-metric template introduced."
+      ],
+      "refs": [
+        {
+          "file": "client/src/features/auth/auth.css",
+          "line": 146,
+          "excerpt": "-webkit-backdrop-filter: blur(24px) saturate(180%);"
+        },
+        {
+          "file": "client/src/features/student/pages/SkillProfile.jsx",
+          "line": 27,
+          "excerpt": "return <section className=\"sp-panel\" key={skill.id}>"
+        },
+        {
+          "file": "client/src/features/instructor/InstructorWorkspace.css",
+          "line": 1,
+          "excerpt": ".instructor-workspace {"
+        }
+      ],
+      "verification": "Browser + source verified",
+      "phase": 3
+    },
+    {
+      "id": "F27",
+      "severity": "P2",
+      "title": "Legacy links discard selected entity",
+      "evidence": "/quizzes/:quizId, /projects/:enrollmentId, /learn/:enrollmentId redirect generically. /lessons/:lessonId retains ID and guard.",
+      "impact": "Bookmarks/updates land on wrong context.",
+      "recommendation": "Preserve IDs in canonical destinations or explicitly retire unsupported aliases.",
+      "acceptance": [
+        "Supported old link opens intended permitted entity.",
+        "Unknown/denied entity has recovery.",
+        "No redirect causes extra mutations."
+      ],
+      "refs": [
+        {
+          "file": "client/src/App.jsx",
+          "line": 132,
+          "excerpt": "path=\"quizzes/:quizId\""
+        },
+        {
+          "file": "client/src/App.jsx",
+          "line": 140,
+          "excerpt": "path=\"projects/:enrollmentId\""
+        }
+      ],
+      "verification": "Source verified",
+      "phase": 3
+    },
+    {
+      "id": "F28",
+      "severity": "P3",
+      "title": "Dead page candidates and runtime docs are stale",
+      "evidence": "Old pages/Login/Register and subscription/Pages coexist with active feature pages. Runtime docs list implemented pipeline/citations/timer/instructor features as missing.",
+      "impact": "Maintenance/status can use obsolete evidence.",
+      "recommendation": "Trace import reachability, consolidate confirmed dead pages and refresh docs after review.",
+      "acceptance": [
+        "One authoritative route implementation.",
+        "No working import/CSS removed blindly.",
+        "Docs distinguish implementation/live validation/exclusions."
+      ],
+      "refs": [
+        {
+          "file": "client/src/pages/Register.jsx",
+          "line": 1,
+          "excerpt": "(empty legacy file)"
+        },
+        {
+          "file": "client/src/features/subscription/Pages/Pricing.jsx",
+          "line": 1,
+          "excerpt": "import { useState } from \"react\";"
+        },
+        {
+          "file": "docs/learning-ai-runtime.md",
+          "line": 47,
+          "excerpt": "## Roadmap items still requiring implementation or live validation"
+        }
+      ],
+      "verification": "Source verified",
+      "phase": 3
+    },
+    {
+      "id": "F29",
+      "severity": "P2",
+      "title": "Numbered homepage sequence is alphabetical",
+      "evidence": "Home numbers rootSkills(selected).slice(0,4); catalog sorts skill_tree by name. Observed Laravel preview API Security/Delivery/Git/HTTP is not curriculum start.",
+      "impact": "Preview falsely implies learning order.",
+      "recommendation": "Use ordered curriculum stages or an explicitly unordered technology overview.",
+      "acceptance": [
+        "First numbered steps match actual curriculum.",
+        "Technology summary does not imply prerequisite order."
+      ],
+      "refs": [
+        {
+          "file": "client/src/pages/Home.jsx",
+          "line": 204,
+          "excerpt": "{rootSkills(selected).slice(0, 4).map((skill, index) => ("
+        },
+        {
+          "file": "server/app/Http/Controllers/LearningCatalogController.php",
+          "line": 88,
+          "excerpt": "'skill_tree' => $tree->sortBy('name')->values()->map($presentSkill),"
+        }
+      ],
+      "verification": "Browser + source verified",
+      "phase": 2
+    },
+    {
+      "id": "F30",
+      "severity": "P2",
+      "title": "Progress loses enrollment context and no-content meaning",
+      "evidence": "Every enrollment Review learning plan link opens active plan. Zero-lesson path displays0% completion.",
+      "impact": "Paused card may open a different path; missing curriculum looks like learner failure.",
+      "recommendation": "Contextual read-only enrollment history and explicit no-assigned-content state.",
+      "acceptance": [
+        "Each card opens its own plan with explicit resume.",
+        "No content is distinct from actual0% effort.",
+        "Lesson completion distinct from mastery."
+      ],
+      "refs": [
+        {
+          "file": "client/src/features/student/pages/ProgressPage.jsx",
+          "line": 37,
+          "excerpt": "<Link to=\"/dashboard/path\">Review learning plan</Link>"
+        },
+        {
+          "file": "server/app/Http/Controllers/StudentPathController.php",
+          "line": 18,
+          "excerpt": "'visiblePathItems as lessons_count',"
+        }
+      ],
+      "verification": "Source verified",
+      "phase": 2
+    },
+    {
+      "id": "F31",
+      "severity": "P2",
+      "title": "Admin totals hide curriculum coverage",
+      "evidence": "Real management/counts exist, but no required-outcome content readiness overview; published totals can coexist with every current path empty.",
+      "impact": "Admin lacks actionable path availability evidence.",
+      "recommendation": "Derived per-path required leaf coverage and publication review checklist.",
+      "acceptance": [
+        "Exact missing outcomes and matching ready content visible.",
+        "Video ready/published distinct from curriculum ready.",
+        "No redundant readiness counters/schema by default."
+      ],
+      "refs": [
+        {
+          "file": "client/src/features/admin/pages/Overview.jsx",
+          "line": 21,
+          "excerpt": "function MetricStrip({ data }) {"
+        },
+        {
+          "file": "client/src/features/admin/pages/LearningPaths.jsx",
+          "line": 1,
+          "excerpt": "import { useEffect, useState } from \"react\";"
+        },
+        {
+          "file": "server/app/Models/Path.php",
+          "line": 33,
+          "excerpt": "public function scopeAvailableToLearners(Builder $query): Builder"
+        }
+      ],
+      "verification": "Source verified",
+      "phase": 2
+    },
+    {
+      "id": "F32",
+      "severity": "P2",
+      "title": "Demo SQL and changing data require provenance review",
+      "evidence": "Concurrent untracked server/database/demo_data.sql calls itself demo cohort. DB gained quizzes/draft lessons during audit; this audit executed no import and cannot attribute rows to that script.",
+      "impact": "Synthetic activity could be mistaken for real product completion.",
+      "recommendation": "Keep QA isolated; review provenance before data cleanup; do not delete records blindly.",
+      "acceptance": [
+        "No automatic demo import into real DB.",
+        "Fixture and real evidence clearly identified.",
+        "Any cleanup separately authorized and reversible."
+      ],
+      "refs": [
+        {
+          "file": "server/database/demo_data.sql",
+          "line": 1,
+          "excerpt": "-- SkillPath AI demo cohort for MariaDB 10.11."
+        }
+      ],
+      "verification": "Filesystem verified; row provenance unverified",
+      "phase": 3
+    },
+    {
+      "id": "F33",
+      "severity": "P2",
+      "title": "Accessibility strengths need full state validation",
+      "evidence": "Skip links, labels, focus rules, status announcements, aria disclosure and reduced motion exist. No exhaustive assistive-tech/keyboard/all-page responsive pass.",
+      "impact": "Positive patterns do not establish conformance; F07 is an actual failure.",
+      "recommendation": "Validate role/page/state matrix including errors, dialogs, focus return and reflow.",
+      "acceptance": [
+        "Keyboard/focus and dialog return work.",
+        "Field errors announced and values retained.",
+        "Normal4.5:1/large3:1 contrast; WCAG AA target24px or spacing exception, product goal44px.",
+        "390/768/1440 and200% zoom in both themes; no color-only state."
+      ],
+      "refs": [
+        {
+          "file": "client/src/components/ui/SharedUi.jsx",
+          "line": 102,
+          "excerpt": "allowEscapeKey: () => !currentBusy(),"
+        },
+        {
+          "file": "client/src/styles/WorkspaceUi.css",
+          "line": 9,
+          "excerpt": ":is(a, button, input, select, textarea, summary):focus-visible {"
+        }
+      ],
+      "verification": "Source strengths verified; exhaustive validation pending",
+      "phase": 3
+    },
+    {
+      "id": "F34",
+      "severity": "P2",
+      "title": "Lesson selection ignores difficulty and overrides gap priority",
+      "evidence": "MasteryService computes weighted gap priority; generator then sorts by curriculum sequence and picks first ready published lesson ID. Path editor does validate prerequisites, a working safeguard.",
+      "impact": "Deterministic assignment falls short of documented adaptive selection.",
+      "recommendation": "Define prerequisite-safe priority and evidence/difficulty lesson matching explicitly.",
+      "acceptance": [
+        "Prerequisites stay before dependents.",
+        "Within eligible stage use approved priority.",
+        "Lesson choice explained by evidence not incidental ID.",
+        "Deterministic/idempotent recommendations."
+      ],
+      "refs": [
+        {
+          "file": "server/app/Services/Learning/PersonalizedPathService.php",
+          "line": 19,
+          "excerpt": "usort($gaps, fn ($a, $b) => $order[$a['skill_id']] <=> $order[$b['skill_id']]);"
+        },
+        {
+          "file": "server/app/Services/Learning/PersonalizedPathService.php",
+          "line": 22,
+          "excerpt": "$lesson = Lesson::where('skill_id', $gap['skill_id'])->where('status', 'published')->where('processing_status', 'ready')->orderBy('id')->first();"
+        },
+        {
+          "file": "server/app/Http/Controllers/Admin/PathController.php",
+          "line": 196,
+          "excerpt": "'skills' => \"{$names[$link->prerequisite_skill_id]} must come before {$names[$link->skill_id]} and be required if {$names[$link->skill_id]} is required.\","
+        }
+      ],
+      "verification": "Source verified",
+      "phase": 2
+    },
+    {
+      "id": "F35",
+      "severity": "P2",
+      "title": "Transcript reading was removed during concurrent edits",
+      "evidence": "Latest independent edits remove transcript/summary from student LessonController.show and remove the teaching notes section from LessonPage. Original DOCX paragraph76 calls for video/transcript/tutor. Stored source still supports AI, but student reading access is no longer in this route.",
+      "impact": "A required reading modality disappears even though the new video/tutor workspace is clearer. This audit did not make the removal.",
+      "recommendation": "Confirm the intended product decision; retain an accessible on-demand transcript/notes surface without forcing full text into the initial video layout.",
+      "acceptance": [
+        "Authorized learner can read lesson transcript in an intentional disclosure/tab/drawer.",
+        "No-media citation can offer relevant textual evidence.",
+        "Preserve new playback errors/history retry and avoid exposing private internal metadata."
+      ],
+      "refs": [
+        {
+          "file": "server/app/Http/Controllers/Student/LessonController.php",
+          "line": 16,
+          "excerpt": "return ['lesson' => $lesson->only(['id', 'title', 'description', 'duration_seconds', 'content_version']),"
+        },
+        {
+          "file": "client/src/features/student/pages/LessonPage.jsx",
+          "line": 75,
+          "excerpt": "<div className=\"lesson-room-layout\">"
+        }
+      ],
+      "verification": "Latest source verified; post-edit browser untested",
+      "phase": 2
+    }
+  ],
+  "requirements": [
+    {
+      "id": "R01",
+      "requirement": "Session authentication and roles",
+      "status": "Implemented and verified",
+      "evidence": "Isolated student/instructor login and actual admin directory observed; ownership/session tests pass. Local evidence is not a full security certification.",
+      "findings": [],
+      "refs": [
+        {
+          "file": "client/src/routes/Guard.jsx",
+          "line": 1,
+          "excerpt": "import { Navigate, useLocation } from \"react-router\";"
+        },
+        {
+          "file": "server/routes/api.php",
+          "line": 1,
+          "excerpt": "<?php"
+        }
+      ]
+    },
+    {
+      "id": "R02",
+      "requirement": "Registration, verification and recovery",
+      "status": "Implemented but unverified",
+      "evidence": "Active forms/Fortify implementations and isolated tests exist. No new real registration, email delivery, OAuth consent or credential change submitted.",
+      "findings": [
+        "F24"
+      ],
+      "refs": [
+        {
+          "file": "client/src/features/auth/pages/Register.jsx",
+          "line": 1,
+          "excerpt": "import {  useState, useEffect } from \"react\";"
+        },
+        {
+          "file": "server/app/Actions/Fortify/CreateNewUser.php",
+          "line": 1,
+          "excerpt": "<?php"
+        },
+        {
+          "file": "server/app/Services/EmailVerificationService.php",
+          "line": 1,
+          "excerpt": "<?php"
+        }
+      ]
+    },
+    {
+      "id": "R03",
+      "requirement": "Guided onboarding",
+      "status": "Missing",
+      "evidence": "Route redirects to Explore, without staged onboarding.",
+      "findings": [
+        "F01"
+      ],
+      "refs": [
+        {
+          "file": "client/src/App.jsx",
+          "line": 1,
+          "excerpt": "import { lazy, Suspense } from \"react\";"
+        }
+      ]
+    },
+    {
+      "id": "R04",
+      "requirement": "Learning preferences",
+      "status": "Partially implemented",
+      "evidence": "Validated persistence and effective notification opt-out; minutes not used by plan.",
+      "findings": [
+        "F21"
+      ],
+      "refs": [
+        {
+          "file": "server/app/Http/Controllers/LearningPreferencesController.php",
+          "line": 1,
+          "excerpt": "<?php"
+        },
+        {
+          "file": "server/app/Notifications/LearningUpdate.php",
+          "line": 1,
+          "excerpt": "<?php"
+        }
+      ]
+    },
+    {
+      "id": "R05",
+      "requirement": "Goal/catalog selection",
+      "status": "Implemented and verified",
+      "evidence": "Real goals/catalog/detail/roadmap observed and switching implementation inspected. Readiness is separately R10.",
+      "findings": [
+        "F29"
+      ],
+      "refs": [
+        {
+          "file": "client/src/pages/explore/ExplorePaths.jsx",
+          "line": 1,
+          "excerpt": "import { useEffect, useState } from \"react\";"
+        },
+        {
+          "file": "server/app/Http/Controllers/LearningCatalogController.php",
+          "line": 1,
+          "excerpt": "<?php"
+        },
+        {
+          "file": "server/app/Http/Controllers/StudentPathController.php",
+          "line": 1,
+          "excerpt": "<?php"
+        }
+      ]
+    },
+    {
+      "id": "R06",
+      "requirement": "Placement purpose and eligibility",
+      "status": "Inconsistent with requirements",
+      "evidence": "Assessment engine exists but activation bypasses placement and second-path snapshots repeat assessed outcomes.",
+      "findings": [
+        "F01",
+        "F04"
+      ],
+      "refs": [
+        {
+          "file": "server/app/Http/Controllers/Student/AssessmentController.php",
+          "line": 1,
+          "excerpt": "<?php"
+        },
+        {
+          "file": "server/app/Services/Assessment/QuizSubmissionService.php",
+          "line": 1,
+          "excerpt": "<?php"
+        }
+      ]
+    },
+    {
+      "id": "R07",
+      "requirement": "Weighted scoring and EMA",
+      "status": "Implemented and verified",
+      "evidence": "Server scores immutable displayed snapshots per skill, initializes first evidence and applies EMA alpha0.3 thereafter. Isolated tests pass; browser result100% survives reload. Not a pedagogical calibration claim.",
+      "findings": [],
+      "refs": [
+        {
+          "file": "server/app/Services/Assessment/WeightedScoringService.php",
+          "line": 1,
+          "excerpt": "<?php"
+        },
+        {
+          "file": "server/app/Services/Learning/MasteryService.php",
+          "line": 1,
+          "excerpt": "<?php"
+        },
+        {
+          "file": "server/app/Services/Assessment/QuizSubmissionService.php",
+          "line": 1,
+          "excerpt": "<?php"
+        }
+      ]
+    },
+    {
+      "id": "R08",
+      "requirement": "Unassessed versus measured zero",
+      "status": "Implemented and verified",
+      "evidence": "array_key_exists/null and UI no-score state preserve the distinction; fixture display inspected.",
+      "findings": [
+        "F14"
+      ],
+      "refs": [
+        {
+          "file": "server/app/Services/Learning/MasteryService.php",
+          "line": 1,
+          "excerpt": "<?php"
+        },
+        {
+          "file": "client/src/features/student/pages/SkillProfile.jsx",
+          "line": 1,
+          "excerpt": "import { useEffect, useState } from \"react\";"
+        }
+      ]
+    },
+    {
+      "id": "R09",
+      "requirement": "Skill-gap explanation",
+      "status": "Partially implemented",
+      "evidence": "Backend gap/target weights exist; UI explicit gap/provenance/actions incomplete.",
+      "findings": [
+        "F10",
+        "F14"
+      ],
+      "refs": [
+        {
+          "file": "server/app/Http/Controllers/StudentSkillController.php",
+          "line": 1,
+          "excerpt": "<?php"
+        },
+        {
+          "file": "client/src/features/student/pages/SkillProfile.jsx",
+          "line": 1,
+          "excerpt": "import { useEffect, useState } from \"react\";"
+        }
+      ]
+    },
+    {
+      "id": "R10",
+      "requirement": "Usable published curriculum coverage",
+      "status": "Inconsistent with requirements",
+      "evidence": "All4 available paths lack required-skill matching ready published lessons. Parent-level ready video and new draft leaf content exist.",
+      "findings": [
+        "F02",
+        "F31"
+      ],
+      "refs": [
+        {
+          "file": "server/app/Models/Path.php",
+          "line": 1,
+          "excerpt": "<?php"
+        },
+        {
+          "file": "server/app/Services/Learning/PersonalizedPathService.php",
+          "line": 1,
+          "excerpt": "<?php"
+        }
+      ]
+    },
+    {
+      "id": "R11",
+      "requirement": "Personalized generation and selection",
+      "status": "Partially implemented",
+      "evidence": "Gap-based deterministic assignments/reasons work on fixtures; eligibility, reconciliation, matching and personal roadmap incomplete.",
+      "findings": [
+        "F01",
+        "F03",
+        "F13",
+        "F34"
+      ],
+      "refs": [
+        {
+          "file": "server/app/Services/Learning/PersonalizedPathService.php",
+          "line": 1,
+          "excerpt": "<?php"
+        },
+        {
+          "file": "client/src/features/student/pages/LearningPaths.jsx",
+          "line": 1,
+          "excerpt": "import { useEffect, useState } from \"react\";"
+        }
+      ]
+    },
+    {
+      "id": "R12",
+      "requirement": "Skip mastered learning",
+      "status": "Inconsistent with requirements",
+      "evidence": "Initial generation skips absent gaps; previously assigned work remains after100% mastery against80% target.",
+      "findings": [
+        "F03"
+      ],
+      "refs": [
+        {
+          "file": "server/app/Services/Learning/PersonalizedPathService.php",
+          "line": 1,
+          "excerpt": "<?php"
+        }
+      ]
+    },
+    {
+      "id": "R13",
+      "requirement": "Assessment timer/save/resume/results",
+      "status": "Partially implemented",
+      "evidence": "Fresh fixture attempt2 saved, recovered after refresh, submitted100%, recovered result. Expiry and historic results incomplete.",
+      "findings": [
+        "F09",
+        "F10"
+      ],
+      "refs": [
+        {
+          "file": "server/app/Http/Controllers/Student/AssessmentController.php",
+          "line": 1,
+          "excerpt": "<?php"
+        },
+        {
+          "file": "server/app/Services/Assessment/QuizSubmissionService.php",
+          "line": 1,
+          "excerpt": "<?php"
+        },
+        {
+          "file": "client/src/features/student/pages/AssessmentPage.jsx",
+          "line": 1,
+          "excerpt": "import { useEffect, useRef, useState } from \"react\";"
+        }
+      ]
+    },
+    {
+      "id": "R14",
+      "requirement": "Checkpoint remediation rule",
+      "status": "Inconsistent with requirements",
+      "evidence": "Any-quiz weighted score<0.7 differs from two-wrong checkpoint requirement.",
+      "findings": [
+        "F05"
+      ],
+      "refs": [
+        {
+          "file": "server/app/Services/Assessment/QuizSubmissionService.php",
+          "line": 1,
+          "excerpt": "<?php"
+        }
+      ]
+    },
+    {
+      "id": "R15",
+      "requirement": "Same-skill remedial assignment",
+      "status": "Implemented and verified",
+      "evidence": "Alternative ready same-skill lesson preferred, otherwise reopen; reason/trigger stored. Fresh isolated remediation tests pass. Trigger eligibility separately fails R14.",
+      "findings": [
+        "F05"
+      ],
+      "refs": [
+        {
+          "file": "server/app/Services/Learning/RemediationService.php",
+          "line": 1,
+          "excerpt": "<?php"
+        }
+      ]
+    },
+    {
+      "id": "R16",
+      "requirement": "Playback and durable progress",
+      "status": "Partially implemented",
+      "evidence": "Guarded media/progress endpoints and actual ready media exist; new real playback/resume/complete test not run; leave-save gap. Concurrent edits remove student transcript/summary reading; this new source-only regression needs review (F35).",
+      "findings": [
+        "F15",
+        "F35"
+      ],
+      "refs": [
+        {
+          "file": "client/src/features/student/pages/LessonPage.jsx",
+          "line": 1,
+          "excerpt": "import { useRef, useState } from \"react\";"
+        },
+        {
+          "file": "server/app/Http/Controllers/Media/LessonPlaybackController.php",
+          "line": 1,
+          "excerpt": "<?php"
+        }
+      ]
+    },
+    {
+      "id": "R17",
+      "requirement": "RAG tutor and persistent citations",
+      "status": "Partially implemented",
+      "evidence": "Retrieval/version boundaries and stored sources exist; fixture history survives reload. No fresh live inference or real seek test; missing-media fallback incomplete.",
+      "findings": [
+        "F16"
+      ],
+      "refs": [
+        {
+          "file": "server/app/Http/Controllers/Student/TutorController.php",
+          "line": 1,
+          "excerpt": "<?php"
+        },
+        {
+          "file": "ai-service/app/api/internal.py",
+          "line": 1,
+          "excerpt": "\"\"\"Private Laravel-to-AI boundary. Never expose service credentials to React.\"\"\""
+        },
+        {
+          "file": "client/src/features/tutor/TutorPanel.jsx",
+          "line": 1,
+          "excerpt": "import { useEffect, useLayoutEffect, useRef, useState } from \"react\";"
+        }
+      ]
+    },
+    {
+      "id": "R18",
+      "requirement": "Automated video pipeline",
+      "status": "Implemented and verified",
+      "evidence": "Versioned Whisper/refinement/index lifecycle and durable coordinator source with fresh isolated tests inspected; actual lesson6 ready version1. Earlier live evidence is contextual, not a fresh throughput/accuracy benchmark.",
+      "findings": [],
+      "refs": [
+        {
+          "file": "ai-service/app/pipelines/lesson_processing_pipeline.py",
+          "line": 1,
+          "excerpt": "\"\"\"Versioned durable stage artifacts. Model/network clients are injected for testing.\"\"\""
+        },
+        {
+          "file": "ai-service/app/services/processing_coordinator.py",
+          "line": 1,
+          "excerpt": "\"\"\"Own queue admission, durable state and cross-process processing leases.\"\"\""
+        },
+        {
+          "file": "server/app/Jobs/ProcessLessonVideoJob.php",
+          "line": 1,
+          "excerpt": "<?php"
+        }
+      ]
+    },
+    {
+      "id": "R19",
+      "requirement": "Visible processing and recovery",
+      "status": "Partially implemented",
+      "evidence": "Teacher resources/detail and version/stage/error/progress exist; no new upload/retry or complete failure-state run this audit. ETA accuracy unverified.",
+      "findings": [],
+      "refs": [
+        {
+          "file": "client/src/features/instructor/Lessons.jsx",
+          "line": 1,
+          "excerpt": "import { useEffect, useRef, useState } from \"react\";"
+        },
+        {
+          "file": "docs/video-processing.md",
+          "line": 1,
+          "excerpt": "# Video processing lifecycle"
+        }
+      ]
+    },
+    {
+      "id": "R20",
+      "requirement": "Instructor content/assessment management",
+      "status": "Partially implemented",
+      "evidence": "Current scoped lists/detail/manual editor/generation integration exists; fresh tests pass. Writes not browser-submitted and final generation failure missing.",
+      "findings": [
+        "F19"
+      ],
+      "refs": [
+        {
+          "file": "client/src/features/instructor/Lessons.jsx",
+          "line": 1,
+          "excerpt": "import { useEffect, useRef, useState } from \"react\";"
+        },
+        {
+          "file": "client/src/features/instructor/Quizzes.jsx",
+          "line": 1,
+          "excerpt": "import { useEffect, useRef, useState } from \"react\";"
+        },
+        {
+          "file": "server/app/Http/Controllers/InstructorWorkspaceController.php",
+          "line": 1,
+          "excerpt": "<?php"
+        }
+      ]
+    },
+    {
+      "id": "R21",
+      "requirement": "AI project idea review",
+      "status": "Inconsistent with requirements",
+      "evidence": "Evidence validation/revision/advisory/human fallback implemented, but3 current curricula violate100-skill contract; single stored response contradictory.",
+      "findings": [
+        "F06",
+        "F18"
+      ],
+      "refs": [
+        {
+          "file": "server/app/Jobs/ReviewProjectProposalJob.php",
+          "line": 1,
+          "excerpt": "<?php"
+        },
+        {
+          "file": "ai-service/app/api/proposals.py",
+          "line": 1,
+          "excerpt": "\"\"\"Advisory proposal review; no repository access or code execution.\"\"\""
+        }
+      ]
+    },
+    {
+      "id": "R22",
+      "requirement": "Instructor feedback and revision",
+      "status": "Partially implemented",
+      "evidence": "Scoped review/revision conflict guard exists; read views inspected. Student prefill and empty-plan teacher responsibility incomplete.",
+      "findings": [
+        "F17",
+        "F20"
+      ],
+      "refs": [
+        {
+          "file": "client/src/features/student/pages/ProjectProposals.jsx",
+          "line": 1,
+          "excerpt": "import ProposalReview from \"../../projects/ProposalReview\";"
+        },
+        {
+          "file": "server/app/Http/Controllers/InstructorWorkspaceController.php",
+          "line": 1,
+          "excerpt": "<?php"
+        }
+      ]
+    },
+    {
+      "id": "R23",
+      "requirement": "Completion in reduced scope",
+      "status": "Missing",
+      "evidence": "No approved replacement for excluded repository-based completion. Product decision required, not an automatic new status column.",
+      "findings": [
+        "F08"
+      ],
+      "refs": [
+        {
+          "file": "server/app/Models/Enrollment.php",
+          "line": 1,
+          "excerpt": "<?php"
+        },
+        {
+          "file": "client/src/features/student/pages/ProgressPage.jsx",
+          "line": 1,
+          "excerpt": "import { Header } from \"../../../components/ui/SharedUi\";"
+        }
+      ]
+    },
+    {
+      "id": "R24",
+      "requirement": "Admin management/analytics",
+      "status": "Partially implemented",
+      "evidence": "Real CRUD/filter/statistics source and actual instructor directory observed. Full mutation/mobile/a11y coverage untested; coverage dashboard missing.",
+      "findings": [
+        "F31",
+        "F33"
+      ],
+      "refs": [
+        {
+          "file": "client/src/features/admin/pages/Overview.jsx",
+          "line": 1,
+          "excerpt": "import { Link } from \"react-router\";"
+        },
+        {
+          "file": "client/src/features/admin/pages/Analytics.jsx",
+          "line": 1,
+          "excerpt": "import { faBookOpen, faChartLine, faClipboardCheck, faGraduationCap, faUsers } from \"@fortawesome/free-solid-svg-icons\";"
+        },
+        {
+          "file": "server/app/Http/Controllers/Admin/ActivityController.php",
+          "line": 1,
+          "excerpt": "<?php"
+        }
+      ]
+    },
+    {
+      "id": "R25",
+      "requirement": "Notifications and account settings",
+      "status": "Partially implemented",
+      "evidence": "Database notifications/filter/read/opt-out and profile/security forms exist. Student deep links incomplete; credential/email changes unsubmitted.",
+      "findings": [
+        "F22"
+      ],
+      "refs": [
+        {
+          "file": "client/src/features/student/pages/Notifications.jsx",
+          "line": 1,
+          "excerpt": "import { useState } from \"react\";"
+        },
+        {
+          "file": "client/src/features/student/pages/Settings.jsx",
+          "line": 1,
+          "excerpt": "import { useState } from \"react\";"
+        },
+        {
+          "file": "client/src/features/student/pages/Profile.jsx",
+          "line": 1,
+          "excerpt": "import { Header } from \"../../../components/ui/SharedUi\";"
+        }
+      ]
+    },
+    {
+      "id": "R26",
+      "requirement": "Professional accessible responsive system",
+      "status": "Partially implemented",
+      "evidence": "FA/brand/semantic/technology/theme/focus/reduced-motion foundation exists. Action contrast, mobile nav, token ownership and page hierarchy defects remain.",
+      "findings": [
+        "F07",
+        "F11",
+        "F12",
+        "F25",
+        "F26",
+        "F33"
+      ],
+      "refs": [
+        {
+          "file": "client/src/index.css",
+          "line": 1,
+          "excerpt": ":root {"
+        },
+        {
+          "file": "client/src/components/ui/TechnologyMark.jsx",
+          "line": 1,
+          "excerpt": "import { FontAwesomeIcon } from \"@fortawesome/react-fontawesome\";"
+        },
+        {
+          "file": "client/src/styles/WorkspaceUi.css",
+          "line": 1,
+          "excerpt": "/* Shared workspace surfaces and controls. */"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "route": "/",
+      "role": "Public",
+      "source": {
+        "file": "client/src/pages/Home.jsx",
+        "line": 1,
+        "excerpt": "import { useEffect, useRef, useState } from \"react\";"
+      },
+      "purpose": "Communicate adaptive product",
+      "verification": "Browser + source",
+      "findings": [
+        "F23",
+        "F29"
+      ],
+      "recommendation": "Emphasize goal → assessment → adapted learning; curriculum-derived preview and truthful availability.",
+      "acceptance": [
+        "Numbering agrees with real curriculum and discovery CTA works.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/paths",
+      "role": "Public/Student",
+      "source": {
+        "file": "client/src/pages/explore/ExplorePaths.jsx",
+        "line": 1,
+        "excerpt": "import { useEffect, useState } from \"react\";"
+      },
+      "purpose": "Discover by career goal and technology",
+      "verification": "Browser + source",
+      "findings": [
+        "F01",
+        "F02"
+      ],
+      "recommendation": "Keep filters/technology identities; show readiness and retain selected context.",
+      "acceptance": [
+        "Search, no-results, back-navigation and path selection preserve goal/context.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/dashboard/explore",
+      "role": "Public/Student",
+      "source": {
+        "file": "client/src/pages/explore/ExplorePaths.jsx",
+        "line": 1,
+        "excerpt": "import { useEffect, useState } from \"react\";"
+      },
+      "purpose": "Discover by career goal and technology",
+      "verification": "Browser + source",
+      "findings": [
+        "F01",
+        "F02"
+      ],
+      "recommendation": "Keep filters/technology identities; show readiness and retain selected context.",
+      "acceptance": [
+        "Search, no-results, back-navigation and path selection preserve goal/context.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/paths/:pathId",
+      "role": "Public/Student",
+      "source": {
+        "file": "client/src/pages/explore/CatalogPathDetail.jsx",
+        "line": 1,
+        "excerpt": "import { useEffect, useState } from \"react\";"
+      },
+      "purpose": "Inspect curriculum; pathId is a slug",
+      "verification": "Browser + source",
+      "findings": [
+        "F01",
+        "F02"
+      ],
+      "recommendation": "Preserve useful Map/List; distinguish curriculum from personalized progress; explain placement/readiness.",
+      "acceptance": [
+        "Disclosure/list/map agree and next action reflects auth, current enrollment and availability.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/dashboard/explore/:pathId",
+      "role": "Public/Student",
+      "source": {
+        "file": "client/src/pages/explore/CatalogPathDetail.jsx",
+        "line": 1,
+        "excerpt": "import { useEffect, useState } from \"react\";"
+      },
+      "purpose": "Inspect curriculum; pathId is a slug",
+      "verification": "Browser + source",
+      "findings": [
+        "F01",
+        "F02"
+      ],
+      "recommendation": "Preserve useful Map/List; distinguish curriculum from personalized progress; explain placement/readiness.",
+      "acceptance": [
+        "Disclosure/list/map agree and next action reflects auth, current enrollment and availability.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/login",
+      "role": "Auth",
+      "source": {
+        "file": "client/src/features/auth/pages/Login.jsx",
+        "line": 1,
+        "excerpt": "import { useState, useEffect } from \"react\";"
+      },
+      "purpose": "Sign in",
+      "verification": "Browser forms/source; live submission untested",
+      "findings": [
+        "F26"
+      ],
+      "recommendation": "Keep focused form and reduce decorative effects.",
+      "acceptance": [
+        "Correct role/intended allowed return; invalid credentials announced.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/register",
+      "role": "Auth",
+      "source": {
+        "file": "client/src/features/auth/pages/Register.jsx",
+        "line": 1,
+        "excerpt": "import {  useState, useEffect } from \"react\";"
+      },
+      "purpose": "Create account",
+      "verification": "Browser forms/source; live submission untested",
+      "findings": [
+        "F23",
+        "F24",
+        "F26"
+      ],
+      "recommendation": "Real policy links and accurate availability; explain verification.",
+      "acceptance": [
+        "Disposable registration retains invalid values and reaches verification with policies inspectable.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/forgot-password",
+      "role": "Auth",
+      "source": {
+        "file": "client/src/features/auth/pages/ForgotPassword.jsx",
+        "line": 1,
+        "excerpt": "import { useState } from \"react\";"
+      },
+      "purpose": "Request recovery",
+      "verification": "Browser forms/source; live submission untested",
+      "findings": [
+        "F33"
+      ],
+      "recommendation": "Privacy-preserving confirmation and resend guidance.",
+      "acceptance": [
+        "Known/unknown email does not expose existence; separately verify real delivery.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/reset-password",
+      "role": "Auth",
+      "source": {
+        "file": "client/src/features/auth/pages/ResetPassword.jsx",
+        "line": 1,
+        "excerpt": ""
+      },
+      "purpose": "Complete recovery",
+      "verification": "Browser forms/source; live submission untested",
+      "findings": [
+        "F33"
+      ],
+      "recommendation": "Explain invalid/expired tokens with fresh-request action.",
+      "acceptance": [
+        "Failure recoverable; success returns to sign-in.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/verify-email",
+      "role": "Auth",
+      "source": {
+        "file": "client/src/features/auth/pages/VerifyEmail.jsx",
+        "line": 1,
+        "excerpt": "import { useState } from \"react\";"
+      },
+      "purpose": "Verify code",
+      "verification": "Browser forms/source; live submission untested",
+      "findings": [
+        "F33"
+      ],
+      "recommendation": "Clear destination/resend/error/role transition.",
+      "acceptance": [
+        "Wrong/expired/throttled code differentiated and verified redirect correct.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/pricing",
+      "role": "Public",
+      "source": {
+        "file": "client/src/features/subscription/Pricing.jsx",
+        "line": 1,
+        "excerpt": "import { useState } from \"react\";"
+      },
+      "purpose": "Commercial availability",
+      "verification": "Browser + source",
+      "findings": [
+        "F23"
+      ],
+      "recommendation": "Truthful unavailable offering; return to learning; no payment work.",
+      "acceptance": [
+        "No activated trial/paid entitlement or payment collection implied.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/checkout",
+      "role": "Public",
+      "source": {
+        "file": "client/src/features/subscription/Checkout.jsx",
+        "line": 1,
+        "excerpt": "import { Link } from \"react-router\";"
+      },
+      "purpose": "Commercial availability",
+      "verification": "Browser + source",
+      "findings": [
+        "F23"
+      ],
+      "recommendation": "Truthful unavailable offering; return to learning; no payment work.",
+      "acceptance": [
+        "No activated trial/paid entitlement or payment collection implied.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/onboarding",
+      "role": "Student",
+      "source": {
+        "file": "client/src/App.jsx",
+        "line": 1,
+        "excerpt": "import { lazy, Suspense } from \"react\";"
+      },
+      "purpose": "Currently redirect",
+      "verification": "Source",
+      "findings": [
+        "F01"
+      ],
+      "recommendation": "Reviewed resumable goal/path/placement journey.",
+      "acceptance": [
+        "Resume after refresh without duplicate activation.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/unauthorized",
+      "role": "Contextual",
+      "source": {
+        "file": "client/src/pages/ErrorPage.jsx",
+        "line": 1,
+        "excerpt": "import { Link } from \"react-router\";"
+      },
+      "purpose": "Error recovery",
+      "verification": "Source; each view untested",
+      "findings": [
+        "F33"
+      ],
+      "recommendation": "Role/context-specific recovery without redirect loops.",
+      "acceptance": [
+        "Back/sign-in/home works; SPA error screen alone is not HTTP status proof.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/forbidden",
+      "role": "Contextual",
+      "source": {
+        "file": "client/src/pages/ErrorPage.jsx",
+        "line": 1,
+        "excerpt": "import { Link } from \"react-router\";"
+      },
+      "purpose": "Error recovery",
+      "verification": "Source; each view untested",
+      "findings": [
+        "F33"
+      ],
+      "recommendation": "Role/context-specific recovery without redirect loops.",
+      "acceptance": [
+        "Back/sign-in/home works; SPA error screen alone is not HTTP status proof.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "*",
+      "role": "Contextual",
+      "source": {
+        "file": "client/src/pages/ErrorPage.jsx",
+        "line": 1,
+        "excerpt": "import { Link } from \"react-router\";"
+      },
+      "purpose": "Error recovery",
+      "verification": "Source; each view untested",
+      "findings": [
+        "F33"
+      ],
+      "recommendation": "Role/context-specific recovery without redirect loops.",
+      "acceptance": [
+        "Back/sign-in/home works; SPA error screen alone is not HTTP status proof.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/dashboard/*",
+      "role": "Contextual",
+      "source": {
+        "file": "client/src/pages/ErrorPage.jsx",
+        "line": 1,
+        "excerpt": "import { Link } from \"react-router\";"
+      },
+      "purpose": "Error recovery",
+      "verification": "Source; each view untested",
+      "findings": [
+        "F33"
+      ],
+      "recommendation": "Role/context-specific recovery without redirect loops.",
+      "acceptance": [
+        "Back/sign-in/home works; SPA error screen alone is not HTTP status proof.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/instructor/*",
+      "role": "Contextual",
+      "source": {
+        "file": "client/src/pages/ErrorPage.jsx",
+        "line": 1,
+        "excerpt": "import { Link } from \"react-router\";"
+      },
+      "purpose": "Error recovery",
+      "verification": "Source; each view untested",
+      "findings": [
+        "F33"
+      ],
+      "recommendation": "Role/context-specific recovery without redirect loops.",
+      "acceptance": [
+        "Back/sign-in/home works; SPA error screen alone is not HTTP status proof.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/admin/*",
+      "role": "Contextual",
+      "source": {
+        "file": "client/src/pages/ErrorPage.jsx",
+        "line": 1,
+        "excerpt": "import { Link } from \"react-router\";"
+      },
+      "purpose": "Error recovery",
+      "verification": "Source; each view untested",
+      "findings": [
+        "F33"
+      ],
+      "recommendation": "Role/context-specific recovery without redirect loops.",
+      "acceptance": [
+        "Back/sign-in/home works; SPA error screen alone is not HTTP status proof.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/dashboard",
+      "role": "Student",
+      "source": {
+        "file": "client/src/features/student/StudentDashboard.jsx",
+        "line": 1,
+        "excerpt": "import { useEffect, useState } from \"react\";"
+      },
+      "purpose": "One next action",
+      "verification": "Browser light/dark + source",
+      "findings": [
+        "F07",
+        "F12"
+      ],
+      "recommendation": "Compact goal/evidence/reason/action hierarchy.",
+      "acceptance": [
+        "Primary action visible and readable before lower-value detail in both themes.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/dashboard/path",
+      "role": "Student",
+      "source": {
+        "file": "client/src/features/student/pages/LearningPaths.jsx",
+        "line": 1,
+        "excerpt": "import { useEffect, useState } from \"react\";"
+      },
+      "purpose": "Personal progression and path switching",
+      "verification": "Browser + source",
+      "findings": [
+        "F01",
+        "F03",
+        "F13"
+      ],
+      "recommendation": "Skill/stage progression with mastered/remedial reasons; preserve switching confirmation.",
+      "acceptance": [
+        "Mastered pending work reconciled; true no-content state explained.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/dashboard/lessons/:lessonId",
+      "role": "Student",
+      "source": {
+        "file": "client/src/features/student/pages/LessonPage.jsx",
+        "line": 1,
+        "excerpt": "import { useRef, useState } from \"react\";"
+      },
+      "purpose": "Video/transcript/contextual tutor",
+      "verification": "Initial fixture browser inspection; concurrently revised video/tutor layout source-only, not post-edit browser verified",
+      "findings": [
+        "F15",
+        "F16",
+        "F35"
+      ],
+      "recommendation": "Preserve new video-first layout, playback/history retry and media-safe citations; restore intentional transcript reading, reliable progress saves and source fallback.",
+      "acceptance": [
+        "Playable citation seeks; no-media fallback honest; completion exposes real next step.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/dashboard/assessment",
+      "role": "Student",
+      "source": {
+        "file": "client/src/features/student/pages/AssessmentPage.jsx",
+        "line": 1,
+        "excerpt": "import { useEffect, useRef, useState } from \"react\";"
+      },
+      "purpose": "Placement/checkpoint, attempt and result (?attempt=)",
+      "verification": "Browser save/refresh/submit/result + source",
+      "findings": [
+        "F01",
+        "F04",
+        "F05",
+        "F09",
+        "F10",
+        "F11"
+      ],
+      "recommendation": "Purpose-specific entry, focused attempt and explanatory result/expiry.",
+      "acceptance": [
+        "Eligibility, draft, deadline, confirmation and persistent result agree with server.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/dashboard/skills",
+      "role": "Student",
+      "source": {
+        "file": "client/src/features/student/pages/SkillProfile.jsx",
+        "line": 1,
+        "excerpt": "import { useEffect, useState } from \"react\";"
+      },
+      "purpose": "Skill evidence/gaps",
+      "verification": "Browser + source",
+      "findings": [
+        "F14"
+      ],
+      "recommendation": "Triage/filter rows with evidence and next actions.",
+      "acceptance": [
+        "Unassessed, below target and mastered understandable without color.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/dashboard/progress",
+      "role": "Student",
+      "source": {
+        "file": "client/src/features/student/pages/ProgressPage.jsx",
+        "line": 1,
+        "excerpt": "import { Header } from \"../../../components/ui/SharedUi\";"
+      },
+      "purpose": "Enrollment progress history",
+      "verification": "Browser + source",
+      "findings": [
+        "F08",
+        "F30"
+      ],
+      "recommendation": "Separate completion/evidence and preserve enrollment context.",
+      "acceptance": [
+        "Each card opens its own plan; no-content not meaningful0%.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/dashboard/projects",
+      "role": "Student",
+      "source": {
+        "file": "client/src/features/student/pages/ProjectProposals.jsx",
+        "line": 1,
+        "excerpt": "import ProposalReview from \"../../projects/ProposalReview\";"
+      },
+      "purpose": "Idea/revision/feedback",
+      "verification": "Browser + source; new submission untested",
+      "findings": [
+        "F06",
+        "F08",
+        "F17",
+        "F18"
+      ],
+      "recommendation": "Current version + explicit prefilled revise + separated AI/human feedback.",
+      "acceptance": [
+        "Large curriculum contract valid; no implementation/repository claims.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/dashboard/notifications",
+      "role": "Student",
+      "source": {
+        "file": "client/src/features/student/pages/Notifications.jsx",
+        "line": 1,
+        "excerpt": "import { useState } from \"react\";"
+      },
+      "purpose": "Role-scoped updates",
+      "verification": "Browser + source",
+      "findings": [
+        "F22"
+      ],
+      "recommendation": "Contextual safe subject links, unread/pagination retained.",
+      "acceptance": [
+        "Mark-all/filters/opt-out accurate; each update opens allowed subject.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/instructor/notifications",
+      "role": "Instructor",
+      "source": {
+        "file": "client/src/features/student/pages/Notifications.jsx",
+        "line": 1,
+        "excerpt": "import { useState } from \"react\";"
+      },
+      "purpose": "Role-scoped updates",
+      "verification": "Source",
+      "findings": [
+        "F22"
+      ],
+      "recommendation": "Contextual safe subject links, unread/pagination retained.",
+      "acceptance": [
+        "Mark-all/filters/opt-out accurate; each update opens allowed subject.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/admin/notifications",
+      "role": "Admin",
+      "source": {
+        "file": "client/src/features/student/pages/Notifications.jsx",
+        "line": 1,
+        "excerpt": "import { useState } from \"react\";"
+      },
+      "purpose": "Role-scoped updates",
+      "verification": "Source",
+      "findings": [
+        "F22"
+      ],
+      "recommendation": "Contextual safe subject links, unread/pagination retained.",
+      "acceptance": [
+        "Mark-all/filters/opt-out accurate; each update opens allowed subject.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/dashboard/profile",
+      "role": "Student",
+      "source": {
+        "file": "client/src/features/student/pages/Profile.jsx",
+        "line": 1,
+        "excerpt": "import { Header } from \"../../../components/ui/SharedUi\";"
+      },
+      "purpose": "Account details",
+      "verification": "Source; save untested",
+      "findings": [
+        "F33"
+      ],
+      "recommendation": "Compact labeled form and save/validation feedback.",
+      "acceptance": [
+        "Server errors retain input; saved values survive reload.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/dashboard/settings",
+      "role": "Student",
+      "source": {
+        "file": "client/src/features/student/pages/Settings.jsx",
+        "line": 1,
+        "excerpt": "import { useState } from \"react\";"
+      },
+      "purpose": "Preferences/account security",
+      "verification": "Browser/source; sensitive changes untested",
+      "findings": [
+        "F21"
+      ],
+      "recommendation": "Separate actual preference effects and protected security tasks.",
+      "acceptance": [
+        "No unsupported planning claim; safeguards and retry preserved.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/instructor",
+      "role": "Instructor",
+      "source": {
+        "file": "client/src/features/instructor/InstructorWorkspace.jsx",
+        "line": 1,
+        "excerpt": "import { lazy, Suspense } from \"react\";"
+      },
+      "purpose": "Actionable teaching queue",
+      "verification": "Browser read views + source; mutations untested",
+      "findings": [
+        "F19",
+        "F31"
+      ],
+      "recommendation": "Prioritize failed/ready media, assessment drafts and pending reviews.",
+      "acceptance": [
+        "Metrics open real filtered tasks.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/instructor/lessons",
+      "role": "Instructor",
+      "source": {
+        "file": "client/src/features/instructor/Lessons.jsx",
+        "line": 1,
+        "excerpt": "import { useEffect, useRef, useState } from \"react\";"
+      },
+      "purpose": "Author lessons (?new=1/?edit=id)",
+      "verification": "Browser read views + source; mutations untested",
+      "findings": [
+        "F02",
+        "F33"
+      ],
+      "recommendation": "Preserve recent rows/filter/editor; leaf identity/readiness and clear save errors.",
+      "acceptance": [
+        "Draft/edit/publish retains data and protects existing versions.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/instructor/resources",
+      "role": "Instructor",
+      "source": {
+        "file": "client/src/features/instructor/Lessons.jsx",
+        "line": 1,
+        "excerpt": "import { useEffect, useRef, useState } from \"react\";"
+      },
+      "purpose": "Video processing",
+      "verification": "Browser read views + source; mutations untested",
+      "findings": [
+        "F02"
+      ],
+      "recommendation": "Show version/stage/error and truthful content readiness.",
+      "acceptance": [
+        "Uploaded/queued/transcribing/refinement/index/ready/failure have next actions; retry idempotent.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/instructor/quizzes",
+      "role": "Instructor",
+      "source": {
+        "file": "client/src/features/instructor/Quizzes.jsx",
+        "line": 1,
+        "excerpt": "import { useEffect, useRef, useState } from \"react\";"
+      },
+      "purpose": "Write/generate/review/publish (?new=1/?edit=id)",
+      "verification": "Browser read views + source; mutations untested",
+      "findings": [
+        "F19"
+      ],
+      "recommendation": "Keep manual editor/immutable publishing and add final generation outcome.",
+      "acceptance": [
+        "Failure visible; publish validates correct options/skill scope.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/instructor/students",
+      "role": "Instructor",
+      "source": {
+        "file": "client/src/features/instructor/Records.jsx",
+        "line": 1,
+        "excerpt": "import { useState } from \"react\";"
+      },
+      "purpose": "Learner evidence",
+      "verification": "Browser read views + source; mutations untested",
+      "findings": [
+        "F20"
+      ],
+      "recommendation": "Relevant contextual learner evidence, correct responsibility scope.",
+      "acceptance": [
+        "Only authorized learners, including explicitly assigned empty-plan responsibility.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/instructor/projects",
+      "role": "Instructor",
+      "source": {
+        "file": "client/src/features/instructor/Records.jsx",
+        "line": 1,
+        "excerpt": "import { useState } from \"react\";"
+      },
+      "purpose": "Human proposal review",
+      "verification": "Browser read views + source; mutations untested",
+      "findings": [
+        "F17",
+        "F18",
+        "F20"
+      ],
+      "recommendation": "Focused current revision + mandatory human feedback.",
+      "acceptance": [
+        "Approve/request changes protected against stale revision and visible to student.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/instructor/paths",
+      "role": "Instructor",
+      "source": {
+        "file": "client/src/features/instructor/Records.jsx",
+        "line": 1,
+        "excerpt": "import { useState } from \"react\";"
+      },
+      "purpose": "Curriculum reference",
+      "verification": "Source",
+      "findings": [
+        "F02",
+        "F31"
+      ],
+      "recommendation": "Contextual coverage without implying teacher curriculum edit permission.",
+      "acceptance": [
+        "Relevant path/readiness explained.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/admin",
+      "role": "Admin",
+      "source": {
+        "file": "client/src/features/admin/pages/Overview.jsx",
+        "line": 1,
+        "excerpt": "import { Link } from \"react-router\";"
+      },
+      "purpose": "Operational overview",
+      "verification": "Source; individual route browser coverage pending",
+      "findings": [
+        "F31"
+      ],
+      "recommendation": "Actionable curriculum exceptions; preserve recent strips/lists.",
+      "acceptance": [
+        "Published totals do not imply usable curriculum.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/admin/users",
+      "role": "Admin",
+      "source": {
+        "file": "client/src/features/admin/pages/Users.jsx",
+        "line": 1,
+        "excerpt": "import UserDirectory from \"../components/UserDirectory\";"
+      },
+      "purpose": "All accounts",
+      "verification": "Source; individual route browser coverage pending",
+      "findings": [
+        "F33"
+      ],
+      "recommendation": "Searchable directory/focused editor with role impact clear.",
+      "acceptance": [
+        "Filter/page/detail context retained; mutations separately verified.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/admin/students",
+      "role": "Admin",
+      "source": {
+        "file": "client/src/features/admin/pages/Students.jsx",
+        "line": 1,
+        "excerpt": "import UserDirectory from \"../components/UserDirectory\";"
+      },
+      "purpose": "Student directory",
+      "verification": "Source; individual route browser coverage pending",
+      "findings": [
+        "F33"
+      ],
+      "recommendation": "Role-specific account details and filters.",
+      "acceptance": [
+        "Only student scope; readable responsive records.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/admin/instructors",
+      "role": "Admin",
+      "source": {
+        "file": "client/src/features/admin/pages/Instructors.jsx",
+        "line": 1,
+        "excerpt": "import UserDirectory from \"../components/UserDirectory\";"
+      },
+      "purpose": "Teaching accounts",
+      "verification": "Actual directory + source",
+      "findings": [
+        "F33"
+      ],
+      "recommendation": "Preserve observed table/filter hierarchy, contextual owned content.",
+      "acceptance": [
+        "Name/role/status/verification/actions remain readable and keyboard accessible.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/admin/curriculum",
+      "role": "Admin",
+      "source": {
+        "file": "client/src/features/admin/pages/Curriculum.jsx",
+        "line": 1,
+        "excerpt": "import { faBullseye, faCode, faRoute } from \"@fortawesome/free-solid-svg-icons\";"
+      },
+      "purpose": "Curriculum shell",
+      "verification": "Source; individual route browser coverage pending",
+      "findings": [
+        "F31"
+      ],
+      "recommendation": "Goals/paths/skills with coverage context.",
+      "acceptance": [
+        "Deep links/reload keep section location.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/admin/curriculum/paths",
+      "role": "Admin",
+      "source": {
+        "file": "client/src/features/admin/pages/LearningPaths.jsx",
+        "line": 1,
+        "excerpt": "import { useEffect, useState } from \"react\";"
+      },
+      "purpose": "Requirements/sequence",
+      "verification": "Source; individual route browser coverage pending",
+      "findings": [
+        "F02",
+        "F31",
+        "F34"
+      ],
+      "recommendation": "Prerequisite-safe leaf outcomes and coverage review.",
+      "acceptance": [
+        "Invalid order rejected, missing resources visible.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/admin/curriculum/goals",
+      "role": "Admin",
+      "source": {
+        "file": "client/src/features/admin/pages/CareerGoals.jsx",
+        "line": 1,
+        "excerpt": "import { useEffect, useState } from \"react\";"
+      },
+      "purpose": "Career goals",
+      "verification": "Source; individual route browser coverage pending",
+      "findings": [
+        "F33"
+      ],
+      "recommendation": "Compact validated form with contextual paths/icon picker.",
+      "acceptance": [
+        "Conflicts and validation recoverable; no decorative icon grid forced.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/admin/curriculum/skills",
+      "role": "Admin",
+      "source": {
+        "file": "client/src/features/admin/pages/Skills.jsx",
+        "line": 1,
+        "excerpt": "import { useEffect, useState } from \"react\";"
+      },
+      "purpose": "Taxonomy/prerequisites",
+      "verification": "Source; individual route browser coverage pending",
+      "findings": [
+        "F02",
+        "F34"
+      ],
+      "recommendation": "Parent versus assessable leaf, explicit dependency context.",
+      "acceptance": [
+        "Invalid hierarchy/cycle/leaf use diagnosed without loss.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/admin/content",
+      "role": "Admin",
+      "source": {
+        "file": "client/src/features/admin/pages/PlatformContent.jsx",
+        "line": 1,
+        "excerpt": "import { useState } from \"react\";"
+      },
+      "purpose": "Lessons/media",
+      "verification": "Source; individual route browser coverage pending",
+      "findings": [
+        "F02",
+        "F31"
+      ],
+      "recommendation": "Versioned processing detail and leaf mapping review.",
+      "acceptance": [
+        "Legacy parent link identified, no guessed automatic remap.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/admin/assessments",
+      "role": "Admin",
+      "source": {
+        "file": "client/src/features/admin/pages/Quizzes.jsx",
+        "line": 1,
+        "excerpt": "import { useState } from \"react\";"
+      },
+      "purpose": "Placement/checkpoint authoring",
+      "verification": "Source; individual route browser coverage pending",
+      "findings": [
+        "F01",
+        "F04",
+        "F19"
+      ],
+      "recommendation": "Explicit purpose/coverage and immutable submissions.",
+      "acceptance": [
+        "Exclusive path/skill target valid; student never receives correct flags.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/admin/enrollments",
+      "role": "Admin",
+      "source": {
+        "file": "client/src/features/admin/pages/Enrollments.jsx",
+        "line": 1,
+        "excerpt": "import { useState } from \"react\";"
+      },
+      "purpose": "Enrollment evidence",
+      "verification": "Source; individual route browser coverage pending",
+      "findings": [
+        "F08",
+        "F30"
+      ],
+      "recommendation": "Contextual status/plan/evidence; completion separate.",
+      "acceptance": [
+        "Filters/detail open correct enrollment; active/paused not conflated with completion.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/admin/projects",
+      "role": "Admin",
+      "source": {
+        "file": "client/src/features/admin/pages/Projects.jsx",
+        "line": 1,
+        "excerpt": "import ProposalReview from \"../../projects/ProposalReview\";"
+      },
+      "purpose": "Proposal lifecycle",
+      "verification": "Source; individual route browser coverage pending",
+      "findings": [
+        "F06",
+        "F17",
+        "F20"
+      ],
+      "recommendation": "AI/human/revision provenance and responsibility.",
+      "acceptance": [
+        "Current idea and feedback identifiable; excluded GitHub workflow absent.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/admin/subscriptions",
+      "role": "Admin",
+      "source": {
+        "file": "client/src/features/admin/pages/Subscriptions.jsx",
+        "line": 1,
+        "excerpt": "import { faCreditCard } from \"@fortawesome/free-solid-svg-icons\";"
+      },
+      "purpose": "Unavailable billing",
+      "verification": "Source; individual route browser coverage pending",
+      "findings": [
+        "F23"
+      ],
+      "recommendation": "Secondary honest availability state.",
+      "acceptance": [
+        "No fake revenue or payment service implied.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/admin/analytics",
+      "role": "Admin",
+      "source": {
+        "file": "client/src/features/admin/pages/Analytics.jsx",
+        "line": 1,
+        "excerpt": "import { faBookOpen, faChartLine, faClipboardCheck, faGraduationCap, faUsers } from \"@fortawesome/free-solid-svg-icons\";"
+      },
+      "purpose": "Actual activity",
+      "verification": "Source; individual route browser coverage pending",
+      "findings": [
+        "F31",
+        "F33"
+      ],
+      "recommendation": "Real trends/accessibility counts plus readiness context.",
+      "acceptance": [
+        "7/30/90-day empty states truthful and chart text equivalent works.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/dashboard/goals",
+      "role": "Alias",
+      "source": {
+        "file": "client/src/App.jsx",
+        "line": 1,
+        "excerpt": "import { lazy, Suspense } from \"react\";"
+      },
+      "purpose": "Redirect to /dashboard/explore",
+      "verification": "Source",
+      "findings": [
+        "F28"
+      ],
+      "recommendation": "Normalize only supported compatibility links, preserving context.",
+      "acceptance": [
+        "Entity-specific aliases keep intended identity and authorization.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/assessment/initial",
+      "role": "Alias",
+      "source": {
+        "file": "client/src/App.jsx",
+        "line": 1,
+        "excerpt": "import { lazy, Suspense } from \"react\";"
+      },
+      "purpose": "Redirect to /dashboard/assessment",
+      "verification": "Source",
+      "findings": [
+        "F28"
+      ],
+      "recommendation": "Normalize only supported compatibility links, preserving context.",
+      "acceptance": [
+        "Entity-specific aliases keep intended identity and authorization.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/learn/:enrollmentId",
+      "role": "Alias",
+      "source": {
+        "file": "client/src/App.jsx",
+        "line": 1,
+        "excerpt": "import { lazy, Suspense } from \"react\";"
+      },
+      "purpose": "Redirect to /dashboard/path",
+      "verification": "Source",
+      "findings": [
+        "F27"
+      ],
+      "recommendation": "Normalize only supported compatibility links, preserving context.",
+      "acceptance": [
+        "Entity-specific aliases keep intended identity and authorization.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/quizzes/:quizId",
+      "role": "Alias",
+      "source": {
+        "file": "client/src/App.jsx",
+        "line": 1,
+        "excerpt": "import { lazy, Suspense } from \"react\";"
+      },
+      "purpose": "Redirect to /dashboard/assessment",
+      "verification": "Source",
+      "findings": [
+        "F27"
+      ],
+      "recommendation": "Normalize only supported compatibility links, preserving context.",
+      "acceptance": [
+        "Entity-specific aliases keep intended identity and authorization.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/skills",
+      "role": "Alias",
+      "source": {
+        "file": "client/src/App.jsx",
+        "line": 1,
+        "excerpt": "import { lazy, Suspense } from \"react\";"
+      },
+      "purpose": "Redirect to /dashboard/skills",
+      "verification": "Source",
+      "findings": [
+        "F28"
+      ],
+      "recommendation": "Normalize only supported compatibility links, preserving context.",
+      "acceptance": [
+        "Entity-specific aliases keep intended identity and authorization.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/projects/:enrollmentId",
+      "role": "Alias",
+      "source": {
+        "file": "client/src/App.jsx",
+        "line": 1,
+        "excerpt": "import { lazy, Suspense } from \"react\";"
+      },
+      "purpose": "Redirect to /dashboard/projects",
+      "verification": "Source",
+      "findings": [
+        "F27"
+      ],
+      "recommendation": "Normalize only supported compatibility links, preserving context.",
+      "acceptance": [
+        "Entity-specific aliases keep intended identity and authorization.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/settings",
+      "role": "Alias",
+      "source": {
+        "file": "client/src/App.jsx",
+        "line": 1,
+        "excerpt": "import { lazy, Suspense } from \"react\";"
+      },
+      "purpose": "Redirect to /dashboard/settings",
+      "verification": "Source",
+      "findings": [
+        "F28"
+      ],
+      "recommendation": "Normalize only supported compatibility links, preserving context.",
+      "acceptance": [
+        "Entity-specific aliases keep intended identity and authorization.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/admin/paths",
+      "role": "Alias",
+      "source": {
+        "file": "client/src/App.jsx",
+        "line": 1,
+        "excerpt": "import { lazy, Suspense } from \"react\";"
+      },
+      "purpose": "Redirect to /admin/curriculum/paths",
+      "verification": "Source",
+      "findings": [
+        "F28"
+      ],
+      "recommendation": "Normalize only supported compatibility links, preserving context.",
+      "acceptance": [
+        "Entity-specific aliases keep intended identity and authorization.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/admin/goals",
+      "role": "Alias",
+      "source": {
+        "file": "client/src/App.jsx",
+        "line": 1,
+        "excerpt": "import { lazy, Suspense } from \"react\";"
+      },
+      "purpose": "Redirect to /admin/curriculum/goals",
+      "verification": "Source",
+      "findings": [
+        "F28"
+      ],
+      "recommendation": "Normalize only supported compatibility links, preserving context.",
+      "acceptance": [
+        "Entity-specific aliases keep intended identity and authorization.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/admin/skills",
+      "role": "Alias",
+      "source": {
+        "file": "client/src/App.jsx",
+        "line": 1,
+        "excerpt": "import { lazy, Suspense } from \"react\";"
+      },
+      "purpose": "Redirect to /admin/curriculum/skills",
+      "verification": "Source",
+      "findings": [
+        "F28"
+      ],
+      "recommendation": "Normalize only supported compatibility links, preserving context.",
+      "acceptance": [
+        "Entity-specific aliases keep intended identity and authorization.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    },
+    {
+      "route": "/lessons/:lessonId",
+      "role": "Student alias",
+      "source": {
+        "file": "client/src/App.jsx",
+        "line": 1,
+        "excerpt": "import { lazy, Suspense } from \"react\";"
+      },
+      "purpose": "Guarded compatibility lesson",
+      "verification": "Source",
+      "findings": [
+        "F27"
+      ],
+      "recommendation": "Keep supported ID-preserving alias or normalize.",
+      "acceptance": [
+        "Same allowed lesson opens; unknown ID recoverable.",
+        "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+      ]
+    }
+  ],
+  "research": [
+    [
+      "NN/g — Vague Prototyping",
+      "https://www.nngroup.com/articles/vague-prototyping/",
+      "AI-generated familiar patterns do not replace coherent task hierarchy and flow.",
+      "F01/F12/F13: task-first progression, avoid repeating low-value cards/metrics.",
+      "Public research article."
+    ],
+    [
+      "Apple HIG — Materials",
+      "https://developer.apple.com/design/human-interface-guidelines/materials",
+      "Separate navigation/control material from content; protect legibility.",
+      "F26: glass on navigation/overlays, opaque learning text/video/assessments.",
+      "Official public guidance."
+    ],
+    [
+      "Linear — Conceptual model",
+      "https://linear.app/docs/conceptual-model",
+      "Stable domain concepts and workflow states support consistent navigation.",
+      "Goal/path/skill/lesson/evidence vocabulary and consistent lifecycle statuses.",
+      "Public examples/docs, no authenticated workspace inspection."
+    ],
+    [
+      "Stripe — UI components",
+      "https://docs.stripe.com/stripe-apps/components",
+      "Purposeful forms, data views and focused task surfaces.",
+      "Focused editor/review; design reference only, no payments.",
+      "Official public component docs, no authenticated dashboard."
+    ],
+    [
+      "Notion — Guides",
+      "https://www.notion.com/help/guides",
+      "Task-oriented organization and contextual guidance.",
+      "Design inference: guidance at placement/evidence/revision rather than generic oversized introduction.",
+      "Public guide index only, not authenticated product study."
+    ],
+    [
+      "Vercel — Web Interface Guidelines",
+      "https://vercel.com/design/guidelines",
+      "Focus, keyboard, forms, responsive layout and motion are system behavior.",
+      "F07/F11/F24/F33: validate states before polish.",
+      "Official current public guidelines; repository command guidance also reviewed."
+    ],
+    [
+      "Pluralsight — Paths",
+      "https://help.pluralsight.com/hc/en-us/articles/24418811505044-Paths",
+      "Learning organized around outcomes and relevant continuation.",
+      "F13/F14: connect progression/evidence/next action rather than marketplace grid.",
+      "Official public help."
+    ],
+    [
+      "Pluralsight — Skill IQ assessment comparison",
+      "https://help.pluralsight.com/hc/en-us/articles/42596595693972-Skill-IQ-suite-and-assessment-comparison",
+      "Different assessment purposes need clear distinctions.",
+      "F01/F04/F10: placement versus practice and explanation of results.",
+      "Official public help; no claim of identical scoring model."
+    ],
+    [
+      "Coursera — Skills transformation",
+      "https://www.coursera.org/business/skills-transformation",
+      "Limited usable page content was returned.",
+      "No detailed dashboard design claims rely on this reference.",
+      "Public access limited; authenticated interface not inspected."
+    ],
+    [
+      "W3C — Contrast minimum",
+      "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
+      "AA normal text4.5:1; large text3:1.",
+      "F07 measured1:1 fails either threshold.",
+      "Official standard guidance."
+    ],
+    [
+      "W3C — Target size minimum",
+      "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html",
+      "AA24CSS pixels or defined exceptions/spacing.",
+      "44px product touch goal is a recommendation, not a universal AA requirement.",
+      "Official standard guidance."
+    ]
+  ],
+  "anti_patterns": [
+    [
+      "Observed",
+      "Repeated student panels and weak hierarchy",
+      "F12/F13/F14: use one next action, skill triage and meaningful progression instead of another metrics grid."
+    ],
+    [
+      "Observed",
+      "Oversized greeting/active path area",
+      "F12: keep goal context compact and learning action dominant."
+    ],
+    [
+      "Observed",
+      "Auth glass/glow/repeated decorative containers",
+      "F26: retain material at control/overlay layer; simplify repeated icon decoration."
+    ],
+    [
+      "Observed",
+      "Misleading numbering/progress",
+      "F29/F30: actual curriculum order and honest no-content state."
+    ],
+    [
+      "Not established globally",
+      "Generic blue-purple gradients, fake statistics, stock imagery everywhere",
+      "Do not invent defects: existing semantic/technology colors and real analytics are positives. Suspicious rows need provenance review."
+    ],
+    [
+      "Working positive",
+      "Purposeful teacher rows/admin overview strips/public Map–List",
+      "Refine current useful composition; do not replace every role with identical card layouts."
+    ]
+  ],
+  "journeys": [
+    {
+      "role": "Student",
+      "sequence": "Register → verify → onboarding → goal → path → placement → skill analysis → personal roadmap → lesson → tutor → checkpoint → adaptive learning → idea → completion",
+      "working": "Local session, real catalog, switching source, fixture assessment autosave/resume/result, unassessed distinction, persisted tutor sources and access guards.",
+      "breaks": "Onboarding redirect; placement bypass; empty real curricula; repeated evidence; mastered work persists; remediation rule differs; proposal contract cap; completion undefined.",
+      "target": "One resumable current step with evidence and explanation; no route existence treated as journey completion."
+    },
+    {
+      "role": "Instructor",
+      "sequence": "Overview → draft/upload → process → quality review/publish → write/generate assessment → review/publish → assigned learner → proposal feedback",
+      "working": "Current owned lists/filter/detail/editor, video version/stages, manual assessments, published immutability, proposal revision guard.",
+      "breaks": "Leaf readiness gap; silent generation failure; ownership depends on already generated lessons.",
+      "target": "Actionable task queue, explicit final outcomes and responsible reviewer access independent of incidental plan creation."
+    },
+    {
+      "role": "Admin",
+      "sequence": "People → goals → taxonomy/prerequisites → path requirements → coverage → assessments → enrollments/proposals → operational analytics",
+      "working": "Actual directory filters/table and source-based real CRUD/activity/statistics with prerequisite order validation.",
+      "breaks": "Active/published totals hide missing curriculum; parent-linked content disconnect; full mutation/responsive/accessibility validation pending.",
+      "target": "Evidence-backed availability, actual provenance and contextual exceptions rather than decorative metrics."
+    }
+  ],
+  "proposed_information_architecture": {
+    "Public": [
+      "Home",
+      "Paths by goal → curriculum detail",
+      "Sign in/register → verify/recover",
+      "Truthful availability and policy documents"
+    ],
+    "Student": [
+      "Today: goal, evidence and one next step",
+      "My path: skills, progression, placement/checkpoint results",
+      "Learn: video, transcript and contextual tutor",
+      "Project idea: current version, revise, AI suggestions, human feedback",
+      "Progress: enrollment history and approved completion conditions",
+      "Notifications/profile/settings"
+    ],
+    "Instructor": [
+      "Actionable overview",
+      "Lessons / video processing",
+      "Assessments: drafts, generation requests, published",
+      "Authorized learner evidence",
+      "Proposal review and revision context",
+      "Curriculum reference / notifications"
+    ],
+    "Admin": [
+      "Overview: curriculum readiness and exceptions",
+      "People: users/students/instructors",
+      "Curriculum: goals/skills/prerequisites/paths/coverage",
+      "Content: lessons/processing/placement/checkpoints",
+      "Activity: enrollments/proposals",
+      "Platform: actual analytics/notifications; billing availability secondary"
+    ]
+  },
+  "design_system": {
+    "Brand": "Preserve primary #4A70A9, secondary #8FABD4, background #EFECE3, surface #FFFFFF, neutral #D5D9DC. Accessible interaction aliases and dark semantic equivalents require measured contrast.",
+    "Semantic diversity": "Keep existing success/warning/error/info and technology/category/chart tokens. Recognizable HTML/CSS/JS/React/Laravel/Python/Git logos or FA brands; text/icon status alongside color. Do not paint every metric blue.",
+    "Material": "Selective Liquid Glass on navigation, floating controls, popovers/dialogs; opaque reading, assessment, table and video surfaces. Restrained radius/elevation; reduced-motion/transparency fallbacks.",
+    "Icons": "Standalone Font Awesome by default; wrappers only for functional icon buttons, selected states, avatars or accessibility. No emoji substitutes or forced icon per heading.",
+    "Typography and spacing": "Deliberate hierarchy and8px spacing rhythm with4px subdivisions as a proposal. Task-specific density; compact student greeting, readable long text, operational rows. Avoid giant type and empty vertical space.",
+    "Primitives": "Shared Action owns foreground/background; Field/Notice/EmptyState/Table/Disclosure/Dialog/Status own validation/loading/error/focus. Feature-specific composition on shared tokens, no identical dashboard for unrelated roles.",
+    "Responsive": "390×844,768×1024,1440×1000 and200% zoom; compact student navigation, focused attempt, intentional mobile tutor drawer/tab, responsive tables retain row context."
+  },
+  "architecture": [
+    "Retain React/Laravel/FastAPI and existing axios/Sanctum transport. React calls Laravel; private AI credentials never become Vite variables.",
+    "Thin controllers and explicit application policies for placement eligibility, plan reconciliation, remediation and completion. Purpose/evidence come from server DTOs, not title guessing in React.",
+    "Preserve transactions/locks, private answer keys, immutable snapshots, proposal revision/content-version guards, queue idempotency and durable artifacts.",
+    "Canonical leaf identity across path, lesson, quiz and mastery. Validate boundaries rather than patching mapping errors in presentation.",
+    "Derive coverage/gaps/readiness/completion when possible. A persistent generation request/history needs a lifecycle requirement and existing-storage review before a migration.",
+    "Consolidate CSS ownership gradually; retain useful instructor rows, admin strips, public Map/List and real integrations.",
+    "Rule-focused and cross-service contract tests with isolated data, not demo imports to simulate completion."
+  ],
+  "roadmap": [
+    {
+      "phase": 1,
+      "title": "Restore educational contract",
+      "order": "F02 → F01/F04 → F03/F05 → F06/F20 → F08; F07 independent immediate action after approval.",
+      "deliverable": "Leaf content/readiness; resumable placement; reconciled mastered work; documented checkpoint rule; supported proposal contract; approved completion definition.",
+      "acceptance": "Prepared disposable curriculum traverses the approved whole journey; second path reuses prior evidence; current largest curriculum proposal contract succeeds."
+    },
+    {
+      "phase": 2,
+      "title": "Make learning and authoring understandable",
+      "order": "F09/F10/F13/F14/F34 → F15/F16/F35 → F17/F18/F19 → F11/F12/F25/F29/F30/F31; public F23/F24.",
+      "deliverable": "Distinct student overview, personal progression, focused assessment/result, video/tutor workspace, revision editor, reliable content lifecycle and admin readiness.",
+      "acceptance": "Affected pages verified in normal/loading/empty/error/permission/expired states as applicable, both themes,390/768/1440 and keyboard."
+    },
+    {
+      "phase": 3,
+      "title": "Consolidate consistency and evidence",
+      "order": "F21/F22/F26/F27/F28/F32/F33.",
+      "deliverable": "Truthful preferences, contextual notifications, supported aliases, tokens/components, docs and isolated data provenance.",
+      "acceptance": "Route matrix reviewed; accessibility sweep recorded; no mock substitution, excluded integration or unrelated infrastructure/model optimization."
+    }
+  ],
+  "decisions": [
+    "Approve completion definition for idea-only scope; no code execution or implementation certification implied.",
+    "Retain original two-wrong checkpoint rule unless a documented alternative is explicitly approved.",
+    "Define project outcome coverage for curricula above100 leaves; no silent truncation.",
+    "Specify expiry, attempt consumption and trustworthy historical result recovery.",
+    "Review proposed flow/page plan before source changes; prepare real curriculum coverage before complete live validation."
+  ],
+  "source_snapshot": [
+    {
+      "file": "client/src/App.css",
+      "sha256": "aed20fa1d3d215e418bf6aee1fd47b7d29689625abd65cfaa9422a16a5e13564"
+    },
+    {
+      "file": "client/src/App.jsx",
+      "sha256": "13743870a80f2726309a398247277077864ab5d876ccc343fc7c77d0117d90f8"
+    },
+    {
+      "file": "client/src/index.css",
+      "sha256": "15bd2a105d986ee9177dd6849c0263a40e6796ba8e45d0a40c67beee4a7e5ba0"
+    },
+    {
+      "file": "client/src/main.jsx",
+      "sha256": "e4aa204229de39e5a9e000c7c823ae8a69044b51478101ef22c83af240e81ea5"
+    },
+    {
+      "file": "client/src/assets/logoSkillPath.png",
+      "sha256": "c338f21c3e15bf028145c479c0ec78d02dee3d99681d2b607e165c446e47825e"
+    },
+    {
+      "file": "client/src/assets/skillPathAI_logo_dark_mode.png",
+      "sha256": "aad408167fe45db792a3eb45cf9b735e5ecd349be772c9e99b84ebce0edcd4d6"
+    },
+    {
+      "file": "client/src/assets/skillPathAI_logo_light_mode.png",
+      "sha256": "581cf3fa69d7fe2ed64672362ace409b44dd9ffa938f72c53fdc7700155ecc8d"
+    },
+    {
+      "file": "client/src/context/AuthContext.js",
+      "sha256": "3b7fff4ec3c0ce644592dce9c3414706f8ca79a8dcebb6d454b951e63b0e72bd"
+    },
+    {
+      "file": "client/src/context/AuthProvider.jsx",
+      "sha256": "2fba9693242c9bc1c1c0eec857a25119599e344f9be0e918b90f923888ccbf54"
+    },
+    {
+      "file": "client/src/context/ThemeProvider.jsx",
+      "sha256": "904eb07cf69d186c2c895995b3225cd32701fdbcdd0664e5b9260e3d7fd6c088"
+    },
+    {
+      "file": "client/src/hooks/useAuth.js",
+      "sha256": "440b0b89eec8607e134a391eab9cff31585cffc9dbbb6fad426f45d8ee7c677e"
+    },
+    {
+      "file": "client/src/hooks/useTheme.js",
+      "sha256": "8f962acda701302d238f81effa471c28bed5e47917ff94b4b893c706df3c537e"
+    },
+    {
+      "file": "client/src/hooks/useVideoUpload.js",
+      "sha256": "eef5900457efb3cde6ae73d39f38744f9f91492064607f730da3637dd1b761ea"
+    },
+    {
+      "file": "client/src/layouts/PublicLayout.jsx",
+      "sha256": "ea5cef378815042c5da8ee1ea26fb394a88c083eaf7eefaf285081d0052c8b53"
+    },
+    {
+      "file": "client/src/layouts/Workspace.jsx",
+      "sha256": "b45b119df51a53ff0964e1b20af58f5093eff3d6a038a9f4208d3628fd3fbbf3"
+    },
+    {
+      "file": "client/src/lib/alerts.js",
+      "sha256": "884a7e1df6f8c7cca758adfba0899163960500f3f72e0abedcb758e0b44afb69"
+    },
+    {
+      "file": "client/src/pages/error-page.css",
+      "sha256": "bc7582127ec33b8bad58c57739543a50b32840c7569e24dca1966007cf484d27"
+    },
+    {
+      "file": "client/src/pages/ErrorPage.jsx",
+      "sha256": "3c7969dddb831a7d4f5f41df9b18357f3f8814d6dd77299c1abd644647e547dc"
+    },
+    {
+      "file": "client/src/pages/Home.jsx",
+      "sha256": "6c2a4c1939cf9079195e9465b285bdc0657b827b41ab8ebd30258830b293500f"
+    },
+    {
+      "file": "client/src/pages/HomeTechnologyBrowser.jsx",
+      "sha256": "acb7c2006b9d42c18b8ca97411477cbad92e5d6ef98f492d574cba29ef3b0c2b"
+    },
+    {
+      "file": "client/src/pages/Login.jsx",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "client/src/pages/Register.jsx",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "client/src/routes/Guard.jsx",
+      "sha256": "4dc3011e8ce857e34f37393f7bdb6bebb640625101b832f0a8996cbb35f5b51a"
+    },
+    {
+      "file": "client/src/styles/alerts.css",
+      "sha256": "19f70f1f1c2428fee33a1bd22b980d057f147d5227bdc17891824826a5ccb4da"
+    },
+    {
+      "file": "client/src/styles/explorePaths.css",
+      "sha256": "4e0cf7dfd8dd5e3a6cee5e44607c371bb99a23eec61754e6577374dca764f77a"
+    },
+    {
+      "file": "client/src/styles/Footer.css",
+      "sha256": "6697531354d21ad90b9039716b3309675aec75e3fc9c65d613b09ae484ab0294"
+    },
+    {
+      "file": "client/src/styles/glass.css",
+      "sha256": "8e92cd53077be9b52c14d916293883594c8459c6c9abadfe56483ab15d80fc19"
+    },
+    {
+      "file": "client/src/styles/Home.css",
+      "sha256": "809f3bfba384f34a27671e2d10440a86e9a9f935bfe2f8b85b128fc5ad8908a5"
+    },
+    {
+      "file": "client/src/styles/Landing.css",
+      "sha256": "9ca5e0b0a2115ef6dc59e7a888ef3390e419cfbd7c2490c00008271e31bb3755"
+    },
+    {
+      "file": "client/src/styles/Navbar.css",
+      "sha256": "a5e9d9224cc3a31595b4ddccc2eb7db5c7af1b8b09b1b45dbcd2622d99043ad1"
+    },
+    {
+      "file": "client/src/styles/PublicPages.css",
+      "sha256": "52e257056872b29c4b7676b62e288bd5eb97932818b8dc9edf11b76b43902273"
+    },
+    {
+      "file": "client/src/styles/Workspace.css",
+      "sha256": "9ce5321006a0bc9c2ec53af330c32de46307e03e9113644a07f97cb36d3b2a45"
+    },
+    {
+      "file": "client/src/styles/WorkspaceUi.css",
+      "sha256": "3ac691e6fcb41fb9128fcb412e4036ca7cdea0c27c43af96a68774ae46e30539"
+    },
+    {
+      "file": "client/src/components/layaout/Footer.jsx",
+      "sha256": "006680444c93e793a90572a585a4e5cec38faf06cacc1f8d999d4ba6ce7bbb1f"
+    },
+    {
+      "file": "client/src/components/layaout/Navbar.jsx",
+      "sha256": "627ab72721f4219b75f38e110def98c683fbfdc9b884b601072c656e1ea42f3a"
+    },
+    {
+      "file": "client/src/components/ui/CareerGoalLabel.jsx",
+      "sha256": "0dcec2fe35d98bb46d935fb031fd2ed8a116446bd33f5f4a4f3fc0199f87da37"
+    },
+    {
+      "file": "client/src/components/ui/IconPicker.jsx",
+      "sha256": "e1ff3cd69bf2c21d7f3199fa42173cc63ffa1f8a8cddd375a8b977c55a044bfa"
+    },
+    {
+      "file": "client/src/components/ui/PathTechnologyMarks.jsx",
+      "sha256": "4ccaccba25f19f7c44332809e6039ffdf868fb0e2b50ddf5c580ec33dcfa980e"
+    },
+    {
+      "file": "client/src/components/ui/SharedUi.jsx",
+      "sha256": "7ddb35869e2936bb7d17ea1f27d96d8fc648413a0687b7cfd2a8e492cf395519"
+    },
+    {
+      "file": "client/src/components/ui/SkillTree.jsx",
+      "sha256": "0b416eda2d6e6956f879725b69d5e14c3b33d42d35d2665973c1a31f6cff359a"
+    },
+    {
+      "file": "client/src/components/ui/technologyIcons.js",
+      "sha256": "1715ff02457edec265e04e4a0ef79c18343895b9b405f8db3fe4d34c179a48fe"
+    },
+    {
+      "file": "client/src/components/ui/TechnologyMark.jsx",
+      "sha256": "eb0c1d26b4ac9d152ad88f4412153f40de8a5bc5a732e51b0a03b11df9a43e86"
+    },
+    {
+      "file": "client/src/components/VideoUploader/VideoUploader.css",
+      "sha256": "c98f4e606179e36730e8fbc64662a7d32f6fc37a846239275958d91c66208b90"
+    },
+    {
+      "file": "client/src/components/VideoUploader/VideoUploader.jsx",
+      "sha256": "5d2ee4a25ec3228a028d1453394bb310a3ac7adcd2620e5f6e32d5586242e08e"
+    },
+    {
+      "file": "client/src/features/admin/admin-interface.css",
+      "sha256": "a9a31b3843c37fc32bfb50fd708e6a821ee9c54b8d993ea9c14bd118c2932059"
+    },
+    {
+      "file": "client/src/features/admin/admin.css",
+      "sha256": "ab22b5c7b81996bbf97c89c327069667a5169a6c6284f48575d1a234852d41b8"
+    },
+    {
+      "file": "client/src/features/auth/auth-recovery.css",
+      "sha256": "3fbe1bc6c17aab4290e282600fd112f837410b7d65835b03f28a61dccae0673f"
+    },
+    {
+      "file": "client/src/features/auth/auth.css",
+      "sha256": "a3a82103d5baa4522b05bb821e3bbe78d26fc870931eb95043d80fb3a6d25627"
+    },
+    {
+      "file": "client/src/features/instructor/InstructorUi.jsx",
+      "sha256": "c5b94e2f25272242ac95a9b6171d586a77c21e38bd4bfae72d0b5804ba03f4df"
+    },
+    {
+      "file": "client/src/features/instructor/InstructorWorkspace.css",
+      "sha256": "ea1bca6833b3ead7cdafb516e0a65b2f2ca9af8cbff7e5b21076911ab0458f5f"
+    },
+    {
+      "file": "client/src/features/instructor/InstructorWorkspace.jsx",
+      "sha256": "14f0b3122e87236ba8ee2527221cb0e124569bc38ea7ca5026b748219cc94ba4"
+    },
+    {
+      "file": "client/src/features/instructor/Lessons.jsx",
+      "sha256": "04210ff31a76c401f5888b2a16d371aa86aee799160999d2845e2f85c773a4fe"
+    },
+    {
+      "file": "client/src/features/instructor/Quizzes.jsx",
+      "sha256": "fac6b3ac2b2372e8015a24b2a9c547792a5648978a784b11fac8dcedd319d766"
+    },
+    {
+      "file": "client/src/features/instructor/Records.jsx",
+      "sha256": "b520f079c7e3cbde56f859606a50c07a5fa0b73f64bc41cfa647dab506b65451"
+    },
+    {
+      "file": "client/src/features/instructor/useInstructorList.js",
+      "sha256": "6898b323392e410a27300e95a41a6babc01cf0388af890beb18c975a2c4f6ce9"
+    },
+    {
+      "file": "client/src/features/learning/learning-ui.css",
+      "sha256": "0b36d7c1a04410e4d7b486e4c89e2c0d3c9e04f3e76c976a6be8122ec279d244"
+    },
+    {
+      "file": "client/src/features/projects/ProposalReview.jsx",
+      "sha256": "c39e2059957763e31be5193c122f8b7047779fc941ad1d15825df4bc4ffd1ea6"
+    },
+    {
+      "file": "client/src/features/services/api.js",
+      "sha256": "70cd2e782b018cb56fd5bdaae436b08f17723e3794f1974dc4688020340da407"
+    },
+    {
+      "file": "client/src/features/services/authService.js",
+      "sha256": "382974107ba76e554a98b8734c2afd742736b6048f3262538f63d9b45d20711b"
+    },
+    {
+      "file": "client/src/features/services/careerGoalService.js",
+      "sha256": "489eed63b813eeecdf6d0c8fe10df0e6073a2acd89c2682174627c5545684a63"
+    },
+    {
+      "file": "client/src/features/services/catalogService.js",
+      "sha256": "fec780177516069673c16d63220944209622517c42ff1b625260af633108a165"
+    },
+    {
+      "file": "client/src/features/services/googleAuthService.js",
+      "sha256": "2b3a4ade9cf15c0d589c3de781bdaebc2a8e3daed44820d5f519aea49f6ede7b"
+    },
+    {
+      "file": "client/src/features/services/iconService.js",
+      "sha256": "103a4dc1e68676f7f78f00b0b2f348b5f8d1e27409341f0ed6f01ac4bdeb49bf"
+    },
+    {
+      "file": "client/src/features/services/mediaService.js",
+      "sha256": "dceb1537f14dc84de3fa805c252e73d24eb33ae6c7e652265463498bbe5e86fa"
+    },
+    {
+      "file": "client/src/features/student/student-account.css",
+      "sha256": "5271da8524607eb50d9ea370c3568f74d86a0e532d57189f6b302780bac8cfea"
+    },
+    {
+      "file": "client/src/features/student/student-dashboard.css",
+      "sha256": "11f9232c5d9a4bfbfc3b3cf3b23a1cf05c26b318a87c7f69bf2827d7ac6a4686"
+    },
+    {
+      "file": "client/src/features/student/StudentDashboard.jsx",
+      "sha256": "dc2f34e6ade67dcf72f0e55d652501936f5b83aa4b6be6447cb244023e064bdd"
+    },
+    {
+      "file": "client/src/features/subscription/Checkout.jsx",
+      "sha256": "a4fe9fd8450ef2398dfb4172189997e0f06b57f2cf675d6f0bcf9e653ee0384e"
+    },
+    {
+      "file": "client/src/features/subscription/plans.js",
+      "sha256": "57117a67cdf914591518f768e3b773e0c9a9d6a9c6a790776b6fed310ccd5731"
+    },
+    {
+      "file": "client/src/features/subscription/Pricing.jsx",
+      "sha256": "e8ef856f5acadbcef517469cb8d99feef951ade7fc4f6c8bc2e9bd337a8d741e"
+    },
+    {
+      "file": "client/src/features/subscription/subscription.css",
+      "sha256": "93d77140b91c9a783e66d59db3303f51a09697820446f65e241daf3ed217e572"
+    },
+    {
+      "file": "client/src/features/tutor/TutorPanel.jsx",
+      "sha256": "f07123e5fb796657747a09b1aa8da034872ff79d126b98139f29964ad95ad109"
+    },
+    {
+      "file": "client/src/features/admin/components/AdminData.jsx",
+      "sha256": "6c11e6d684624466c2238af5ae839a3d5c8795c88408e1234c245e27928f23b2"
+    },
+    {
+      "file": "client/src/features/admin/components/AdminPanelHeading.jsx",
+      "sha256": "caa1cdd944df21bb58549a22ba495a88490d2c385284219e8c10a008784bd169"
+    },
+    {
+      "file": "client/src/features/admin/components/AdminTable.jsx",
+      "sha256": "488aaa5481cc7596027543ed318258b8e382918a6b36e6a75875ca2c33d7c9e7"
+    },
+    {
+      "file": "client/src/features/admin/components/LessonDetails.css",
+      "sha256": "a95e0706a2f692ecdb443d7de709201e976d22ea73faac4935467615d958633c"
+    },
+    {
+      "file": "client/src/features/admin/components/LessonDetails.jsx",
+      "sha256": "138c54a79b0fe1087b2c03dfa3950ef1bddeba14a65c0eaffa3ffb058395aa31"
+    },
+    {
+      "file": "client/src/features/admin/components/PathCurriculumEditor.jsx",
+      "sha256": "f2f6ddb0fb92aefbe9f937d87d56a66210fecd0323ef1373a136c09717c83c16"
+    },
+    {
+      "file": "client/src/features/admin/components/RecordForm.jsx",
+      "sha256": "1e45dbf87a687be462dfa5fab6a169882c406b669c87b8dc854b4f49d8ed7f5b"
+    },
+    {
+      "file": "client/src/features/admin/components/RecordManager.jsx",
+      "sha256": "ce4f76ab6982018c1034cc49579eae2b7f6960a46458d6a1d0e1a32e69442d44"
+    },
+    {
+      "file": "client/src/features/admin/components/UserDirectory.jsx",
+      "sha256": "956f0013ff0e18485d6139ae7cf76d9e9339fa54b5bfcc451a6688fcd1477efd"
+    },
+    {
+      "file": "client/src/features/admin/components/UserEditor.jsx",
+      "sha256": "b58fc7734a121ec4b0c1ca9d93c473ac87adfe0d22719ac81cdaf1466f15b97f"
+    },
+    {
+      "file": "client/src/features/admin/hooks/useAdminPanelFocus.js",
+      "sha256": "512ba70e4af0d83e870ac8495b3d0e7a03ee75a28a58021a420ba119f56bd196"
+    },
+    {
+      "file": "client/src/features/admin/hooks/useAdminStatistics.js",
+      "sha256": "111bd46120feac0e11dc201d13b1588e3fbe74f7f584273f095cde4edbe9d67d"
+    },
+    {
+      "file": "client/src/features/admin/pages/Analytics.jsx",
+      "sha256": "63d3935f6b4c721e2ea5093e4cd21839dad6fee2ba6ad34c17eab6204b7dcc92"
+    },
+    {
+      "file": "client/src/features/admin/pages/CareerGoals.jsx",
+      "sha256": "c0a76d4a7c90dcfabac60233c31e5f83275322577d008c22e8c4a573e3b9cc29"
+    },
+    {
+      "file": "client/src/features/admin/pages/Curriculum.jsx",
+      "sha256": "0f2dcd6fc96d0f4f5d2d66ace466ac7722af4efad6bab37b96216f69c9bf1ac9"
+    },
+    {
+      "file": "client/src/features/admin/pages/Enrollments.jsx",
+      "sha256": "7a31bab3c0adc6be5a9da4a244fce89aaab67da544a11eeef145c5d5f07f5737"
+    },
+    {
+      "file": "client/src/features/admin/pages/Instructors.jsx",
+      "sha256": "2938c74618df58f7526c4e7060513b59d1de95db00b094e415eb0cd5d05fc075"
+    },
+    {
+      "file": "client/src/features/admin/pages/LearningPaths.jsx",
+      "sha256": "3e92241c05ee44693cd22efead17e07f245344cb922079733a0e5d7ed6559cdb"
+    },
+    {
+      "file": "client/src/features/admin/pages/Overview.css",
+      "sha256": "96582242534261361ee57fe0cc61f3ab276334152000d64074393091b9b00019"
+    },
+    {
+      "file": "client/src/features/admin/pages/Overview.jsx",
+      "sha256": "8fe4f3b4f8ed6e7bc8bc144b8b1373845fc5e5337e4ab43c000756b07ba93cb3"
+    },
+    {
+      "file": "client/src/features/admin/pages/PlatformContent.jsx",
+      "sha256": "f244da2953b5d57373cb9c0f1a158534a5f41b250af53265eaaa0b35b5a9536f"
+    },
+    {
+      "file": "client/src/features/admin/pages/Projects.jsx",
+      "sha256": "851a8805b497515bd43cdf3aa313eebdacd87a1c223424b95b96105248233eea"
+    },
+    {
+      "file": "client/src/features/admin/pages/Quizzes.jsx",
+      "sha256": "f728b49a8ee90cf0b5871757e2ea4909294aa8604967996a1d56008678cb394e"
+    },
+    {
+      "file": "client/src/features/admin/pages/Skills.jsx",
+      "sha256": "953e4366fd121c889e4dcce43b64051de9e910d025b71576deafceb25ed0ce1e"
+    },
+    {
+      "file": "client/src/features/admin/pages/Students.jsx",
+      "sha256": "ea5e88258c8c9787e951466d033ce47ba2b1a4bc8431d79f5973f805025b778b"
+    },
+    {
+      "file": "client/src/features/admin/pages/Subscriptions.jsx",
+      "sha256": "022acbca5e0e4472b4fdba956cd32df638365b6cbee4270dc88fc40b7456d198"
+    },
+    {
+      "file": "client/src/features/admin/pages/Users.jsx",
+      "sha256": "4c0f1ed60ac823ef0c156234e3ab78a84103ff1da1352c5be92dd50644c7a39a"
+    },
+    {
+      "file": "client/src/features/admin/services/adminService.js",
+      "sha256": "435ee46176a52d47a0ea80158c23de0fdda18545c29fe0000bdbc008bd49f754"
+    },
+    {
+      "file": "client/src/features/admin/services/userService.js",
+      "sha256": "3bd2288a85107abd67a0d513957a7e1f4c4688bab261bdb1b7356c48ce261e33"
+    },
+    {
+      "file": "client/src/features/auth/components/AuthField.jsx",
+      "sha256": "b831916e4702b1ac9ab6a4a50ff57b74c686d839522be114f670bbfef6e5672a"
+    },
+    {
+      "file": "client/src/features/auth/components/GoogleLoginButton.jsx",
+      "sha256": "f65e9cbedaca2b19c408163c4a89c01ce9ed6099cccc3bd2d62b93440946e31c"
+    },
+    {
+      "file": "client/src/features/auth/pages/ForgotPassword.jsx",
+      "sha256": "db607a64c95fa404419fa5c04b1e3ac020d7171dfb0729ffc2a6bccd8478f8ab"
+    },
+    {
+      "file": "client/src/features/auth/pages/Login.jsx",
+      "sha256": "c9ed82617d5e509c4f26819eb441b7e488a7f406c81f8f12315d4e1baf700614"
+    },
+    {
+      "file": "client/src/features/auth/pages/Register.jsx",
+      "sha256": "6f64e4c02e95b06c6c50e0662b45017028a2c57a161cfc21459015b959a3962b"
+    },
+    {
+      "file": "client/src/features/auth/pages/ResetPassword.jsx",
+      "sha256": "a09d73311236c315d5fb66f756080355bac0a889d3c9dedb60f92933470c2322"
+    },
+    {
+      "file": "client/src/features/auth/pages/VerifyEmail.jsx",
+      "sha256": "8fa4b74c15b19bf8191ea5e372591fbc50d26e799d6676f5434eb053ee0f6302"
+    },
+    {
+      "file": "client/src/features/learning/components/FeatureUi.jsx",
+      "sha256": "78216b438d15fbfa2374e9fca0a106f4db9895925ab2de3b87f3ac96f65d27ff"
+    },
+    {
+      "file": "client/src/features/learning/components/LessonProcessingState.jsx",
+      "sha256": "50ffb738452e4462b3855d9b378cfe48073adffaa03bd030b12a78f1c272ad4d"
+    },
+    {
+      "file": "client/src/features/learning/components/QuizGeneration.jsx",
+      "sha256": "3ea46662c5e9bb279723f6efba07fb062a6fd2f26e11599f52223fb674dfdd76"
+    },
+    {
+      "file": "client/src/features/learning/hooks/useResource.js",
+      "sha256": "38a31ea1ad0285fda0e0e65db9a340039ed20b11ee799d2102dddfb8200a6fe6"
+    },
+    {
+      "file": "client/src/features/student/components/ChangeEmailForm.jsx",
+      "sha256": "9bc42f070733d79f756862e8ecdbe2d4c0d30c6c070a81b4841c5c764d0d9c16"
+    },
+    {
+      "file": "client/src/features/student/components/ChangePasswordForm.jsx",
+      "sha256": "c423e37e907bc3356e3d333a17f4997748e7cf6dcb6640d80b753b2ce70d6f28"
+    },
+    {
+      "file": "client/src/features/student/components/ProfileForm.jsx",
+      "sha256": "4a8ebc5913507b82752dfea94ae72d3ead2974e7f4f79f51df47b92ead44a204"
+    },
+    {
+      "file": "client/src/features/student/hooks/useChangeEmailForm.js",
+      "sha256": "e0d9e562bbb3091039db5a451bde4b6a670d20fa63a4255a7d730f3bcd02439a"
+    },
+    {
+      "file": "client/src/features/student/hooks/useChangePasswordForm.js",
+      "sha256": "357f239bbef45a588241adc8c4ff1fb38903005ab00ada1ae83eea5a75fbb051"
+    },
+    {
+      "file": "client/src/features/student/hooks/useProfileForm.js",
+      "sha256": "288c9b5e04f316552472abe9f98058518a5ea4bd32c3d739d29393d1c654fe9a"
+    },
+    {
+      "file": "client/src/features/student/pages/AssessmentPage.jsx",
+      "sha256": "479aca98ac9f50301c25ca11e40ec22023cdc51699e860e1dd213a80635c8d81"
+    },
+    {
+      "file": "client/src/features/student/pages/LearningPaths.jsx",
+      "sha256": "7f3e4b3803e02c09767f9003df272523f0b0500363c2c29385430bf0232d1482"
+    },
+    {
+      "file": "client/src/features/student/pages/LessonPage.css",
+      "sha256": "045b243fe96e14657998046638611b22b2d0cd5e637014aa68c59bc4df77fdcb"
+    },
+    {
+      "file": "client/src/features/student/pages/LessonPage.jsx",
+      "sha256": "116153241790dd4f98a81f177766a555a00f71342eb604dd988c2a3841ce7a2e"
+    },
+    {
+      "file": "client/src/features/student/pages/Notifications.jsx",
+      "sha256": "7f11cdedd060b3b03b2e21d8191139672f4b0c278524173badf28f9dcdf336c9"
+    },
+    {
+      "file": "client/src/features/student/pages/Profile.jsx",
+      "sha256": "963163e1141da2136224e93cdd94233371fce9b6cf2f6a0de90e280b7475c11a"
+    },
+    {
+      "file": "client/src/features/student/pages/ProgressPage.jsx",
+      "sha256": "227300e65f3be5113dc8735507474aeb07807ba69c0fa4701cca4f4a5da6860c"
+    },
+    {
+      "file": "client/src/features/student/pages/ProjectProposals.jsx",
+      "sha256": "062abccb39c86d1efc369bfef85bb8751f177a3c2d274710374d056626c124a3"
+    },
+    {
+      "file": "client/src/features/student/pages/Settings.jsx",
+      "sha256": "17b1b54bc204709b4ed0a421222d1ead66f922fb5cfc3c92e701210e29023914"
+    },
+    {
+      "file": "client/src/features/student/pages/SkillProfile.jsx",
+      "sha256": "914784b9503d589aeeef01ce577902fedc0f3fa6c79514b7f91e056294890d3f"
+    },
+    {
+      "file": "client/src/features/subscription/Pages/Checkout.jsx",
+      "sha256": "245c7d72ff700ced4c957b21b1d0dca38dca139f64f7db4d14302970f456e1fe"
+    },
+    {
+      "file": "client/src/features/subscription/Pages/Pricing.jsx",
+      "sha256": "80996f2332f351c26e5c6f00e0f24a7babdb981576bf7f0f008a573d4a3fbd59"
+    },
+    {
+      "file": "client/src/pages/explore/CatalogPathDetail.css",
+      "sha256": "a3e900cccd3b95505dfa660db6fc0d365d9716e452dc785f44d81147167ac627"
+    },
+    {
+      "file": "client/src/pages/explore/CatalogPathDetail.jsx",
+      "sha256": "6d50de647ec17f3b2e333b3fd9ea24112529c7c36cfc4c30e9f4235ecdfbe43d"
+    },
+    {
+      "file": "client/src/pages/explore/ExplorePaths.jsx",
+      "sha256": "8f51a8fe21e011da02d117a212b8de79c9d5555849bc772793938cf36e556fe7"
+    },
+    {
+      "file": "client/src/pages/explore/PathCard.jsx",
+      "sha256": "a77195be145d73afdf84ea3f76e4512a5d0a64f30631232ec89cda0f6d8bb362"
+    },
+    {
+      "file": "client/src/pages/explore/PathFilters.jsx",
+      "sha256": "c283fb2682bfa5d0b385aba318f974a02cf8495df8f111bef3f1efe8e31f645d"
+    },
+    {
+      "file": "client/src/pages/explore/pathPresentation.js",
+      "sha256": "ae9bd93d8d05ca9443044075c363f70e8e5c752c106ff1fd23ef70ca1415e33e"
+    },
+    {
+      "file": "client/src/pages/explore/PathRoadmap.jsx",
+      "sha256": "826483ac035b4675ebad443b09a330ab81b4e71e9e6519e5f3d448cd157fe6c9"
+    },
+    {
+      "file": "server/app/Jobs/GenerateQuizJob.php",
+      "sha256": "18d9ca4abce8ec43d5a5437e72328c3a06529f04d8406affb775c375f8e007b7"
+    },
+    {
+      "file": "server/app/Jobs/IndexLessonJob.php",
+      "sha256": "5422274e4696f25188ca94f184a269b8db07ff8cb8c658a9ee0c28869e712c00"
+    },
+    {
+      "file": "server/app/Jobs/ProcessLessonVideoJob.php",
+      "sha256": "8888e0657d3c9564c037e50b823130ee5d59e7db2e714be9df339996715eda8a"
+    },
+    {
+      "file": "server/app/Jobs/ReviewProjectProposalJob.php",
+      "sha256": "fcdba803906f36e9321ea7ccc59510ccb9cc86e1fd0e9bfafe7fbe2800d07102"
+    },
+    {
+      "file": "server/app/Models/CareerGoal.php",
+      "sha256": "a771a6868f5ed369dd4b38df28a3fbcf11410ce54ab38f79dde6e64dc5cf66df"
+    },
+    {
+      "file": "server/app/Models/EmailVerificationCode.php",
+      "sha256": "84fb5597ccbf8d4355959af01e465b9d69599639df8a93c986cac4d8d8fc04ff"
+    },
+    {
+      "file": "server/app/Models/Enrollment.php",
+      "sha256": "83510f363ec27ba94a4a5550a3b5c5849e26fb5924ae7099b72ca8bca806b573"
+    },
+    {
+      "file": "server/app/Models/Lesson.php",
+      "sha256": "85a7e341500075526233661416cec890176957b59c61c20431c13bb7626328b8"
+    },
+    {
+      "file": "server/app/Models/Path.php",
+      "sha256": "0f31ec8d6df88c3db7ab3c322739d9e726d815110c06e753d7156bfea94703d6"
+    },
+    {
+      "file": "server/app/Models/PathItem.php",
+      "sha256": "cf1dd36d9dfd54243b05721e21322ae0c0d3c0afed691fdffd483ecd9d58bbef"
+    },
+    {
+      "file": "server/app/Models/PathSkill.php",
+      "sha256": "c03c129ca4a291a9c702889e31c6bebef40d0c18c30d980ccaabbe6d5b6b191a"
+    },
+    {
+      "file": "server/app/Models/Project.php",
+      "sha256": "79aa1aaadefa7d32cda61197199b4399c0b370a71cf785e21ad7e89e1e23a59d"
+    },
+    {
+      "file": "server/app/Models/ProjectSubmission.php",
+      "sha256": "ad93596462bb20d086f241debe822bffd734c023095ac8c89d9bd7e5a1c6bf1b"
+    },
+    {
+      "file": "server/app/Models/QuestionOption.php",
+      "sha256": "e0cfb9092415909b937d063fedd0ce7aac190ab2a2a6bf6bd868a1e2689e54e5"
+    },
+    {
+      "file": "server/app/Models/Quiz.php",
+      "sha256": "7e8dd24608b6407286eb178049534f6a3dd913ed945427f8d861c917e8e40588"
+    },
+    {
+      "file": "server/app/Models/QuizAnswer.php",
+      "sha256": "9fbe3f81a14dfacaac5d695c4493831dfbef96d565d369e586642969dea45f72"
+    },
+    {
+      "file": "server/app/Models/QuizQuestion.php",
+      "sha256": "6eca7a2551e08a2b17489817aa87ad05967c56299480e9b6c36af42ca6c17e05"
+    },
+    {
+      "file": "server/app/Models/QuizSubmission.php",
+      "sha256": "0d07b923f6582a26f09dddd2e0fab04614e0eef76cafba7c3aa9fb9a5fc04246"
+    },
+    {
+      "file": "server/app/Models/Skill.php",
+      "sha256": "3d4971bc7fadcf4459bc2608241d993d0bb1e0836763890000758c82fc625c29"
+    },
+    {
+      "file": "server/app/Models/TutorMessage.php",
+      "sha256": "2073f61905cc44f248ac9dbc6a8f7697ae8f0fa7f58adc3707b7537e30e4dca6"
+    },
+    {
+      "file": "server/app/Models/User.php",
+      "sha256": "7168a9b3e9169fa2f03c3a15ba7b8333933f4b68f59858addb83a090940b1b79"
+    },
+    {
+      "file": "server/app/Models/UserSkill.php",
+      "sha256": "9686e48f2d026380a61ae983069b69b6769e428e2430e1ee2a404e3c51f74d79"
+    },
+    {
+      "file": "server/app/Notifications/EmailChanged.php",
+      "sha256": "6e10cea2db043dc46631972d1bdd232a7ab7a2008b4f000151d8cded27a9aed6"
+    },
+    {
+      "file": "server/app/Notifications/LearningUpdate.php",
+      "sha256": "94501968b063d28bbcc15d800936242b21b532579d28e88e72363465b0253e28"
+    },
+    {
+      "file": "server/app/Notifications/VerifyEmailCode.php",
+      "sha256": "fe44edd2a6144f9a45002f31e27182c40d91adeeee2e776e8f707e04edd46983"
+    },
+    {
+      "file": "server/app/Policies/LessonPolicy.php",
+      "sha256": "3788df25158f1f72770a1e4efc14ba744c2cf4a6af206a0ba5d986845e021f82"
+    },
+    {
+      "file": "server/app/Providers/AppServiceProvider.php",
+      "sha256": "93cbaa24a84435c3da370efa45b4f52df317cee3f0a28d1d9d269d62dcb67522"
+    },
+    {
+      "file": "server/app/Providers/FortifyServiceProvider.php",
+      "sha256": "a7ba6882c14e50fbbc9aa6efbb91b6a3f3538d01d760e427121fb0234f5bd6e2"
+    },
+    {
+      "file": "server/app/Services/CloudinaryService.php",
+      "sha256": "36f7428e8e0f3cd1dee9d67d6d84bee1f20bc898456685a3c8a2073af8252652"
+    },
+    {
+      "file": "server/app/Services/CurriculumCatalog.php",
+      "sha256": "92d609a8947d8016daa38912b8f5f9c61be2050c6bb6bef7b67bda806b82392c"
+    },
+    {
+      "file": "server/app/Services/EmailChangeService.php",
+      "sha256": "187d72549e5382bc3802f2d69252318643fe20663b4576ef335b08ad7b8d251a"
+    },
+    {
+      "file": "server/app/Services/EmailVerificationService.php",
+      "sha256": "baa6c917630082efedb78c1e3d616388e66044731b3b9ad8b5b063b29abed745"
+    },
+    {
+      "file": "server/app/Services/IconCatalogService.php",
+      "sha256": "dd74de6900b973564e77e1acf134910efd6f98c92507fb3ad2ba3fb3e1f887a2"
+    },
+    {
+      "file": "server/app/Services/IconService.php",
+      "sha256": "a5caa12c2c741e3077de816074f13a916024c71b39e0e2c12f10459beac93906"
+    },
+    {
+      "file": "server/app/Services/OtpService.php",
+      "sha256": "2e139adfd74fef4f256d5ce10873ed795c147e12f2a1dde1a169bf860b8af7e9"
+    },
+    {
+      "file": "server/app/Services/VideoVerificationService.php",
+      "sha256": "c90df441d0e7eb9ddf6b83d092450c1c1d58840cb8dbbce2ea5b36d4d3d38a31"
+    },
+    {
+      "file": "server/app/Support/SchemaChecks.php",
+      "sha256": "da74f382f1d424f708af341d3a19e6ae9cd6ff7fff8676248b6845915f2d219a"
+    },
+    {
+      "file": "server/app/Actions/Fortify/CreateNewUser.php",
+      "sha256": "925e92c6d46ef0640199421d3f447db2108aa9410f41a2e126952c63cc75ba9a"
+    },
+    {
+      "file": "server/app/Actions/Fortify/PasswordValidationRules.php",
+      "sha256": "cffb686ef5ad2e1b87ac7f79d146ac04d56488afd926ca2a54707c74294637c9"
+    },
+    {
+      "file": "server/app/Actions/Fortify/ResetUserPassword.php",
+      "sha256": "12bd806f71d38205559942c6d2c42d73b93dcaa2e3c183ff40114eeca55665db"
+    },
+    {
+      "file": "server/app/Actions/Fortify/UpdateUserPassword.php",
+      "sha256": "5043d9afc89bd4b20b2c14a7a5f9e7fc3b5bfafc601931a943db765983678d91"
+    },
+    {
+      "file": "server/app/Actions/Fortify/UpdateUserProfileInformation.php",
+      "sha256": "68588a553072e0104bf7e24de6f04957b0573e2bc42e067db22299f59e6678c1"
+    },
+    {
+      "file": "server/app/Http/Controllers/Controller.php",
+      "sha256": "25d1c1ef8e6cc8a376553faacfba2b07d9dfaee9bdbb84f14f77517580e9deb1"
+    },
+    {
+      "file": "server/app/Http/Controllers/InstructorWorkspaceController.php",
+      "sha256": "e52bb3bc14c40da1127108b72077feb9a95308f6eb59aa77f2b6a0a8a07d7cd6"
+    },
+    {
+      "file": "server/app/Http/Controllers/LearningCatalogController.php",
+      "sha256": "b7bb5f43708e2fb13267a90b1bd2a6f1ec622f3048e4bac25a301aa0da2ac363"
+    },
+    {
+      "file": "server/app/Http/Controllers/LearningPreferencesController.php",
+      "sha256": "499e261242f4afea86b20e680b80b8c5d65fa537332ee0b034028da2df9ca532"
+    },
+    {
+      "file": "server/app/Http/Controllers/NotificationController.php",
+      "sha256": "c0294c6b93b47a3f12bfe8d6282c8d14d7a3097053d2b258e5db36a1ca902de6"
+    },
+    {
+      "file": "server/app/Http/Controllers/StudentDashboardController.php",
+      "sha256": "d978f6f7f63b6e1b610840b0f864307403db9c27e43ef54f469bba1e988b7c96"
+    },
+    {
+      "file": "server/app/Http/Controllers/StudentPathController.php",
+      "sha256": "5f51e3c8be15b033f3f523ecc7faeb421c182b8a1e5f8227bc32f075fd469f3c"
+    },
+    {
+      "file": "server/app/Http/Controllers/StudentSkillController.php",
+      "sha256": "91c3c2911d8ce53d2149635af1f259af34d1b4f8b79239a34e54b22e6c024851"
+    },
+    {
+      "file": "server/app/Http/Middleware/RedirectIfAuthenticated.php",
+      "sha256": "bf63c263407d12df5efd1084260d5bd09cdddc450cc4fdede5ba254c7b178da3"
+    },
+    {
+      "file": "server/app/Http/Middleware/RejectInactiveSession.php",
+      "sha256": "bbf5eacb3f55bb80f979642d9fe2301942abf8701f7ab8596a21a285ac2b4d99"
+    },
+    {
+      "file": "server/app/Http/Controllers/Admin/ActivityController.php",
+      "sha256": "44f78e2966e652b0e364b1b202c0619c6912022a7976e5c73a5c7da7dfdbb371"
+    },
+    {
+      "file": "server/app/Http/Controllers/Admin/CareerGoalController.php",
+      "sha256": "766cea02b5da0f70809942ece85b26b3200a6fd15d1408ff1e1a60fc4d4d54d2"
+    },
+    {
+      "file": "server/app/Http/Controllers/Admin/GenerateQuizController.php",
+      "sha256": "3d84809147c80a1daa8c07212f66145018e70d831a8dddb8247d618823466c43"
+    },
+    {
+      "file": "server/app/Http/Controllers/Admin/IconController.php",
+      "sha256": "0963cacecab05e47ad18b617b7b9caa41a513a71f412f43ff23fee5dcc0eb647"
+    },
+    {
+      "file": "server/app/Http/Controllers/Admin/LessonController.php",
+      "sha256": "1df8ef878be3fc79a3a6d021331a2b05d84cfc6e1978dcfafccd014d32125137"
+    },
+    {
+      "file": "server/app/Http/Controllers/Admin/LessonIndexController.php",
+      "sha256": "f5505cf5d6880e352767278ef54ea6bb28b64cc50954a537e55a9baa96ac7304"
+    },
+    {
+      "file": "server/app/Http/Controllers/Admin/PathController.php",
+      "sha256": "46a18dd3558f935c5f4e5b9ac880f36edba61021c3451d13b33f08b8db384f24"
+    },
+    {
+      "file": "server/app/Http/Controllers/Admin/ProcessVideoController.php",
+      "sha256": "b5cc652604627fcd83cef2dad658fbdc5f304944d1113eda629ec4bad83281bc"
+    },
+    {
+      "file": "server/app/Http/Controllers/Admin/QuizController.php",
+      "sha256": "56215a86be55139bba725a51eca738c4073144ce5e26573ccf637389c1bd7482"
+    },
+    {
+      "file": "server/app/Http/Controllers/Admin/SkillController.php",
+      "sha256": "9d2cd9ca630035cd006675113cd10d41dcf7649f0bf769319630ea6068aca783"
+    },
+    {
+      "file": "server/app/Http/Controllers/Admin/UserController.php",
+      "sha256": "7774c196e3a424f1460e7d324bd9abc07d1742d93d29948c2c54d1a5e4f63411"
+    },
+    {
+      "file": "server/app/Http/Controllers/Auth/EmailChangeController.php",
+      "sha256": "bd9536f8962ce7b2fce00e92860716cc52b9ea01056d71d541db5e8ea5a0a023"
+    },
+    {
+      "file": "server/app/Http/Controllers/Auth/GoogleAuthController.php",
+      "sha256": "06ea7a2c1f1a74dd0841d95b43d16742edc73618d9006b09c9d13fd7b61a1028"
+    },
+    {
+      "file": "server/app/Http/Controllers/Media/LessonPlaybackController.php",
+      "sha256": "b538e38053f66cec1fc40e0888b9270770d59f3d0449143ba5a0d55445b5e3ed"
+    },
+    {
+      "file": "server/app/Http/Controllers/Media/VideoUploadController.php",
+      "sha256": "03e8fde70a41db923ae93777261f7f893a1994c0cf5d905f1c89eba0be49d1c1"
+    },
+    {
+      "file": "server/app/Http/Controllers/Student/AssessmentController.php",
+      "sha256": "6bd108e48f2abc6d59ecf4f0aee53d09e8471b8218e1b59294dfa8a7220f0915"
+    },
+    {
+      "file": "server/app/Http/Controllers/Student/LessonController.php",
+      "sha256": "216660cce869303ff00b2c3c2005c17c7c943b7eb478c1ffc4031a6b3093b5b8"
+    },
+    {
+      "file": "server/app/Http/Controllers/Student/ProjectProposalController.php",
+      "sha256": "5aff8ce72118255e70b7c1ba490249a9ffda2e7818144dce102cc66f88b6d127"
+    },
+    {
+      "file": "server/app/Http/Controllers/Student/TutorController.php",
+      "sha256": "01217e9afc703fbdc37537679f3e7ca0e603dc1d07c0551b5b01a32d0fbf6f6b"
+    },
+    {
+      "file": "server/app/Services/AI/AIServiceClient.php",
+      "sha256": "df0eb45ed6dca812568f4a17a1c43769f96343f4ddc515af6a22ae42b2a90a48"
+    },
+    {
+      "file": "server/app/Services/Assessment/QuizSubmissionService.php",
+      "sha256": "aa65a68e1998d5f9614fc8e7375071ded06124910369d6835a9bb4087a330acc"
+    },
+    {
+      "file": "server/app/Services/Assessment/WeightedScoringService.php",
+      "sha256": "17b9d7e112592289a36417960b75dd5762270719e8f889c05bbe8d30b1a2108c"
+    },
+    {
+      "file": "server/app/Services/Learning/LessonAccess.php",
+      "sha256": "658d2f465c947feb4e460f70cb044a586ca9f2e8a1f705d903743aef89727ce7"
+    },
+    {
+      "file": "server/app/Services/Learning/MasteryService.php",
+      "sha256": "922acabe3bfce19b8dbbb4b623b58b2346d5e19ea0a53742b2e3dd316c4008bd"
+    },
+    {
+      "file": "server/app/Services/Learning/PersonalizedPathService.php",
+      "sha256": "962f65393242035938d46de56573e704bb71ee9ef6a3906bf61937635feb53f3"
+    },
+    {
+      "file": "server/app/Services/Learning/RemediationService.php",
+      "sha256": "addc5fb6e3c5907fe7c395b76843dd9920da17d166a6ce5a328fbe7e16d56615"
+    },
+    {
+      "file": "server/routes/api.php",
+      "sha256": "876b7a2177284d11751c01846324e8444f746964fdf8f2d023c34d5f04a95fae"
+    },
+    {
+      "file": "server/routes/console.php",
+      "sha256": "c2ba7ed0edfeeeba03a0ad1f123fae8bcbd62560de155ada291728f0e589e2e8"
+    },
+    {
+      "file": "server/routes/web.php",
+      "sha256": "a091778ef5b0c38e0830b57573898f3d45064e1968d4eef178d4221353a988a8"
+    },
+    {
+      "file": "server/database/migrations/0001_01_01_000000_create_users_table.php",
+      "sha256": "10d79883bc08ce46510f9ad8b1830b4d06d586dc56ae2c8bac3b3e491f69a90f"
+    },
+    {
+      "file": "server/database/migrations/0001_01_01_000001_create_cache_table.php",
+      "sha256": "20f769d3c11748c1cc42c41cd3789b0b9b2cd0db44ee22d378addac3ff8aed4f"
+    },
+    {
+      "file": "server/database/migrations/0001_01_01_000002_create_jobs_table.php",
+      "sha256": "7c9c712adf4091c87bf2612f4d0dccdfa1df4501553e4ac068b83d7bd5462fa5"
+    },
+    {
+      "file": "server/database/migrations/2026_11_24_000001_update_users_for_skillpath.php",
+      "sha256": "4ed1fc31b565fc350ee83bd0155973ce6ee705569c49206a70f102e1797341e1"
+    },
+    {
+      "file": "server/database/migrations/2026_11_24_000002_create_career_goals_table.php",
+      "sha256": "d88147f8d1cee375efa133323880441c9b46bf5c1b7ef7d7f96980dc067e982c"
+    },
+    {
+      "file": "server/database/migrations/2026_11_24_000003_create_skills_table.php",
+      "sha256": "2ec0a512243a2697931dba5c242577727a6fa19535a240c0fdcece2d71bdf756"
+    },
+    {
+      "file": "server/database/migrations/2026_11_24_000004_create_lessons_table.php",
+      "sha256": "8c8df99f7210f6d7b18abd63f8005867523452bebfa3c9a0f968a596427e7f60"
+    },
+    {
+      "file": "server/database/migrations/2026_11_24_000005_create_paths_table.php",
+      "sha256": "7b526e764511c31bb4aa2ba4d70634d087e14aa2b466a62f8f4ef8b14d08876f"
+    },
+    {
+      "file": "server/database/migrations/2026_11_24_000006_create_path_skills_table.php",
+      "sha256": "1c6888e945df72c8a5635c5a42e9c45cda9e647fd0096a285345db76b2e345c5"
+    },
+    {
+      "file": "server/database/migrations/2026_11_24_000007_create_user_skills_table.php",
+      "sha256": "c51051dcf437996f1f1f901b90957b7203623dd7d552226683cfce6e1532af78"
+    },
+    {
+      "file": "server/database/migrations/2026_11_24_000008_create_enrollments_table.php",
+      "sha256": "53778e9e3ac738d5590f402cd8a374f092e720be08d1d5245c25f5c6c04ad671"
+    },
+    {
+      "file": "server/database/migrations/2026_11_24_000009_create_tutor_messages_table.php",
+      "sha256": "6c22aac6953d22caee789984561686c0f898426ef6405a655f1fa282029690c4"
+    },
+    {
+      "file": "server/database/migrations/2026_11_24_000010_create_quizzes_table.php",
+      "sha256": "049b1c1bfa4bf79887f47c9c92d5f6bb81ed9c743809354dfcfa0c417cc66719"
+    },
+    {
+      "file": "server/database/migrations/2026_11_24_000011_create_quiz_questions_table.php",
+      "sha256": "4ec39c66fe493cccc041cf7eab5985dd1c5fd1f0706b880b6fd425cca9e4c0b1"
+    },
+    {
+      "file": "server/database/migrations/2026_11_24_000012_create_question_options_table.php",
+      "sha256": "a3a136873d1753d3ed5aafcb05e4854d4be2450ae1a71be93301cdc72aee93fd"
+    },
+    {
+      "file": "server/database/migrations/2026_11_24_000013_create_quiz_submissions_table.php",
+      "sha256": "e577ec3627c2c69fd52ed0b56ca097461400d686627393266aaf4569d7aa6dca"
+    },
+    {
+      "file": "server/database/migrations/2026_11_24_000014_create_quiz_answers_table.php",
+      "sha256": "680af59cdd1b565c8f4d15938fcb532cfc33d32ebcd09b1ec53c11e26cb9d398"
+    },
+    {
+      "file": "server/database/migrations/2026_11_24_000015_create_path_items_table.php",
+      "sha256": "2669bdac3d1abad2962a378fbbee09427981cfc1e085881e5a2ce5b13f592945"
+    },
+    {
+      "file": "server/database/migrations/2026_11_24_000016_create_projects_table.php",
+      "sha256": "53b3cd79030493189376754ff54eefa2eb66ac25707b866f640a6f437069a553"
+    },
+    {
+      "file": "server/database/migrations/2026_11_24_000017_create_project_submissions_table.php",
+      "sha256": "1f38b13c639c5b92df5a6596142c9354da231a111930c2b35eeaea6801d53e48"
+    },
+    {
+      "file": "server/database/migrations/2026_11_24_092140_create_personal_access_tokens_table.php",
+      "sha256": "c81ecde85ea5072188c468dcaf79776728b6eb8f684d63fc0d88a4908484ca75"
+    },
+    {
+      "file": "server/database/migrations/2026_11_24_092941_add_two_factor_columns_to_users_table.php",
+      "sha256": "90ec1ffbcfd3ef507968341be764c44c27b0fbd5852cb90b309b88c0e7ed916e"
+    },
+    {
+      "file": "server/database/migrations/2026_11_24_092942_create_passkeys_table.php",
+      "sha256": "7f0fc4cabc5a8f28e53e21403171e8aff2ac910d4a4845b7c98f5a333fa272db"
+    },
+    {
+      "file": "server/database/migrations/2026_11_26_080931_add_google_id_to_users_table.php",
+      "sha256": "70890d313551129a1d127607116ab9cc1c4a93f4d0829a6688d629fb748f973c"
+    },
+    {
+      "file": "server/database/migrations/2026_11_26_114615_add_is_active_to_users_table.php",
+      "sha256": "16dcf4def13642ccf526bbb213df3d44bad814f5edf55a7c31db862fc1caeb15"
+    },
+    {
+      "file": "server/database/migrations/2026_11_27_170446_add_icon_columns_to_career_goals_table.php",
+      "sha256": "1c7bf4761a5187f61b258a03e9ae66c27ff1b203e30f5004b538022bd5d63773"
+    },
+    {
+      "file": "server/database/migrations/2026_11_27_170447_add_icon_columns_to_skills_table.php",
+      "sha256": "0030ee6bbb873edbe5eb185076c567546428833f8b95871858309a2dad91c913"
+    },
+    {
+      "file": "server/database/migrations/2026_11_27_210000_add_library_icons_to_career_goals_table.php",
+      "sha256": "59799f8a52faaaca7098c9f74b808f759ccad5cde2d41d5616b1089731fe09c8"
+    },
+    {
+      "file": "server/database/migrations/2026_12_01_160000_add_curriculum_catalog_support.php",
+      "sha256": "9e8e0db30d5c23b05bddfe62f5ea7901fc873460e406ff72d3c7e852467913b6"
+    },
+    {
+      "file": "server/database/migrations/2026_12_01_173500_simplify_catalog_labels.php",
+      "sha256": "37e2c52d269ecc859c49cab300270fa9705c005247b66ef9acc7c33121ac3118"
+    },
+    {
+      "file": "server/database/migrations/2026_12_01_185705_add_video_public_id_to_lessons_table.php",
+      "sha256": "cad799d89eb806d7d48b56848068a09ee31bd60c51517c38b0e42e9abd582e08"
+    },
+    {
+      "file": "server/database/migrations/2026_12_03_000001_add_lesson_content_version.php",
+      "sha256": "438b57209fd261f74924a719fc56af3d030f3535e094d304749e1fdde6a9d821"
+    },
+    {
+      "file": "server/database/migrations/2026_12_03_000002_snapshot_assessment_questions.php",
+      "sha256": "c639d42fd3b8e596c391aee48b200fc02a217d4b4ba914c8d845409aa571ff58"
+    },
+    {
+      "file": "server/database/migrations/2026_12_03_000003_add_pending_lesson_version.php",
+      "sha256": "3fbff5685f4c6f72620e64444ac48557da968201a92dd6c75af817f225166c83"
+    },
+    {
+      "file": "server/database/migrations/2026_12_03_000004_add_quiz_generation_key.php",
+      "sha256": "0a327b1a5221e87b6ccbdcffe5c4c5551f592686db233009ba06db86c3458424"
+    },
+    {
+      "file": "server/database/migrations/2026_12_03_000005_add_learning_ui_state.php",
+      "sha256": "aa48d780d28d02b3216de02641ab99964e37ee46acea44c3b2de74e4829ab1cd"
+    },
+    {
+      "file": "server/database/migrations/2026_12_03_000006_add_project_idea_reviews.php",
+      "sha256": "e0902f700b7995226d573f1cd62d16ad6af6f5706f2d658a340595bad15d2ebe"
+    },
+    {
+      "file": "server/database/migrations/2026_12_03_000007_store_assessment_results.php",
+      "sha256": "7ca5be4550f85ed798788a0726ab5eacf7ceebe0af0646ad6a9947478dfae37b"
+    },
+    {
+      "file": "server/database/migrations/2026_12_03_000008_add_learning_preferences.php",
+      "sha256": "80c678c8dce3022c77daaad5a02b3b104a6b14dd171c0f31e1f1a683cbc9f6c1"
+    },
+    {
+      "file": "server/database/migrations/2026_12_03_000009_add_lesson_processing_details.php",
+      "sha256": "4b73865c761834104df410a7a847ed1b48206ebbc7c9abdd4a63ba461f9686d9"
+    },
+    {
+      "file": "server/database/migrations/2026_12_03_000010_add_transcription_progress.php",
+      "sha256": "a51873e3ec689a024ab5143a474e71f640e514d700f50720826a0beb0cd1700b"
+    },
+    {
+      "file": "server/database/migrations/data/2026_12_01_curriculum_labels.json",
+      "sha256": "9ef39facdf758809c8af30631fe662389c1617f6a6be401e6e5d3456e43fcae5"
+    },
+    {
+      "file": "ai-service/app/config.py",
+      "sha256": "e964c84283ba5358388f65f8b6891a6b50f006a3a37f9a992b5f7fb0cfc9364e"
+    },
+    {
+      "file": "ai-service/app/main.py",
+      "sha256": "51d20baf57af257826c5108dd8dc48e4b89a36bc9f065fbdb89585afd26fe784"
+    },
+    {
+      "file": "ai-service/app/api/indexing.py",
+      "sha256": "e9221de85d87508b18451d3e5bb373fc1b8445e39f8735d0cffa1b849bcec998"
+    },
+    {
+      "file": "ai-service/app/api/internal.py",
+      "sha256": "67f628444b4523bdab2d6b31542b49a9b2b95e9436b1f9f7ca9f62ef763cd613"
+    },
+    {
+      "file": "ai-service/app/api/processing.py",
+      "sha256": "e547e69fe20766900ded487b4727566725c0d1a0738ebd74c82a758d8e750437"
+    },
+    {
+      "file": "ai-service/app/api/proposals.py",
+      "sha256": "fbbb40c02f2cff535a4cc069ad7e70e0603fb942fec177853171b0f0afed82ec"
+    },
+    {
+      "file": "ai-service/app/api/quizzes.py",
+      "sha256": "ddce95523fe96bbae4085a8c0832f130037423e6fb52f3da2cd3a7e5b7259b69"
+    },
+    {
+      "file": "ai-service/app/api/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "ai-service/app/pipelines/lesson_processing_pipeline.py",
+      "sha256": "172997e7dfed29957fc2b434f1cdd1a7f5d594c21f10157efbb292912506d68b"
+    },
+    {
+      "file": "ai-service/app/pipelines/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "ai-service/app/services/chunking_service.py",
+      "sha256": "187a9b71a2221c77376141087837e8a6bb6362724adf66e9318528f932b3295d"
+    },
+    {
+      "file": "ai-service/app/services/context_builder_service.py",
+      "sha256": "047891e45e6ee0c0204a78e1daeba516d473a7b72b0f48f42ade18c34703a092"
+    },
+    {
+      "file": "ai-service/app/services/durable_transcription_service.py",
+      "sha256": "110ed26b00a7acd4f934200ee07433f833607073c564029e4e17e4cd4bc482fc"
+    },
+    {
+      "file": "ai-service/app/services/embedding_service.py",
+      "sha256": "7cd5791e845e8b8cbd9dc6942b1375f4667cf0973fa0782fb946fab8e238e22b"
+    },
+    {
+      "file": "ai-service/app/services/lesson_indexing_service.py",
+      "sha256": "46caa431fca503d9bd07fbb75298bcc658dfe013e43d66332df70b74d3ea872f"
+    },
+    {
+      "file": "ai-service/app/services/lesson_retrieval_service.py",
+      "sha256": "f4ff4e5f9541c18fc0ef36b7e7eeca120c11039337fbe8decb890715274ceda2"
+    },
+    {
+      "file": "ai-service/app/services/llm_service.py",
+      "sha256": "1dcf277660f6bcd5c4be45db430082561ec064a55a1b033dd35065028c0b2c52"
+    },
+    {
+      "file": "ai-service/app/services/processing_coordinator.py",
+      "sha256": "5231b3b99454831bd82e7f7228ff44e34da43b91891c75997cd42694dfb31605"
+    },
+    {
+      "file": "ai-service/app/services/transcription_service.py",
+      "sha256": "2a31b29d7f00c1d15b59be657c3a52be0082053caa9d27c4df2a537febfcca78"
+    },
+    {
+      "file": "ai-service/app/services/transcript_refinement_service.py",
+      "sha256": "d7055bfd9f18751a1bc3dbab363fdc93928e08b3e105053f8548f817e91b9116"
+    },
+    {
+      "file": "ai-service/app/services/transcript_validation_service.py",
+      "sha256": "eef855e235a2e262d83b4262d021ce5947117b9c5c225b6fb6d8f72744c9c8ca"
+    },
+    {
+      "file": "ai-service/app/services/tutor_prompt_service.py",
+      "sha256": "94628b70340385237834a3b0bbc16fb7b84831c08188afd45a886183e4d829d8"
+    },
+    {
+      "file": "ai-service/app/services/tutor_response_validator.py",
+      "sha256": "3dea8fb2979a9790717b3b6e1da24eef2d0e6f876ab8393c5e0ee0397760457e"
+    },
+    {
+      "file": "ai-service/app/services/tutor_safety_service.py",
+      "sha256": "aa08f1966a9ca17cfd31751afd999452dfcd9ef6b1703cbaf6c3f0b6bb2fb495"
+    },
+    {
+      "file": "ai-service/app/services/tutor_service.py",
+      "sha256": "6b6ca7384e1e947d81db669b604cbe5f2302489ad415c7eaed5d42f52f6d1346"
+    },
+    {
+      "file": "ai-service/app/services/vector_store_service.py",
+      "sha256": "bb15e3cf5af9345b2ce2ffbcb140a3177aee794ff0f5118de4d5837e875dcbeb"
+    },
+    {
+      "file": "docs/learning-ai-runtime.md",
+      "sha256": "2291eb7d22d673b483de39f995e33e83e276d34d138743fd9fd028e3b7228dae"
+    },
+    {
+      "file": "docs/video-processing.md",
+      "sha256": "0938f117ccee2eca690e6ccbdc0e66cf3f87eabdad1d027afcfb449ac7e3c3ce"
+    }
+  ]
+}

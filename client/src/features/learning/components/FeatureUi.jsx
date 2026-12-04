@@ -1,8 +1,8 @@
 import { Empty, Notice } from "../../../components/ui/SharedUi";
-export function StatusPill({ value }) {
+export function StatusPill({ value, label }) {
   return (
     <span className="learning-status" data-status={value}>
-      {String(value ?? "Not started").replaceAll("_", " ")}
+      {label ?? String(value ?? "Not started").replaceAll("_", " ")}
     </span>
   );
 }

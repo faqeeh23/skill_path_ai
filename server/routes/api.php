@@ -118,7 +118,9 @@ Route::middleware(['auth:sanctum', 'can:active-account', 'verified'])->group(fun
             Route::apiResource('paths', PathController::class)->only(['index', 'show', 'store', 'update']);
             Route::post('/lessons/{lesson}/index', LessonIndexController::class)->middleware('throttle:5,1');
             Route::post('/lessons/{lesson}/process', ProcessVideoController::class)->middleware('throttle:5,1');
-            Route::apiResource('lessons', LessonController::class)->only(['index', 'show', 'store', 'update']);
+            Route::delete('/lessons/{lesson}/process', [ProcessVideoController::class, 'cancel']);
+            Route::patch('/lessons/{lesson}/archive', [LessonController::class, 'archive']);
+            Route::apiResource('lessons', LessonController::class)->only(['index', 'show', 'store', 'update', 'destroy']);
             Route::get('/quizzes/{quiz}/submissions', [QuizController::class, 'submissions']);
             Route::apiResource('quizzes', QuizController::class)->only(['index', 'show', 'store', 'update']);
             Route::get('/enrollments', [ActivityController::class, 'enrollments']);

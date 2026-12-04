@@ -1,6 +1,6 @@
 import LessonProcessingState from "../../learning/components/LessonProcessingState";
 import { useEffect, useEffectEvent, useId, useState } from "react";
-import { faClapperboard, faRotateRight, faVideo } from "@fortawesome/free-solid-svg-icons";
+import { faBoxArchive, faClapperboard, faRotateRight, faStop, faTrash, faVideo } from "@fortawesome/free-solid-svg-icons";
 import { Confirm, Icon, Notice } from "../../../components/ui/SharedUi";
 import api from "../../services/api";
 import { getCsrfCookie } from "../../services/authService";
@@ -25,7 +25,7 @@ function formatDuration(seconds) {
 
 export default function LessonDetails({ record, onProcessed }) {
   const [lesson, setLesson] = useState(record);
-  const [confirm, setConfirm] = useState(false);
+  const [confirm, setConfirm] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [statusUnavailable, setStatusUnavailable] = useState(false);
@@ -39,7 +39,7 @@ export default function LessonDetails({ record, onProcessed }) {
   const refreshList = useEffectEvent(() => onProcessed({ keepOpen: true }));
 
   useEffect(() => {
-    if (!processing) return;
+    if (!processing || busy) return;
     const controller = new AbortController();
     let timer;
 
@@ -65,21 +65,35 @@ export default function LessonDetails({ record, onProcessed }) {
       controller.abort();
       clearTimeout(timer);
     };
-  }, [lessonUrl, processing]);
+  }, [lessonUrl, processing, busy]);
 
-  async function process() {
+  async function applyAction() {
     setBusy(true);
     setError("");
     try {
       await getCsrfCookie();
-      await api.post(lessonUrl + "/process");
-      setLesson((previous) => ({ ...previous, status: "draft", processing_status: "transcribing" }));
-      onProcessed({ keepOpen: true });
+      if (confirm === "delete") {
+        await api.delete(lessonUrl);
+        onProcessed({ message: "Lesson deleted." });
+      } else if (confirm === "archive") {
+        const { data } = await api.patch(lessonUrl + "/archive");
+        setLesson(data);
+        onProcessed({ keepOpen: true, message: "Lesson archived." });
+      } else if (confirm === "stop") {
+        const { data } = await api.delete(lessonUrl + "/process");
+        setLesson(data);
+        setStatusUnavailable(false);
+        onProcessed({ keepOpen: true, message: "Processing stopped." });
+      } else {
+        await api.post(lessonUrl + "/process");
+        setLesson((previous) => ({ ...previous, status: "draft", processing_status: "transcribing", processing_stage: "queued", processing_error: null }));
+        onProcessed({ keepOpen: true });
+      }
     } catch (failure) {
-      setError(failure.response?.data?.message ?? "Unable to start video processing. Try again.");
+      setError(failure.response?.data?.message ?? "Unable to update the lesson. Try again.");
     } finally {
       setBusy(false);
-      setConfirm(false);
+      setConfirm(null);
     }
   }
 
@@ -100,6 +114,16 @@ export default function LessonDetails({ record, onProcessed }) {
   }
 
   const assignments = lesson.path_items_count ?? 0;
+  const linked = Boolean(assignments || lesson.guided_paths_count || lesson.generated_quizzes_count || lesson.tutor_messages_exists);
+  const stopped = lesson.processing_stage === "cancelled";
+  const actionConfig = {
+    process: { label: action, text: lesson.status === "published"
+      ? "This moves the lesson back to draft while its video is processed."
+      : "The transcript and search index will be prepared in the background." },
+    stop: { label: "Stop processing", text: "The current processing run will end at its next checkpoint. You can start a new run later." },
+    archive: { label: "Archive lesson", text: "Learners will lose access to this lesson. Their progress and history will be preserved." },
+    delete: { label: "Delete lesson", text: "This permanently removes the lesson record. Its uploaded video is kept in Cloudinary." },
+  };
   const duration = formatDuration(lesson.duration_seconds);
   const playbackUrl = lesson.video_playback_url;
   const previewFailed = playbackUrl && playbackUrl === failedPreview;
@@ -151,9 +175,9 @@ export default function LessonDetails({ record, onProcessed }) {
             <p className="lesson-detail-state">
               {processing && <span className="admin-loading-indicator" aria-hidden="true" />}
               <AdminStatus value={processing ? "processing" : status}
-                label={hasVideo ? PROCESSING_LABELS[status] : "No video"} />
+                label={stopped ? "Processing stopped" : hasVideo ? PROCESSING_LABELS[status] : "No video"} />
             </p>
-            <p>{message}</p>
+            <p>{stopped ? "Start a new run when you’re ready to continue." : message}</p>
           </div>
           {(lesson.content_version > 0 || lesson.pending_content_version > 0) && (
             <dl className="lesson-detail-versions">
@@ -162,21 +186,32 @@ export default function LessonDetails({ record, onProcessed }) {
             </dl>
           )}
           {statusUnavailable && <p role="status">Status is temporarily unavailable. Checking again shortly.</p>}
-          <LessonProcessingState lesson={lesson} showVersion={false} />
+          {!stopped && <LessonProcessingState lesson={lesson} showVersion={false} />}
           <Notice error>{error}</Notice>
-          {hasVideo && !processing && (
+          {processing ? (
+            <button type="button" className="btn btn-outline" disabled={busy} onClick={() => setConfirm("stop")}>
+              <Icon icon={faStop} /> Stop processing
+            </button>
+          ) : hasVideo && (
             <button type="button" className={status === "ready" ? "btn btn-outline" : "btn btn-primary"}
-              disabled={busy} onClick={() => setConfirm(true)}>
+              disabled={busy} onClick={() => setConfirm("process")}>
               {status === "failed" || status === "ready" ? <Icon icon={faRotateRight} /> : <Icon icon={faVideo} />} {action}
             </button>
           )}
+          {!processing && <div className="sp-actions">
+            {lesson.status !== "archived" && <button type="button" className="btn btn-outline" disabled={busy} onClick={() => setConfirm("archive")}>
+              <Icon icon={faBoxArchive} /> Archive lesson
+            </button>}
+            {!linked && <button type="button" className="btn btn-outline" disabled={busy} onClick={() => setConfirm("delete")}>
+              <Icon icon={faTrash} /> Delete lesson
+            </button>}
+          </div>}
+          {!processing && linked && <p>This lesson has linked records. Archive it to preserve them.</p>}
         </section>
       </div>
       {confirm && (
-        <Confirm title={action + "?"} label={action} busy={busy} onConfirm={process} onCancel={() => setConfirm(false)}>
-          {lesson.status === "published"
-            ? "This moves the lesson back to draft while its video is processed."
-            : "The lesson will stay in draft while the transcript and search index are prepared."}
+        <Confirm title={actionConfig[confirm].label + "?"} label={actionConfig[confirm].label} busy={busy} onConfirm={applyAction} onCancel={() => setConfirm(null)}>
+          {actionConfig[confirm].text}
         </Confirm>
       )}
     </div>

@@ -1,7 +1,7 @@
 """Checkpoint short audio windows so restarting a worker does not repeat the video."""
 import json
 from pathlib import Path
-from app.pipelines.lesson_processing_pipeline import atomic_json
+from app.pipelines.lesson_processing_pipeline import atomic_json, check_cancelled
 
 class DurableTranscriptionService:
     WINDOW_SECONDS = 60
@@ -12,6 +12,8 @@ class DurableTranscriptionService:
         self.decoder = decoder
 
     def transcribe(self, file_path):
+        directory = Path(file_path).parent
+        check_cancelled(directory)
         if self.decoder is None:
             import av
             from faster_whisper.audio import decode_audio
@@ -24,13 +26,13 @@ class DurableTranscriptionService:
         duration = len(audio) / 16000
         if not 0 < duration <= self.MAX_SECONDS:
             raise ValueError('Invalid audio duration.')
-        directory = Path(file_path).parent
         windows = directory/'transcription-windows-v1-60'
         windows.mkdir(exist_ok=True)
         segments = []
         language = None
         probability = 0
         for start in range(0, len(audio), self.WINDOW_SECONDS * 16000):
+            check_cancelled(directory)
             end = min(len(audio), start + self.WINDOW_SECONDS * 16000)
             path = windows/f'{start}.json'
             if path.exists():

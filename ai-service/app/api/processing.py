@@ -55,3 +55,9 @@ def status(lesson_id: int, version: int):
     if min(lesson_id, version) < 1:
         raise HTTPException(422, 'Invalid version.')
     return coordinator().status(lesson_id, version)
+
+@router.delete('/lessons/{lesson_id}/{version}', status_code=204)
+def cancel(lesson_id: int, version: int):
+    if min(lesson_id, version) < 1:
+        raise HTTPException(422, 'Invalid version.')
+    coordinator().cancel(lesson_id, version)

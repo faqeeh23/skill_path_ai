@@ -49,6 +49,11 @@ class Lesson extends Model
             ->whereNotNull('transcript');
     }
 
+    public function nextContentVersion(): int
+    {
+        return max((int) $this->content_version, (int) $this->pending_content_version, (int) $this->cancelled_content_version) + 1;
+    }
+
     public function skill(): BelongsTo
     {
         return $this->belongsTo(Skill::class);

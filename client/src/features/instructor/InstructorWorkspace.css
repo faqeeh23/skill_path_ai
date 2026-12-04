@@ -201,7 +201,7 @@
   flex: 1 1 11rem;
 }
 
-.instructor-search label {
+.instructor-filters .instructor-search label:first-child {
   flex: 1 1 auto;
   min-width: 0;
 }
@@ -304,6 +304,10 @@
 .instructor-video {
   max-height: 350px;
   border-radius: 8px;
+}
+
+.instructor-transcript-fields {
+  margin-top: 14px;
 }
 
 .instructor-quiz-editor {

@@ -45,8 +45,8 @@ class ProcessLessonVideoJob implements ShouldQueue
 
     public function handle(): void
     {
-        $lesson = Lesson::with('skill')->findOrFail($this->lessonId);
-        if ((int) $lesson->pending_content_version !== $this->version) {
+        $lesson = Lesson::with('skill')->find($this->lessonId);
+        if (! $lesson || (int) $lesson->pending_content_version !== $this->version) {
             return;
         }
         $client = Http::baseUrl(config('ai.url'))->withToken(config('ai.token'))->acceptJson()->connectTimeout(5)->timeout(20);
@@ -60,6 +60,9 @@ class ProcessLessonVideoJob implements ShouldQueue
         } catch (HttpClientException $error) {
             Lesson::whereKey($lesson->id)->where('pending_content_version', $this->version)->update(['processing_stage' => 'retrying', 'processing_error' => 'The AI service is temporarily unavailable. Processing will retry automatically.']);
             throw $error;
+        }
+        if (($state['status'] ?? '') === 'cancelled') {
+            return;
         }
         $stage = $state['stage'] ?? 'queued';
         if (in_array($stage, ['queued', 'download', 'transcription', 'refinement', 'validation', 'chunks', 'index', 'ready'], true)) {
@@ -80,8 +83,8 @@ class ProcessLessonVideoJob implements ShouldQueue
             throw new \RuntimeException('Invalid processing result.');
         }
         DB::transaction(function () use ($state) {
-            $lesson = Lesson::lockForUpdate()->findOrFail($this->lessonId);
-            if ((int) $lesson->pending_content_version !== $this->version) {
+            $lesson = Lesson::lockForUpdate()->find($this->lessonId);
+            if (! $lesson || (int) $lesson->pending_content_version !== $this->version) {
                 return;
             }
             $lesson->forceFill(['content_version' => $this->version, 'pending_content_version' => null, 'transcript' => $state['transcript'], 'processing_stage' => 'ready', 'processing_error' => null, 'processing_status' => 'ready'])->save();

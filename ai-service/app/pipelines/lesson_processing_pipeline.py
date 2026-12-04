@@ -7,6 +7,13 @@ from urllib.parse import urlparse
 import httpx
 import portalocker
 
+class ProcessingCancelled(Exception):
+    pass
+
+def check_cancelled(directory):
+    if (directory / 'cancelled').exists():
+        raise ProcessingCancelled()
+
 def atomic_json(path, data):
     temporary = path.with_suffix('.tmp')
     with temporary.open('w', encoding='utf-8') as handle:
@@ -52,6 +59,7 @@ class LessonProcessingPipeline:
     def run(self, request):
         directory = self.directory(request['lesson_id'], request['content_version'])
         with portalocker.Lock(str(directory / 'processing.lock'), timeout=0):
+            check_cancelled(directory)
             # Signed playback URLs expire; bind checkpoints to the immutable media identity instead.
             identity = {key: request[key] for key in ('lesson_id', 'content_version', 'media_key', 'skill_id', 'lesson_title')}
             from app.config import WHISPER_MODEL, OLLAMA_REFINEMENT_MODEL, OLLAMA_EMBEDDING_MODEL
@@ -62,11 +70,13 @@ class LessonProcessingPipeline:
                 raise ValueError('Content inputs changed; allocate a new version.')
             atomic_json(manifest, identity)
             def stage(name, operation):
+                check_cancelled(directory)
                 artifact = directory / f'{name}.json'
                 if artifact.exists():
                     return json.loads(artifact.read_text(encoding='utf-8'))
                 atomic_json(directory / 'state.json', {'status': 'processing', 'stage': name, 'fingerprint': fingerprint})
                 result = operation()
+                check_cancelled(directory)
                 atomic_json(artifact, result)
                 return result
             try:
@@ -81,6 +91,7 @@ class LessonProcessingPipeline:
                     segments = []
                     # Persist each refinement batch; a late model failure does not repeat earlier batches.
                     for offset in range(0, len(original['segments']), 5):
+                        check_cancelled(directory)
                         batch_path = directory / f'refinement-{offset}.json'
                         if batch_path.exists():
                             batch = json.loads(batch_path.read_text(encoding='utf-8'))
@@ -103,6 +114,8 @@ class LessonProcessingPipeline:
                 atomic_json(directory / 'state.json', complete)
                 media.unlink(missing_ok=True)
                 return complete
+            except ProcessingCancelled:
+                raise
             except Exception:
                 state_path = directory / 'state.json'
                 state = json.loads(state_path.read_text(encoding='utf-8')) if state_path.exists() else {}

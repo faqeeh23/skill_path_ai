@@ -92,7 +92,7 @@ function ProjectRow({ row, open, onToggle, onSaved, onCancel }) {
     <article>
       <div className="instructor-row instructor-record-row">
         <div><h3>{row.title}</h3><div className="instructor-meta"><span>{row.enrollment?.user?.name}</span><span>{row.enrollment?.path?.title}</span></div></div>
-        <div className="instructor-meta"><StatusPill value={status} /></div>
+        <div className="instructor-meta"><StatusPill value={row.status} label={status} /></div>
         <button type="button" className={open || row.status !== "proposed" ? "btn btn-outline" : "btn btn-primary"} aria-expanded={open} aria-controls={`instructor-project-${row.id}`} onClick={onToggle}>
           {open ? "Close proposal" : row.status === "proposed" ? "Review proposal" : "View proposal"}
         </button>

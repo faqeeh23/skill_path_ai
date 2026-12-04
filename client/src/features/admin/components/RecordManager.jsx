@@ -8,7 +8,7 @@ import useAdminPanelFocus from "../hooks/useAdminPanelFocus";
 import RecordForm from "./RecordForm";
 import { adminError, getAdmin } from "../services/adminService";
 
-export default function RecordManager({ resource, title, noun, icon, description, columns, cells, filters, filterControls, fields, extra, toPayload, prepare, details, createDefaults, headingAs, canSubmit, canEdit = () => true }) {
+export default function RecordManager({ resource, title, noun, icon, description, columns, cells, filters, filterControls, fields, extra, toPayload, prepare, details, detailsLabel = "Details", createDefaults, headingAs, canSubmit, canEdit = () => true }) {
   const [editor, setEditor] = useState(null);
   const [record, setRecord] = useState(null);
   const [version, setVersion] = useState(0);
@@ -53,8 +53,9 @@ export default function RecordManager({ resource, title, noun, icon, description
         action={<button type="button" className="btn btn-outline" onClick={closeEditor}>Cancel</button>} />}
       {editor?.mode === "details" && record && <section className="sp-panel admin-editor" aria-labelledby="admin-record-details">
         <AdminPanelHeading id="admin-record-details" title={record.title ?? record.name ?? `Record #${record.id}`} onClose={closeEditor} />
-        {details(record, ({ keepOpen = false } = {}) => {
+        {details(record, ({ keepOpen = false, message } = {}) => {
           if (!keepOpen) closeEditor();
+          if (message) setNotice(message);
           setVersion((value) => value + 1);
         })}
       </section>}
@@ -70,7 +71,7 @@ export default function RecordManager({ resource, title, noun, icon, description
           {cells(row)}
           {(fields || details) && <td><div className="sp-actions">
             {details && <button type="button" aria-label={`View ${row.title ?? row.name ?? `${noun} #${row.id}`}`}
-              disabled={Boolean(editor)} onClick={(event) => open(event.currentTarget, row.id, "details")}>Details</button>}
+              disabled={Boolean(editor)} onClick={(event) => open(event.currentTarget, row.id, "details")}>{detailsLabel}</button>}
             {fields && canEdit(row) && <button type="button" aria-label={`Edit ${row.title ?? row.name ?? `${noun} #${row.id}`}`}
               disabled={Boolean(editor)} onClick={(event) => open(event.currentTarget, row.id, "edit")}><Icon icon={faPenToSquare} /> Edit</button>}
           </div></td>}

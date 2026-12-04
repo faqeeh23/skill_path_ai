@@ -146,7 +146,8 @@ function AssessmentEditor({ assessment, onClose, onSaved }) {
 export default function InstructorQuizzes() {
   const list = useInstructorList("quizzes");
   const [notice, setNotice] = useState(null);
-  const id = list.params.get("edit");
+  const editId = list.params.get("edit") ?? "";
+  const id = /^\d+$/.test(editId) ? editId : null;
   const creating = list.params.has("new");
   const editing = Boolean(id || creating);
   const resource = useResource(editing ? null : list.url, 15000);

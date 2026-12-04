@@ -9,11 +9,63 @@ use App\Models\User;
 use Illuminate\Contracts\Queue\Job;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 class VideoProcessingTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_admin_can_stop_and_restart_processing_without_reusing_the_cancelled_version(): void
+    {
+        config(['ai.token' => 'test-token']);
+        $admin = User::factory()->create(['role' => 'admin']);
+        $instructor = User::factory()->create(['role' => 'instructor']);
+        $skill = Skill::create(['name' => 'HTML', 'slug' => 'html']);
+        $lesson = Lesson::create([
+            'title' => 'HTML', 'skill_id' => $skill->id, 'instructor_id' => $instructor->id,
+            'video_url' => 'https://legacy.example.test/html.mp4', 'processing_status' => 'transcribing',
+        ]);
+        $lesson->forceFill(['pending_content_version' => 2])->save();
+        $url = "/api/admin/lessons/{$lesson->id}";
+        Queue::fake();
+        Http::preventStrayRequests();
+        Http::fake(['*/internal/v1/processing/lessons/*/2' => Http::response('', 204)]);
+
+        $this->actingAs($instructor)->deleteJson($url.'/process')->assertForbidden();
+        $this->actingAs($admin)->deleteJson($url)->assertConflict();
+        $this->deleteJson($url.'/process')->assertOk()->assertJsonPath('processing_stage', 'cancelled');
+        Http::assertSent(fn ($request) => $request->method() === 'DELETE' && str_ends_with($request->url(), "/{$lesson->id}/2"));
+        $this->postJson($url.'/process')->assertAccepted();
+        Queue::assertPushed(ProcessLessonVideoJob::class, fn ($job) => $job->version === 3);
+        (new ProcessLessonVideoJob($lesson->id, 2))->handle();
+        Http::assertSentCount(1);
+    }
+
+    public function test_admin_can_delete_unused_lessons_and_archive_assigned_lessons(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $instructor = User::factory()->create(['role' => 'instructor']);
+        $student = User::factory()->create();
+        $skill = Skill::create(['name' => 'HTML', 'slug' => 'html']);
+        $draft = Lesson::create(['title' => 'Draft', 'skill_id' => $skill->id, 'instructor_id' => $instructor->id]);
+        $published = Lesson::create([
+            'title' => 'Published', 'skill_id' => $skill->id, 'instructor_id' => $instructor->id,
+            'status' => 'published', 'processing_status' => 'ready',
+        ]);
+        $goal = \App\Models\CareerGoal::create(['name' => 'Frontend', 'slug' => 'frontend']);
+        $path = $goal->paths()->create(['title' => 'Web', 'slug' => 'web']);
+        $enrollment = $student->enrollments()->create(['path_id' => $path->id, 'status' => 'active']);
+        $assignment = $enrollment->pathItems()->create(['lesson_id' => $published->id, 'sequence' => 1]);
+
+        $this->actingAs($admin)->deleteJson("/api/admin/lessons/{$draft->id}")->assertNoContent();
+        $this->assertModelMissing($draft);
+        $url = "/api/admin/lessons/{$published->id}";
+        $this->deleteJson($url)->assertConflict();
+        $this->patchJson($url.'/archive')->assertOk()->assertJsonPath('status', 'archived');
+        $this->assertModelExists($assignment);
+        $this->actingAs($student)->getJson("/api/student/lessons/{$published->id}")->assertNotFound();
+    }
 
     public function test_verified_processing_activates_once_and_stale_jobs_cannot_replace_it(): void
     {

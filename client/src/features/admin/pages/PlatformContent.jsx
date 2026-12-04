@@ -52,7 +52,8 @@ export default function PlatformContent() {
     }}><option value="">All statuses</option>{statuses.map(([value, name]) => <option value={value} key={value}>{name}</option>)}</select></label>
       {instructorId && <button className="btn btn-outline" onClick={() => { setParams({}); resetPage(); }}>Show all instructors</button>}</>}
     cells={(row) => <><th scope="row">{row.title}</th><td>{row.skill?.name}</td><td>{row.instructor?.name}</td>
-      <td><AdminStatus value={row.processing_status} /></td><td><AdminStatus value={row.status} /></td></>}
+      <td><AdminStatus value={row.processing_status} label={row.processing_stage === "cancelled" ? "Stopped" : undefined} /></td><td><AdminStatus value={row.status} /></td></>}
+    detailsLabel="Manage"
     details={(row, onProcessed) => <LessonDetails key={row.id} record={row} onProcessed={onProcessed} />}
   />;
 }

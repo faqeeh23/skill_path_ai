@@ -34,8 +34,8 @@ class IndexLessonJob implements ShouldQueue
 
     public function handle(): void
     {
-        $lesson = Lesson::findOrFail($this->lessonId);
-        if ((int) $lesson->pending_content_version !== $this->version || (int) $lesson->content_version === $this->version) {
+        $lesson = Lesson::find($this->lessonId);
+        if (! $lesson || (int) $lesson->pending_content_version !== $this->version || (int) $lesson->content_version === $this->version) {
             return;
         }
         if (! config('ai.token')) {
@@ -49,18 +49,18 @@ class IndexLessonJob implements ShouldQueue
             throw new \RuntimeException('Index verification failed.');
         }
         DB::transaction(function () {
-            $lesson = Lesson::lockForUpdate()->findOrFail($this->lessonId);
-            if ((int) $lesson->pending_content_version !== $this->version) {
+            $lesson = Lesson::lockForUpdate()->find($this->lessonId);
+            if (! $lesson || (int) $lesson->pending_content_version !== $this->version) {
                 return;
             }
             $lesson->forceFill(['content_version' => $this->version, 'pending_content_version' => null,
-                'processing_status' => 'ready', 'transcript' => implode("\n", array_column($this->segments, 'text'))])->save();
+                'processing_status' => 'ready', 'processing_stage' => 'ready', 'transcript' => implode("\n", array_column($this->segments, 'text'))])->save();
         });
     }
 
     public function failed(?\Throwable $exception): void
     {
         Lesson::whereKey($this->lessonId)->where('pending_content_version', $this->version)
-            ->update(['processing_status' => 'failed']);
+            ->update(['processing_status' => 'failed', 'processing_stage' => 'failed']);
     }
 }

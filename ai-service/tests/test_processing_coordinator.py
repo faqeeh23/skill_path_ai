@@ -13,6 +13,22 @@ class DeferredExecutor:
         fn(*args)
 
 class CoordinatorTests(unittest.TestCase):
+    def test_cancelled_version_cannot_start_in_another_coordinator(self):
+        with tempfile.TemporaryDirectory() as root:
+            executor = DeferredExecutor()
+            factory = Mock()
+            first = ProcessingCoordinator(root, factory, executor)
+            other = ProcessingCoordinator(root, factory, executor)
+            request = {'lesson_id': 1, 'content_version': 1}
+            first.start(request)
+            other.cancel(1, 1)
+            self.assertEqual(first.status(1, 1)['status'], 'cancelled')
+            executor.execute()
+            factory.assert_not_called()
+            self.assertEqual(first.start(request, retry_failed=True)['status'], 'cancelled')
+            self.assertEqual(first.start({**request, 'content_version': 2})['status'], 'queued')
+            executor.execute()
+
     def test_queue_is_idempotent_across_coordinators_and_recovers_after_restart(self):
         with tempfile.TemporaryDirectory() as root:
             executor = DeferredExecutor()
