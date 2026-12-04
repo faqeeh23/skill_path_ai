@@ -3,13 +3,20 @@ import { useResource } from "../hooks/useResource";
 import api from "../../services/api";
 import { getCsrfCookie } from "../../services/authService";
 import { Notice } from "../../../components/ui/SharedUi";
-export default function QuizGeneration({ base = "/api/instructor", onQueued }) {
-  const skills = useResource(`${base}/skills`);
-  const [skill, setSkill] = useState("");
+export default function QuizGeneration({
+  base = "/api/instructor",
+  skillsUrl = `${base}/skills`,
+  initialSkill = "",
+  emptyMessage,
+  onQueued,
+}) {
+  const skills = useResource(skillsUrl);
+  const [skill, setSkill] = useState(initialSkill);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
   async function generate(event) {
     event.preventDefault();
+    if (busy || !selectedSkill) return;
     setBusy(true);
     setResult(null);
     try {
@@ -20,6 +27,7 @@ export default function QuizGeneration({ base = "/api/instructor", onQueued }) {
       setResult({ message: data.message });
       onQueued?.();
     } catch (failure) {
+      if (failure.response?.status === 409) skills.refresh();
       setResult({
         error: true,
         message:
@@ -33,6 +41,9 @@ export default function QuizGeneration({ base = "/api/instructor", onQueued }) {
   const options = Array.isArray(skills.data)
     ? skills.data
     : (skills.data?.data ?? []);
+  const selectedSkill = options.some((option) => String(option.id) === skill)
+    ? skill
+    : "";
   return (
     <section className="sp-panel">
       <h2>Generate a skill assessment</h2>
@@ -45,10 +56,17 @@ export default function QuizGeneration({ base = "/api/instructor", onQueued }) {
           Skill
           <select
             required
-            value={skill}
+            value={selectedSkill}
+            disabled={busy || options.length === 0}
             onChange={(e) => setSkill(e.target.value)}
           >
-            <option value="">Choose a skill</option>
+            <option value="">
+              {skills.loading
+                ? "Loading skills…"
+                : options.length === 0
+                  ? "No skills available"
+                  : "Choose a skill"}
+            </option>
             {options.map((s) => (
               <option value={s.id} key={s.id}>
                 {s.name}
@@ -56,10 +74,11 @@ export default function QuizGeneration({ base = "/api/instructor", onQueued }) {
             ))}
           </select>
         </label>
-        <button className="btn btn-primary" disabled={busy || !skill}>
+        <button className="btn btn-primary" disabled={busy || !selectedSkill}>
           {busy ? "Queuing…" : "Generate draft"}
         </button>
       </form>
+      {!skills.loading && !skills.error && options.length === 0 && emptyMessage}
       {skills.error && <Notice error>{skills.error}</Notice>}
       {result && <Notice error={result.error}>{result.message}</Notice>}
     </section>

@@ -163,6 +163,7 @@ Route::middleware(['auth:sanctum', 'can:active-account', 'verified'])->group(fun
         Route::put('/lessons/{lesson}', 'saveLesson');
         Route::post('/lessons/{lesson}/process', ProcessVideoController::class)->middleware('throttle:5,1');
         Route::get('/quizzes', 'quizzes');
+        Route::get('/quizzes/generation-skills', 'quizGenerationSkills');
         Route::get('/quizzes/{quiz}', 'quiz');
         Route::post('/quizzes', 'saveQuiz');
         Route::put('/quizzes/{quiz}', 'saveQuiz');

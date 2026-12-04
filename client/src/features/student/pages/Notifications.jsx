@@ -1,71 +1,73 @@
-import { useState } from "react";
+﻿import { useState } from "react";
+import { Link } from "react-router";
 import { Header, Notice } from "../../../components/ui/SharedUi";
 import { useResource } from "../../learning/hooks/useResource";
-import {
-  ResourceState,
-  StatusPill,
-  Pagination,
-} from "../../learning/components/FeatureUi";
+import { Pagination, ResourceState } from "../../learning/components/FeatureUi";
 import api from "../../services/api";
 import { getCsrfCookie } from "../../services/authService";
-export default function Notifications() {
+
+export default function Notifications({ instructor = false }) {
   const [page, setPage] = useState(1);
   const [unread, setUnread] = useState(false);
-  const [error, setError] = useState("");
+  const [notice, setNotice] = useState(null);
   const [busy, setBusy] = useState(false);
-  const resource = useResource(`/api/notifications?page=${page}`, 30000);
-  const rows = (resource.data?.data ?? []).filter((n) => !unread || !n.read_at);
+  const resource = useResource(`/api/notifications?page=${page}&unread=${Number(unread)}`, 30000);
+  const rows = resource.data?.data ?? [];
+  const count = resource.data?.unread_count ?? 0;
+
   async function read() {
     setBusy(true);
+    setNotice(null);
     try {
       await getCsrfCookie();
       await api.put("/api/notifications/read");
+      setPage(1);
       resource.refresh();
+      setNotice({ message: "All notifications marked as read." });
     } catch {
-      setError("Unable to update notification status.");
+      setNotice({ error: true, message: "Unable to mark notifications as read." });
     } finally {
       setBusy(false);
     }
   }
+
+  function filter(value) {
+    setUnread(value);
+    setPage(1);
+  }
+
   return (
     <>
-      <Header
-        title="Notifications"
-        action={
-          <button
-            className="btn btn-outline"
-            disabled={busy || !resource.data?.data.some((n) => !n.read_at)}
-            onClick={read}
-          >
-            Mark all read
-          </button>
-        }
-      >
-        Updates about your learning and content.
+      <Header title="Notifications" action={
+        <button type="button" className="btn btn-outline" disabled={busy || count === 0} onClick={read}>
+          {busy ? "Updating…" : "Mark all as read"}
+        </button>
+      }>
+        {instructor ? "Follow updates on videos and assessment drafts." : "Updates about your learning and content."}
       </Header>
-      {error && <Notice error>{error}</Notice>}
-      <label className="sp-check">
-        <input
-          type="checkbox"
-          checked={unread}
-          onChange={(e) => setUnread(e.target.checked)}
-        />
-        Unread only
-      </label>
-      <ResourceState resource={resource} empty={resource.data && !rows.length}>
-        <section className="sp-panel">
-          {rows.map((n) => (
-            <article className="sp-list-row" key={n.id}>
+      {notice && <Notice error={notice.error}>{notice.message}</Notice>}
+      <div className="sp-actions instructor-notification-filters" aria-label="Filter notifications" role="group">
+        <button type="button" className={unread ? "btn btn-outline" : "btn btn-primary"} aria-pressed={!unread} onClick={() => filter(false)}>All updates</button>
+        <button type="button" className={unread ? "btn btn-primary" : "btn btn-outline"} aria-pressed={unread} onClick={() => filter(true)}>Unread{count > 0 ? ` (${count})` : ""}</button>
+      </div>
+      <ResourceState resource={resource}>
+        <section className={instructor ? "instructor-list" : "sp-panel"} aria-label="Updates">
+          {rows.map((notification) => (
+            <article className={instructor ? "instructor-row instructor-notification" : "sp-list-row"} key={notification.id} data-unread={!notification.read_at}>
               <div>
-                <h2>{n.data.title ?? "Learning update"}</h2>
-                <p>{n.data.message}</p>
-                <time dateTime={n.created_at}>
-                  {new Date(n.created_at).toLocaleString()}
+                <h2>{notification.data.title ?? "Learning update"}{!notification.read_at && <span className="instructor-unread-label">Unread</span>}</h2>
+                <p>{notification.data.message}</p>
+                <time dateTime={notification.created_at}>
+                  {new Date(notification.created_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}
                 </time>
               </div>
-              <StatusPill value={n.read_at ? "read" : "new"} />
+              {instructor && notification.data.action_url?.startsWith("/instructor/") &&
+                <Link className="btn btn-outline" to={notification.data.action_url}>Open update</Link>}
             </article>
           ))}
+          {rows.length === 0 && <div className="instructor-empty"><h3>{unread ? "You’re caught up" : "No notifications yet"}</h3>
+            <p>{unread ? "You have no unread updates." : "New updates will appear here."}</p>
+          </div>}
         </section>
         <Pagination data={resource.data} page={page} setPage={setPage} />
       </ResourceState>

@@ -1,66 +1,66 @@
+﻿import { lazy, Suspense } from "react";
 import { Link, useLocation } from "react-router";
-import { Header } from "../../components/ui/SharedUi";
+import { Header, Icon } from "../../components/ui/SharedUi";
+import { faAngleRight, faPlus } from "@fortawesome/free-solid-svg-icons";
 import { useResource } from "../learning/hooks/useResource";
 import { ResourceState } from "../learning/components/FeatureUi";
-import InstructorLessons from "./Lessons";
-import InstructorQuizzes from "./Quizzes";
-import InstructorRecords from "./Records";
+
+const InstructorLessons = lazy(() => import("./Lessons"));
+const InstructorQuizzes = lazy(() => import("./Quizzes"));
+const InstructorRecords = lazy(() => import("./Records"));
+
+const tasks = [
+  { key: "failed", label: "Video processing failed", action: "Review failures", to: "/instructor/resources?filter=failed" },
+  { key: "ready_to_publish", label: "Lessons ready to publish", action: "Review transcripts", to: "/instructor/lessons?filter=ready" },
+  { key: "pending_reviews", label: "Project ideas awaiting review", action: "Review ideas", to: "/instructor/projects?filter=proposed" },
+  { key: "draft_quizzes", label: "Assessment drafts", action: "Review assessments", to: "/instructor/quizzes?filter=draft" },
+];
 
 function Overview() {
   const resource = useResource("/api/instructor/overview", 15000);
+  const data = resource.data;
+  const pending = data ? tasks.filter(({ key }) => data[key] > 0) : [];
   return (
     <>
-      <Header title="Your teaching workspace">
-        Prepare useful lessons, review assessments, and help learners move
-        forward.
+      <Header title="Teaching overview" action={
+        <Link className="btn btn-primary" to="/instructor/lessons?new=1">
+          <Icon icon={faPlus} /> New lesson
+        </Link>
+      }>
+        See what needs your attention and pick up where you left off.
       </Header>
       <ResourceState resource={resource}>
-        {resource.data && (
+        {data && (
           <>
-            <div className="sp-stat-grid">
-              {[
-                ["Lessons", resource.data.lessons],
-                ["Published", resource.data.published],
-                ["Processing", resource.data.processing],
-              ].map(([label, value]) => (
-                <article key={label}>
-                  <span>{label}</span>
-                  <strong>{value}</strong>
-                </article>
-              ))}
+            <div className="instructor-metrics" aria-label="Lesson counts">
+              <Link to="/instructor/lessons"><span>All lessons</span><strong>{data.lessons}</strong></Link>
+              <Link to="/instructor/lessons?filter=published"><span>Published</span><strong>{data.published}</strong></Link>
+              <Link to="/instructor/resources?filter=processing"><span>Processing videos</span><strong>{data.processing}</strong></Link>
             </div>
-            <div className="sp-columns">
-              <section className="sp-panel">
-                <h2>Content needing attention</h2>
-                <div className="sp-list-row">
-                  <span>Processing failures</span>
-                  <strong>{resource.data.failed}</strong>
+            <div className="instructor-overview">
+              <section className="instructor-list" aria-labelledby="instructor-tasks">
+                <div className="instructor-list-heading">
+                  <h2 id="instructor-tasks">Needs attention</h2>
                 </div>
-                <div className="sp-list-row">
-                  <span>Assessment drafts</span>
-                  <strong>{resource.data.draft_quizzes}</strong>
-                </div>
-                <Link to="/instructor/lessons">
-                  Review lessons and processing
-                </Link>
+                {pending.map(({ key, label, action, to }) => (
+                  <Link className="instructor-row instructor-task" to={to} key={key}>
+                    <strong className="instructor-task-count" data-task={key}>{data[key]}</strong>
+                    <div><strong>{label}</strong><span>{action}</span></div>
+                    <Icon icon={faAngleRight} />
+                  </Link>
+                ))}
+                {pending.length === 0 && (
+                  <div className="instructor-empty">
+                    <h3>{data.lessons ? "You’re caught up" : "Start with a lesson"}</h3>
+                    <p>{data.lessons ? "New items will appear here when they need your review." : "Save a lesson draft with a video to start preparing its transcript."}</p>
+                  </div>
+                )}
               </section>
-              <section className="sp-panel">
-                <h2>Your next teaching step</h2>
-                <p>
-                  Upload a lesson video, start processing, and review the
-                  corrected transcript before publication.
-                </p>
-                <div className="sp-actions">
-                  <Link
-                    className="btn btn-primary"
-                    to="/instructor/lessons?new=1"
-                  >
-                    Create lesson
-                  </Link>
-                  <Link className="btn btn-outline" to="/instructor/quizzes">
-                    Review assessments
-                  </Link>
-                </div>
+              <section className="instructor-list" aria-labelledby="instructor-shortcuts">
+                <div className="instructor-list-heading"><h2 id="instructor-shortcuts">Quick links</h2></div>
+                <Link className="instructor-row instructor-shortcut" to="/instructor/quizzes?generate=1">Generate an assessment <Icon icon={faAngleRight} /></Link>
+                <Link className="instructor-row instructor-shortcut" to="/instructor/students">View learner progress <Icon icon={faAngleRight} /></Link>
+                <Link className="instructor-row instructor-shortcut" to="/instructor/paths">Browse learning paths <Icon icon={faAngleRight} /></Link>
               </section>
             </div>
           </>
@@ -69,17 +69,19 @@ function Overview() {
     </>
   );
 }
+
 export default function InstructorWorkspace() {
   const section = useLocation().pathname.split("/")[2] ?? "";
-  if (section === "lessons" || section === "resources")
-    return (
-      <InstructorLessons
-        key={section}
-        resourcesOnly={section === "resources"}
-      />
-    );
-  if (section === "quizzes") return <InstructorQuizzes />;
-  if (["paths", "students", "projects"].includes(section))
-    return <InstructorRecords key={section} section={section} />;
-  return <Overview />;
+  if (!section) return <Overview />;
+  return (
+    <Suspense fallback={<div className="sp-panel" role="status">Loading workspace…</div>}>
+      {section === "lessons" || section === "resources" ? (
+        <InstructorLessons key={section} resourcesOnly={section === "resources"} />
+      ) : section === "quizzes" ? (
+        <InstructorQuizzes />
+      ) : (
+        <InstructorRecords key={section} section={section} />
+      )}
+    </Suspense>
+  );
 }

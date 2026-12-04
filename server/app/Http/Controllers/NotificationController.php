@@ -8,7 +8,10 @@ class NotificationController extends Controller
 {
     public function index(Request $r)
     {
-        return $r->user()->notifications()->latest()->paginate(30);
+        $unread = $r->user()->unreadNotifications();
+        $notifications = $r->boolean('unread') ? (clone $unread) : $r->user()->notifications();
+
+        return [...$notifications->latest()->paginate(30)->toArray(), 'unread_count' => $unread->count()];
     }
 
     public function read(Request $r)

@@ -35,4 +35,23 @@ class FeatureWorkspaceTest extends TestCase
         $this->assertDatabaseHas('projects', ['enrollment_id' => $enrollment->id, 'status' => 'proposed']);
         $this->actingAs(User::factory()->create())->getJson('/api/student/project-proposals')->assertExactJson([]);
     }
+
+    public function test_instructor_lesson_filters_run_before_pagination_and_keep_owner_scope(): void
+    {
+        $instructor = User::factory()->create(['role' => 'instructor']);
+        $other = User::factory()->create(['role' => 'instructor']);
+        $skill = Skill::create(['name' => 'HTML', 'slug' => 'html']);
+        $attributes = ['instructor_id' => $instructor->id, 'skill_id' => $skill->id, 'status' => 'draft'];
+        $ready = Lesson::create(['title' => 'HTML tables', 'processing_status' => 'ready', 'video_url' => 'https://example.com/video.mp4'] + $attributes);
+        Lesson::create(['title' => 'HTML forms', 'processing_status' => 'ready', 'instructor_id' => $other->id] + $attributes);
+
+        foreach (range(1, 21) as $number) {
+            Lesson::create(['title' => 'Draft '.$number] + $attributes);
+        }
+
+        $this->actingAs($instructor)->getJson('/api/instructor/overview')
+            ->assertOk()->assertJsonPath('lessons', 22)->assertJsonPath('ready_to_publish', 1);
+        $this->getJson('/api/instructor/lessons?stage=ready&search=HTML&videos=1')
+            ->assertOk()->assertJsonPath('total', 1)->assertJsonPath('data.0.id', $ready->id);
+    }
 }

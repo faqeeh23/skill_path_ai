@@ -18,7 +18,7 @@ const ALLOWED_TYPES = [
     "video/quicktime",
 ];
 
-export default function VideoUploader({ disabled, onPendingChange, onUploadSuccess }) {
+export default function VideoUploader({ disabled, onPendingChange, onUploadSuccess, uploadOnSelect = false }) {
     const [file, setFile] = useState(null);
     const [preview, setPreview] = useState(null);
     const [validationError, setValidationError] = useState(null);
@@ -60,6 +60,7 @@ export default function VideoUploader({ disabled, onPendingChange, onUploadSucce
         setPreview(URL.createObjectURL(selectedFile));
         setUploaded(false);
         onPendingChange(true);
+        if (uploadOnSelect) void uploadSelectedFile(selectedFile);
     }
 
     function clearSelection() {
@@ -72,13 +73,17 @@ export default function VideoUploader({ disabled, onPendingChange, onUploadSucce
 
     async function handleUpload() {
         if (!file || disabled || uploading || uploaded) return;
+        await uploadSelectedFile(file);
+    }
 
+    async function uploadSelectedFile(selectedFile) {
         setValidationError(null);
-        const result = await upload(file);
+        const result = await upload(selectedFile);
 
         if (result) {
             setUploaded(true);
             onUploadSuccess(result);
+            onPendingChange(false);
         }
     }
 

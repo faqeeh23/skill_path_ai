@@ -85,7 +85,7 @@ class ProcessLessonVideoJob implements ShouldQueue
                 return;
             }
             $lesson->forceFill(['content_version' => $this->version, 'pending_content_version' => null, 'transcript' => $state['transcript'], 'processing_stage' => 'ready', 'processing_error' => null, 'processing_status' => 'ready'])->save();
-            $lesson->instructor->notify(new LearningUpdate('Lesson ready for review', $lesson->title.' has been transcribed and indexed. Review it before publishing.'));
+            $lesson->instructor->notify(new LearningUpdate('Lesson ready for review', $lesson->title.' has been transcribed and indexed. Review it before publishing.', '/instructor/lessons?edit='.$lesson->id));
         });
     }
 
@@ -95,7 +95,7 @@ class ProcessLessonVideoJob implements ShouldQueue
             $lesson = Lesson::whereKey($this->lessonId)->lockForUpdate()->first();
             if ($lesson && (int) $lesson->pending_content_version === $this->version && $lesson->processing_status !== 'failed') {
                 $lesson->forceFill(['processing_status' => 'failed', 'processing_stage' => 'failed', 'processing_error' => 'Video processing could not finish. Retry to resume saved stages.'])->save();
-                $lesson->instructor->notify(new LearningUpdate('Video processing needs attention', 'Processing '.$lesson->title.' failed. Open your lessons to retry from saved stages.'));
+                $lesson->instructor->notify(new LearningUpdate('Video processing needs attention', 'Processing '.$lesson->title.' failed. Open video processing to retry from saved stages.', '/instructor/resources?filter=failed'));
             }
         });
     }

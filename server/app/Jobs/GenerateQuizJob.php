@@ -2,7 +2,6 @@
 
 namespace App\Jobs;
 
-use App\Models\Lesson;
 use App\Models\Quiz;
 use App\Models\Skill;
 use App\Models\User;
@@ -43,7 +42,7 @@ class GenerateQuizJob implements ShouldQueue
             return;
         }
         $skill = Skill::findOrFail($this->skillId);
-        $lessons = Lesson::where('skill_id', $skill->id)->where('status', 'published')->where('processing_status', 'ready')->whereNotNull('transcript')->orderBy('id')->limit(3)->get();
+        $lessons = $skill->lessons()->readyForQuizGeneration()->orderBy('id')->limit(3)->get();
         $context = mb_substr($lessons->pluck('transcript')->implode("\n\n"), 0, 16000);
         if (mb_strlen($context) < 50 || ! config('ai.token')) {
             throw new \RuntimeException('Quiz generation needs configured AI and published lesson context.');
@@ -67,7 +66,9 @@ class GenerateQuizJob implements ShouldQueue
                 'created_by' => $this->creatorId, 'source_lesson_id' => $lessons->first()->id]);
             $quiz->generation_key = $this->generationKey;
             $quiz->save();
-            User::findOrFail($this->creatorId)->notify(new LearningUpdate('Assessment draft ready', $data['title'].' is ready for your review.'));
+            $creator = User::findOrFail($this->creatorId);
+            $actionUrl = $creator->role === 'instructor' ? '/instructor/quizzes?edit='.$quiz->id : null;
+            $creator->notify(new LearningUpdate('Assessment draft ready', $data['title'].' is ready for your review.', $actionUrl));
             foreach ($data['questions'] as $position => $item) {
                 $question = $quiz->questions()->create(['skill_id' => $this->skillId, 'text' => $item['text'], 'explanation' => $item['explanation'], 'points' => $item['points'], 'position' => $position]);
                 foreach ($item['options'] as $index => $option) {

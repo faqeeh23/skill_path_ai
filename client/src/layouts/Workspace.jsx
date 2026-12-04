@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router";
 import {
@@ -12,6 +13,7 @@ import lightLogo from "../assets/skillPathAI_logo_light_mode.png";
 import darkLogo from "../assets/skillPathAI_logo_dark_mode.png";
 import "../features/admin/admin.css";
 import "../features/admin/admin-interface.css";
+import "../features/instructor/InstructorWorkspace.css";
 
 const navigation = {
   student: [
@@ -27,14 +29,14 @@ const navigation = {
     ["settings", "Settings"],
   ],
   instructor: [
-    ["", "Overview"],
-    ["paths", "Learning paths"],
-    ["lessons", "Skills & lessons"],
-    ["resources", "Video & resources"],
-    ["quizzes", "Quiz management"],
-    ["students", "Student progress"],
-    ["projects", "Project reviews"],
-    ["notifications", "Notifications"],
+    ["", "Overview", faHouse],
+    ["lessons", "Lessons", faBookOpen],
+    ["resources", "Video processing", faFolderOpen],
+    ["quizzes", "Assessments", faClipboardCheck],
+    ["projects", "Project reviews", faListCheck],
+    ["students", "Learner progress", faUsers],
+    ["paths", "Learning paths", faRoute],
+    ["notifications", "Notifications", faBell],
   ],
 };
 
@@ -87,6 +89,8 @@ export default function Workspace({ role = "student" }) {
   const base = role === "student" ? "/dashboard" : `/${role}`;
   const segment = location.pathname.slice(base.length + 1).split("/")[0];
   const admin = role === "admin";
+  const instructor = role === "instructor";
+  const collapsible = admin || instructor;
   const current = (admin ? adminLinks : navigation[role]).find(([slug]) => slug === segment);
   const menuOpen = menuPath === location.pathname;
   const dark = theme === "dark";
@@ -113,12 +117,12 @@ export default function Workspace({ role = "student" }) {
     faSliders,
   ];
   return (
-    <div className={admin ? "sp-workspace admin-workspace" : "sp-workspace"}>
+    <div className={admin ? "sp-workspace admin-workspace" : instructor ? "sp-workspace instructor-workspace" : "sp-workspace"}>
       <a className="skip-link" href="#workspace-main">
         Skip to content
       </a>
-      <aside className="sp-sidebar" data-menu-open={admin ? menuOpen : undefined} onKeyDown={admin ? closeMenu : undefined}>
-        <div className={admin ? "admin-sidebar-brand" : undefined}>
+      <aside className="sp-sidebar" data-menu-open={collapsible ? menuOpen : undefined} onKeyDown={collapsible ? closeMenu : undefined}>
+        <div className={admin ? "admin-sidebar-brand" : instructor ? "instructor-sidebar-brand" : undefined}>
           <Link to="/" aria-label="SkillPath AI home">
             <img
               className="sp-logo"
@@ -128,8 +132,8 @@ export default function Workspace({ role = "student" }) {
               alt="SkillPath AI"
             />
           </Link>
-          {admin && <button type="button" ref={menuButton} className="admin-menu-button"
-            aria-controls="admin-navigation" aria-expanded={menuOpen}
+          {collapsible && <button type="button" ref={menuButton} className={admin ? "admin-menu-button" : "instructor-menu-button"}
+            aria-controls={admin ? "admin-navigation" : "instructor-navigation"} aria-expanded={menuOpen}
             onClick={() => setMenuPath(menuOpen ? null : location.pathname)}>
             <Icon icon={menuOpen ? faXmark : faBars} /> Menu
           </button>}
@@ -149,13 +153,14 @@ export default function Workspace({ role = "student" }) {
               ))}</ul>
             </div>
           ))}
-        </nav> : <nav aria-label={`${role} navigation`}>
+        </nav> : <nav id={instructor ? "instructor-navigation" : undefined} aria-label={`${role} navigation`}>
           {navigation[role].map(([slug, label, icon], index) => (
             <Link
               key={slug}
               to={`${base}${slug ? "/" + slug : ""}`}
               aria-current={segment === slug ? "page" : undefined}
               data-section={slug || "overview"}
+              onClick={instructor ? () => setMenuPath(null) : undefined}
             >
               <Icon icon={icon ?? icons[index % icons.length]} />
               <span>{label}</span>

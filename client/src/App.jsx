@@ -153,7 +153,7 @@ export default function App() {
               }
             >
               <Route index element={<InstructorWorkspace />} />
-              <Route path="notifications" element={<Notifications />} />
+              <Route path="notifications" element={<Notifications instructor />} />
               {[
                 "paths",
                 "lessons",

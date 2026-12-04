@@ -116,26 +116,29 @@ export default function Overview() {
         : <MetricStrip data={data} />}
 
     <div className="admin-summary-grid">
-      {data && <RecentEnrollments enrollments={data.recent_enrollments ?? []} />}
-      <ManagementLinks />
+      {data && <div className="admin-summary-primary">
+        <RecentEnrollments enrollments={data.recent_enrollments ?? []} />
+        <div className="admin-summary-breakdowns">
+          <SummaryPanel id="overview-curriculum" title="Curriculum" rows={[
+            ["Career goals", data.career_goals],
+            ["Skills", data.skills],
+            ["Published assessments", data.quizzes_by_status?.published ?? 0],
+          ]} />
+          <SummaryPanel id="overview-submissions" title="Submissions" rows={[
+            ["Assessments", data.assessment_submissions],
+            ["Projects", data.project_submissions],
+          ]} />
+        </div>
+      </div>}
+      <div className="admin-summary-secondary">
+        <ManagementLinks />
+        {data && <SummaryPanel id="overview-accounts" title="Accounts" rows={[
+          ["Students", data.users_by_role?.student ?? 0],
+          ["Instructors", data.users_by_role?.instructor ?? 0],
+          ["Active accounts", data.active_users],
+          ["Suspended accounts", data.suspended_users],
+        ]} />}
+      </div>
     </div>
-
-    {data && <div className="admin-summary-breakdowns">
-      <SummaryPanel id="overview-curriculum" title="Curriculum" rows={[
-        ["Career goals", data.career_goals],
-        ["Skills", data.skills],
-        ["Published assessments", data.quizzes_by_status?.published ?? 0],
-      ]} />
-      <SummaryPanel id="overview-accounts" title="Accounts" rows={[
-        ["Students", data.users_by_role?.student ?? 0],
-        ["Instructors", data.users_by_role?.instructor ?? 0],
-        ["Active accounts", data.active_users],
-        ["Suspended accounts", data.suspended_users],
-      ]} />
-      <SummaryPanel id="overview-submissions" title="Submissions" rows={[
-        ["Assessments", data.assessment_submissions],
-        ["Projects", data.project_submissions],
-      ]} />
-    </div>}
   </div>;
 }

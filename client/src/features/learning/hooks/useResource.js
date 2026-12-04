@@ -5,6 +5,7 @@ export function useResource(url, poll = 0) {
   const [revision, setRevision] = useState(0);
   const [response, setResponse] = useState(null);
   useEffect(() => {
+    if (!url) return;
     const controller = new AbortController();
     api
       .get(url, { signal: controller.signal })
@@ -24,10 +25,10 @@ export function useResource(url, poll = 0) {
     return () => controller.abort();
   }, [url, revision]);
   useEffect(() => {
-    if (!poll) return;
+    if (!url || !poll) return;
     const timer = setInterval(() => setRevision((v) => v + 1), poll);
     return () => clearInterval(timer);
-  }, [poll]);
+  }, [url, poll]);
   const current = response?.url === url ? response : null;
   return {
     data: current?.data,

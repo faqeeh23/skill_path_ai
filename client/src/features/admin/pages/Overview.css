@@ -66,6 +66,8 @@
 }
 
 .admin-summary-grid,
+.admin-summary-primary,
+.admin-summary-secondary,
 .admin-summary-breakdowns {
   display: grid;
   align-items: start;
@@ -158,12 +160,12 @@
   }
 
   .admin-summary-breakdowns {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @container (min-width: 48rem) {
-  .admin-summary-grid:has(.admin-summary-enrollments) {
+  .admin-summary-grid:has(.admin-summary-primary) {
     grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
   }
 }

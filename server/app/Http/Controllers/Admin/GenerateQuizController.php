@@ -13,7 +13,7 @@ class GenerateQuizController extends Controller
     public function __invoke(Request $request, Skill $skill)
     {
         abort_unless(config('ai.token'), 503, 'AI service is not configured.');
-        abort_unless($skill->lessons()->where('status', 'published')->where('processing_status', 'ready')->whereNotNull('transcript')->exists(), 409, 'Published lesson context is required.');
+        abort_unless($skill->lessons()->readyForQuizGeneration()->exists(), 409, 'A published lesson with a ready transcript is required.');
         $key = (string) Str::uuid();
         GenerateQuizJob::dispatch($skill->id, $request->user()->id, $key)->afterCommit();
 
