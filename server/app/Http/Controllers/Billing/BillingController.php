@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Billing;
 
+use App\Enums\BillingPlan;
 use App\Enums\Feature;
 use App\Http\Controllers\Controller;
+use App\Services\Billing\BillingReconciler;
 use App\Services\Billing\CheckoutService;
 use App\Services\Billing\EntitlementService;
 use App\Services\Billing\StripeGateway;
@@ -30,11 +32,7 @@ class BillingController extends Controller
         $subscription = $user->subscription('default');
         $checkout = null;
         if ($request->filled('session_id')) {
-            $request->validate(['session_id' => 'required|string|max:255|starts_with:cs_test_']);
-            $operation = DB::table('billing_checkout_operations')->where('user_id', $user->id)->where('stripe_session_id', $request->string('session_id')->toString())->first();
-            abort_unless($operation, 404);
-            $session = app(StripeGateway::class)->session($operation->stripe_session_id);
-            abort_unless(($session['customer'] ?? null) === $user->stripe_id, 404);
+            $session = $this->ownedSession($request, app(StripeGateway::class));
             $checkout = ['status' => $session['status'], 'payment_status' => $session['payment_status']];
             if ($checkout['status'] === 'complete' && $checkout['payment_status'] === 'paid'
                 && ($session['currency'] ?? null) === 'usd' && is_int($session['amount_total'] ?? null)) {
@@ -66,6 +64,29 @@ class BillingController extends Controller
     public function portal(Request $request, StripeGateway $stripe)
     {
         return ['portal_url' => $stripe->portal($request->user())];
+    }
+
+    public function reconcile(Request $request, StripeGateway $stripe, BillingReconciler $reconciler, SubscriptionService $subscriptions)
+    {
+        $session = $this->ownedSession($request, $stripe);
+        abort_unless($session['status'] === 'complete' && $session['payment_status'] === 'paid', 409, 'Stripe has not confirmed this payment yet.');
+        $user = $request->user();
+        if ($subscriptions->plan($user) !== BillingPlan::Pro) {
+            $reconciler->forUser($user);
+        }
+
+        return response()->noContent();
+    }
+
+    private function ownedSession(Request $request, StripeGateway $stripe): array
+    {
+        $sessionId = $request->validate(['session_id' => 'required|string|max:255|starts_with:cs_test_'])['session_id'];
+        $user = $request->user();
+        abort_unless($user->stripe_id && DB::table('billing_checkout_operations')->where('user_id', $user->id)->where('stripe_session_id', $sessionId)->exists(), 404);
+        $session = $stripe->session($sessionId);
+        abort_unless(($session['customer'] ?? null) === $user->stripe_id && ! ($session['livemode'] ?? true), 404);
+
+        return $session;
     }
 
     public function invoices(Request $request, StripeGateway $stripe): array

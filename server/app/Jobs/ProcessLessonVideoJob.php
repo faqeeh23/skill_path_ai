@@ -24,7 +24,7 @@ class ProcessLessonVideoJob implements ShouldQueue
 
     public function __construct(public int $lessonId, public int $version)
     {
-        $this->deadline = now()->addHours(3)->getTimestamp();
+        $this->deadline = now()->addDay()->getTimestamp();
         $this->onConnection('ai')->onQueue('video-processing');
     }
 
@@ -52,10 +52,20 @@ class ProcessLessonVideoJob implements ShouldQueue
         $client = Http::baseUrl(config('ai.url'))->withToken(config('ai.token'))->acceptJson()->connectTimeout(5)->timeout(20);
         try {
             $state = $client->get('/internal/v1/processing/lessons/'.$lesson->id.'/'.$this->version)->throw()->json();
-            if (in_array($state['status'] ?? '', ['not_started', 'interrupted'], true) || ($this->attempts() === 1 && ($state['status'] ?? '') === 'failed')) {
-                $state = $client->post('/internal/v1/processing/lessons', ['lesson_id' => $lesson->id, 'skill_id' => $lesson->skill_id,
+            $retryFailed = $this->attempts() === 1 || $lesson->processing_stage === 'waiting_for_capacity';
+            if (in_array($state['status'] ?? '', ['not_started', 'interrupted'], true) || ($retryFailed && ($state['status'] ?? '') === 'failed')) {
+                $submission = $client->post('/internal/v1/processing/lessons', ['lesson_id' => $lesson->id, 'skill_id' => $lesson->skill_id,
                     'content_version' => $this->version, 'media_url' => $lesson->video_playback_url, 'media_key' => $lesson->video_public_id ?: $lesson->video_url,
-                    'lesson_title' => $lesson->title, 'retry_failed' => $this->attempts() === 1])->throw()->json();
+                    'lesson_title' => $lesson->title, 'retry_failed' => $retryFailed]);
+                if ($submission->tooManyRequests()) {
+                    Lesson::whereKey($lesson->id)->where('pending_content_version', $this->version)->update([
+                        'processing_stage' => 'waiting_for_capacity', 'processing_error' => null, 'transcription_progress' => null,
+                    ]);
+                    $this->release(60);
+
+                    return;
+                }
+                $state = $submission->throw()->json();
             }
         } catch (HttpClientException $error) {
             Lesson::whereKey($lesson->id)->where('pending_content_version', $this->version)->update(['processing_stage' => 'retrying', 'processing_error' => 'The AI service is temporarily unavailable. Processing will retry automatically.']);

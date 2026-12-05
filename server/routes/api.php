@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\ActivityController;
 use App\Http\Controllers\Admin\CareerGoalController;
 use App\Http\Controllers\Admin\GenerateQuizController;
+use App\Http\Controllers\Admin\PlacementAssessmentController;
 use App\Http\Controllers\Admin\IconController;
 use App\Http\Controllers\Admin\LessonController;
 use App\Http\Controllers\Admin\LessonIndexController;
@@ -127,6 +128,9 @@ Route::middleware(['auth:sanctum', 'can:active-account', 'verified'])->group(fun
             Route::put('/paths/{path}/instructors', [PathInstructorController::class, 'update']);
             Route::get('/quiz-generation-requests', [GenerateQuizController::class, 'requests']);
             Route::get('/quizzes/generation-skills', [GenerateQuizController::class, 'skills']);
+            Route::get('/placement-assessments/paths', [PlacementAssessmentController::class, 'paths']);
+            Route::get('/placement-assessments/paths/{path}', [PlacementAssessmentController::class, 'show']);
+            Route::post('/placement-assessments/paths/{path}/generate', [PlacementAssessmentController::class, 'generate'])->middleware('throttle:3,1');
             Route::get('/path-templates', [PathController::class, 'templates']);
             Route::apiResource('paths', PathController::class)->only(['index', 'show', 'store', 'update']);
             Route::post('/lessons/{lesson}/index', LessonIndexController::class)->middleware('throttle:5,1');
@@ -198,6 +202,7 @@ Route::middleware(['auth:sanctum', 'can:active-account', 'verified', 'can:access
     Route::get('/usage', [BillingController::class, 'subscription']);
     Route::post('/trial', [BillingController::class, 'trial'])->middleware('throttle:5,1');
     Route::post('/checkout', [BillingController::class, 'checkout'])->middleware('throttle:10,1');
+    Route::post('/reconcile', [BillingController::class, 'reconcile'])->middleware('throttle:5,1');
     Route::post('/portal', [BillingController::class, 'portal'])->middleware('throttle:10,1');
     Route::get('/invoices', [BillingController::class, 'invoices']);
 });

@@ -1,207 +1,221 @@
-import { useState } from "react";
+﻿import { Link, useSearchParams } from "react-router";
+import { faCreditCard, faFlask, faMagnifyingGlass, faReceipt } from "@fortawesome/free-solid-svg-icons";
+import { Header, Icon } from "../../../components/ui/SharedUi";
 import { useResource } from "../../learning/hooks/useResource";
-import { ResourceState, Pagination } from "../../learning/components/FeatureUi";
 import { money } from "../../subscription/billingApi";
+import { AdminFeedback, AdminPagination, AdminResults, AdminStatus } from "../components/AdminData";
+import "./Subscriptions.css";
+
+const providerStates = {
+  active: ["Active", "active"],
+  past_due: ["Past due", "pending"],
+  incomplete: ["Incomplete", "pending"],
+  unpaid: ["Unpaid", "failed"],
+  canceled: ["Canceled"],
+  incomplete_expired: ["Incomplete expired"],
+  trialing: ["Trialing", "active"],
+};
+
+const accessStates = {
+  free_trial: ["Active trial", "active"],
+  pro: ["Pro access", "active"],
+  expired: ["Access expired", "failed"],
+  trial_available: ["Trial available"],
+  billing_disabled: ["Open access"],
+};
+
+const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
+const counts = new Intl.NumberFormat();
+
+function BillingDate({ value, fallback }) {
+  return value ? <time dateTime={value}>{dateFormat.format(new Date(value))}</time>
+    : <span className="subscriptions-muted">{fallback}</span>;
+}
+
+function BillingStatus({ state, states, fallback }) {
+  const [label, tone] = states[state] ?? [state?.replaceAll("_", " ") ?? fallback];
+  return <AdminStatus value={tone} label={label} />;
+}
+
+function BillingContent({ resource, loading, children }) {
+  if (resource.loading) return <AdminFeedback loading title={loading} />;
+  if (resource.error) return <AdminFeedback error title="Could not load billing data"
+    action={<button type="button" className="btn btn-outline" onClick={resource.refresh}>Try again</button>}>
+    {resource.error}
+  </AdminFeedback>;
+  return children;
+}
+
+function BillingOverview({ resource }) {
+  const stats = resource.data;
+  return <BillingContent resource={resource} loading="Loading billing overview">
+    {stats && <dl className="subscriptions-metrics" aria-label="Billing overview">
+      <div>
+        <dt>Verified test amount paid</dt>
+        <dd>{money(stats.verified_test_amount_paid, stats.currency)}</dd>
+      </div>
+      <div>
+        <dt>Paid test invoices</dt>
+        <dd>{counts.format(stats.paid_invoice_count)}</dd>
+      </div>
+      <div>
+        <dt>Active local trials</dt>
+        <dd>{counts.format(stats.active_local_trials)}</dd>
+      </div>
+      <div>
+        <dt>Failed payment events</dt>
+        <dd>{counts.format(stats.failed_payment_events)}</dd>
+      </div>
+      <div className={stats.pending_or_failed_events > 0 ? "subscriptions-metric-attention" : undefined}>
+        <dt>Needs reconciliation</dt>
+        <dd>{counts.format(stats.pending_or_failed_events)}</dd>
+      </div>
+    </dl>}
+  </BillingContent>;
+}
+
+function resultsRange(data) {
+  return `${counts.format(data.from)}–${counts.format(data.to)} of ${counts.format(data.total)}`;
+}
+
+function StudentAccess({ params, setParams }) {
+  const search = params.get("search") ?? "";
+  const status = params.get("provider_status") ?? "";
+  const trial = params.get("trial") === "1";
+  const filtered = Boolean(search || status || trial);
+  const request = new URLSearchParams({ page: params.get("page") ?? "1" });
+  if (search) request.set("search", search);
+  if (status) request.set("provider_status", status);
+  if (trial) request.set("trial", "1");
+  const users = useResource(`/api/admin/subscriptions?${request}`);
+  const data = users.data;
+
+  function applyFilters(event) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const values = {
+      search: form.get("search").trim(),
+      provider_status: form.get("provider_status"),
+      trial: form.get("trial"),
+    };
+    setParams((previous) => {
+      const next = new URLSearchParams(previous);
+      for (const [name, value] of Object.entries(values)) {
+        if (value) next.set(name, value);
+        else next.delete(name);
+      }
+      next.delete("page");
+      return next;
+    });
+  }
+
+  function clearFilters() {
+    setParams((previous) => {
+      const next = new URLSearchParams(previous);
+      for (const name of ["search", "provider_status", "trial", "page"]) next.delete(name);
+      return next;
+    });
+  }
+
+  return <section className="subscriptions-section" aria-labelledby="students-heading">
+    <h2 id="students-heading">Student access</h2>
+    <p className="subscriptions-description">Access reflects what a student can use. Pro access requires a verified invoice and an eligible paid period.</p>
+    <form key={JSON.stringify([search, status, trial])} className="sp-panel subscriptions-filters" onSubmit={applyFilters}>
+      <label className="admin-search">
+        <span>Find a student</span>
+        <span><Icon icon={faMagnifyingGlass} /><input type="search" name="search" defaultValue={search} maxLength={100} placeholder="Search by name or email" /></span>
+      </label>
+      <label>Stripe status
+        <select name="provider_status" defaultValue={status}>
+          <option value="">All provider states</option>
+          {Object.entries(providerStates).map(([state, [label]]) => <option key={state} value={state}>{label}</option>)}
+        </select>
+      </label>
+      <label className="sp-check subscriptions-trial-filter">
+        <input type="checkbox" name="trial" value="1" defaultChecked={trial} /> Active local trials only
+      </label>
+      <div className="subscriptions-filter-actions">
+        <button className="btn btn-primary" type="submit">Apply filters</button>
+        {filtered && <button className="btn btn-outline" type="button" onClick={clearFilters}>Clear filters</button>}
+      </div>
+    </form>
+    <BillingContent resource={users} loading="Loading students">
+      {data?.data.length > 0 ? <>
+        <AdminResults title="Students" summary={resultsRange(data)}
+          columns={["Student", "Access", "Stripe status", "Trial ends", "Subscription ends"]}>
+          {data.data.map((user) => <tr key={user.id}>
+            <th scope="row">{user.name}<small>{user.email}</small></th>
+            <td><BillingStatus state={user.plan} states={accessStates} fallback="Unknown access" /></td>
+            <td><BillingStatus state={user.provider_status} states={providerStates} fallback="No subscription" /></td>
+            <td><BillingDate value={user.trial_ends_at} fallback="Not activated" /></td>
+            <td><BillingDate value={user.ends_at} fallback="Not scheduled" /></td>
+          </tr>)}
+        </AdminResults>
+        <AdminPagination title="Students" data={data} onPageChange={(page) => setParams((previous) => {
+          const next = new URLSearchParams(previous);
+          next.set("page", String(page));
+          return next;
+        })} />
+      </> : <AdminFeedback title={filtered ? "No students match these filters" : "No students to show"}
+        action={filtered && <button type="button" className="btn btn-outline" onClick={clearFilters}>Clear filters</button>} />}
+    </BillingContent>
+  </section>;
+}
+
+function InvoiceHistory({ resource, onPageChange }) {
+  const payments = resource.data?.payments;
+  return <section className="subscriptions-section" aria-labelledby="invoices-heading">
+    <h2 id="invoices-heading">Verified invoices</h2>
+    <p className="subscriptions-description">Each confirmed Stripe test invoice appears once.</p>
+    <BillingContent resource={resource} loading="Loading verified invoices">
+      {payments?.data.length > 0 ? <>
+        <AdminResults title="Invoice history" summary={resultsRange(payments)} columns={["Invoice", "Account ID", "Paid", "Verified on"]}>
+          {payments.data.map((payment) => <tr key={payment.invoice_id}>
+            <th scope="row" className="subscriptions-invoice-id">{payment.invoice_id}</th>
+            <td>{payment.user_id ?? "Account removed"}</td>
+            <td className="subscriptions-amount">{money(payment.amount_paid, payment.currency)}</td>
+            <td><BillingDate value={payment.verified_at} /></td>
+          </tr>)}
+        </AdminResults>
+        <AdminPagination title="Invoices" data={payments} onPageChange={onPageChange} />
+      </> : <AdminFeedback icon={faReceipt} title="No verified invoices yet">
+        Successful test payments will appear here after Stripe confirms them.
+      </AdminFeedback>}
+    </BillingContent>
+  </section>;
+}
+
 export default function Subscriptions() {
-  const [search, setSearch] = useState("");
-  const [query, setQuery] = useState("");
-  const [status, setStatus] = useState("");
-  const [trial, setTrial] = useState(false);
-  const [page, setPage] = useState(1);
-  const [paymentsPage, setPaymentsPage] = useState(1);
-  const params = new URLSearchParams({
-    page: String(page),
-    search: query,
-    trial: String(Number(trial)),
-  });
-  if (status) params.set("provider_status", status);
-  const users = useResource(`/api/admin/subscriptions?${params}`);
-  const stats = useResource(
-    `/api/admin/billing/statistics?page=${paymentsPage}`,
-  );
-  return (
-    <>
-      <header className="product-heading">
-        <h1>Subscriptions and verified billing</h1>
-        <p>
-          Inspect actual account access, provider state and confirmed test
-          invoices. Test payments are not real revenue.
-        </p>
-      </header>
-      <p className="billing-test-notice">
-        Stripe Test Mode. All amounts below are simulated collections.
-      </p>
-      <ResourceState resource={stats}>
-        {stats.data && (
-          <>
-            <dl className="learning-summary">
-              <div>
-                <dt>Verified test invoices paid</dt>
-                <dd>{stats.data.paid_invoice_count}</dd>
-              </div>
-              <div>
-                <dt>Verified test amount paid</dt>
-                <dd>{money(stats.data.verified_test_amount_paid)}</dd>
-              </div>
-              <div>
-                <dt>Active local trial windows</dt>
-                <dd>{stats.data.active_local_trials}</dd>
-              </div>
-              <div>
-                <dt>Historical failed-payment events</dt>
-                <dd>{stats.data.failed_payment_events}</dd>
-              </div>
-              <div>
-                <dt>Events needing reconciliation</dt>
-                <dd>{stats.data.pending_or_failed_events}</dd>
-              </div>
-            </dl>
-          </>
-        )}
-      </ResourceState>
-      <section className="learning-section">
-        <h2>Student access and provider subscriptions</h2>
-        <form
-          className="skill-toolbar"
-          onSubmit={(event) => {
-            event.preventDefault();
-            setQuery(search);
-            setPage(1);
-          }}
-        >
-          <label>
-            Find student
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </label>
-          <label>
-            Stripe status
-            <select
-              value={status}
-              onChange={(e) => {
-                setStatus(e.target.value);
-                setPage(1);
-              }}
-            >
-              <option value="">All provider states</option>
-              {[
-                "active",
-                "past_due",
-                "incomplete",
-                "unpaid",
-                "canceled",
-                "incomplete_expired",
-                "trialing",
-              ].map((state) => (
-                <option key={state} value={state}>
-                  {state.replaceAll("_", " ")}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="sp-check">
-            <input
-              type="checkbox"
-              checked={trial}
-              onChange={(e) => {
-                setTrial(e.target.checked);
-                setPage(1);
-              }}
-            />
-            Only active local trial windows
-          </label>
-          <button className="btn btn-outline">Apply search</button>
-        </form>
-        <ResourceState resource={users}>
-          <div className="skill-table-wrap">
-            <table className="skill-table">
-              <caption>
-                Entitlement state can differ from Stripe status; paid access
-                requires a verified invoice and eligible paid period.
-              </caption>
-              <thead>
-                <tr>
-                  <th>Student</th>
-                  <th>Access</th>
-                  <th>Provider state</th>
-                  <th>Trial end</th>
-                  <th>Paid cancellation end</th>
-                </tr>
-              </thead>
-              <tbody>
-                {users.data?.data.map((user) => (
-                  <tr key={user.id}>
-                    <th scope="row">
-                      {user.name}
-                      <br />
-                      <small>{user.email}</small>
-                    </th>
-                    <td>{user.plan.replaceAll("_", " ")}</td>
-                    <td>{user.provider_status ?? "No subscription"}</td>
-                    <td>
-                      {user.trial_ends_at
-                        ? new Date(user.trial_ends_at).toLocaleString()
-                        : "Not activated"}
-                    </td>
-                    <td>
-                      {user.ends_at
-                        ? new Date(user.ends_at).toLocaleString()
-                        : "Not scheduled"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {users.data?.total === 0 && <p>No matching students.</p>}
-          <Pagination data={users.data} page={page} setPage={setPage} />
-        </ResourceState>
-      </section>
-      <section className="learning-section">
-        <h2>Verified invoice history</h2>
-        <ResourceState resource={stats}>
-          <div className="skill-table-wrap">
-            <table className="skill-table">
-              <caption>
-                Deduplicated by provider invoice ID; subscription counts are not
-                treated as revenue.
-              </caption>
-              <thead>
-                <tr>
-                  <th>Invoice</th>
-                  <th>Account ID</th>
-                  <th>Paid</th>
-                  <th>Verified on</th>
-                </tr>
-              </thead>
-              <tbody>
-                {stats.data?.payments.data.map((payment) => (
-                  <tr key={payment.invoice_id}>
-                    <th scope="row">{payment.invoice_id}</th>
-                    <td>{payment.user_id ?? "Account removed"}</td>
-                    <td>{money(payment.amount_paid, payment.currency)}</td>
-                    <td>{new Date(payment.verified_at).toLocaleString()}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {stats.data?.payments.total === 0 && (
-            <p>
-              No verified test invoices recorded. No payment history has been
-              fabricated.
-            </p>
-          )}
-          <Pagination
-            data={stats.data?.payments}
-            page={paymentsPage}
-            setPage={setPaymentsPage}
-          />
-        </ResourceState>
-      </section>
-    </>
-  );
+  const [params, setParams] = useSearchParams();
+  const showInvoices = params.get("view") === "invoices";
+  const invoicePage = Number(params.get("invoice_page")) || 1;
+  const stats = useResource("/api/admin/billing/statistics");
+  const invoicePageResource = useResource(showInvoices && invoicePage > 1
+    ? `/api/admin/billing/statistics?page=${invoicePage}` : null);
+  const studentLink = new URLSearchParams(params);
+  studentLink.delete("view");
+  const invoiceLink = new URLSearchParams(params);
+  invoiceLink.set("view", "invoices");
+
+  return <div className="subscriptions-page">
+    <Header title={<><Icon icon={faCreditCard} /> Subscriptions</>}>
+      Review student access, Stripe subscriptions, and verified invoices.
+    </Header>
+    <div className="subscriptions-environment">
+      <span><Icon icon={faFlask} /> Stripe test mode</span>
+      <p>Payment totals reflect simulated transactions.</p>
+    </div>
+    <BillingOverview resource={stats} />
+    <nav className="subscriptions-views" aria-label="Subscription views">
+      <Link to={`?${studentLink}`} aria-current={!showInvoices ? "page" : undefined}>Student access</Link>
+      <Link to={`?${invoiceLink}`} aria-current={showInvoices ? "page" : undefined}>Verified invoices</Link>
+    </nav>
+    {showInvoices
+      ? <InvoiceHistory resource={invoicePage > 1 ? invoicePageResource : stats} onPageChange={(page) => setParams((previous) => {
+        const next = new URLSearchParams(previous);
+        next.set("invoice_page", String(page));
+        return next;
+      })} />
+      : <StudentAccess params={params} setParams={setParams} />}
+  </div>;
 }

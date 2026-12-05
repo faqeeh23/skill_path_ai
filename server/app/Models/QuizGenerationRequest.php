@@ -10,5 +10,5 @@ class QuizGenerationRequest extends Model
 
     protected $keyType = 'string';
 
-    protected $fillable = ['id', 'user_id', 'skill_id', 'status', 'quiz_id', 'error'];
+    protected $fillable = ['id', 'user_id', 'skill_id', 'path_id', 'status', 'quiz_id', 'error'];
 }

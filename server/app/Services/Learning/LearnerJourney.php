@@ -18,8 +18,7 @@ class LearnerJourney
             ];
         }
 
-        $requirements = $enrollment->path->skills()->wherePivot('is_required', true)
-            ->whereDoesntHave('children')->get();
+        $requirements = $enrollment->path->placementSkills()->get();
         $mastery = $enrollment->user->skills()->pluck('mastery_score', 'skills.id')->all();
         $unassessed = $requirements->filter(fn ($skill) => ! array_key_exists($skill->id, $mastery));
         $placementQuiz = $this->placementQuiz($enrollment);
@@ -39,7 +38,7 @@ class LearnerJourney
             return [
                 'step' => 'missing_placement',
                 'title' => 'Placement is not available yet',
-                'detail' => 'This path has required skills that have not been assessed, and no published placement assessment exists.',
+                'detail' => 'No published placement assessment covers your remaining required skills yet.',
                 'href' => '/dashboard/explore',
                 'unassessed_count' => $unassessed->count(),
             ];
@@ -129,7 +128,7 @@ class LearnerJourney
     public function placementQuiz(Enrollment $enrollment): ?Quiz
     {
         $known = $enrollment->user->skills()->pluck('skills.id');
-        $required = $enrollment->path->skills()->wherePivot('is_required', true)->whereDoesntHave('children')->pluck('skills.id');
+        $required = $enrollment->path->placementSkills()->reorder()->pluck('skills.id');
 
         return Quiz::query()
             ->where('path_id', $enrollment->path_id)

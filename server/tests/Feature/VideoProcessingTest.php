@@ -124,4 +124,39 @@ class VideoProcessingTest extends TestCase
         $this->assertDatabaseHas('lessons', ['id' => $lesson->id, 'processing_status' => 'failed', 'pending_content_version' => 1]);
         $this->assertDatabaseCount('notifications', 1);
     }
+
+    public function test_full_ai_capacity_defers_a_requested_retry_without_marking_an_outage(): void
+    {
+        $skill = Skill::create(['name' => 'HTML', 'slug' => 'html']);
+        $lesson = Lesson::create([
+            'title' => 'HTML lesson', 'skill_id' => $skill->id, 'instructor_id' => User::factory()->create(['role' => 'instructor'])->id,
+            'video_url' => 'https://res.cloudinary.com/test/video/upload/html.mp4', 'processing_status' => 'transcribing',
+        ]);
+        $lesson->forceFill(['pending_content_version' => 1, 'processing_stage' => 'queued'])->save();
+        Http::preventStrayRequests();
+        Http::fake([
+            '*/internal/v1/processing/lessons/*' => Http::response(['status' => 'failed', 'stage' => 'refinement']),
+            '*/internal/v1/processing/lessons' => Http::sequence()->push(['detail' => 'Processing capacity is busy'], 429)
+                ->push(['status' => 'queued', 'stage' => 'queued'], 202),
+        ]);
+        $first = $this->createMock(Job::class);
+        $first->method('attempts')->willReturn(1);
+        $first->expects($this->once())->method('release')->with(60);
+        $job = new ProcessLessonVideoJob($lesson->id, 1);
+        $job->setJob($first);
+        $job->handle();
+        $this->assertDatabaseHas('lessons', [
+            'id' => $lesson->id, 'processing_status' => 'transcribing', 'processing_stage' => 'waiting_for_capacity', 'processing_error' => null,
+        ]);
+
+        $next = $this->createMock(Job::class);
+        $next->method('attempts')->willReturn(2);
+        $next->expects($this->once())->method('release')->with(20);
+        $job->setJob($next);
+        $job->handle();
+        Http::assertSentCount(4);
+        $retries = Http::recorded(fn ($request) => $request->method() === 'POST' && $request['retry_failed']);
+        $this->assertCount(2, $retries);
+        $this->assertSame('queued', $lesson->fresh()->processing_stage);
+    }
 }

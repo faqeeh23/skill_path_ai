@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../services/api";
+import { getCsrfCookie } from "../services/authService";
 import { isCheckoutPaid } from "./billingApi";
 export default function useBillingStatus(session, waiting) {
   const [revision, setRevision] = useState(0);
@@ -9,6 +10,7 @@ export default function useBillingStatus(session, waiting) {
     const controller = new AbortController();
     let timer;
     let attempts = 0;
+    let recoveryAttempted = false;
     async function load() {
       try {
         const { data } = await api.get(url, { signal: controller.signal });
@@ -16,6 +18,17 @@ export default function useBillingStatus(session, waiting) {
         const pending =
           waiting && data.checkout?.status !== "expired" && (!isCheckoutPaid(data.checkout) || data.plan !== "pro");
         setResponse({ url, data, timedOut: pending && ++attempts >= 20 });
+        if (pending && isCheckoutPaid(data.checkout) && !recoveryAttempted) {
+          recoveryAttempted = true;
+          try {
+            await getCsrfCookie(controller.signal);
+            if (controller.signal.aborted) return;
+            await api.post("/api/billing/reconcile", { session_id: session }, { signal: controller.signal });
+          } catch {
+            // Keep the confirmed receipt visible while waiting for a webhook or manual refresh.
+          }
+        }
+        if (controller.signal.aborted) return;
         if (pending && attempts < 20) timer = setTimeout(load, 2500);
       } catch (failure) {
         if (!controller.signal.aborted)
@@ -33,7 +46,7 @@ export default function useBillingStatus(session, waiting) {
       controller.abort();
       clearTimeout(timer);
     };
-  }, [url, revision, waiting]);
+  }, [url, revision, waiting, session]);
   const current = response?.url === url ? response : null;
   return {
     data: current?.data,

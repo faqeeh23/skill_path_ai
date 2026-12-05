@@ -61,6 +61,7 @@ const AdminInstructors = lazy(
 );
 const AdminStudents = lazy(() => import("./features/admin/pages/Students"));
 const AdminQuizzes = lazy(() => import("./features/admin/pages/Quizzes"));
+const PlacementAssessments = lazy(() => import("./features/admin/pages/PlacementAssessments"));
 const AdminEnrollments = lazy(
   () => import("./features/admin/pages/Enrollments"),
 );
@@ -291,6 +292,7 @@ export default function App() {
               />
               <Route path="content" element={<AdminPlatformContent />} />
               <Route path="assessments" element={<AdminQuizzes />} />
+              <Route path="placement-assessments" element={<PlacementAssessments />} />
               <Route path="enrollments" element={<AdminEnrollments />} />
               <Route path="projects" element={<AdminProjects />} />
               <Route path="subscriptions" element={<AdminSubscriptions />} />

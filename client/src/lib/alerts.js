@@ -9,7 +9,15 @@ export async function showMessage(options) {
   )
     return { isDismissed: true };
   const current = ++generation;
-  const { default: Swal } = await import("sweetalert2");
+  let Swal;
+  try {
+    ({ default: Swal } = await import("sweetalert2"));
+  } catch {
+    if (current === generation && !options.toast) {
+      window.alert("The dialog could not load. Refresh the page and try again.");
+    }
+    return { isDismissed: true };
+  }
   library = Swal;
   if (
     options.toast &&

@@ -9,7 +9,7 @@ import useAdminPanelFocus from "../hooks/useAdminPanelFocus";
 import RecordForm from "./RecordForm";
 import { adminError, getAdmin } from "../services/adminService";
 
-export default function RecordManager({ resource, title, noun, icon, description, columns, cells, filters, filterControls, fields, extra, toPayload, prepare, details, detailsLabel = "Details", createDefaults, headingAs, canSubmit, canEdit = () => true }) {
+export default function RecordManager({ resource, title, noun, icon, description, columns, cells, filters, filterControls, fields, extra, toPayload, prepare, details, detailsLabel = "Details", createDefaults, headingAs, canSubmit, canEdit = () => true, revision, onChanged }) {
   const [params] = useSearchParams();
   const [editor, setEditor] = useState(() => params.get("edit") && /^\d+$/.test(params.get("edit")) ? { id: Number(params.get("edit")), mode: details ? "details" : "edit" } : null);
   const [record, setRecord] = useState(null);
@@ -59,6 +59,7 @@ export default function RecordManager({ resource, title, noun, icon, description
           if (!keepOpen) closeEditor();
           if (message) setNotice(message);
           setVersion((value) => value + 1);
+          onChanged?.();
         }, fields && canEdit(record) ? () => setEditor((current) => ({ ...current, mode: "edit" })) : undefined)}
       </section>}
       {editor?.mode === "edit" && record && <RecordForm resource={resource} noun={noun} fields={fields} extra={extra}
@@ -67,8 +68,9 @@ export default function RecordManager({ resource, title, noun, icon, description
           closeEditor();
           setNotice(`Saved ${noun}.`);
           setVersion((value) => value + 1);
+          onChanged?.();
         }} />}
-      <AdminTable resource={resource} title={title} version={version} filters={filters} filterControls={filterControls}
+      <AdminTable resource={resource} title={title} version={`${version}:${revision ?? ""}`} filters={filters} filterControls={filterControls}
         columns={fields || details ? [...columns, "Actions"] : columns} renderRow={(row) => <tr key={row.id}>
           {cells(row)}
           {(fields || details) && <td><div className="sp-actions">

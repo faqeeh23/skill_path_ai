@@ -32,16 +32,24 @@ class CheckoutService
             });
             $operation = DB::table('billing_checkout_operations')->where('user_id', $user->id)->first();
             $customer = $this->stripe->customer($user);
-            foreach ($this->stripe->subscriptions($customer) as $subscription) {
-                if (! in_array($subscription['status'], ['canceled', 'incomplete_expired'], true)) {
-                    throw new BillingDenied('payment_pending', 'An existing subscription or unpaid invoice needs attention. Use billing management instead of creating another subscription.', 409);
-                }
-            }
-            if ($operation->stripe_session_id) {
-                $session = $this->stripe->session($operation->stripe_session_id);
+            $subscriptions = $this->stripe->subscriptions($customer);
+            $session = $operation->stripe_session_id ? $this->stripe->session($operation->stripe_session_id) : null;
+            if ($session !== null) {
                 if (($session['customer'] ?? null) !== $customer) {
                     throw new BillingDenied('checkout_owner_mismatch', 'The checkout does not belong to this account.', 409);
                 }
+            }
+            $blocking = collect($subscriptions)->reject(fn ($subscription) => in_array($subscription['status'], ['canceled', 'incomplete_expired'], true));
+            if ($blocking->isNotEmpty()) {
+                if (($session['status'] ?? null) === 'complete' && ($session['payment_status'] ?? null) === 'paid'
+                    && ($session['livemode'] ?? true) === false
+                    && filled($session['subscription'] ?? null)
+                    && $blocking->contains(fn ($subscription) => $subscription['status'] === 'active' && ($subscription['id'] ?? null) === ($session['subscription'] ?? null))) {
+                    return ['session_id' => $operation->stripe_session_id, 'checkout_completed' => true, 'test_mode' => true];
+                }
+                throw new BillingDenied('payment_pending', 'You already have a Stripe subscription or a payment in progress. Open Manage in Stripe to review it.', 409);
+            }
+            if ($session !== null) {
                 if (($session['status'] ?? null) === 'open') {
                     return $this->response($session);
                 }

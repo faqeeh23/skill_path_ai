@@ -16,11 +16,13 @@ class QuizController extends Controller
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:255'],
             'status' => ['nullable', 'in:draft,published,archived'],
+            'path_id' => ['nullable', 'integer', 'min:1'],
         ]);
 
         return Quiz::with('skill:id,name', 'path:id,title')->withCount('questions', 'submissions')
             ->when($filters['search'] ?? null, fn ($query, $search) => $query->where('title', 'like', "%{$search}%"))
             ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
+            ->when($filters['path_id'] ?? null, fn ($query, $pathId) => $query->where('path_id', $pathId))
             ->orderBy('title')->orderBy('id')->paginate(20);
     }
 
@@ -112,10 +114,12 @@ class QuizController extends Controller
 
         $record = $quiz->getConnection()->transaction(function () use ($quiz, $data, $questions, $request) {
             $path = isset($data['path_id']) ? Path::query()->lockForUpdate()->findOrFail($data['path_id']) : null;
-            $allowed = $path ? $path->skills()->pluck('skills.id')->map(fn ($id) => (int) $id)->all() : [(int) $data['skill_id']];
+            $allowed = $path ? $path->placementSkills()->pluck('skills.id')->map(fn ($id) => (int) $id)->all() : [(int) $data['skill_id']];
             foreach ($questions as $index => $question) {
                 if (! in_array((int) $question['skill_id'], $allowed, true)) {
-                    throw ValidationException::withMessages(["questions.$index.skill_id" => 'Question skills must belong to the assessment target.']);
+                    throw ValidationException::withMessages(["questions.$index.skill_id" => $path
+                        ? 'Placement questions must use required skills from this path.'
+                        : 'Question skills must belong to the assessment target.']);
                 }
             }
             $record = $quiz->exists ? Quiz::query()->lockForUpdate()->findOrFail($quiz->id) : $quiz;

@@ -19,12 +19,15 @@ const fields = [
   { name: "status", label: "Publishing status", choices: [["draft", "Draft"], ["published", "Published"]], initial: "draft", required: true },
 ];
 
+const placementFields = fields.filter(({ name }) => !["path_id", "skill_id", "source_lesson_id"].includes(name));
+
 const newQuestion = () => ({ skill_id: "", text: "", explanation: "", points: 1, correct: 0, options: [{ text: "" }, { text: "" }] });
 
-function QuestionEditor({ values, change, busy, options }) {
+function QuestionEditor({ values, change, busy, options, placementSkills }) {
   const { questions } = values;
-  const selectedPath = options?.path_id.find((path) => String(path.id) === String(values.path_id));
-  const skills = selectedPath?.skills ?? options?.skill_id.filter((skill) => String(skill.id) === String(values.skill_id)) ?? [];
+  const selectedPath = options?.path_id?.find((path) => String(path.id) === String(values.path_id));
+  const skills = placementSkills ?? selectedPath?.skills?.filter((skill) => skill.pivot?.is_required)
+    ?? options?.skill_id?.filter((skill) => String(skill.id) === String(values.skill_id)) ?? [];
 
   function update(index, changes) {
     change("questions", questions.map((item, position) => position === index ? { ...item, ...changes } : item));
@@ -102,8 +105,34 @@ function QuizDetails({ record, onArchive, onEdit }) {
   </>;
 }
 
-export default function Quizzes() {
+export function AssessmentLibrary({ placement, revision, onChanged }) {
   const [status, setStatus] = useState("");
+  return <RecordManager headingAs="h2" resource="quizzes" title={placement ? "Assessments for this path" : "Assessment library"} noun="assessment" icon={faClipboardCheck}
+    description={placement ? "Add a manual assessment, review drafts, or view learner attempts." : "Write and publish assessments, and review learner attempts."}
+    revision={revision} onChanged={onChanged} createDefaults={placement ? { path_id: placement.pathId, title: `${placement.title.slice(0, 245)} placement` } : undefined}
+    fields={placement ? placementFields : fields} columns={["Assessment", "Assigned to", "Status", "Questions", "Attempts"]}
+    filters={{ status: status || undefined, path_id: placement?.pathId }}
+    filterControls={(resetPage) => <label>Status <select value={status} onChange={(event) => {
+      setStatus(event.target.value);
+      resetPage();
+    }}><option value="">All statuses</option><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></label>}
+    canEdit={(record) => record.status === "draft" && !record.submissions_count && (!placement || Number(record.path_id) === placement.pathId)}
+    cells={(row) => <><th scope="row">{row.title}</th><td>{row.path?.title ?? row.skill?.name}</td>
+      <td><AdminStatus value={row.status} /></td><td>{row.questions_count}</td><td>{row.submissions_count}</td></>}
+    prepare={(record) => ({ ...record, questions: record.questions?.map((question) => ({
+      ...question, correct: question.options.findIndex((option) => option.is_correct),
+    })) ?? [] })}
+    extra={(props) => <QuestionEditor {...props} placementSkills={placement?.skills} />}
+    toPayload={(data, { questions }) => ({ ...data, ...(placement && { path_id: placement.pathId }), questions: questions.map(({ skill_id, points, text, explanation, options, correct }) => ({
+      skill_id, points, text, explanation, options: options.map((option, index) => ({ text: option.text, is_correct: index === correct })),
+    })) })}
+    details={(record, onArchive, onEdit) => placement && Number(record.path_id) !== placement.pathId
+      ? <p>This assessment belongs to a different learning path.</p>
+      : <QuizDetails record={record} onArchive={onArchive} onEdit={onEdit} />}
+  />;
+}
+
+export default function Quizzes() {
   const [params] = useSearchParams();
   const edit = params.get("edit");
   const library = params.get("view") === "library" || Boolean(edit);
@@ -112,26 +141,8 @@ export default function Quizzes() {
     <nav className="assessment-workspace-tabs" aria-label="Assessment views">
       <Link to="?view=skills" aria-current={!library ? "page" : undefined}>By skill</Link>
       <Link to="?view=library" aria-current={library ? "page" : undefined}>Assessment library</Link>
+      <Link to="/admin/placement-assessments">Placement assessments</Link>
     </nav>
-    {library ? <RecordManager key={edit ?? "library"} headingAs="h2" resource="quizzes" title="Assessment library" noun="assessment" icon={faClipboardCheck}
-    description="Write and publish assessments, and review learner attempts."
-    fields={fields} columns={["Assessment", "Assigned to", "Status", "Questions", "Attempts"]}
-    filters={{ status: status || undefined }}
-    filterControls={(resetPage) => <label>Status <select value={status} onChange={(event) => {
-      setStatus(event.target.value);
-      resetPage();
-    }}><option value="">All statuses</option><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></label>}
-    canEdit={(record) => record.status === "draft" && !record.submissions_count}
-    cells={(row) => <><th scope="row">{row.title}</th><td>{row.path?.title ?? row.skill?.name}</td>
-      <td><AdminStatus value={row.status} /></td><td>{row.questions_count}</td><td>{row.submissions_count}</td></>}
-    prepare={(record) => ({ ...record, questions: record.questions?.map((question) => ({
-      ...question, correct: question.options.findIndex((option) => option.is_correct),
-    })) ?? [] })}
-    extra={(props) => <QuestionEditor {...props} />}
-    toPayload={(data, { questions }) => ({ ...data, questions: questions.map(({ skill_id, points, text, explanation, options, correct }) => ({
-      skill_id, points, text, explanation, options: options.map((option, index) => ({ text: option.text, is_correct: index === correct })),
-    })) })}
-    details={(record, onArchive, onEdit) => <QuizDetails record={record} onArchive={onArchive} onEdit={onEdit} />}
-  /> : <SkillAssessmentCards />}
+    {library ? <AssessmentLibrary key={edit ?? "library"} /> : <SkillAssessmentCards />}
   </>;
 }

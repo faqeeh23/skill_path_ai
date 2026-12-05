@@ -1,5 +1,5 @@
 import { Notice } from "../../../components/ui/SharedUi";
-const labels = { retrying: "Retrying after a processing error", queued: "Video queued for processing", download: "Downloading the video", transcription: "Transcribing speech", refinement: "Correcting the transcript", validation: "Checking transcript integrity", chunks: "Preparing lesson excerpts", index: "Building the lesson search index", ready: "Ready for your review", failed: "Processing needs attention" };
+const labels = { retrying: "Retrying after a processing error", waiting_for_capacity: "Waiting for a video processing slot", queued: "Video queued for processing", download: "Downloading the video", transcription: "Transcribing speech", refinement: "Correcting the transcript", validation: "Checking transcript integrity", chunks: "Preparing lesson excerpts", index: "Building the lesson search index", ready: "Ready for your review", failed: "Processing needs attention" };
 export default function LessonProcessingState({ lesson, showVersion = true }) {
   return <div aria-label="Lesson processing details">
     {lesson.processing_stage && <p role="status">{labels[lesson.processing_stage] ?? lesson.processing_stage}</p>}

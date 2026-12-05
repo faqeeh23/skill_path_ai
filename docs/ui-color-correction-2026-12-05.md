@@ -1,4 +1,8 @@
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Bus\Queueable;
 # Shared UI color correction
 
 Correct checkout: `C:/xampp/htdocs/skill_path_ai`. Date: 2026-12-05, Asia/Amman.

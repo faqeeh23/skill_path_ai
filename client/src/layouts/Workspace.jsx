@@ -71,6 +71,7 @@ const adminSections = [
       ["curriculum", "Curriculum", faRoute],
       ["content", "Lessons", faBookOpen],
       ["assessments", "Assessments", faClipboardCheck],
+      ["placement-assessments", "Placement assessments", faClipboardCheck],
     ],
   },
   {

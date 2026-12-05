@@ -1,5 +1,5 @@
 ﻿import { useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import api from "../services/api";
 import { getCsrfCookie } from "../services/authService";
 import { Notice } from "../../components/ui/SharedUi";
@@ -13,6 +13,7 @@ import "./billing.css";
 
 export default function BillingPage() {
   const { result } = useParams();
+  const navigate = useNavigate();
   const [params] = useSearchParams();
   const resource = useBillingStatus(
     params.get("session_id"),
@@ -21,6 +22,7 @@ export default function BillingPage() {
   const invoices = useResource("/api/billing/invoices");
   const [busy, setBusy] = useState(null);
   const [notice, setNotice] = useState(null);
+  const [checkoutBlocked, setCheckoutBlocked] = useState(false);
   async function action(name) {
     setBusy(name);
     setNotice(null);
@@ -29,6 +31,10 @@ export default function BillingPage() {
       const { data } = await api.post(`/api/billing/${name}`);
       if (name === "trial") {
         resource.refresh();
+        return;
+      }
+      if (name === "checkout" && data.checkout_completed) {
+        navigate(`/billing/success?session_id=${encodeURIComponent(data.session_id)}`);
         return;
       }
       const target = new URL(
@@ -41,6 +47,10 @@ export default function BillingPage() {
         throw new Error("Unexpected billing destination");
       window.location.assign(target.href);
     } catch (failure) {
+      if (name === "checkout" && failure.response?.data?.reason === "payment_pending") {
+        setCheckoutBlocked(true);
+        resource.refresh();
+      }
       setNotice({
         error: true,
         message:
@@ -65,7 +75,7 @@ export default function BillingPage() {
   return (
     <div className="learner-workspace learner-account-page">
       <LearnerPageHeader title="Subscription and billing" description="Review your plan, usage, and Stripe invoices.">
-        <button type="button" className="btn btn-outline" disabled={Boolean(busy)} onClick={() => { resource.refresh(); invoices.refresh(); }}>
+        <button type="button" className="btn btn-outline" disabled={Boolean(busy)} onClick={() => { setCheckoutBlocked(false); resource.refresh(); invoices.refresh(); }}>
           Refresh billing
         </button>
       </LearnerPageHeader>
@@ -106,7 +116,7 @@ export default function BillingPage() {
                 {data.enabled && data.plan === "trial_available" && <button type="button" className="btn btn-primary" disabled={Boolean(busy)} onClick={() => action("trial")}>
                   {busy === "trial" ? "Starting…" : `Activate ${data.trial_days}-day trial`}
                 </button>}
-                {data.enabled && data.plan !== "pro" && data.checkout_configured && !awaitingConfirmation && <button type="button"
+                {data.enabled && data.plan !== "pro" && data.checkout_configured && !awaitingConfirmation && !checkoutBlocked && <button type="button"
                   className={data.plan === "trial_available" ? "btn btn-outline" : "btn btn-primary"} disabled={Boolean(busy)} onClick={() => action("checkout")}>
                   {busy === "checkout" ? "Opening…" : "Upgrade to Pro"}
                 </button>}

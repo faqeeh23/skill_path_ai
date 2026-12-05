@@ -16,7 +16,7 @@ class GenerateQuizController extends Controller
 {
     public function requests(Request $request)
     {
-        $requests = QuizGenerationRequest::where('user_id', $request->user()->id)->latest('updated_at');
+        $requests = QuizGenerationRequest::where('user_id', $request->user()->id)->whereNotNull('skill_id')->latest('updated_at');
         if ($request->user()->role !== 'admin') {
             $requests->limit(20);
         }

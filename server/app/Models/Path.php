@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 
 class Path extends Model
 {
@@ -55,6 +56,18 @@ class Path extends Model
     public function instructors(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'path_instructors');
+    }
+
+    public function placementSkills(): BelongsToMany
+    {
+        return $this->skills()->wherePivot('is_required', true)->whereDoesntHave('children')
+            ->orderByPivot('sequence')->orderBy('skills.id');
+    }
+
+    public function publishedPlacementSkillIds(): Collection
+    {
+        return QuizQuestion::query()->whereHas('quiz', fn ($quiz) =>
+            $quiz->where('path_id', $this->id)->where('status', 'published'))->distinct()->pluck('skill_id');
     }
 
     public function enrollments(): HasMany

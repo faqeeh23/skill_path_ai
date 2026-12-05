@@ -361,7 +361,7 @@ class BillingIntegrationTest extends TestCase
         $user->forceFill(['stripe_id' => 'cus_test_1'])->save();
         DB::table('billing_checkout_operations')->insert(['id' => 'return-check', 'user_id' => $user->id, 'generation' => 1, 'stripe_session_id' => 'cs_test_return', 'created_at' => now(), 'updated_at' => now()]);
         $gateway = Mockery::mock(StripeGateway::class);
-        $gateway->shouldReceive('session')->andReturn(['customer' => 'cus_test_1', 'status' => 'complete', 'payment_status' => 'paid',
+        $gateway->shouldReceive('session')->andReturn(['customer' => 'cus_test_1', 'livemode' => false, 'status' => 'complete', 'payment_status' => 'paid',
             'amount_total' => 2099, 'currency' => 'usd']);
         $this->app->instance(StripeGateway::class, $gateway);
         $this->actingAs($user)->getJson('/api/billing/subscription?session_id=cs_test_return')->assertOk()
@@ -370,6 +370,33 @@ class BillingIntegrationTest extends TestCase
             ->assertJsonPath('checkout.currency', 'usd')
             ->assertJsonPath('plan', 'free_trial');
         $this->assertDatabaseCount('billing_webhook_events', 0);
+    }
+
+    public function test_paid_checkout_reopens_its_receipt_and_can_recover_missing_invoice_sync(): void
+    {
+        [$user] = $this->student();
+        $user->forceFill(['stripe_id' => 'cus_test_1'])->save();
+        DB::table('billing_checkout_operations')->insert(['id' => 'paid-check', 'user_id' => $user->id, 'generation' => 1, 'stripe_session_id' => 'cs_test_paid', 'created_at' => now(), 'updated_at' => now()]);
+        $subscription = $this->remoteSubscription() + ['latest_invoice' => 'in_test_1'];
+        $gateway = Mockery::mock(StripeGateway::class);
+        $gateway->shouldReceive('price')->once()->andReturn([]);
+        $gateway->shouldReceive('customer')->once()->andReturn('cus_test_1');
+        $gateway->shouldReceive('subscriptions')->twice()->with('cus_test_1')->andReturn([$subscription]);
+        $gateway->shouldReceive('session')->with('cs_test_paid')->andReturn([
+            'customer' => 'cus_test_1', 'livemode' => false, 'status' => 'complete', 'payment_status' => 'paid', 'subscription' => 'sub_test_1',
+        ]);
+        $gateway->shouldReceive('subscription')->with('sub_test_1')->andReturn($subscription);
+        $gateway->shouldReceive('invoice')->with('in_test_1')->andReturn($this->invoice());
+        $gateway->shouldNotReceive('checkout');
+        $this->app->instance(StripeGateway::class, $gateway);
+
+        $this->actingAs($user)->postJson('/api/billing/checkout')->assertOk()->assertJsonPath('checkout_completed', true)->assertJsonPath('session_id', 'cs_test_paid');
+        $this->postJson('/api/billing/reconcile', ['session_id' => 'cs_test_someone_else'])->assertNotFound();
+        $this->postJson('/api/billing/reconcile', ['session_id' => 'cs_test_paid'])->assertNoContent();
+        $this->postJson('/api/billing/reconcile', ['session_id' => 'cs_test_paid'])->assertNoContent();
+        $this->getJson('/api/billing/subscription')->assertOk()->assertJsonPath('plan', 'pro');
+        $this->assertDatabaseCount('billing_checkout_operations', 1);
+        $this->assertSame(1, DB::table('billing_webhook_events')->whereNotNull('invoice_id')->count());
     }
 
     public function test_path_context_change_does_not_reset_distinct_lesson_allowance(): void

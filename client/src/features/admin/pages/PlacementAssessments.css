@@ -1,0 +1,45 @@
+.placement-path {
+  max-width: 48rem;
+}
+
+.placement-generation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem 2rem;
+  align-items: start;
+  margin-bottom: 2rem;
+  border-inline-start: 4px solid var(--color-accent);
+}
+
+.placement-generation h2 {
+  margin-top: 0;
+}
+
+.placement-generation p {
+  max-width: 62ch;
+}
+
+.placement-generation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+}
+
+.placement-coverage ul {
+  columns: 15rem;
+  max-height: 13rem;
+  overflow: auto;
+  margin-bottom: 0;
+}
+
+.placement-coverage li {
+  break-inside: avoid;
+  margin-bottom: .35rem;
+}
+
+@media (max-width: 850px) {
+  .placement-generation {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
