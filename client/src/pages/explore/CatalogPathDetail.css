@@ -19,7 +19,7 @@
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
   color: var(--text-muted);
   font-size: 0.875rem;
   font-weight: 650;
@@ -32,10 +32,10 @@
 
 .path-detail-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: 18px 30px;
-  padding-bottom: 22px;
+  grid-template-columns: minmax(0, 1.5fr) minmax(18rem, .85fr);
+  align-items: center;
+  gap: 24px clamp(24px, 3cqi, 40px);
+  padding-block: 4px 24px;
   border-bottom: 1px solid var(--border);
 }
 
@@ -54,9 +54,9 @@
 }
 
 .path-detail-intro h1 {
-  max-width: 30ch;
-  margin: 12px 0 14px;
-  font-size: clamp(2rem, 3.9cqi, 3.2rem);
+  max-width: none;
+  margin: 10px 0 12px;
+  font-size: clamp(1.9rem, 3.9cqi, 3.1rem);
   font-weight: 720;
   line-height: 1.05;
   letter-spacing: -0.047em;
@@ -73,37 +73,99 @@
 }
 
 .path-detail-action-area {
-  max-width: 25rem;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
 }
 
+.path-detail-availability,
 .path-detail-actions {
+  padding: 1rem;
+}
+
+.path-detail-availability h2 {
+  margin: 0 0 .85rem;
+  font-size: 1.05rem;
+}
+
+.path-detail-coverage,
+.path-detail-placement {
+  font-size: 0.875rem;
+}
+
+.path-detail-coverage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .35rem .75rem;
+}
+
+.path-detail-coverage strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.path-detail-coverage :is(progress, p) {
+  grid-column: 1 / -1;
+}
+
+.path-detail-coverage progress {
+  width: 100%;
+  height: .55rem;
+  accent-color: var(--accent);
+}
+
+.path-detail-coverage p {
+  margin: .1rem 0 0;
+  color: var(--text-muted);
+}
+
+.path-detail-placement {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
+  justify-content: space-between;
+  gap: .4rem .75rem;
+  margin-top: .75rem;
+}
+
+.path-detail-readiness {
+  border-radius: var(--radius-sm);
+  padding: .2rem .55rem;
+  color: var(--warning);
+  background: var(--warning-bg);
+  font-size: .75rem;
+  font-weight: 650;
+}
+
+.path-detail-readiness[data-ready="true"] {
+  color: var(--success);
+  background: var(--success-bg);
+}
+
+.path-detail-availability + .path-detail-actions {
+  border-top: 1px solid var(--border);
 }
 
 .path-detail-actions .btn {
+  width: 100%;
+}
+
+.path-detail .path-detail-roadmap-button {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 10px 16px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  font-size: 0.875rem;
-  font-weight: 700;
-  text-align: center;
+  gap: .55rem;
+  margin-top: 0;
 }
 
-.path-detail-actions .path-detail-roadmap-button {
-  border-color: var(--border);
-  background: var(--surface);
-  color: var(--text);
-}
-
-.path-detail-actions .path-detail-roadmap-button:hover {
-  background: var(--surface2);
+.path-detail-hero-footer {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
 }
 
 .path-detail-enrollment-note,
@@ -114,15 +176,14 @@
 }
 
 .path-detail-join-error {
-  flex-basis: 100%;
-  margin: 0;
+  color: var(--danger);
 }
 
 .path-detail-facts {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 18px;
-  margin: 14px 0 0;
+  margin: 0;
   padding: 0;
   color: var(--text-muted);
   font-size: 0.875rem;
@@ -326,7 +387,7 @@
   padding: 3px 11px;
   transform: translateX(-50%);
   border-radius: 100px;
-  background: var(--path-accent);
+  background: var(--btn-primary);
   color: var(--btn-text);
   font-size: 0.75rem;
   font-weight: 750;
@@ -456,7 +517,7 @@ button.path-roadmap-node:is(:hover, [aria-expanded="true"]) {
   min-width: 0;
   padding: 6px 12px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--surface);
 }
 
@@ -817,7 +878,7 @@ button.path-roadmap-node:is(:hover, [aria-expanded="true"]) {
   }
 }
 
-@container path-detail (max-width: 800px) {
+@container path-detail (max-width: 700px) {
   .path-detail-hero {
     grid-template-columns: minmax(0, 1fr);
   }

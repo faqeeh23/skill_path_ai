@@ -7,6 +7,7 @@ import ExplorePaths from "./pages/explore/ExplorePaths";
 import Guard from "./routes/Guard";
 import LegacyRedirect from "./routes/LegacyRedirect";
 import CatalogPathDetail from "./pages/explore/CatalogPathDetail";
+import LoadingScreen from "./components/ui/LoadingScreen";
 import "./styles/Landing.css";
 import "./styles/WorkspaceUi.css";
 import "./styles/ProductSystem.css";
@@ -90,7 +91,7 @@ const AdminAnalytics = lazy(() => import("./features/admin/pages/Analytics"));
 export default function App() {
   return (
     <BrowserRouter>
-      <Suspense fallback={<p role="status">Loading page…</p>}>
+      <Suspense fallback={<LoadingScreen fullPage message="Loading SkillPath AI…" />}>
         <Routes>
           <Route element={<PublicLayout />}>
             <Route index element={<Home />} />
@@ -265,7 +266,7 @@ export default function App() {
           >
             <Route
               element={
-                <Suspense fallback={<p role="status">Loading admin page…</p>}>
+                <Suspense fallback={<LoadingScreen />}>
                   <Outlet />
                 </Suspense>
               }

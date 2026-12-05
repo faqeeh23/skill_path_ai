@@ -1,36 +1,33 @@
 # SkillPath AI product design system
 
-2026-12-04 implementation. The December4 audit research remains the design basis: Apple materials, Linear workflow concepts, Stripe focused task views, Notion contextual guidance, Vercel interaction guidelines, Pluralsight path/assessment purpose, NN/g critique of vague AI prototyping and W3C contrast/target criteria. Public references, not authenticated product inspections, are recorded in `audits/2026-12-04/AUDIT.md`.
+Updated December 5, 2026 (Asia/Amman). The owner approved the supplied black/orange education reference as the site-wide visual direction, retaining light and dark modes.
 
-## Tokens and action ownership
+## Identity and tokens
 
-`client/src/index.css` owns the brand/semantic tokens. Primary #4A70A9; secondary #8FABD4; warm background #EFECE3; surface #FFFFFF; neutral #D5D9DC; accent #FF7849. Orange complements blue and marks the goal-search or next learning action, not every icon or chart. Existing authentic technology and semantic colors remain.
+`client/src/index.css` owns the shared palette. Orange #FF5100 is the main action color, with #111111 foreground; hover #F04B00 and pressed #E04600 preserve readable text. Light surfaces use #F6F5F1, #FFFFFF and #EEEDE8 with #171715 text and #62615D secondary text. Dark surfaces use #101010, #191918 and #252421 with #F5F4EF text and #BDBAB2 secondary text.
 
-Accent foreground #17202A on default #FF7849 measures6.29:1; hover #F06435 measures5.15:1. Pressed uses accessibility-adjusted #E46335 instead of the suggested shade that failed normal-text contrast. Dark-mode accent text is adapted separately. These are computed token-pair checks, not a claim of complete rendered contrast/accessibility conformance.
+Links use dark orange #B73500 in light mode and #FF9469 in dark mode. The public header/footer and instructor/student sidebar use the inverse black palette. Admin surfaces follow the selected theme. Success, error, warning and authentic technology marks retain their meanings. Colored feature accents use orange while neutral surfaces keep the reference's restrained structure.
 
-`styles/Controls.css` is the single owner of generic primary/accent/secondary/outline/ghost/destructive action foreground and background; `styles/ProductSystem.css` owns educational composition. Low-specificity prose-link styles no longer recolor custom dashboard actions. Focus rings, disabled and pressed states are explicit. Brand shades are not semantic warning/error substitutes.
+Shared radii are 2/4/6/8px; panels and controls use compact corners rather than the previous rounded glass treatment. Circles, avatar shapes and status pills retain their functional shapes. `styles/Controls.css` owns generic action variants; features retain responsibility for their layout. Both themes use opaque educational surfaces, visible form boundaries, keyboard focus and existing reduced-motion behavior.
 
-## Purpose-specific composition
+## Logo
 
-- Public: actual ordered curriculum preview and assess-first explanation; truthful availability, explicit card-free trial and monthly Stripe Test Mode disclosures.
-- Student overview: compact goal/evidence context and one next step; no invented streaks or generic metric wall.
-- Roadmap: real outcome sequence, prerequisite context, shared Map/List states, reasons and optional/remedial learning.
-- Assessment: question, timer, answer state and clear server deadline policy; result explains evidence and next action.
-- Lesson: video-first surface and side tutor, optional transcript, safe code blocks, save/retry state.
-- Instructor: preserve operational rows, tables, filters and focused editors; show persistent generation failures/retry.
-- Admin: required-outcome readiness and explicit responsibility; preserve real analytics rather than decorative totals.
-- Idea workspace: explicit prefilled revision and separate human/AI feedback, with honest paused-AI state.
+`components/ui/BrandLogo` applies a CSS mask to the original transparent logo silhouette: the symbol and AI are orange; the wordmark is dark on light surfaces and white on inverse/dark surfaces. The mark's shape remains unchanged. Navbar, footer, authentication and all workspace roles share this component. The logo responds through CSS without theme observers or duplicate image requests. A matching orange/black vector favicon replaces the broken previous favicon reference.
 
-## Restraint and accessibility
+## Composition
 
-Standalone Font Awesome remains the default. No new emoji icons, decorative icon backgrounds, stock illustrations, gradient washes or simulated learning statistics. Authentication decoration is restrained: opaque form surface, no ambient glow, no repeated benefit-icon tile. Functional controls, avatars and grouped task surfaces retain justified structure. Glass stays selective for navigation and overlays rather than long educational text.
+The landing hero follows the reference's divided layout, orange focal panel and oversized name, using the actual catalog and honest loading/error states. Student, instructor and admin workflows keep their existing content, ownership rules and operational layouts. Theme changes do not alter learning evidence, enrollment, content readiness or subscriptions.
 
-Student mobile navigation now uses an explicit menu with aria-controls/expanded and Escape/focus return. Tables scroll inside their container; text, filters and status names convey meaning without color. Responsive rules target narrow layouts and existing reduced-motion behavior remains. An actual keyboard/screen-reader/200%-zoom/device pass is still pending owner UI review; no browser was used in this implementation.
+## Verification
 
-## Global color correction — 2026-12-05
+`npm run check:theme` resolves 177 tokens per theme and checks 38 contrast pairs per theme, with a lowest tested text ratio of 4.54:1. It checks all 40 stylesheets for undefined references and invalid PHP imports. These measurements cover specified token pairs, not every rendered combination or a complete accessibility certification.
 
-The approved warm background is restored. Independent light/dark values replace the circular primary/secondary references. Surface and text aliases now resolve to the same opaque semantic pairs. Generated `paint-*` aliases were removed from all30 stylesheets. Native form boundaries have a separate control-border token; semantic errors, successes and warnings adapt with the theme. Destructive buttons use a solid danger background and dedicated inverse foreground, so dark-mode error text is not reused as a pale button background under white text.
+Browser review covered the home page and pricing in both modes at desktop size, login in both modes, registration and the mobile navigation in both modes, the path catalog on mobile, and the dark path detail/roadmap. Checked desktop width1440 and mobile width390; inspected pages had no horizontal document overflow. Browser findings fixed: collapsed authentication logo, blue browser-autofill backgrounds, missing input boundaries and dropdown borders. Theme choice persists and the browser theme-color follows it.
 
-Public menus, mobile drawers and search panels follow the selected theme while the navy header/footer retain their intended inverse colors. Roadmap map/list share the current theme; media retains a dedicated dark playback surface. Authentication surfaces remain readable and opaque; decorative color bleed is disabled. Feature CSS no longer owns global body styles or generic action variants. The theme applies before React's first committed paint.
+The subsequent signed-in admin review covered all 13 sidebar destinations and four curriculum subsections in both modes, the account editor without saving, and the mobile sidebar. The remaining navy admin-specific aliases, blue focus ring and scrollbar were replaced with shared inverse tokens. Admin logos use the inverse wordmark in both modes. Text checks on inspected admin pages found no contrast issues or horizontal document overflow; this is not a certification of every possible modal or data state. No account records were edited.
 
-`npm run check:theme` checks duplicate/circular/undefined root tokens, all stylesheet references and29 contrast pairs in each theme. The lowest tested text ratio is4.81:1; native control borders pass3:1. This is a source/token check and does not claim every rendered combination passes. Lint and production compilation are checked separately. No browser was opened; visual review remains with the owner as requested.
+The reference layout now extends through the entire landing page: connected black grid sections, curriculum tiles, one orange feature panel, process steps and an orange footer invitation. Express's monochrome icon is adapted for inverse surfaces. The landing page retains the divided editorial composition while its hero, technology selector, curriculum, feature grid, journey, public navigation and footer follow the selected light/dark palette. Orange focal panels remain consistent in both themes.
+
+Pricing now has its own scoped stylesheet, live API-backed plan amounts/limits, a divided plan comparison, explicit test-payment messaging, content-readiness guidance and native expandable FAQs. Trial activation, renewal and cancellation policies are unchanged. Staff links return to their role's workspace rather than sending an admin/instructor into student billing. Browser review covered desktop and mobile pricing in both modes, anchor navigation and FAQ expansion; no purchase or billing mutation was performed.
+
+The path-detail header now has balanced columns with a shared facts/action footer. This removes the excessive empty space beside and below the small availability panel. Desktop and mobile layouts were reviewed in both modes. The roadmap terminal uses the primary action foreground/background pair for readability.

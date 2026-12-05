@@ -1,5 +1,6 @@
 import { Navigate, useLocation } from "react-router";
 import { useAuth } from "../hooks/useAuth";
+import LoadingScreen from "../components/ui/LoadingScreen";
 import ErrorPage from "../pages/ErrorPage";
 
 export default function Guard({
@@ -12,7 +13,7 @@ export default function Guard({
     const location = useLocation();
 
     if (loading) {
-        return <p>Loading...</p>;
+        return <LoadingScreen fullPage message="Checking your session…" />;
     }
 
     if (error && !user) {

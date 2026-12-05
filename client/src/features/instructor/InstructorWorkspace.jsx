@@ -1,6 +1,7 @@
 ﻿import { lazy, Suspense } from "react";
 import { Link, useLocation } from "react-router";
 import { Header, Icon } from "../../components/ui/SharedUi";
+import LoadingScreen from "../../components/ui/LoadingScreen";
 import { faAngleRight, faPlus } from "@fortawesome/free-solid-svg-icons";
 import { useResource } from "../learning/hooks/useResource";
 import { ResourceState } from "../learning/components/FeatureUi";
@@ -74,7 +75,7 @@ export default function InstructorWorkspace() {
   const section = useLocation().pathname.split("/")[2] ?? "";
   if (!section) return <Overview />;
   return (
-    <Suspense fallback={<div className="sp-panel" role="status">Loading workspace…</div>}>
+    <Suspense fallback={<LoadingScreen />}>
       {section === "lessons" || section === "resources" ? (
         <InstructorLessons key={section} resourcesOnly={section === "resources"} />
       ) : section === "quizzes" ? (

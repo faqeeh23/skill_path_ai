@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import {
-  faArrowRight, faBookOpen, faChartLine, faClipboardCheck, faGraduationCap, faRoute, faUsers,
+  faArrowRight, faBookOpen, faChalkboardUser, faChartLine, faClipboardCheck, faGraduationCap, faRoute, faUsers,
 } from "@fortawesome/free-solid-svg-icons";
 import { Header, Icon } from "../../../components/ui/SharedUi";
 import { AdminFeedback, AdminStatus } from "../components/AdminData";
@@ -14,6 +14,7 @@ const periodDays = 30;
 const shortcuts = [
   { to: "curriculum/readiness", title: "Curriculum readiness", description: "Inspect missing content and assign reviewers", icon: faRoute },
   { to: "users", title: "Users", description: "Manage accounts and access", icon: faUsers },
+  { to: "instructors?add=1", title: "Add instructor", description: "Create a teaching account", icon: faChalkboardUser },
   { to: "curriculum", title: "Curriculum", description: "Manage paths, goals and skills", icon: faRoute },
   { to: "content", title: "Lessons", description: "Review and publish lessons", icon: faBookOpen },
   { to: "assessments", title: "Assessments", description: "Manage quizzes and submissions", icon: faClipboardCheck },

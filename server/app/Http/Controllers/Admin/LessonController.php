@@ -27,7 +27,8 @@ class LessonController extends Controller
         ]);
 
         return Lesson::select('id', 'title', 'skill_id', 'instructor_id', 'difficulty_level', 'processing_status', 'processing_stage', 'status')
-            ->with('skill:id,name,icon_url', 'instructor:id,name')->withCount('pathItems')
+            ->with('skill:id,name,icon_url', 'instructor:id,name')
+            ->withCount('pathItems', 'guidedPaths', 'generatedQuizzes')->withExists('tutorMessages')
             ->when($filters['search'] ?? null, fn ($query, $search) => $query->where('title', 'like', "%{$search}%"))
             ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
             ->when($filters['instructor_id'] ?? null, fn ($query, $id) => $query->where('instructor_id', $id))

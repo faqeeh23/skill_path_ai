@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import BrandLogo from "../../../components/ui/BrandLogo";
+import { useState } from "react";
 import { Link, Navigate, useLocation } from "react-router";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -12,8 +13,6 @@ import {
     
 } from "@fortawesome/free-solid-svg-icons";
 import AuthField from "../components/AuthField";
-import darkLogo from "../../../assets/skillPathAI_logo_dark_mode.png";
-import lightLogo from "../../../assets/skillPathAI_logo_light_mode.png";
 import "../auth.css";
 import GoogleLoginButton from "../components/GoogleLoginButton";
 import { useAuth } from "../../../hooks/useAuth";
@@ -30,20 +29,7 @@ export default function Login() {
     const [errors, setErrors] = useState({});
     const [rememberMe, setRememberMe] = useState(false);
     const [notice, setNotice] = useState("");
-    const [theme, setTheme] = useState(() => document.documentElement.getAttribute("data-theme") || "light");
 
-    useEffect(() => {
-        const syncTheme = () => setTheme(document.documentElement.getAttribute("data-theme") || "light");
-        syncTheme();
-
-        const observer = new MutationObserver(syncTheme);
-        observer.observe(document.documentElement, {
-            attributes: true,
-            attributeFilter: ["data-theme"]
-        });
-
-        return () => observer.disconnect();
-    }, []);
 
     function handleChange(event) {
         const { name, value } = event.target;
@@ -185,11 +171,7 @@ export default function Login() {
 
                 <div className="auth-form-card">
                     <div className="auth-brand" aria-label="SkillPath AI brand logo">
-                        <img
-                            src={theme === "dark" ? darkLogo : lightLogo}
-                            alt="SkillPath AI Logo"
-                            className="auth-brand-logo"
-                        />
+                        <BrandLogo className="auth-brand-logo" />
                     </div>
                     <span className="auth-kicker">
                         <FontAwesomeIcon icon={faRightToBracket} className="eyebrow-icon" />

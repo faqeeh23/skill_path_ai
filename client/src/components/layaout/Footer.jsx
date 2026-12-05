@@ -1,7 +1,7 @@
+import BrandLogo from "../ui/BrandLogo";
 import { Link } from "react-router";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowRight } from "@fortawesome/free-solid-svg-icons";
-import logo from "../../assets/skillPathAI_logo_dark_mode.png";
 import "../../styles/Footer.css";
 
 const groups = [
@@ -51,7 +51,7 @@ export default function Footer() {
         <div className="pf-main">
           <div className="pf-brand">
             <Link to="/" aria-label="SkillPath AI home">
-              <img src={logo} alt="SkillPath AI" width="190" height="54" />
+              <BrandLogo inverse />
             </Link>
             <p>
               Learning with direction.

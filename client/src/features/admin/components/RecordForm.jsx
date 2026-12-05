@@ -86,7 +86,7 @@ export default function RecordForm({ resource, noun, record, fields, extra, toPa
       <AdminPanelHeading id={headingId} title={`${record.id ? "Edit" : "Add"} ${noun}`} />
       {!options && !error && <AdminFeedback title="Loading form choices…" loading />}
       <div className="admin-field-grid">
-      {activeFields.map(({ name, label, type = "text", initial, choices, resource: lookup, required, maxLength, min, readOnly, render, onChange }) => {
+      {activeFields.map(({ name, label, type = "text", initial, choices, resource: lookup, required, maxLength, minLength, autoComplete, min, readOnly, render, onChange }) => {
         if (render) return <div className="admin-field-wide" key={name}>{render(form)}</div>;
         if (type === "hidden") return null;
         const value = values[name] ?? initial ?? "";
@@ -97,7 +97,7 @@ export default function RecordForm({ resource, noun, record, fields, extra, toPa
         }
 
         const props = {
-          name, required, maxLength, value, disabled: locked,
+          name, required, maxLength, minLength, autoComplete, value, disabled: locked,
           onChange: (event) => handleChange(event.target.value),
         };
         const errorId = `${headingId}-${name}-error`;

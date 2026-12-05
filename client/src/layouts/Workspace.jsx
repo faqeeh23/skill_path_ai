@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import BrandLogo from "../components/ui/BrandLogo";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router";
+import LoadingScreen from "../components/ui/LoadingScreen";
 import {
   faArrowRightFromBracket,
   faBars,
@@ -22,7 +24,6 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { useAuth } from "../hooks/useAuth";
 import { Icon, ThemeToggle } from "../components/ui/SharedUi";
-import darkLogo from "../assets/skillPathAI_logo_dark_mode.png";
 import BillingAccessBanner from "../features/subscription/BillingAccessBanner";
 import "../features/subscription/billing.css";
 import "../features/admin/admin.css";
@@ -181,13 +182,7 @@ export default function Workspace({ role = "student" }) {
           }
         >
           <Link to="/" aria-label="SkillPath AI home">
-            <img
-              className="sp-logo"
-              src={darkLogo}
-              width="180"
-              height="52"
-              alt="SkillPath AI"
-            />
+            <BrandLogo className="sp-logo" inverse />
           </Link>
           {collapsible && (
             <button
@@ -292,7 +287,9 @@ export default function Workspace({ role = "student" }) {
           {student && segment !== "billing" && (
             <BillingAccessBanner key={location.pathname} />
           )}
-          <Outlet />
+          <Suspense fallback={<LoadingScreen />}>
+            <Outlet />
+          </Suspense>
         </div>
       </main>
     </div>

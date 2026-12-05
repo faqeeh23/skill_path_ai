@@ -3,7 +3,7 @@
   background: var(--surface);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   font-family: inherit;
 }
 .sp-alert .swal2-title {
@@ -19,7 +19,7 @@
 .sp-alert .swal2-confirm,
 .sp-alert .swal2-cancel {
   min-height: 44px;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   font: inherit;
   padding: 10px 20px;
   cursor: pointer;

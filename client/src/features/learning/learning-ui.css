@@ -22,7 +22,7 @@
   display: inline-flex;
   padding: 6px 10px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: var(--surface2);
   color: var(--text);
   font-size: 12px;
@@ -51,7 +51,7 @@
 .learning-video {
   width: 100%;
   max-height: 400px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: var(--media-bg);
 }
 .learning-transcript {
@@ -62,7 +62,7 @@
   gap: 16px;
   padding: 20px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   min-width: 0;
 }
 .learning-answer-edit {
@@ -102,7 +102,7 @@
   min-width: 42px;
   min-height: 42px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: var(--surface);
   color: var(--text);
 }
@@ -115,7 +115,7 @@
   gap: 14px;
   padding: 18px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   margin-block: 12px;
   color: var(--text);
   cursor: pointer;

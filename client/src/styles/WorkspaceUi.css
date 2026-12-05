@@ -75,7 +75,7 @@ button:disabled {
   min-width: 0;
   padding: 28px;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   background: var(--surface);
   color: var(--text);
   margin-bottom: 24px;
@@ -139,7 +139,7 @@ button:disabled {
   gap: 6px;
   padding: 5px 10px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   color: var(--text-muted);
   background: var(--bg);
   font-size: 12px;
@@ -257,7 +257,7 @@ html[data-theme="dark"] .sp-error {
   overscroll-behavior: contain;
   padding: 28px;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   background: var(--surface);
   color: var(--text);
 }
@@ -304,7 +304,7 @@ html[data-theme="dark"] .sp-error {
   padding: 22px;
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: var(--surface);
   cursor: pointer;
 }
@@ -346,7 +346,7 @@ html[data-theme="dark"] .sp-error {
   gap: 32px;
   padding: 34px;
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: var(--radius-md);
   background: var(--surface2);
   margin-bottom: 28px;
 }
@@ -393,7 +393,7 @@ html[data-theme="dark"] .sp-error {
   min-width: 0;
   padding: 23px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--surface);
 }
 .sp-stat-grid span {
@@ -474,7 +474,7 @@ html[data-theme="dark"] .sp-error {
 .sp-unassessed {
   padding: 14px;
   border: 1px dashed var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
 }
 .sp-back {
   display: inline-block;
@@ -507,7 +507,7 @@ progress {
   appearance: none;
   border: 0;
   background: var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   overflow: hidden;
 }
 progress::-webkit-progress-bar {
@@ -533,7 +533,7 @@ progress::-moz-progress-bar {
   min-height: 52px;
   padding: 16px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   font-weight: 400;
   font-size: 14px;
@@ -592,7 +592,7 @@ progress::-moz-progress-bar {
   overflow: auto;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   font-size: 12px;
 }
 .sp-lesson-grid {
@@ -631,7 +631,7 @@ progress::-moz-progress-bar {
   min-width: 0;
   padding: 24px;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   background: var(--surface);
 }
 .sp-tutor-toggle {
@@ -651,7 +651,7 @@ progress::-moz-progress-bar {
   margin-bottom: 12px;
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   overflow-wrap: anywhere;
 }
 .sp-message.user {
@@ -1180,3 +1180,6 @@ progress::-moz-progress-bar {
 .path-card:has(.path-identity .tech-figma) {
   border-top: 3px solid var(--tech-figma);
 }
+
+/* Express has a monochrome source asset; preserve visibility on inverse surfaces. */
+:root[data-theme="dark"] .tech-express .technology-logo { filter: brightness(0) invert(1); }

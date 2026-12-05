@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import BrandLogo from "../../../components/ui/BrandLogo";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -12,8 +13,6 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import GoogleLoginButton from "../components/GoogleLoginButton";
 import AuthField from "../components/AuthField";
-import darkLogo from "../../../assets/skillPathAI_logo_dark_mode.png";
-import lightLogo from "../../../assets/skillPathAI_logo_light_mode.png";
 import "../auth.css";
 import { useAuth } from "../../../hooks/useAuth";
 const initialForm = {
@@ -50,25 +49,9 @@ export default function Register() {
   const [errors, setErrors] = useState({});
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [notice, setNotice] = useState("");
-  const [theme, setTheme] = useState(
-    () => document.documentElement.getAttribute("data-theme") || "light",
-  );
   const { register } = useAuth();
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  useEffect(() => {
-    const syncTheme = () =>
-      setTheme(document.documentElement.getAttribute("data-theme") || "light");
-    syncTheme();
-
-    const observer = new MutationObserver(syncTheme);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-theme"],
-    });
-
-    return () => observer.disconnect();
-  }, []);
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -156,11 +139,7 @@ export default function Register() {
             className="auth-brand register-brand"
             aria-label="SkillPath AI brand logo"
           >
-            <img
-              src={theme === "dark" ? darkLogo : lightLogo}
-              alt="SkillPath AI Logo"
-              className="auth-brand-logo"
-            />
+            <BrandLogo className="auth-brand-logo" />
           </div>
           <span className="eyebrow">
             <FontAwesomeIcon icon={faRocket} className="eyebrow-icon" />

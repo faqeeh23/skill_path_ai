@@ -1,15 +1,23 @@
 ﻿import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
+import { faArrowLeft, faArrowRight, faCheck, faClock } from "@fortawesome/free-solid-svg-icons";
 import api from "../../services/api";
 import { getCsrfCookie } from "../../services/authService";
-import { Confirm, Notice } from "../../../components/ui/SharedUi";
+import { Confirm, Icon, Notice } from "../../../components/ui/SharedUi";
 import { useResource } from "../../learning/hooks/useResource";
 import { ResourceState } from "../../learning/components/FeatureUi";
 
 import { LearnerPageHeader } from "../LearnerWorkspace";
+import "./AssessmentAttempt.css";
 
 const percent = (value) =>
   value == null ? "Not assessed" : `${Math.round(value * 100)}%`;
+
+function QuestionText({ text }) {
+  return text.split(/(`[^`\n]+`)/g).map((part, index) =>
+    index % 2 ? <code key={index} dir="ltr">{part.slice(1, -1)}</code> : part,
+  );
+}
 function Results({ result, onBack }) {
   return (
     <section className="learning-section">
@@ -82,11 +90,14 @@ function Attempt({ initial, onBack }) {
   const [index, setIndex] = useState(0);
   const [now, setNow] = useState(Date.now);
   const [confirm, setConfirm] = useState(false);
+  const [reviewing, setReviewing] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const [saveState, setSaveState] = useState("Saved answers loaded");
   const [error, setError] = useState("");
   const [result, setResult] = useState(initial.result);
   const writes = useRef(Promise.resolve());
+  const saveSequence = useRef(0);
   const revision = useRef(Number(initial.draft_revision));
   const [deadline] = useState(
     () =>
@@ -99,14 +110,22 @@ function Attempt({ initial, onBack }) {
   const heading = useRef(null);
   const remaining = Math.max(0, Math.ceil((deadline - now) / 1000));
   const question = initial.questions[index];
+  const unanswered = initial.questions.flatMap((item, position) =>
+    answers[item.id] == null ? [position] : [],
+  );
+  const answered = initial.questions.length - unanswered.length;
+  const isLast = index === initial.questions.length - 1;
+  const waiting = busy || leaving;
   useEffect(() => {
     if (result || initial.submitted_at) return;
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, [result, initial.submitted_at]);
   useEffect(() => {
-    heading.current?.focus({ preventScroll: true });
-  }, [index]);
+    const target = heading.current;
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: "nearest" });
+  }, [index, reviewing]);
   useEffect(() => {
     if (remaining > 0 || result || initial.submitted_at) return;
     const controller = new AbortController();
@@ -132,7 +151,9 @@ function Attempt({ initial, onBack }) {
     };
   }, [remaining, result, initial.id, initial.submitted_at]);
   function persist(next) {
+    const sequence = ++saveSequence.current;
     setSaveState("Saving answers…");
+    setError("");
     writes.current = writes.current
       .catch(() => {})
       .then(async () => {
@@ -142,17 +163,30 @@ function Attempt({ initial, onBack }) {
           { answers: next, revision: revision.current },
         );
         revision.current = data.revision;
-        setSaveState("All changes saved");
+        if (sequence === saveSequence.current) setSaveState("All changes saved");
       })
       .catch((failure) => {
-        setSaveState("Answers not saved");
-        setError(
-          failure.response?.data?.message ??
-            "Reconnect and retry saving before the deadline.",
-        );
+        if (sequence === saveSequence.current) {
+          setSaveState("Answers not saved");
+          setError(failure.response?.data?.message ?? "Reconnect and retry saving before the deadline.");
+        }
         throw failure;
       });
     writes.current.catch(() => {});
+  }
+  function openQuestion(position) {
+    setIndex(position);
+    setReviewing(false);
+  }
+  async function leave() {
+    setLeaving(true);
+    try {
+      await writes.current;
+      onBack();
+    } catch {
+      setError("Your latest answers haven’t been saved. Retry saving before leaving.");
+      setLeaving(false);
+    }
   }
   async function submit() {
     setBusy(true);
@@ -192,32 +226,34 @@ function Attempt({ initial, onBack }) {
       </section>
     );
   return (
-    <>
-      <header className="product-heading">
+    <div className="learner-workspace assessment-attempt">
+      <header className="assessment-attempt-heading">
+        <p>{initial.purpose === "placement" ? "Placement assessment" : "Skill checkpoint"}</p>
         <h1>{initial.title}</h1>
-        <p>
-          {initial.purpose === "placement"
-            ? "Placement measures previously unassessed required skills."
-            : "Checkpoint practice can recommend remediation after two wrong answers for a skill."}
-        </p>
-        <p>
-          Time ends on the server. The last saved answers are submitted
-          automatically and this attempt counts toward your limit.
-        </p>
       </header>
       <Notice error>{error}</Notice>
-      <div className="learning-assessment-layout">
-        <section className="sp-panel">
-          <p>
-            Question {index + 1} of {initial.questions.length}
-          </p>
-          <h2 ref={heading} tabIndex={-1}>
-            {question?.text}
-          </h2>
-          <fieldset disabled={busy || remaining === 0}>
+      <div className="assessment-attempt-layout">
+        <section className="assessment-question" aria-labelledby="assessment-question-heading">
+          <div className="assessment-question-status">
+            <span>{reviewing ? "Before you submit" : `Question ${index + 1} of ${initial.questions.length}`}</span>
+            <span role="status" data-error={saveState === "Answers not saved"}>
+              {saveState === "All changes saved" && <Icon icon={faCheck} />} {saveState}
+            </span>
+          </div>
+          {reviewing ? <div className="assessment-review">
+            <h2 ref={heading} tabIndex={-1} id="assessment-question-heading">Review your answers</h2>
+            <p>{unanswered.length ? `${unanswered.length} ${unanswered.length === 1 ? "question is" : "questions are"} unanswered. You can return to them before you submit.` : "You’ve answered every question. You can revisit any answer before submitting."}</p>
+            {unanswered.length > 0 && <ul>
+              {unanswered.map((position) => <li key={position}><button type="button" className="btn btn-outline" disabled={waiting} onClick={() => openQuestion(position)}>Question {position + 1}</button></li>)}
+            </ul>}
+          </div> : <>
+            <h2 ref={heading} tabIndex={-1} id="assessment-question-heading" dir="auto">
+              {question && <QuestionText text={question.text} />}
+            </h2>
+          <fieldset className="assessment-options" disabled={waiting || remaining === 0}>
             <legend>Choose one answer</legend>
             {question?.options.map((option) => (
-              <label className="learning-answer-option" key={option.id}>
+              <label className="assessment-option" key={option.id}>
                 <input
                   type="radio"
                   name={`question-${question.id}`}
@@ -228,47 +264,39 @@ function Attempt({ initial, onBack }) {
                     persist(next);
                   }}
                 />
-                <span>{option.text}</span>
+                <span dir="auto"><QuestionText text={option.text} /></span>
               </label>
             ))}
           </fieldset>
-          <div className="sp-actions">
-            <button
-              className="btn btn-outline"
-              disabled={index === 0}
-              onClick={() => setIndex(index - 1)}
-            >
-              Previous
-            </button>
-            <button
-              className="btn btn-outline"
-              disabled={index >= initial.questions.length - 1}
-              onClick={() => setIndex(index + 1)}
-            >
-              Next
-            </button>
-            <button
-              className="btn btn-primary"
-              disabled={busy || remaining === 0}
-              onClick={() => setConfirm(true)}
-            >
-              Review and submit
-            </button>
-          </div>
-          <p role="status">{saveState}</p>
+          </>}
           {saveState === "Answers not saved" && remaining > 0 && (
-            <button
-              className="btn btn-outline"
-              onClick={() => persist(answers)}
-            >
+            <button type="button" className="btn btn-outline" disabled={waiting} onClick={() => persist(answers)}>
               Retry saving
             </button>
           )}
+          <div className="assessment-question-actions">
+            <button
+              type="button" className="btn btn-outline"
+              disabled={waiting || (!reviewing && index === 0)}
+              onClick={() => openQuestion(reviewing ? index : index - 1)}
+            >
+              <Icon icon={faArrowLeft} /> {reviewing ? "Back to questions" : "Previous"}
+            </button>
+            {!reviewing && !isLast && <button type="button" className="btn btn-ghost" disabled={waiting || remaining === 0} onClick={() => setReviewing(true)}>Review answers</button>}
+            <button
+              type="button" className="btn btn-primary"
+              disabled={waiting || remaining === 0}
+              onClick={() => reviewing ? setConfirm(true) : isLast ? setReviewing(true) : openQuestion(index + 1)}
+            >
+              {reviewing ? "Submit assessment" : isLast ? "Review answers" : <>Next question <Icon icon={faArrowRight} /></>}
+            </button>
+          </div>
         </section>
-        <aside className="sp-panel learning-assessment-aside">
-          <h2>Time remaining</h2>
+        <aside className="assessment-attempt-sidebar" aria-label="Attempt progress">
+          <div className="assessment-clock" data-low={remaining > 0 && remaining <= 60} data-ended={remaining === 0}>
+          <span><Icon icon={faClock} /> Time remaining</span>
           <p
-            className="learning-timer"
+            className="assessment-countdown"
             role="timer"
             aria-label="Time remaining"
           >
@@ -278,26 +306,32 @@ function Attempt({ initial, onBack }) {
           {remaining === 0 && (
             <p role="status">Retrieving the saved-answer result…</p>
           )}
-          <p>
-            {Object.values(answers).filter((v) => v != null).length} of{" "}
-            {initial.questions.length} answered
-          </p>
-          <nav className="learning-question-nav" aria-label="Questions">
+          </div>
+          <div className="assessment-navigator">
+          <h2>Question progress</h2>
+          <p>{answered} of {initial.questions.length} answered</p>
+          <progress aria-label="Questions answered" value={answered} max={initial.questions.length || 1} />
+          <nav className="assessment-question-nav" aria-label="Jump to question">
             {initial.questions.map((q, i) => (
               <button
                 key={q.id}
-                aria-current={i === index ? "step" : undefined}
-                aria-label={`Question ${i + 1}${answers[q.id] ? ", answered" : ", unanswered"}`}
-                onClick={() => setIndex(i)}
+                type="button"
+                aria-current={!reviewing && i === index ? "step" : undefined}
+                aria-label={`Question ${i + 1}${answers[q.id] != null ? ", answered" : ", unanswered"}`}
+                data-answered={answers[q.id] != null}
+                disabled={waiting}
+                onClick={() => openQuestion(i)}
               >
                 {i + 1}
+                {answers[q.id] != null && <Icon icon={faCheck} />}
               </button>
             ))}
           </nav>
-          <button className="btn btn-ghost" onClick={onBack}>
-            Leave and resume later
+          <button type="button" className="btn btn-outline" disabled={waiting} onClick={leave}>
+            {leaving ? "Saving before leaving…" : "Leave and resume later"}
           </button>
-          <p>The timer continues when you leave.</p>
+          <p className="assessment-timer-note">The timer keeps running if you leave. When time ends, your latest saved answers are submitted and the attempt counts toward your limit.</p>
+          </div>
         </aside>
       </div>
       {confirm && (
@@ -308,15 +342,10 @@ function Attempt({ initial, onBack }) {
           onConfirm={submit}
           onCancel={() => setConfirm(false)}
         >
-          <p>
-            {initial.questions.length -
-              Object.values(answers).filter((v) => v != null).length}{" "}
-            unanswered questions count as incorrect. Submission cannot be
-            changed.
-          </p>
+          <p>{unanswered.length ? "Unanswered questions count as incorrect. " : "All questions are answered. "}You can’t change your answers after submitting.</p>
         </Confirm>
       )}
-    </>
+    </div>
   );
 }
 function Resume({ id, onBack }) {

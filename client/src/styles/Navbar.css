@@ -20,7 +20,7 @@
   display: flex;
   flex-shrink: 0;
 }
-.sn-brand img {
+.sn-brand .brand-logo {
   width: 174px;
   height: 48px;
   object-fit: contain;
@@ -204,7 +204,7 @@
   text-align: left;
   text-decoration: none;
   background: none;
-  border: 1px solid var(--nav-white);
+  border: 1px solid var(--nav-panel-line);
   border-radius: 7px;
   color: var(--nav-panel-text);
   padding: 16px 12px;
@@ -422,7 +422,7 @@
 }
 .sn-search-dialog {
   width: min(680px, calc(100% - 32px));
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   margin: 15vh auto auto;
   max-height: 75dvh;
 }
@@ -445,7 +445,7 @@
   .sn-mobile-tools {
     display: flex;
   }
-  .sn-brand img {
+  .sn-brand .brand-logo {
     width: 158px;
     height: 44px;
   }

@@ -13,7 +13,7 @@ export default function CheckoutReceipt({ checkout, testMode, proActive, activat
     <section className="checkout-confirmation" aria-labelledby="checkout-confirmation-heading">
       <div className="checkout-confirmation-copy">
         <div className="checkout-confirmation-status" role="status">
-          <Icon icon={faCircleCheck} /> {testMode ? "Test payment confirmed" : "Payment confirmed"}
+          <Icon icon={faCircleCheck} /> {testMode ? "Simulated payment confirmed" : "Payment confirmed"}
         </div>
         <h2 id="checkout-confirmation-heading">{proActive ? "Your Pro access is active" : "Your payment was received"}</h2>
         <p role={proActive ? undefined : "status"}>
@@ -37,7 +37,7 @@ export default function CheckoutReceipt({ checkout, testMode, proActive, activat
             <p>SkillPath Pro</p>
             <dl>
               <div><dt>Billing cycle</dt><dd>Monthly</dd></div>
-              {hasTotal && <div><dt>{testMode ? "Test payment" : "Total paid"}</dt><dd>{money(checkout.amount_total, checkout.currency)}</dd></div>}
+              {hasTotal && <div><dt>{testMode ? "Simulated payment" : "Total paid"}</dt><dd>{money(checkout.amount_total, checkout.currency)}</dd></div>}
             </dl>
             <p className="checkout-printer-provider">Processed by Stripe</p>
           </div>

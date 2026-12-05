@@ -2,12 +2,29 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image" href="logoSkillPath.png" />
+    <link rel="icon" type="image/svg+xml" href="/brand-mark.svg" />
+    <meta name="theme-color" content="#f6f5f1" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      try {
+        const theme = localStorage.getItem("theme");
+        if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
+    <link rel="stylesheet" href="/src/styles/SiteLoading.css" />
     <title>SkillPath AI | Adaptive Learning Platform</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div id="site-boot-loader" class="site-loading site-loading--full" role="status">
+        <div class="site-loading-content">
+          <span class="site-loading-brand" aria-hidden="true">SkillPath AI</span>
+          <span>Loading SkillPath AI…</span>
+          <span class="site-loading-track" aria-hidden="true"></span>
+        </div>
+      </div>
+      <noscript><p class="site-loading-no-script">Enable JavaScript to use SkillPath AI.</p></noscript>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

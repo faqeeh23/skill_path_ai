@@ -350,7 +350,7 @@
   min-height: 44px;
   padding: 10px 20px;
   border: 1px solid var(--surface2);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: none;
   color: var(--text-muted);
   font: inherit;
@@ -376,7 +376,7 @@
 }
 .pp-plan {
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   padding: 32px;
   min-width: 0;
   background: var(--surface);
@@ -445,7 +445,7 @@
   min-height: 48px;
   padding: 12px 17px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   color: var(--text);
   font-size: 14px;
   font-weight: 650;

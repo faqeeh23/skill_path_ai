@@ -57,7 +57,7 @@
   margin-bottom: 32px;
   background: var(--catalog-surface);
   border: 1px solid var(--catalog-line);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
 }
 .paths-catalog .filter-search {
   position: relative;
@@ -89,7 +89,7 @@
   height: 48px;
   padding: 0 14px 0 42px;
   border: 1px solid var(--catalog-line);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--catalog-bg);
   color: var(--catalog-ink);
   font: inherit;
@@ -121,7 +121,7 @@
   height: 48px;
   padding: 0 12px;
   border: 1px solid var(--catalog-line);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--catalog-bg);
   color: var(--catalog-ink);
   font: inherit;
@@ -214,7 +214,7 @@
   gap: 18px;
   padding: 28px;
   border: 1px solid var(--catalog-line);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   background: var(--catalog-surface);
 }
 .paths-catalog .path-card-top {
@@ -324,7 +324,7 @@
   gap: 16px;
   padding: 52px 24px;
   border: 1px solid var(--catalog-line);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   background: var(--catalog-surface);
   text-align: center;
 }

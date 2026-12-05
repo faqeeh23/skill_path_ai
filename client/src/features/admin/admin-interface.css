@@ -1,15 +1,10 @@
 .admin-workspace {
-  --admin-nav-bg: #172941;
-  --admin-nav-ink: #f0f5fc;
-  --admin-nav-muted: #c0cde0;
-  --admin-nav-line: #344962;
-  --admin-nav-active: #2a466a;
+  --admin-nav-bg: var(--nav-bg);
+  --admin-nav-ink: var(--nav-ink);
+  --admin-nav-muted: var(--public-soft);
+  --admin-nav-line: var(--nav-line);
+  --admin-nav-active: var(--nav-hover);
   --admin-wide-gap: clamp(16px, 2.5vw, 32px);
-}
-
-:root[data-theme="dark"] .admin-workspace {
-  --admin-nav-bg: #121f31;
-  --admin-nav-active: #284368;
 }
 
 .admin-workspace .sp-sidebar {
@@ -18,7 +13,7 @@
   color: var(--admin-nav-ink);
   border-color: var(--admin-nav-line);
   scrollbar-width: thin;
-  scrollbar-color: #8198b5 transparent;
+  scrollbar-color: var(--public-soft) transparent;
 }
 
 .admin-sidebar-brand {
@@ -60,7 +55,7 @@
   gap: 10px;
   padding: 8px 10px;
   border-inline-start: 3px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   color: var(--admin-nav-ink);
   font-size: 0.84375rem;
 }
@@ -137,7 +132,7 @@
 }
 
 .admin-workspace .admin-navigation a:focus-visible {
-  outline-color: #a8c9ff;
+  outline-color: var(--nav-highlight);
   outline-offset: -2px;
 }
 

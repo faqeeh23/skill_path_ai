@@ -4,19 +4,18 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faArrowRight,
   faArrowUpRightFromSquare,
-  faBookOpen,
   faRoute,
   faSliders,
   faRobot,
   faChartLine,
   faCheck,
-  faBullseye,
 } from "@fortawesome/free-solid-svg-icons";
 import TechnologyMark from "../components/ui/TechnologyMark";
 import { getCatalogPaths } from "../features/services/catalogService";
 import PathTechnologyMarks from "../components/ui/PathTechnologyMarks";
 import { rootSkills } from "./explore/pathPresentation";
 import HomeTechnologyBrowser from "./HomeTechnologyBrowser";
+import LandingHero from "./LandingHero";
 import "../styles/Home.css";
 
 const benefits = [
@@ -24,28 +23,24 @@ const benefits = [
     title: "Start with what you know.",
     text: "Use assessments to identify strengths, uncover gaps and choose the lessons that deserve your time.",
     icon: faSliders,
-    tone: "amber",
     label: "Skill assessments",
   },
   {
     title: "Give every lesson a purpose.",
     text: "Follow a structured curriculum connected to your career goal, with a clear next step along the way.",
     icon: faRoute,
-    tone: "teal",
     label: "Personalized paths",
   },
   {
     title: "Get support in the moment.",
     text: "Explore explanations, examples and practice prompts connected to the lesson in front of you.",
     icon: faRobot,
-    tone: "violet",
     label: "Lesson-aware tutor",
   },
   {
     title: "See the progress you make.",
     text: "Keep lesson completion, assessment evidence and practical project work together in one workspace.",
     icon: faChartLine,
-    tone: "rose",
     label: "Skill tracking",
   },
 ];
@@ -60,7 +55,7 @@ const journey = [
   },
   {
     title: "Learn. Practice. Build.",
-    text: "Work through lessons, check your understanding and bring your skills together in a final project.",
+    text: "Work through lessons, check your understanding and develop a project idea with instructor feedback.",
   },
 ];
 function Icon({ icon, ...props }) {
@@ -119,125 +114,20 @@ export default function Home() {
   }
   return (
     <div className="lh-home">
-      <section className="lh-hero" aria-labelledby="home-heading">
-        <div className="lh-shell lh-hero-grid">
-          <div className="lh-hero-copy">
-            <span className="lh-kicker">
-              <Icon icon={faRoute} />
-              Learning with direction
-            </span>
-            <h1 id="home-heading">Your knowledge shapes the path ahead.</h1>
-            <p className="lh-lead">
-              Choose a career goal, assess what you already know, and focus on the
-              skills that need practice. Lessons and checkpoints adapt to your
-              evidence, with a lesson-aware tutor and instructor idea feedback.
-            </p>
-            <form className="lh-goal-form" onSubmit={submit}>
-              <label htmlFor="goal-input">Where do you want to go?</label>
-              <div className="lh-goal-controls">
-                <input
-                  id="goal-input"
-                  name="goal"
-                  value={goal}
-                  onChange={(event) => {
-                    searchRequest.current?.abort();
-                    setFeedback("");
-                    setGoal(event.target.value);
-                  }}
-                  placeholder="Try React or become a data analyst…"
-                  autoComplete="off"
-                  maxLength={160}
-                  required
-                />
-                <button type="submit">
-                  Find my path <Icon icon={faArrowRight} />
-                </button>
-              </div>
-            </form>
-            <div
-              className="lh-popular"
-              role="group"
-              aria-label="Choose a learning path"
-            >
-              <span>Start with</span>
-              {paths.slice(0, 4).map((path) => (
-                <button
-                  key={path.slug}
-                  type="button"
-                  onClick={() => choose(path)}
-                  aria-pressed={selected?.slug === path.slug}
-                >
-                  <PathTechnologyMarks path={path} size="xs" primaryOnly />
-                  {path.title}
-                </button>
-              ))}
-            </div>
-            <p className="lh-feedback" role="status" aria-live="polite">
-              {feedback}
-            </p>
-            <Link className="lh-text-link" to="/paths">
-              Explore all learning paths <Icon icon={faArrowRight} />
-            </Link>
-          </div>
-          <aside className="lh-plan" aria-label="Selected learning path">
-            <div className="lh-plan-top">
-              <span>Your learning direction</span>
-              <Icon icon={faBullseye} />
-            </div>
-            {selected ? (
-              <>
-                <div className="lh-plan-title">
-                  <PathTechnologyMarks path={selected} size="lg" primaryOnly />
-                  <div>
-                    <span>{selected.career_goal?.name}</span>
-                    <h2>{selected.title}</h2>
-                  </div>
-                </div>
-                <p className="lh-plan-description">{selected.description}</p>
-                <div className="lh-plan-meta">
-                  <span>
-                    <Icon icon={faBookOpen} />
-                    {selected.skills.length} skills
-                  </span>
-                </div>
-                <ol className="lh-plan-steps">
-                  {(selected.preview_skills ?? []).slice(0, 4).map((skill, index) => (
-                    <li key={skill.id}>
-                      <span className="lh-step-index">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                      <span>{skill.name}</span>
-                    </li>
-                  ))}
-                </ol>
-                <div className="lh-plan-bottom">
-                  <p>
-                    Find your starting point.
-                    <br />
-                    Then make the path your own.
-                  </p>
-                  <Link
-                    to={"/paths/" + selected.slug}
-                    aria-label={"Explore " + selected.title}
-                  >
-                    Explore this path <Icon icon={faArrowRight} />
-                  </Link>
-                </div>
-              </>
-            ) : (
-              <div className="lh-plan-empty">
-                <h2>Your next chapter starts with a goal.</h2>
-                {catalogStatus === "loading" && <p role="status">Loading learning paths…</p>}
-                {catalogStatus === "failed" && <p role="alert">Unable to load learning paths. Open the catalog to try again.</p>}
-                {catalogStatus === "ready" && <p>Available learning paths will appear here.</p>}
-                <Link to="/paths">
-                  Browse learning paths <Icon icon={faArrowRight} />
-                </Link>
-              </div>
-            )}
-          </aside>
-        </div>
-      </section>
+      <LandingHero
+        paths={paths}
+        selected={selected}
+        catalogStatus={catalogStatus}
+        goal={goal}
+        feedback={feedback}
+        onChoose={choose}
+        onSubmit={submit}
+        onGoalChange={(value) => {
+          searchRequest.current?.abort();
+          setFeedback("");
+          setGoal(value);
+        }}
+      />
       <HomeTechnologyBrowser paths={paths} />
       <section
         className="lh-section lh-paths"
@@ -320,7 +210,7 @@ export default function Home() {
           <div className="lh-benefit-grid">
             {benefits.map((item) => (
               <article
-                className={"lh-benefit tone-" + item.tone}
+                className="lh-benefit"
                 key={item.title}
               >
                 <Icon icon={item.icon} />

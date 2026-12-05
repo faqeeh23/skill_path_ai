@@ -79,7 +79,7 @@ export default function BillingPage() {
           Refresh billing
         </button>
       </LearnerPageHeader>
-      {data?.test_mode && <p className="learner-inline-note"><strong>Stripe test mode</strong> · Payments are simulated.</p>}
+      {data?.test_mode && <p className="learner-inline-note"><strong>Stripe sandbox</strong> · Payments are simulated.</p>}
       {result === "canceled" && <Notice>Checkout was canceled. You can pick it up from your plan below.</Notice>}
       {paymentConfirmed && <CheckoutReceipt
         key={params.get("session_id")}
@@ -124,7 +124,7 @@ export default function BillingPage() {
                   {busy === "portal" ? "Opening…" : "Manage in Stripe"}
                 </button>}
               </div>
-              {data.enabled && !data.checkout_configured && data.plan !== "pro" && <p className="learner-muted">Checkout is awaiting test-price setup.</p>}
+              {data.enabled && !data.checkout_configured && data.plan !== "pro" && <p className="learner-muted">Checkout is unavailable until pricing is configured.</p>}
             </div>
           </section>
 

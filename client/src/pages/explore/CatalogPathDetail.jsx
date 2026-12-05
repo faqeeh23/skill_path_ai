@@ -39,12 +39,8 @@ export default function CatalogPathDetail({ dashboard }) {
   const { path } = current;
   const modules = roadmapModules(path);
   const hasSequence = Boolean(path.curriculum?.length);
-
-  function viewRoadmap() {
-    const heading = document.getElementById("path-roadmap");
-    heading?.focus({ preventScroll: true });
-    heading?.scrollIntoView({ block: "start" });
-  }
+  const groupLabel = hasSequence ? "module" : "skill group";
+  const canChoose = dashboard || (!loading && (!user || user.role === "student"));
 
   return <div className={`path-detail${dashboard ? " path-detail--dashboard" : ""}`}>
     <Link className="path-detail-back" to={base}><Icon icon={faArrowLeft} /> All learning paths</Link>
@@ -56,34 +52,54 @@ export default function CatalogPathDetail({ dashboard }) {
         </div>
         <h1>{path.title}</h1>
         {path.description && <p className="path-detail-description">{path.description}</p>}
-        <ul className="path-detail-facts" aria-label="Curriculum at a glance">
-          <li><Icon icon={faDiagramProject} /> {modules.length} {hasSequence ? "modules" : "skill groups"}</li>
-          <li><Icon icon={faListCheck} /> {path.skills.length} skills</li>
-        </ul>
+
       </div>
-      <div className="path-detail-action-area">
-        <div className="path-detail-actions">
-          {dashboard ? <JoinPath key={path.slug} slug={path.slug} /> : !loading && (!user || user.role === "student") && (
+      {(path.coverage || canChoose) && <div className="path-detail-action-area">
+        {path.coverage && <PathAvailability coverage={path.coverage} />}
+        {dashboard ? <div className="path-detail-actions">
+          <JoinPath key={path.slug} slug={path.slug} />
+          <p className="path-detail-enrollment-note">Switching paths pauses your current enrollment and saves your progress.</p>
+        </div> : canChoose && (
+          <div className="path-detail-actions">
             <Link className="btn btn-primary" to={`/dashboard/explore/${path.slug}`}>
               {user ? "Choose this path" : "Sign in to choose this path"}
             </Link>
-          )}
-          {path.coverage && <section className="learning-section"><h2>Content availability</h2><p>{path.coverage.ready_lesson_outcomes} of {path.coverage.required_leaf_count} required outcomes have published, ready lessons.</p><p>{path.coverage.curriculum_ready ? "Required lesson coverage is ready." : "This curriculum is not fully available yet. Choosing it saves your selection; missing lessons will not be replaced with demo content."} {path.coverage.placement_ready ? "Placement coverage is ready." : "Placement coverage is incomplete."}</p></section>}
-
-    {modules.length > 0 && <button type="button" className="btn path-detail-roadmap-button" onClick={viewRoadmap}>
-            View roadmap <Icon icon={faArrowDown} />
-          </button>}
-        </div>
-        {dashboard && <p className="path-detail-enrollment-note">Choosing this path pauses any other active enrollment and saves its progress.</p>}
+          </div>
+        )}
+      </div>}
+      <div className="path-detail-hero-footer">
+        <ul className="path-detail-facts" aria-label="Curriculum at a glance">
+          <li><Icon icon={faDiagramProject} /> {modules.length} {modules.length === 1 ? groupLabel : `${groupLabel}s`}</li>
+          <li><Icon icon={faListCheck} /> {path.skills.length} {path.skills.length === 1 ? "skill" : "skills"}</li>
+        </ul>
+        {modules.length > 0 && <a className="btn btn-outline path-detail-roadmap-button" href="#path-roadmap">
+          View roadmap <Icon icon={faArrowDown} />
+        </a>}
       </div>
     </header>
-
-    {path.coverage && <section className="learning-section"><h2>Content availability</h2><p>{path.coverage.ready_lesson_outcomes} of {path.coverage.required_leaf_count} required outcomes have published, ready lessons.</p><p>{path.coverage.curriculum_ready ? "Required lesson coverage is ready." : "This curriculum is not fully available yet. Choosing it saves your selection; missing lessons will not be replaced with demo content."} {path.coverage.placement_ready ? "Placement coverage is ready." : "Placement coverage is incomplete."}</p></section>}
 
     {modules.length > 0
       ? <PathRoadmap key={path.slug} modules={modules} hasSequence={hasSequence} />
       : <section className="path-detail-empty"><h2>Learning roadmap</h2><p>No skills have been assigned to this path yet.</p></section>}
   </div>;
+}
+
+function PathAvailability({ coverage }) {
+  const { ready_lesson_outcomes: ready, required_leaf_count: required, placement_ready: hasPlacement } = coverage;
+
+  return <section className="path-detail-availability" aria-labelledby="path-availability-title">
+    <h2 id="path-availability-title">Path availability</h2>
+    <div className="path-detail-coverage">
+      <span>Published lessons</span>
+      {required > 0 && <strong>{ready} of {required} required skills</strong>}
+      {required > 0 && <progress value={ready} max={required} aria-label="Required skills with published lessons" />}
+      {required === 0 && <p>Required skills haven’t been configured yet.</p>}
+    </div>
+    <div className="path-detail-placement">
+      <span>Placement assessment</span>
+      <span className="path-detail-readiness" data-ready={hasPlacement}>{hasPlacement ? "Ready" : "Incomplete"}</span>
+    </div>
+  </section>;
 }
 
 function JoinPath({ slug }) {

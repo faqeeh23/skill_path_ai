@@ -41,7 +41,7 @@
 
 /* Shared Glass Card */
 .glass-card {
-  border-radius: 24px;
+  border-radius: var(--radius-md);
   padding: 28px;
   transition:
     transform 0.3s,
@@ -58,7 +58,7 @@
   width: 100%;
   padding: 14px 18px;
   border: 1px solid var(--glass-border);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   background: var(--glass-bg);
   color: var(--text);
   outline: none;

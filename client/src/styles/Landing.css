@@ -1,3 +1,14 @@
+/* Public navigation/footer follow the selected theme; workspace sidebars keep their own inverse palette. */
+.app-shell {
+  --nav-bg: var(--surface);
+  --nav-ink: var(--text);
+  --nav-line: var(--border);
+  --nav-hover: var(--surface2);
+  --nav-highlight: var(--accent);
+  --public-soft: var(--text-muted);
+  --brand-inverse-ink: var(--text);
+}
+
 /* Solid surfaces and shared layout primitives. */
 .container {
   width: min(1200px, calc(100% - 64px));
@@ -97,7 +108,7 @@ h3 {
   display: grid;
   gap: 10px;
   padding: 16px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
 }
 .goal-label {
   color: var(--text);
@@ -143,7 +154,7 @@ h3 {
   min-height: 42px;
   background: transparent;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   font-size: 0.78rem;
   color: var(--text-muted);
   cursor: pointer;
@@ -167,7 +178,7 @@ h3 {
 }
 .landing .learning-preview {
   padding: 32px;
-  border-radius: 20px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--border);
   box-shadow: 12px 14px 0 var(--surface2);
 }
@@ -183,7 +194,7 @@ h3 {
 }
 .status-pill {
   background: var(--surface2);
-  border-radius: 20px;
+  border-radius: var(--radius-md);
   padding: 5px 9px;
   display: inline-flex;
   align-items: center;
@@ -306,7 +317,7 @@ h3 {
 .landing .feature-card {
   grid-column: span 5;
   padding: 32px;
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   background: var(--bg);
   min-width: 0;
 }
@@ -362,7 +373,7 @@ h3 {
   color: var(--text);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   cursor: pointer;
 }
 .assess-opt:hover {
@@ -396,7 +407,7 @@ h3 {
   padding: 14px;
   max-width: 94%;
   font-size: 0.85rem;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
 }
 .bubble-user {
   justify-self: end;
@@ -490,7 +501,7 @@ h3 {
 }
 .landing .cta-panel {
   padding: clamp(28px, 5vw, 64px);
-  border-radius: 20px;
+  border-radius: var(--radius-md);
   background: var(--text);
   color: var(--bg);
   border: 0;

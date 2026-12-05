@@ -1,0 +1,16 @@
+.brand-logo {
+  display: inline-block;
+  width: 190px;
+  height: 54px;
+  max-width: 100%;
+  aspect-ratio: 2160 / 716;
+  flex-shrink: 0;
+  background: linear-gradient(90deg, var(--color-accent) 0 26.5%, var(--brand-logo-ink) 26.5% 82.5%, var(--color-accent) 82.5% 100%);
+  mask-repeat: no-repeat;
+  mask-size: contain;
+  mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  -webkit-mask-position: center;
+}
+.brand-logo--inverse { --brand-logo-ink: var(--brand-inverse-ink); }

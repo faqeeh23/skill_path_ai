@@ -21,15 +21,15 @@
   color: var(--text);
 }
 .sp-workspace {
-  --sidebar-surface: #172941;
-  --sidebar-ink: #f0f5fc;
-  --sidebar-muted: #c1cee0;
-  --sidebar-line: #40546e;
-  --sidebar-hover: #263d59;
-  --sidebar-selected: #ffac8b;
+  --sidebar-surface: var(--nav-bg);
+  --sidebar-ink: var(--nav-ink);
+  --sidebar-muted: var(--public-soft);
+  --sidebar-line: var(--nav-line);
+  --sidebar-hover: var(--nav-hover);
+  --sidebar-selected: var(--nav-highlight);
 }
 :root[data-theme="dark"] .sp-workspace {
-  --sidebar-surface: #121f31;
+  --sidebar-surface: var(--nav-bg);
 }
 .sp-sidebar {
   position: sticky;
@@ -65,7 +65,7 @@
   gap: 12px;
   padding: 12px;
   min-height: 46px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   color: var(--text-muted);
   text-decoration: none;
   font-size: 13px;

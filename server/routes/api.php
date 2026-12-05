@@ -115,6 +115,7 @@ Route::middleware(['auth:sanctum', 'can:active-account', 'verified'])->group(fun
         ->middleware('can:access-admin')
         ->group(function () {
             Route::apiResource('users', UserController::class)->only(['index', 'show', 'update']);
+            Route::post('/instructors', [UserController::class, 'storeInstructor']);
 
             Route::apiResource('career-goals', CareerGoalController::class)->only(['index', 'store']);
             Route::put('/career-goals/{careerGoal}', [CareerGoalController::class, 'update']);

@@ -1,3 +1,4 @@
+import BrandLogo from "../ui/BrandLogo";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -24,7 +25,6 @@ import {
 import { useTheme } from "../../hooks/useTheme";
 import { useAuth } from "../../hooks/useAuth";
 import { showMessage } from "../../lib/alerts";
-import logo from "../../assets/skillPathAI_logo_dark_mode.png";
 import "../../styles/Navbar.css";
 
 const groups = [
@@ -250,7 +250,7 @@ export default function Navbar() {
           onClick={closeAll}
           aria-label="SkillPath AI home"
         >
-          <img src={logo} alt="SkillPath AI" width="174" height="48" />
+          <BrandLogo inverse />
         </Link>
         <div
           className="sn-desktop"

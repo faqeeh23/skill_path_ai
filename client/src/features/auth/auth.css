@@ -78,10 +78,10 @@ html[data-theme="dark"] .auth-page {
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.08;
-  background: linear-gradient(120deg, var(--text) 35%, var(--accent));
+  background: none;
   -webkit-background-clip: text;
   background-clip: text;
-  color: transparent;
+  color: var(--text);
 }
 .auth-intro p {
   max-width: 450px;
@@ -123,7 +123,7 @@ html[data-theme="dark"] .auth-page {
   color: var(--text);
   background: var(--g-strong);
   border: 1px solid var(--g-border);
-  border-radius: 28px;
+  border-radius: var(--radius-md);
   box-shadow:
     inset 0 1px 0 var(--g-hi),
     var(--g-shadow);
@@ -227,9 +227,9 @@ html[data-theme="dark"] .auth-form-card::before {
   font: inherit;
   color: var(--text);
   background: var(--g-bg);
-  border: 1px solid var(--g-border);
-  border-radius: 14px;
-  box-shadow: inset 0 1px 0 var(--g-hi);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-md);
+  box-shadow: none;
   outline: none;
   transition:
     border-color 0.3s var(--ease),
@@ -240,7 +240,7 @@ html[data-theme="dark"] .auth-input-wrap input {
   background: color-mix(in srgb, var(--surface2) 70%, transparent);
 }
 .auth-input-wrap input::placeholder {
-  color: color-mix(in srgb, var(--text) 50%, transparent);
+  color: var(--text-muted);
 }
 .auth-input-wrap input:hover {
   background: var(--g-strong);
@@ -272,11 +272,14 @@ html[data-theme="dark"] .auth-input-wrap input {
 
 .auth-input-wrap.has-leading-icon input {
   padding-left: 44px;
-  background: none;
-  border: 0;
-  box-shadow: none;
-  border-radius: 0;
 }
+.auth-input-wrap.has-leading-icon input:-webkit-autofill {
+  -webkit-text-fill-color: var(--text);
+  -webkit-box-shadow: 0 0 0 100px var(--surface) inset;
+  box-shadow: 0 0 0 100px var(--surface) inset;
+  caret-color: var(--text);
+}
+
 .auth-field-leading-icon {
   position: absolute;
   left: 16px;
@@ -307,7 +310,7 @@ html[data-theme="dark"] .auth-input-wrap input {
   min-height: 40px;
   padding: 0 10px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: transparent;
   cursor: pointer;
   font: inherit;
@@ -404,7 +407,7 @@ html[data-theme="dark"] .auth-input-wrap input {
   color: var(--btn-text);
   background: var(--btn-primary);
   border: 1px solid transparent;
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   box-shadow:
     inset 0 1px 0 var(--glass-highlight),
     0 8px 24px color-mix(in srgb, var(--btn-primary) 40%, transparent);
@@ -455,7 +458,7 @@ html[data-theme="dark"] .auth-input-wrap input {
   color: var(--text);
   background: color-mix(in srgb, var(--accent) 12%, transparent);
   border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   display: flex;
   align-items: flex-start;
   gap: 10px;
@@ -609,7 +612,7 @@ html[data-theme="dark"] .auth-input-wrap input {
   -webkit-backdrop-filter: blur(20px) saturate(160%);
 
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   box-shadow:
     0 4px 18px var(--shadow-color),
     inset 0 1px 0 var(--glass-highlight);

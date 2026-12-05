@@ -18,6 +18,8 @@ export default function ThemeProvider({ children }) {
 
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    if (themeColor) themeColor.content = theme === "dark" ? "#101010" : "#f6f5f1";
     try {
       localStorage.setItem("theme", theme);
     } catch {

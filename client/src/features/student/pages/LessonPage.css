@@ -300,7 +300,7 @@ button.lesson-tutor-citation:hover,
   border-inline-start: 3px solid var(--accent);
   background: var(--surface);
   padding: 0.65rem;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
 }
 
 .lesson-tutor-retry p {
@@ -335,7 +335,7 @@ button.lesson-tutor-citation:hover,
   resize: vertical;
   padding: 0.55rem 0.65rem;
   border: 1px solid var(--control-border);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--bg);
   color: var(--text);
   font: inherit;

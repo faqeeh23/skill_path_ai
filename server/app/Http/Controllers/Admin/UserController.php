@@ -2,16 +2,21 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Fortify\PasswordValidationRules;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class UserController extends Controller
 {
+    use PasswordValidationRules;
+
     private array $userFields = ['id', 'name', 'email', 'role', 'is_active', 'email_verified_at', 'created_at', 'updated_at'];
 
     public function index(Request $request): JsonResponse
@@ -59,6 +64,29 @@ class UserController extends Controller
         return response()->json($user->only($this->userFields) + $user
             ->loadCount('enrollments', 'instructedLessons', 'createdQuizzes', 'reviewedQuizzes')
             ->only(['enrollments_count', 'instructed_lessons_count', 'created_quizzes_count', 'reviewed_quizzes_count']));
+    }
+
+    public function storeInstructor(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'email' => ['required', 'string', 'email', 'max:255', Rule::unique(User::class)],
+            'password' => $this->passwordRules(),
+        ]);
+        $instructor = new User($data);
+        $instructor->role = 'instructor';
+        try {
+            $instructor->saveOrFail();
+        } catch (UniqueConstraintViolationException) {
+            throw ValidationException::withMessages(['email' => ['An account already uses this email address.']]);
+        }
+
+        Log::info('Admin created an instructor account.', [
+            'admin_id' => $request->user()->id,
+            'user_id' => $instructor->id,
+        ]);
+
+        return response()->json($instructor->only($this->userFields), 201);
     }
 
     public function update(Request $request, User $user): JsonResponse
