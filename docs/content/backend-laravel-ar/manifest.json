@@ -1,0 +1,861 @@
+{
+    "path_id": 8,
+    "path_slug": "backend-development-with-laravel",
+    "language": "ar",
+    "youtube_embedding": false,
+    "checked_at": "2026-12-05T04:13:49+03:00",
+    "lessons": [
+        {
+            "lesson_id": 14,
+            "skill_id": 46,
+            "source_video_id": "uQdD-CJqATs",
+            "creator": "mohammad-nejem abu-arqoub",
+            "source_title": "متقدم (شرح الـ JSON)",
+            "source_url": "https:\/\/www.youtube.com\/watch?v=uQdD-CJqATs",
+            "license": "Creative Commons Attribution license (reuse allowed)",
+            "duration_seconds": 515,
+            "status": "published",
+            "processing_status": "ready",
+            "processing_stage": "ready",
+            "processing_error": null,
+            "content_version": 1
+        },
+        {
+            "lesson_id": 15,
+            "skill_id": 94,
+            "source_video_id": "TRCv130c4I0",
+            "creator": "Coding Lap",
+            "source_title": "Laravel Cache (Redis) | ذاكرة التخزين المؤقت",
+            "source_url": "https:\/\/www.youtube.com\/watch?v=TRCv130c4I0",
+            "license": "Creative Commons Attribution license (reuse allowed)",
+            "duration_seconds": 727,
+            "status": "draft",
+            "processing_status": "transcribing",
+            "processing_stage": "refinement",
+            "processing_error": null,
+            "content_version": null
+        },
+        {
+            "lesson_id": 16,
+            "skill_id": 162,
+            "source_video_id": "wOps89TmIDQ",
+            "creator": "Darsh Pro Tech",
+            "source_title": "Laravel Eloquent Performance Problems with aggregate functions",
+            "source_url": "https:\/\/www.youtube.com\/watch?v=wOps89TmIDQ",
+            "license": "Creative Commons Attribution license (reuse allowed)",
+            "duration_seconds": 487,
+            "status": "draft",
+            "processing_status": "transcribing",
+            "processing_stage": "queued",
+            "processing_error": null,
+            "content_version": null
+        },
+        {
+            "lesson_id": 17,
+            "skill_id": 93,
+            "source_video_id": "GN-H9DkRVHs",
+            "creator": "Coding Lap",
+            "source_title": "Laravel Telescope | لارفيل تلسكوب",
+            "source_url": "https:\/\/www.youtube.com\/watch?v=GN-H9DkRVHs",
+            "license": "Creative Commons Attribution license (reuse allowed)",
+            "duration_seconds": 639,
+            "status": "draft",
+            "processing_status": "transcribing",
+            "processing_stage": "queued",
+            "processing_error": null,
+            "content_version": null
+        },
+        {
+            "lesson_id": 18,
+            "skill_id": 93,
+            "source_video_id": "zRz9ZQiUdO4",
+            "creator": "Coding Lap",
+            "source_title": "Laravel Pulse (Arabic)",
+            "source_url": "https:\/\/www.youtube.com\/watch?v=zRz9ZQiUdO4",
+            "license": "Creative Commons Attribution license (reuse allowed)",
+            "duration_seconds": 301,
+            "status": "draft",
+            "processing_status": "transcribing",
+            "processing_stage": "queued",
+            "processing_error": null,
+            "content_version": null
+        },
+        {
+            "lesson_id": 19,
+            "skill_id": 157,
+            "source_video_id": "C8LiQSCo7hE",
+            "creator": "riadh coding",
+            "source_title": "12 - Laravel 10 Middleware",
+            "source_url": "https:\/\/www.youtube.com\/watch?v=C8LiQSCo7hE",
+            "license": "Creative Commons Attribution license (reuse allowed)",
+            "duration_seconds": 1401,
+            "status": "draft",
+            "processing_status": "transcribing",
+            "processing_stage": "retrying",
+            "processing_error": "The AI service is temporarily unavailable. Processing will retry automatically.",
+            "content_version": null
+        },
+        {
+            "lesson_id": 20,
+            "skill_id": 167,
+            "source_video_id": "NyWY6TGAB2I",
+            "creator": "riadh coding",
+            "source_title": "7 - Laravel 10  Storage Avatar",
+            "source_url": "https:\/\/www.youtube.com\/watch?v=NyWY6TGAB2I",
+            "license": "Creative Commons Attribution license (reuse allowed)",
+            "duration_seconds": 1102,
+            "status": "draft",
+            "processing_status": "transcribing",
+            "processing_stage": "retrying",
+            "processing_error": "The AI service is temporarily unavailable. Processing will retry automatically.",
+            "content_version": null
+        },
+        {
+            "lesson_id": 21,
+            "skill_id": 159,
+            "source_video_id": "Xu-UzWQhwUE",
+            "creator": "riadh coding",
+            "source_title": "10 - Laravel 10 Create random accounts with seeder",
+            "source_url": "https:\/\/www.youtube.com\/watch?v=Xu-UzWQhwUE",
+            "license": "Creative Commons Attribution license (reuse allowed)",
+            "duration_seconds": 739,
+            "status": "draft",
+            "processing_status": "transcribing",
+            "processing_stage": "retrying",
+            "processing_error": "The AI service is temporarily unavailable. Processing will retry automatically.",
+            "content_version": null
+        },
+        {
+            "lesson_id": 22,
+            "skill_id": 84,
+            "source_video_id": "T-Op5UjvvCw",
+            "creator": "riadh coding",
+            "source_title": "4 - Laravel 10 env Config",
+            "source_url": "https:\/\/www.youtube.com\/watch?v=T-Op5UjvvCw",
+            "license": "Creative Commons Attribution license (reuse allowed)",
+            "duration_seconds": 1356,
+            "status": "draft",
+            "processing_status": "transcribing",
+            "processing_stage": "retrying",
+            "processing_error": "The AI service is temporarily unavailable. Processing will retry automatically.",
+            "content_version": null
+        },
+        {
+            "lesson_id": 23,
+            "skill_id": 155,
+            "source_video_id": "1IRNQiYKXqI",
+            "creator": "Darsh Pro Tech",
+            "source_title": "Laravel Service Container & Solid Dependency Inversion",
+            "source_url": "https:\/\/www.youtube.com\/watch?v=1IRNQiYKXqI",
+            "license": "Creative Commons Attribution license (reuse allowed)",
+            "duration_seconds": 1991,
+            "status": "draft",
+            "processing_status": "transcribing",
+            "processing_stage": "retrying",
+            "processing_error": "The AI service is temporarily unavailable. Processing will retry automatically.",
+            "content_version": null
+        },
+        {
+            "lesson_id": 24,
+            "skill_id": 76,
+            "source_video_id": "VVk8s8z5mv4",
+            "creator": "Darsh Pro Tech",
+            "source_title": "Idempotency & How to implement in Laravel",
+            "source_url": "https:\/\/www.youtube.com\/watch?v=VVk8s8z5mv4",
+            "license": "Creative Commons Attribution license (reuse allowed)",
+            "duration_seconds": 1764,
+            "status": "draft",
+            "processing_status": "transcribing",
+            "processing_stage": "retrying",
+            "processing_error": "The AI service is temporarily unavailable. Processing will retry automatically.",
+            "content_version": null
+        },
+        {
+            "lesson_id": 25,
+            "skill_id": 90,
+            "source_video_id": "0-pwsej-6k0",
+            "creator": "Darsh Pro Tech",
+            "source_title": "GitHub Actions & How to use with laravel",
+            "source_url": "https:\/\/www.youtube.com\/watch?v=0-pwsej-6k0",
+            "license": "Creative Commons Attribution license (reuse allowed)",
+            "duration_seconds": 1497,
+            "status": "draft",
+            "processing_status": "transcribing",
+            "processing_stage": "retrying",
+            "processing_error": "The AI service is temporarily unavailable. Processing will retry automatically.",
+            "content_version": null
+        },
+        {
+            "lesson_id": 26,
+            "skill_id": 143,
+            "source_video_id": "yTeXIrQnoHA",
+            "creator": "Multimedia Technology",
+            "source_title": "Learn PHP In Arabic-3 : Variables And Data Type - Operators In PHP.",
+            "source_url": "https:\/\/www.youtube.com\/watch?v=yTeXIrQnoHA",
+            "license": "Creative Commons Attribution license (reuse allowed)",
+            "duration_seconds": 945,
+            "status": "draft",
+            "processing_status": "transcribing",
+            "processing_stage": "retrying",
+            "processing_error": "The AI service is temporarily unavailable. Processing will retry automatically.",
+            "content_version": null
+        },
+        {
+            "lesson_id": 27,
+            "skill_id": 144,
+            "source_video_id": "-DmXZHWSUTk",
+            "creator": "riadh coding",
+            "source_title": "5 - learn php array 1 تعلم",
+            "source_url": "https:\/\/www.youtube.com\/watch?v=-DmXZHWSUTk",
+            "license": "Creative Commons Attribution license (reuse allowed)",
+            "duration_seconds": 1158,
+            "status": "draft",
+            "processing_status": "transcribing",
+            "processing_stage": "retrying",
+            "processing_error": "The AI service is temporarily unavailable. Processing will retry automatically.",
+            "content_version": null
+        },
+        {
+            "lesson_id": 28,
+            "skill_id": 145,
+            "source_video_id": "qBrGV1pM8vQ",
+            "creator": "riadh coding",
+            "source_title": "11 - learn php | function  تعلم",
+            "source_url": "https:\/\/www.youtube.com\/watch?v=qBrGV1pM8vQ",
+            "license": "Creative Commons Attribution license (reuse allowed)",
+            "duration_seconds": 948,
+            "status": "draft",
+            "processing_status": "transcribing",
+            "processing_stage": "retrying",
+            "processing_error": "The AI service is temporarily unavailable. Processing will retry automatically.",
+            "content_version": null
+        },
+        {
+            "lesson_id": 29,
+            "skill_id": 15,
+            "source_video_id": "vHCbDfplBFY",
+            "creator": "𝗦𝘁𝗮𝗿𝗖𝗼𝗱𝗲 𝗞𝗵",
+            "source_title": "Git Explained: Snapshots, Branches, Rebase & the Reflog",
+            "source_url": "https:\/\/www.youtube.com\/watch?v=vHCbDfplBFY",
+            "license": "Creative Commons Attribution license (reuse allowed)",
+            "duration_seconds": 703,
+            "status": "draft",
+            "processing_status": "transcribing",
+            "processing_stage": "retrying",
+            "processing_error": "The AI service is temporarily unavailable. Processing will retry automatically.",
+            "content_version": null
+        },
+        {
+            "lesson_id": 30,
+            "skill_id": 14,
+            "source_video_id": "Idv_jUueANU",
+            "creator": "𝗦𝘁𝗮𝗿𝗖𝗼𝗱𝗲 𝗞𝗵",
+            "source_title": "Git & GitHub Explained: Commit, Branch, Push and Pull",
+            "source_url": "https:\/\/www.youtube.com\/watch?v=Idv_jUueANU",
+            "license": "Creative Commons Attribution license (reuse allowed)",
+            "duration_seconds": 372,
+            "status": "draft",
+            "processing_status": "transcribing",
+            "processing_stage": "retrying",
+            "processing_error": "The AI service is temporarily unavailable. Processing will retry automatically.",
+            "content_version": null
+        },
+        {
+            "lesson_id": 31,
+            "skill_id": 45,
+            "source_video_id": "PsdimP_-TKY",
+            "creator": "Ebrahem",
+            "source_title": "27- HTTP Methods, Request and Response Headers",
+            "source_url": "https:\/\/www.youtube.com\/watch?v=PsdimP_-TKY",
+            "license": "Creative Commons Attribution license (reuse allowed)",
+            "duration_seconds": 1608,
+            "status": "draft",
+            "processing_status": "transcribing",
+            "processing_stage": "retrying",
+            "processing_error": "The AI service is temporarily unavailable. Processing will retry automatically.",
+            "content_version": null
+        },
+        {
+            "lesson_id": 32,
+            "skill_id": 47,
+            "source_video_id": "PQVJNxeHIt0",
+            "creator": "Ahmed Barakat | أحمد بركات",
+            "source_title": "دورة asp.net || Cookies , Sessions  , عرب كود",
+            "source_url": "https:\/\/www.youtube.com\/watch?v=PQVJNxeHIt0",
+            "license": "Creative Commons Attribution license (reuse allowed)",
+            "duration_seconds": 1367,
+            "status": "draft",
+            "processing_status": "transcribing",
+            "processing_stage": "retrying",
+            "processing_error": "The AI service is temporarily unavailable. Processing will retry automatically.",
+            "content_version": null
+        },
+        {
+            "lesson_id": 33,
+            "skill_id": 83,
+            "source_video_id": "OcrmPMSjdSw",
+            "creator": "Ebrahem",
+            "source_title": "32- شرح SOP, CORS, CSP and Exploiting Misconfigured CORS",
+            "source_url": "https:\/\/www.youtube.com\/watch?v=OcrmPMSjdSw",
+            "license": "Creative Commons Attribution license (reuse allowed)",
+            "duration_seconds": 1596,
+            "status": "draft",
+            "processing_status": "transcribing",
+            "processing_stage": "retrying",
+            "processing_error": "The AI service is temporarily unavailable. Processing will retry automatically.",
+            "content_version": null
+        },
+        {
+            "lesson_id": 34,
+            "skill_id": 63,
+            "source_video_id": "rqhxIKxWzBE",
+            "creator": "ElSearshgy - السيرشجى",
+            "source_title": "شرح أوامر SELECT و WHERE في SQL كاملة | Mohamed Tahseen",
+            "source_url": "https:\/\/www.youtube.com\/watch?v=rqhxIKxWzBE",
+            "license": "Creative Commons Attribution license (reuse allowed)",
+            "duration_seconds": 1682,
+            "status": "draft",
+            "processing_status": "transcribing",
+            "processing_stage": "retrying",
+            "processing_error": "The AI service is temporarily unavailable. Processing will retry automatically.",
+            "content_version": null
+        },
+        {
+            "lesson_id": 35,
+            "skill_id": 62,
+            "source_video_id": "txhNypfH-7g",
+            "creator": "ElSearshgy - السيرشجى",
+            "source_title": "تعلم SQL شرح DDL و Create Table و Constraints خطوة بخطوة",
+            "source_url": "https:\/\/www.youtube.com\/watch?v=txhNypfH-7g",
+            "license": "Creative Commons Attribution license (reuse allowed)",
+            "duration_seconds": 2727,
+            "status": "draft",
+            "processing_status": "transcribing",
+            "processing_stage": "retrying",
+            "processing_error": "The AI service is temporarily unavailable. Processing will retry automatically.",
+            "content_version": null
+        }
+    ],
+    "skills": [
+        {
+            "id": 14,
+            "name": "Commits & History",
+            "stage": "Git",
+            "required": true,
+            "uploaded_lessons": 1,
+            "published_lessons": 0
+        },
+        {
+            "id": 15,
+            "name": "Branches & Merges",
+            "stage": "Git",
+            "required": true,
+            "uploaded_lessons": 1,
+            "published_lessons": 0
+        },
+        {
+            "id": 16,
+            "name": "Remotes & Pull Requests",
+            "stage": "Git",
+            "required": true,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 17,
+            "name": "Reverting Changes",
+            "stage": "Git",
+            "required": true,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 44,
+            "name": "URLs & Origins",
+            "stage": "HTTP",
+            "required": true,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 45,
+            "name": "Methods, Status & Headers",
+            "stage": "HTTP",
+            "required": true,
+            "uploaded_lessons": 1,
+            "published_lessons": 0
+        },
+        {
+            "id": 46,
+            "name": "JSON",
+            "stage": "HTTP",
+            "required": true,
+            "uploaded_lessons": 1,
+            "published_lessons": 1
+        },
+        {
+            "id": 47,
+            "name": "Cookies & Sessions",
+            "stage": "HTTP",
+            "required": true,
+            "uploaded_lessons": 1,
+            "published_lessons": 0
+        },
+        {
+            "id": 48,
+            "name": "HTTP Caching",
+            "stage": "HTTP",
+            "required": false,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 72,
+            "name": "REST & CRUD",
+            "stage": "REST APIs",
+            "required": true,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 73,
+            "name": "API Validation & Errors",
+            "stage": "REST APIs",
+            "required": true,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 74,
+            "name": "Pagination & Filters",
+            "stage": "REST APIs",
+            "required": true,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 75,
+            "name": "OpenAPI",
+            "stage": "REST APIs",
+            "required": true,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 76,
+            "name": "Idempotency & Retries",
+            "stage": "REST APIs",
+            "required": false,
+            "uploaded_lessons": 1,
+            "published_lessons": 0
+        },
+        {
+            "id": 77,
+            "name": "API Versioning",
+            "stage": "REST APIs",
+            "required": false,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 79,
+            "name": "Authentication vs Authorization",
+            "stage": "API Security",
+            "required": true,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 80,
+            "name": "Access Control",
+            "stage": "API Security",
+            "required": true,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 81,
+            "name": "Safe Input & Output",
+            "stage": "API Security",
+            "required": true,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 82,
+            "name": "Password Security",
+            "stage": "API Security",
+            "required": true,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 83,
+            "name": "CORS & CSRF",
+            "stage": "API Security",
+            "required": true,
+            "uploaded_lessons": 1,
+            "published_lessons": 0
+        },
+        {
+            "id": 84,
+            "name": "Managing Secrets",
+            "stage": "API Security",
+            "required": true,
+            "uploaded_lessons": 1,
+            "published_lessons": 0
+        },
+        {
+            "id": 85,
+            "name": "Rate Limiting",
+            "stage": "API Security",
+            "required": true,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 62,
+            "name": "Tables & Keys",
+            "stage": "SQL",
+            "required": true,
+            "uploaded_lessons": 1,
+            "published_lessons": 0
+        },
+        {
+            "id": 63,
+            "name": "SELECT & Filters",
+            "stage": "SQL",
+            "required": true,
+            "uploaded_lessons": 1,
+            "published_lessons": 0
+        },
+        {
+            "id": 64,
+            "name": "INSERT, UPDATE and DELETE",
+            "stage": "SQL",
+            "required": true,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 65,
+            "name": "Joins",
+            "stage": "SQL",
+            "required": true,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 66,
+            "name": "GROUP BY & Aggregates",
+            "stage": "SQL",
+            "required": true,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 67,
+            "name": "Normalization",
+            "stage": "SQL",
+            "required": true,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 68,
+            "name": "SQL Transactions",
+            "stage": "SQL",
+            "required": true,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 69,
+            "name": "Indexes & Query Plans",
+            "stage": "SQL",
+            "required": true,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 70,
+            "name": "Window Functions",
+            "stage": "SQL",
+            "required": false,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 151,
+            "name": "MySQL Schemas",
+            "stage": "MySQL",
+            "required": true,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 152,
+            "name": "MySQL Querying",
+            "stage": "MySQL",
+            "required": true,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 153,
+            "name": "MySQL Backups",
+            "stage": "MySQL",
+            "required": false,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 143,
+            "name": "PHP Basics",
+            "stage": "PHP",
+            "required": true,
+            "uploaded_lessons": 1,
+            "published_lessons": 0
+        },
+        {
+            "id": 144,
+            "name": "PHP Arrays",
+            "stage": "PHP",
+            "required": true,
+            "uploaded_lessons": 1,
+            "published_lessons": 0
+        },
+        {
+            "id": 145,
+            "name": "PHP Functions",
+            "stage": "PHP",
+            "required": true,
+            "uploaded_lessons": 1,
+            "published_lessons": 0
+        },
+        {
+            "id": 146,
+            "name": "PHP Classes",
+            "stage": "PHP",
+            "required": true,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 147,
+            "name": "Namespaces & Composer",
+            "stage": "PHP",
+            "required": true,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 148,
+            "name": "PHP Exceptions",
+            "stage": "PHP",
+            "required": true,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 149,
+            "name": "PDO & Prepared Statements",
+            "stage": "PHP",
+            "required": true,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 150,
+            "name": "Password Hashing",
+            "stage": "PHP",
+            "required": false,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 90,
+            "name": "CI Checks",
+            "stage": "Delivery & Operations",
+            "required": true,
+            "uploaded_lessons": 1,
+            "published_lessons": 0
+        },
+        {
+            "id": 91,
+            "name": "Docker Images & Containers",
+            "stage": "Delivery & Operations",
+            "required": true,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 92,
+            "name": "Docker Compose",
+            "stage": "Delivery & Operations",
+            "required": true,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 93,
+            "name": "Logs, Metrics & Traces",
+            "stage": "Delivery & Operations",
+            "required": true,
+            "uploaded_lessons": 2,
+            "published_lessons": 0
+        },
+        {
+            "id": 94,
+            "name": "Redis Caching",
+            "stage": "Delivery & Operations",
+            "required": false,
+            "uploaded_lessons": 1,
+            "published_lessons": 0
+        },
+        {
+            "id": 154,
+            "name": "Artisan & Project Setup",
+            "stage": "Laravel",
+            "required": true,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 155,
+            "name": "Service Container & Providers",
+            "stage": "Laravel",
+            "required": true,
+            "uploaded_lessons": 1,
+            "published_lessons": 0
+        },
+        {
+            "id": 156,
+            "name": "Laravel Routes & Controllers",
+            "stage": "Laravel",
+            "required": true,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 157,
+            "name": "Laravel Middleware",
+            "stage": "Laravel",
+            "required": true,
+            "uploaded_lessons": 1,
+            "published_lessons": 0
+        },
+        {
+            "id": 158,
+            "name": "Form Requests",
+            "stage": "Laravel",
+            "required": true,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 159,
+            "name": "Migrations, Seeders & Factories",
+            "stage": "Eloquent",
+            "required": true,
+            "uploaded_lessons": 1,
+            "published_lessons": 0
+        },
+        {
+            "id": 160,
+            "name": "Eloquent Models",
+            "stage": "Eloquent",
+            "required": true,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 161,
+            "name": "Eloquent Relationships",
+            "stage": "Eloquent",
+            "required": true,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 162,
+            "name": "Eloquent Queries & Scopes",
+            "stage": "Eloquent",
+            "required": true,
+            "uploaded_lessons": 1,
+            "published_lessons": 0
+        },
+        {
+            "id": 163,
+            "name": "API Resources",
+            "stage": "Laravel APIs & Tests",
+            "required": true,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 164,
+            "name": "Gates & Policies",
+            "stage": "Laravel APIs & Tests",
+            "required": true,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 165,
+            "name": "Sanctum",
+            "stage": "Laravel APIs & Tests",
+            "required": true,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 166,
+            "name": "Laravel Feature Tests",
+            "stage": "Laravel APIs & Tests",
+            "required": true,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 167,
+            "name": "File Storage",
+            "stage": "Laravel in Practice",
+            "required": false,
+            "uploaded_lessons": 1,
+            "published_lessons": 0
+        },
+        {
+            "id": 168,
+            "name": "Queues & Jobs",
+            "stage": "Laravel in Practice",
+            "required": false,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 169,
+            "name": "Events & Scheduling",
+            "stage": "Laravel in Practice",
+            "required": false,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 170,
+            "name": "Laravel Deployment",
+            "stage": "Laravel in Practice",
+            "required": true,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        },
+        {
+            "id": 171,
+            "name": "Blade",
+            "stage": "Laravel in Practice",
+            "required": false,
+            "uploaded_lessons": 0,
+            "published_lessons": 0
+        }
+    ]
+}

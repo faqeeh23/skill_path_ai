@@ -18,7 +18,9 @@ const groups = [
     title: "SkillPath AI",
     links: [
       ["How it works", "/#features"],
-      ["Pricing", "/pricing"],
+      ["Availability", "/pricing"],
+      ["Service information", "/service-information"],
+      ["Privacy information", "/privacy-information"],
       ["Create an account", "/register"],
       ["Sign in", "/login"],
     ],

@@ -7,6 +7,7 @@ use App\Models\CareerGoal;
 use App\Models\Path;
 use App\Models\Skill;
 use App\Services\CurriculumCatalog;
+use App\Services\Learning\CurriculumCoverageService;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -59,7 +60,7 @@ class PathController extends Controller
 
     private function present(Path $path): array
     {
-        return $path->toArray() + ['technology_keys' => $this->catalog->technologyKeys($path->template_slug)];
+        return $path->toArray() + ['technology_keys' => $this->catalog->technologyKeys($path->template_slug), 'coverage' => app(CurriculumCoverageService::class)->forPath($path)];
     }
 
     public function store(Request $request)
@@ -176,6 +177,10 @@ class PathController extends Controller
         $addedKeys = $catalogKeys->except($existingIds);
         if ($addedKeys->intersect($this->catalog->groupKeys())->isNotEmpty()) {
             throw ValidationException::withMessages(['skills' => 'Assign individual skills from each catalog group.']);
+        }
+        $addedParents = Skill::whereKey($addedKeys->keys()->all())->whereHas('children')->exists();
+        if ($addedParents) {
+            throw ValidationException::withMessages(['skills' => 'Assign assessable skills, not parent categories. Existing parent-linked content is not remapped.']);
         }
     }
 

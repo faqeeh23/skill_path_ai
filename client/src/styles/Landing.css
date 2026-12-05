@@ -1,4 +1,4 @@
-﻿/* Solid surfaces and shared layout primitives. */
+/* Solid surfaces and shared layout primitives. */
 .container {
   width: min(1200px, calc(100% - 64px));
   margin-inline: auto;
@@ -10,7 +10,7 @@ input {
 button,
 a {
   touch-action: manipulation;
-  -webkit-tap-highlight-color: var(--paint-transparent);
+  -webkit-tap-highlight-color: transparent;
 }
 :where(a, button, input):focus-visible {
   outline: 3px solid var(--accent);
@@ -47,38 +47,6 @@ h3 {
 }
 .skip-link:focus {
   transform: translateY(0);
-}
-.btn {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  padding: 12px 22px;
-  border: 1px solid var(--paint-transparent);
-  border-radius: 8px;
-  font-weight: 600;
-  font-size: 0.94rem;
-  text-decoration: none;
-  cursor: pointer;
-  transition:
-    background-color 160ms,
-    color 160ms;
-}
-.btn-primary {
-  background: var(--btn-primary);
-  color: var(--btn-text);
-}
-.btn-primary:hover {
-  background: var(--btn-hover);
-}
-.btn-outline {
-  background: var(--surface);
-  color: var(--text);
-  border-color: var(--border);
-}
-.btn-outline:hover {
-  background: var(--surface2);
 }
 .landing {
   isolation: isolate;
@@ -173,7 +141,7 @@ h3 {
   gap: 8px;
   padding: 9px 12px;
   min-height: 42px;
-  background: var(--paint-transparent);
+  background: transparent;
   border: 1px solid var(--border);
   border-radius: 6px;
   font-size: 0.78rem;
@@ -401,11 +369,11 @@ h3 {
   border-color: var(--accent);
 }
 .assess-opt.is-right {
-  border-color: var(--paint-277747);
+  border-color: var(--success);
   background: var(--surface2);
 }
 .assess-opt.is-wrong {
-  border-color: var(--paint-b44747);
+  border-color: var(--danger);
 }
 .assess-feedback {
   min-height: 48px;
@@ -476,12 +444,12 @@ h3 {
 }
 .bar-track i {
   display: block;
-  width: var(--w);
+  width: var(--w, 0%);
   height: 100%;
   background: var(--accent);
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 600ms var(--ease);
+  transition: transform 600ms var(--ease-out);
 }
 .bars.in .bar-track i {
   transform: scaleX(1);
@@ -500,7 +468,7 @@ h3 {
   border: 0;
   border-top: 1px solid var(--border);
   padding: 24px 0 0;
-  background: var(--paint-transparent);
+  background: transparent;
 }
 .step-badge-row {
   display: flex;
@@ -648,7 +616,7 @@ h3 {
 }
 @media (prefers-reduced-motion: no-preference) {
   .learning-preview {
-    animation: preview-enter 280ms var(--ease);
+    animation: preview-enter 280ms var(--ease-out);
   }
   @keyframes preview-enter {
     from {

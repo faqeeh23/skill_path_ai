@@ -1,15 +1,15 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    Account Recovery Styles (ForgotPassword, ResetPassword, VerifyEmail)
    Matches the Glassmorphism & Aurora design language of SkillPath AI
    ========================================================================== */
 
 .recovery-page {
-  --g-bg: var(--glass-bg, var(--paint-mix-30));
-  --g-strong: var(--glass-bg-strong, var(--paint-mix-31));
-  --g-border: var(--glass-border, var(--paint-mix-32));
-  --g-hi: var(--glass-highlight, var(--paint-mix-33));
-  --g-shadow: var(--glass-shadow, 0 16px 40px var(--paint-mix-34));
-  --danger: var(--paint-b3261e);
+  --g-bg: var(--glass-bg);
+  --g-strong: var(--glass-bg-strong);
+  --g-border: var(--glass-border);
+  --g-hi: var(--glass-highlight);
+  --g-shadow: var(--glass-shadow, 0 16px 40px var(--shadow-color));
+
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   position: relative;
@@ -24,12 +24,12 @@
 }
 
 html[data-theme="dark"] .recovery-page {
-  --danger: var(--paint-ff8a80);
-  --g-shadow: 0 16px 40px var(--paint-mix-35);
+  --g-shadow: 0 16px 40px var(--shadow-color);
 }
 
 /* Ambient floating aurora orbs */
 .recovery-ambient {
+  display: none;
   position: absolute;
   z-index: -1;
   inset: 0;
@@ -52,11 +52,7 @@ html[data-theme="dark"] .recovery-page {
   top: -12%;
   left: -8%;
   opacity: 0.45;
-  background: radial-gradient(
-    circle,
-    var(--color-secondary, var(--color-secondary)),
-    var(--paint-transparent) 70%
-  );
+  background: radial-gradient(circle, var(--color-secondary), transparent 70%);
 }
 
 .recovery-ambient::after {
@@ -65,11 +61,7 @@ html[data-theme="dark"] .recovery-page {
   bottom: -16%;
   right: -10%;
   opacity: 0.35;
-  background: radial-gradient(
-    circle,
-    var(--color-primary, var(--color-primary)),
-    var(--paint-transparent) 70%
-  );
+  background: radial-gradient(circle, var(--color-primary), transparent 70%);
   animation-delay: -10s;
 }
 
@@ -112,11 +104,7 @@ html[data-theme="dark"] .recovery-page {
   z-index: -1;
   border-radius: inherit;
   pointer-events: none;
-  background: linear-gradient(
-    135deg,
-    var(--paint-mix-36),
-    var(--paint-transparent) 45%
-  );
+  background: linear-gradient(135deg, var(--glass-highlight), transparent 45%);
   opacity: 0.65;
 }
 
@@ -254,7 +242,7 @@ html[data-theme="dark"] .recovery-card::before {
   font-size: 0.95rem;
   color: var(--text);
   background: var(--g-bg);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 14px;
   box-shadow: inset 0 1px 0 var(--g-hi);
   outline: none;
@@ -265,7 +253,7 @@ html[data-theme="dark"] .recovery-card::before {
 }
 
 .recovery-input input::placeholder {
-  color: color-mix(in srgb, var(--text) 45%, var(--paint-transparent));
+  color: color-mix(in srgb, var(--text) 45%, transparent);
 }
 
 .recovery-input input:hover {
@@ -275,8 +263,7 @@ html[data-theme="dark"] .recovery-card::before {
 .recovery-input input:focus-visible {
   border-color: var(--accent);
   background: var(--g-strong);
-  box-shadow: 0 0 0 4px
-    color-mix(in srgb, var(--accent) 24%, var(--paint-transparent));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 24%, transparent);
 }
 
 .recovery-input input[aria-invalid="true"] {
@@ -284,8 +271,7 @@ html[data-theme="dark"] .recovery-card::before {
 }
 
 .recovery-input input[aria-invalid="true"]:focus-visible {
-  box-shadow: 0 0 0 4px
-    color-mix(in srgb, var(--danger) 22%, var(--paint-transparent));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 22%, transparent);
 }
 
 /* Errors */
@@ -314,12 +300,11 @@ html[data-theme="dark"] .recovery-card::before {
   cursor: pointer;
   color: var(--btn-text);
   background: var(--btn-primary);
-  border: 1px solid var(--paint-transparent);
+  border: 1px solid transparent;
   border-radius: 14px;
   box-shadow:
-    inset 0 1px 0 var(--paint-mix-36),
-    0 8px 24px
-      color-mix(in srgb, var(--btn-primary) 35%, var(--paint-transparent));
+    inset 0 1px 0 var(--glass-highlight),
+    0 8px 24px color-mix(in srgb, var(--btn-primary) 35%, transparent);
   transition:
     transform 0.25s var(--ease),
     background 0.25s var(--ease),
@@ -330,7 +315,7 @@ html[data-theme="dark"] .recovery-card::before {
   background: var(--btn-hover);
   transform: translateY(-2px);
   box-shadow: 0 12px 28px
-    color-mix(in srgb, var(--btn-primary) 45%, var(--paint-transparent));
+    color-mix(in srgb, var(--btn-primary) 45%, transparent);
 }
 
 .recovery-submit:active:not(:disabled) {
@@ -345,8 +330,7 @@ html[data-theme="dark"] .recovery-card::before {
 
 .recovery-submit:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 4px
-    color-mix(in srgb, var(--accent) 35%, var(--paint-transparent));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
 .recovery-link-btn {
@@ -358,9 +342,8 @@ html[data-theme="dark"] .recovery-card::before {
   margin-top: 20px;
   padding: 14px 18px;
   border-radius: 14px;
-  background: color-mix(in srgb, var(--accent) 12%, var(--paint-transparent));
-  border: 1px solid
-    color-mix(in srgb, var(--accent) 24%, var(--paint-transparent));
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
   color: var(--text);
   font-size: 0.9rem;
   line-height: 1.5;
@@ -419,9 +402,8 @@ html[data-theme="dark"] .recovery-card::before {
   padding: 16px 18px;
   margin-bottom: 24px;
   border-radius: 16px;
-  background: color-mix(in srgb, var(--accent) 10%, var(--paint-transparent));
-  border: 1px solid
-    color-mix(in srgb, var(--accent) 20%, var(--paint-transparent));
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
 .verification-info svg {
@@ -464,10 +446,10 @@ html[data-theme="dark"] .recovery-card::before {
 /* Dark Mode Overrides */
 html[data-theme="dark"] .recovery-card {
   background: var(--g-strong);
-  border-color: var(--paint-mix-37);
+  border-color: var(--border);
   box-shadow:
-    inset 0 1px 0 var(--paint-mix-38),
-    0 20px 50px var(--paint-mix-35);
+    inset 0 1px 0 var(--glass-highlight),
+    0 20px 50px var(--shadow-color);
 }
 
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
@@ -477,16 +459,12 @@ html[data-theme="dark"] .recovery-card {
 }
 
 html[data-theme="dark"] .recovery-input input {
-  background: color-mix(
-    in srgb,
-    var(--surface2, var(--paint-24344b)) 70%,
-    var(--paint-transparent)
-  );
-  border-color: var(--border);
+  background: color-mix(in srgb, var(--surface2) 70%, transparent);
+  border-color: var(--control-border);
 }
 
 html[data-theme="dark"] .recovery-input input:focus-visible {
-  background: var(--surface2, var(--paint-24344b));
+  background: var(--surface2);
 }
 
 html[data-theme="dark"] .recovery-ambient::before {

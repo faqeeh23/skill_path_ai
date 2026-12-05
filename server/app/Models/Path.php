@@ -52,6 +52,11 @@ class Path extends Model
             ->using(PathSkill::class)->withPivot('importance_score', 'target_mastery', 'sequence', 'stage', 'is_required');
     }
 
+    public function instructors(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'path_instructors');
+    }
+
     public function enrollments(): HasMany
     {
         return $this->hasMany(Enrollment::class);

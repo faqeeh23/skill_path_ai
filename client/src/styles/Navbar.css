@@ -134,7 +134,7 @@
   position: absolute;
   top: 100%;
   inset-inline: 0;
-  background: var(--nav-white);
+  background: var(--nav-panel-bg);
   color: var(--nav-panel-text);
   border-bottom: 1px solid var(--nav-panel-line);
   box-shadow: 0 20px 35px var(--nav-shadow);
@@ -158,7 +158,7 @@
   border-right: 1px solid var(--nav-panel-line);
 }
 .sn-intro > span {
-  color: var(--nav-brand);
+  color: var(--accent);
   font-size: 12px;
   font-weight: 700;
 }
@@ -178,7 +178,7 @@
 }
 .sn-intro a,
 .sn-panel-footer a {
-  color: var(--nav-brand);
+  color: var(--accent);
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
@@ -221,7 +221,7 @@
   flex-shrink: 0;
   width: 37px;
   height: 37px;
-  color: var(--nav-brand);
+  color: var(--accent);
   font-size: 17px;
   background: none;
   border: 0;
@@ -248,7 +248,7 @@
 .sn-item-arrow {
   width: 11px;
   margin-top: 5px;
-  color: var(--nav-brand);
+  color: var(--accent);
   opacity: 0;
   transition: opacity 160ms ease;
 }
@@ -284,10 +284,10 @@
 .sn-search-dialog {
   padding: 0;
   border: 0;
-  background: var(--nav-white);
+  background: var(--nav-panel-bg);
   color: var(--nav-panel-text);
   box-shadow: 0 15px 60px var(--nav-shadow);
-  color-scheme: light;
+  color-scheme: inherit;
   overscroll-behavior: contain;
 }
 .sn-drawer::backdrop,
@@ -352,7 +352,7 @@
   min-width: 0;
   min-height: 48px;
   border: 1px solid var(--nav-panel-line);
-  background: var(--nav-white);
+  background: var(--nav-panel-bg);
   color: var(--nav-panel-text);
   border-radius: 5px;
   padding: 12px;
@@ -492,5 +492,5 @@
 .sn-mobile-auth {
   margin-top: 0;
   padding-block: 18px;
-  background: var(--nav-white);
+  background: var(--nav-panel-bg);
 }

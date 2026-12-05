@@ -4,20 +4,40 @@ namespace App\Services\Learning;
 
 use App\Models\Enrollment;
 use App\Models\Lesson;
+use App\Models\PathItem;
 
 class RemediationService
 {
-    public function assign(Enrollment $enrollment, int $skillId, int $submissionId): bool
+    public function assign(Enrollment $enrollment, int $skillId, int $submissionId): ?PathItem
     {
-        $items = $enrollment->pathItems()->whereHas('lesson', fn ($q) => $q->where('skill_id', $skillId));
-        $alternative = Lesson::where('skill_id', $skillId)->where('status', 'published')->where('processing_status', 'ready')
-            ->whereNotIn('id', (clone $items)->select('lesson_id'))->orderBy('id')->first();
-        if ($alternative) {
-            $enrollment->pathItems()->create(['lesson_id' => $alternative->id, 'sequence' => (int) $enrollment->pathItems()->max('sequence') + 1,
-                'source' => 'remedial', 'reason' => 'Try another explanation after your checkpoint.', 'trigger_submission_id' => $submissionId]);
-            return true;
+        $existing = $enrollment->pathItems()->whereHas('lesson', fn ($q) => $q->where('skill_id', $skillId));
+        $alreadyRemedial = (clone $existing)->where('source', 'remedial')->where('trigger_submission_id', $submissionId)->exists();
+        if ($alreadyRemedial) {
+            return (clone $existing)->where('trigger_submission_id', $submissionId)->first();
         }
-        return $items->whereHas('lesson', fn ($q) => $q->where('status', 'published')->where('processing_status', 'ready'))
-            ->update(['completed_at' => null, 'source' => 'remedial', 'reason' => 'Checkpoint evidence suggests more practice.', 'trigger_submission_id' => $submissionId]) > 0;
+        $alternative = Lesson::where('skill_id', $skillId)->where('status', 'published')->where('processing_status', 'ready')
+            ->whereNotIn('id', (clone $existing)->select('lesson_id'))->orderBy('id')->first();
+        if ($alternative) {
+            return $enrollment->pathItems()->create([
+                'lesson_id' => $alternative->id,
+                'sequence' => (int) $enrollment->pathItems()->max('sequence') + 1,
+                'source' => 'remedial',
+                'reason' => 'Try another explanation after your checkpoint.',
+                'trigger_submission_id' => $submissionId,
+            ]);
+        }
+        $item = $existing->whereHas('lesson', fn ($q) => $q->where('status', 'published')->where('processing_status', 'ready'))
+            ->orderBy('id')->first();
+        if (! $item) {
+            return null;
+        }
+        $item->update([
+            'completed_at' => null,
+            'source' => 'remedial',
+            'reason' => 'Checkpoint evidence suggests more practice.',
+            'trigger_submission_id' => $submissionId,
+        ]);
+
+        return $item->fresh();
     }
 }

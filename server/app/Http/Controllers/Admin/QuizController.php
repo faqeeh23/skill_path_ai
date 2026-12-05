@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Path;
 use App\Models\Quiz;
+use App\Services\Learning\AssessableSkill;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
@@ -101,6 +102,10 @@ class QuizController extends Controller
             if (collect($question['options'])->filter(fn ($option) => (bool) $option['is_correct'])->count() !== 1) {
                 throw ValidationException::withMessages(["questions.$index.options" => 'Each question needs exactly one correct option.']);
             }
+        }
+        AssessableSkill::assertLeaves(array_column($data['questions'], 'skill_id'), 'questions');
+        if (! empty($data['skill_id'])) {
+            AssessableSkill::assertLeaf((int) $data['skill_id']);
         }
         $questions = $data['questions'];
         unset($data['questions']);

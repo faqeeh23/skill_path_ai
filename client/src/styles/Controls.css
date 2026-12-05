@@ -1,0 +1,95 @@
+/* Generic actions: explicit foreground/background pairs in both themes. */
+/* Shared action contract. Color ownership is explicit, including anchor actions. */
+.btn,
+.student-dash-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.65rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  background: var(--surface);
+  color: var(--text);
+}
+.btn.btn-primary,
+.student-dash-action {
+  background: var(--btn-primary);
+  color: var(--btn-text);
+  border-color: var(--btn-primary);
+}
+.btn.btn-primary:hover:not(:disabled):not([aria-disabled="true"]),
+.student-dash-action:hover {
+  background: var(--btn-hover);
+  color: var(--btn-text);
+}
+.btn.btn-accent {
+  background: var(--color-accent);
+  color: var(--color-accent-foreground);
+  border-color: var(--color-accent);
+}
+.btn.btn-accent:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: var(--color-accent-hover);
+  color: var(--color-accent-foreground);
+}
+.btn.btn-accent:active {
+  background: var(--color-accent-pressed);
+  color: var(--color-accent-foreground);
+}
+.btn.btn-secondary {
+  background: var(--surface2);
+  color: var(--text);
+  border-color: var(--border);
+}
+.btn.btn-outline {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--border);
+}
+.btn.btn-ghost {
+  background: transparent;
+  color: var(--accent);
+  border-color: transparent;
+}
+.btn.btn-destructive {
+  background: var(--danger-solid);
+  color: var(--on-danger);
+  border-color: var(--danger-solid);
+}
+.btn:is(:disabled, [aria-disabled="true"]) {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.btn:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.btn.btn-primary:active {
+  background: var(--btn-pressed);
+}
+.btn.btn-outline:hover,
+.btn.btn-secondary:hover {
+  background: var(--surface2);
+  border-color: var(--control-border);
+}
+.btn.btn-ghost:hover {
+  background: var(--surface2);
+}
+.btn.btn-destructive:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: var(--danger-solid-hover);
+  border-color: var(--danger-solid-hover);
+}
+.btn svg {
+  flex-shrink: 0;
+  color: currentColor;
+}
+.btn:disabled:hover {
+  cursor: not-allowed;
+}

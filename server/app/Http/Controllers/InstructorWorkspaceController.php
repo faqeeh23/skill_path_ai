@@ -123,9 +123,14 @@ class InstructorWorkspaceController extends Controller
         return app(GenerateQuizController::class)->__invoke($r, $skill);
     }
 
+    private function taughtPathIds(Request $r)
+    {
+        return Path::whereHas('instructors', fn ($users) => $users->where('users.id', $r->user()->id))->select('id');
+    }
+
     private function enrolled(Request $r)
     {
-        return Enrollment::whereHas('pathItems.lesson', fn ($q) => $q->where('instructor_id', $r->user()->id));
+        return Enrollment::whereIn('path_id', $this->taughtPathIds($r));
     }
 
     public function students(Request $r)
@@ -163,11 +168,17 @@ class InstructorWorkspaceController extends Controller
     {
         abort_unless($this->enrolled($r)->whereKey($project->enrollment_id)->exists(), 404);
         $data = $r->validate(['status' => 'required|in:approved,needs_changes', 'feedback' => 'required|string|min:10|max:6000', 'proposal_revision' => 'required|integer|min:0']);
+
         return DB::transaction(function () use ($project, $data) {
             $current = Project::lockForUpdate()->findOrFail($project->id);
             abort_if($current->proposal_revision !== $data['proposal_revision'], 409, 'The learner changed this idea. Reload before reviewing it.');
             $current->update(['status' => $data['status'], 'ai_feedback' => $data['feedback']]);
-            $current->enrollment->user->notify(new LearningUpdate('Project idea reviewed', $data['feedback']));
+            $current->enrollment->user->notify(new LearningUpdate(
+                'Project idea reviewed',
+                $data['feedback'],
+                '/dashboard/projects?enrollment='.$current->enrollment_id
+            ));
+
             return $current;
         });
     }

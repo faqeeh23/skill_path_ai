@@ -1,0 +1,18 @@
+{
+  "lesson": [
+    "accepted",
+    "lesson_limit_reached",
+    "accepted",
+    "accepted"
+  ],
+  "tutor": [
+    "tutor_limit_reached",
+    "accepted"
+  ],
+  "counts": {
+    "lesson_unlocks": 3,
+    "tutor_reservations": 1
+  },
+  "result": "PASS: independent simultaneous PHP processes, actual MariaDB row locks",
+  "cleanup": "isolated_database_removed"
+}

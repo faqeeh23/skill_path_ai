@@ -13,7 +13,6 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
-use Illuminate\Support\Facades\Route;
 class SkillController extends Controller
 {
     private const DEPENDENCIES = ['children', 'paths', 'users', 'lessons', 'quizzes', 'quizQuestions'];
@@ -106,6 +105,13 @@ class SkillController extends Controller
                     }
                 }
 
+                if ($parentId !== null && (! $skill->exists || (int) $skill->parent_id !== (int) $parentId)) {
+                    $parent = Skill::query()->lockForUpdate()->findOrFail($parentId);
+                    if (! $parent->children()->exists() && ($parent->paths()->exists() || $parent->lessons()->exists()
+                        || $parent->users()->exists() || $parent->quizzes()->exists() || $parent->quizQuestions()->exists())) {
+                        throw ValidationException::withMessages(['parent_id' => 'This skill is already used as an assessable outcome. Review its references before turning it into a category.']);
+                    }
+                }
                 $record = $skill->exists ? Skill::query()->lockForUpdate()->findOrFail($skill->id) : $skill;
                 $oldPublicId = $record->icon_public_id;
                 $record->fill($data)->fill($icon)->saveOrFail();

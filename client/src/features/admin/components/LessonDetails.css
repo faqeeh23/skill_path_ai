@@ -23,7 +23,7 @@
 .lesson-detail-facts {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: .75rem 1.5rem;
+  gap: 0.75rem 1.5rem;
   margin: 0 0 var(--lesson-gap);
   padding-block: 1rem;
   border-block-end: 1px solid var(--border);
@@ -31,11 +31,11 @@
 
 .lesson-detail dt {
   color: var(--text-muted);
-  font-size: .8125rem;
+  font-size: 0.8125rem;
 }
 
 .lesson-detail dd {
-  margin: .22rem 0 0;
+  margin: 0.22rem 0 0;
   color: var(--text);
   font-weight: 650;
   overflow-wrap: anywhere;
@@ -61,7 +61,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: .5rem .75rem;
+  gap: 0.5rem 0.75rem;
 }
 
 .lesson-detail .lesson-detail-section-heading h3,
@@ -72,13 +72,13 @@
 }
 
 .lesson-detail-section-heading h3 svg {
-  margin-inline-end: .35rem;
+  margin-inline-end: 0.35rem;
   color: var(--accent);
 }
 
 .lesson-detail-duration {
   color: var(--text-muted);
-  font-size: .875rem;
+  font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -86,9 +86,9 @@
 .lesson-detail-no-video {
   box-sizing: border-box;
   width: 100%;
-  margin-block-start: .75rem;
+  margin-block-start: 0.75rem;
   border: 1px solid var(--border);
-  border-radius: .75rem;
+  border-radius: 0.75rem;
 }
 
 .lesson-detail-player {
@@ -96,7 +96,7 @@
   max-block-size: 25rem;
   aspect-ratio: 16 / 9;
   object-fit: contain;
-  background: #101a2b;
+  background: var(--media-bg);
 }
 
 .lesson-detail-no-video {
@@ -104,7 +104,7 @@
   min-block-size: 10rem;
   align-content: center;
   justify-items: center;
-  gap: .5rem;
+  gap: 0.5rem;
   padding: 1rem;
   background: var(--lesson-panel);
   color: var(--text-muted);
@@ -117,7 +117,7 @@
 
 .lesson-detail .lesson-detail-description,
 .lesson-detail-summary p {
-  margin: .75rem 0 0;
+  margin: 0.75rem 0 0;
   max-inline-size: 72ch;
   overflow-wrap: anywhere;
 }
@@ -130,12 +130,12 @@
   margin-block-start: 1rem;
   padding: 0;
   border: 1px solid var(--border);
-  border-radius: .6rem;
+  border-radius: 0.6rem;
 }
 
 .lesson-detail-transcript summary {
-  padding: .65rem .85rem;
-  border-radius: .6rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.6rem;
 }
 
 .lesson-detail-transcript summary:focus-visible,
@@ -146,7 +146,7 @@
 
 .lesson-detail-transcript p {
   margin: 0;
-  padding: .85rem;
+  padding: 0.85rem;
   border-block-start: 1px solid var(--border);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -154,11 +154,11 @@
 
 .lesson-detail-processing {
   display: grid;
-  gap: .9rem;
+  gap: 0.9rem;
   min-width: 0;
   padding: 1rem;
   border: 1px solid var(--border);
-  border-radius: .75rem;
+  border-radius: 0.75rem;
   background: var(--lesson-panel);
 }
 
@@ -171,19 +171,19 @@
 .lesson-detail-processing .lesson-detail-state {
   display: flex;
   align-items: center;
-  gap: .5rem;
-  margin-block-end: .45rem;
+  gap: 0.5rem;
+  margin-block-end: 0.45rem;
 }
 
 .lesson-detail-state .admin-loading-indicator {
-  width: .875rem;
+  width: 0.875rem;
 }
 
 .lesson-detail-versions {
   display: grid;
-  gap: .4rem;
+  gap: 0.4rem;
   margin: 0;
-  padding-block-start: .8rem;
+  padding-block-start: 0.8rem;
   border-block-start: 1px solid var(--border);
 }
 
@@ -191,12 +191,12 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: .5rem;
+  gap: 0.5rem;
 }
 
 .lesson-detail-versions dd {
   margin: 0;
-  font-size: .875rem;
+  font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
 }
 

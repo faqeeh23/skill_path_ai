@@ -40,16 +40,19 @@ export default function PlatformContent() {
   const [status, setStatus] = useState("");
   const [params, setParams] = useSearchParams();
   const instructorId = params.get("instructor_id");
+  const skillId = params.get("skill_id");
   return <RecordManager resource="lessons" title="Lessons" noun="lesson" icon={faBookOpen}
+    createDefaults={skillId ? { skill_id: skillId } : undefined}
     description="Manage skill lessons, upload videos, and publish lesson content."
     fields={fields} columns={["Lesson", "Skill", "Instructor", "Processing", "Status"]}
     canSubmit={(values) => !values.video_upload_pending}
     toPayload={(data, values) => (values.video_public_id ? { ...data, video_public_id: values.video_public_id } : data)}
-    filters={{ status: status || undefined, instructor_id: instructorId || undefined }}
+    filters={{ status: status || undefined, instructor_id: instructorId || undefined, skill_id: skillId || undefined }}
     filterControls={(resetPage) => <><label>Status <select value={status} onChange={(event) => {
       setStatus(event.target.value);
       resetPage();
     }}><option value="">All statuses</option>{statuses.map(([value, name]) => <option value={value} key={value}>{name}</option>)}</select></label>
+      {skillId && <button className="btn btn-outline" onClick={() => { const next = new URLSearchParams(params); next.delete("skill_id"); setParams(next); resetPage(); }}>Show all skills</button>}
       {instructorId && <button className="btn btn-outline" onClick={() => { setParams({}); resetPage(); }}>Show all instructors</button>}</>}
     cells={(row) => <><th scope="row">{row.title}</th><td>{row.skill?.name}</td><td>{row.instructor?.name}</td>
       <td><AdminStatus value={row.processing_status} label={row.processing_stage === "cancelled" ? "Stopped" : undefined} /></td><td><AdminStatus value={row.status} /></td></>}

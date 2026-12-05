@@ -10,6 +10,7 @@ export default function QuizGeneration({
   emptyMessage,
   onQueued,
 }) {
+  const requests = useResource(`${base}/quiz-generation-requests`, 5000);
   const skills = useResource(skillsUrl);
   const [skill, setSkill] = useState(initialSkill);
   const [busy, setBusy] = useState(false);
@@ -25,6 +26,7 @@ export default function QuizGeneration({
         `${base}/skills/${skill}/quizzes/generate`,
       );
       setResult({ message: data.message });
+      requests.refresh();
       onQueued?.();
     } catch (failure) {
       if (failure.response?.status === 409) skills.refresh();
@@ -81,6 +83,10 @@ export default function QuizGeneration({
       {!skills.loading && !skills.error && options.length === 0 && emptyMessage}
       {skills.error && <Notice error>{skills.error}</Notice>}
       {result && <Notice error={result.error}>{result.message}</Notice>}
+      <section className="learning-section"><h3>Generation requests</h3><p>Requests survive leaving this page. Failed requests can be retried by choosing their skill above; the same request is reused.</p>
+        {requests.error && <Notice error>{requests.error}</Notice>}
+        <ul className="learning-rows">{requests.data?.map(request => <li className="learning-row" key={request.id}><div><strong>{options.find(skill => skill.id === request.skill_id)?.name ?? `Skill ${request.skill_id}`}</strong><p>{request.status}</p>{request.error && <p>{request.error}</p>}</div>{request.quiz_id && <a className="btn btn-outline" href={`${base.includes("instructor") ? "/instructor/quizzes" : "/admin/assessments"}?edit=${request.quiz_id}`}>Review draft</a>}</li>)}</ul>
+      </section>
     </section>
   );
 }

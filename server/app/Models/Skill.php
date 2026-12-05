@@ -77,6 +77,18 @@ class Skill extends Model
         return $this->hasMany(Lesson::class);
     }
 
+    public function quizSourceLessons(): HasMany
+    {
+        return $this->lessons()->readyForQuizGeneration()->orderBy('id')->limit(3);
+    }
+
+    public function quizGenerationContext(): ?string
+    {
+        $context = mb_substr(trim($this->quizSourceLessons->pluck('transcript')->implode("\n\n")), 0, 16000);
+
+        return mb_strlen($context) >= 50 ? $context : null;
+    }
+
     public function quizzes(): HasMany
     {
         return $this->hasMany(Quiz::class);

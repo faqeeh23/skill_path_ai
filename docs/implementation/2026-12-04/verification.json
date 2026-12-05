@@ -1,0 +1,79 @@
+{
+  "laravel": {
+    "exit_code": 0,
+    "tests": 74,
+    "assertions": 840,
+    "seconds": 8.69,
+    "database": "SQLite :memory:",
+    "log": "\n  ..........................................................................\n\n  Tests:    74 passed (840 assertions)\n  Duration: 8.69s\n\n"
+  },
+  "python": {
+    "exit_code": 0,
+    "tests": 23,
+    "seconds": 0.285,
+    "scope": "isolated, not new live model accuracy",
+    "log": "----------------------------------------------------------------------\nRan 23 tests in 0.285s\n\nOK\n"
+  },
+  "frontend_lint": {
+    "exit_code": 0,
+    "log": "\n> skillpath-frontend@0.0.0 lint\n> eslint .\n\n"
+  },
+  "frontend_build": {
+    "exit_code": 0,
+    "log": "\n> skillpath-frontend@0.0.0 build\n> vite build\n\nvite v8.3.4 building client environment for production...\ntransforming...\n✓ 284 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                                         1.22 kB │ gzip:  0.48 kB\ndist/assets/skillPathAI_logo_light_mode-DhAY4158.png  340.07 kB\ndist/assets/skillPathAI_logo_dark_mode-DvQiI28F.png   518.23 kB\ndist/assets/LessonProcessingState-DhtcQV8K.css          1.18 kB │ gzip:  0.50 kB\ndist/assets/student-account-CpBq3Q_5.css                2.20 kB │ gzip:  0.73 kB\ndist/assets/Overview-ChEJVhaZ.css                       3.05 kB │ gzip:  0.91 kB\ndist/assets/PlatformContent-BjOJTuKX.css                3.57 kB │ gzip:  1.06 kB\ndist/assets/LessonPage-BEJa5n_r.css                     5.80 kB │ gzip:  1.63 kB\ndist/assets/auth-recovery-Z4MqicQh.css                  8.53 kB │ gzip:  2.15 kB\ndist/assets/GoogleLoginButton-C9nFDUAA.css             12.19 kB │ gzip:  3.04 kB\ndist/assets/Workspace-B8_Gi2BI.css                     27.26 kB │ gzip:  5.63 kB\ndist/assets/SharedUi-oLONmIoX.css                      33.27 kB │ gzip:  5.88 kB\ndist/assets/index-Dt55O8nY.css                         93.85 kB │ gzip: 18.81 kB\ndist/assets/skillPathAI_logo_light_mode-C3axFF8H.js     0.07 kB │ gzip:  0.09 kB\ndist/assets/Users-pfb_rXvi.js                           0.14 kB │ gzip:  0.14 kB\ndist/assets/Students-Co6a1hCt.js                        0.16 kB │ gzip:  0.15 kB\ndist/assets/Instructors-CkKZYPpV.js                     0.16 kB │ gzip:  0.16 kB\ndist/assets/Checkout-BbLKX199.js                        0.51 kB │ gzip:  0.32 kB\ndist/assets/Subscriptions-Bk8k7UcN.js                   0.55 kB │ gzip:  0.35 kB\ndist/assets/useAdminStatistics-9NhA0tD3.js              0.56 kB │ gzip:  0.36 kB\ndist/assets/careerGoalService-BGnoIaZ9.js               0.71 kB │ gzip:  0.40 kB\ndist/assets/rolldown-runtime-hePW80VL.js                0.71 kB │ gzip:  0.42 kB\ndist/assets/useResource-DK1HdmYO.js                     0.75 kB │ gzip:  0.45 kB\ndist/assets/useAdminPanelFocus-C5CwJ4-C.js              0.92 kB │ gzip:  0.54 kB\ndist/assets/adminService-EJmr-2d1.js                    0.99 kB │ gzip:  0.57 kB\ndist/assets/Curriculum-CVBHIOpS.js                      1.08 kB │ gzip:  0.54 kB\ndist/assets/Pricing-svXDZzpL.js                         1.08 kB │ gzip:  0.53 kB\ndist/assets/FeatureUi-DDSqCQO5.js                       1.19 kB │ gzip:  0.60 kB\ndist/assets/Onboarding-BDv7sLZl.js                      1.43 kB │ gzip:  0.65 kB\ndist/assets/ProgressPage-CJzlklYi.js                    1.47 kB │ gzip:  0.68 kB\ndist/assets/useInstructorList-DGwe7fc6.js               1.49 kB │ gzip:  0.71 kB\ndist/assets/authService-BYBNhl7S.js                     1.53 kB │ gzip:  0.52 kB\ndist/assets/AdminTable-Dak5xJUx.js                      2.09 kB │ gzip:  1.08 kB\ndist/assets/GoogleLoginButton-B1LJBBZw.js               2.18 kB │ gzip:  1.02 kB\ndist/assets/Profile-DudDpTw_.js                         2.32 kB │ gzip:  1.11 kB\ndist/assets/ForgotPassword-Dzye1YrJ.js                  2.34 kB │ gzip:  1.03 kB\ndist/assets/Projects-WaMcvVRa.js                        2.36 kB │ gzip:  1.04 kB\ndist/assets/ProposalReview-FJb2AUyA.js                  2.37 kB │ gzip:  0.79 kB\ndist/assets/Enrollments-hUlq06FV.js                     2.49 kB │ gzip:  1.01 kB\ndist/assets/ServiceInformation-DsVV9yme.js              2.61 kB │ gzip:  1.13 kB\ndist/assets/AdminData-NVrJYumQ.js                       2.63 kB │ gzip:  1.10 kB\ndist/assets/QuizGeneration-CotruXuu.js                  2.69 kB │ gzip:  1.26 kB\ndist/assets/Notifications-DbFkPtga.js                   3.02 kB │ gzip:  1.35 kB\ndist/assets/ResetPassword-BVkxLR8r.js                   3.27 kB │ gzip:  1.24 kB\ndist/assets/VerifyEmail-CTjlBWox.js                     3.43 kB │ gzip:  1.45 kB\ndist/assets/SkillProfile-CTZ163p2.js                    3.53 kB │ gzip:  1.37 kB\ndist/assets/ProjectProposals-hcR3yRVM.js                3.71 kB │ gzip:  1.55 kB\ndist/assets/StudentDashboard-DKj2KDu4.js                4.13 kB │ gzip:  1.42 kB\ndist/assets/Readiness-BmlXyJCg.js                       4.49 kB │ gzip:  1.77 kB\ndist/assets/LearningPaths-vcAisAXG.js                   4.58 kB │ gzip:  1.88 kB\ndist/assets/IconPicker-CTxw0M9B.js                      4.59 kB │ gzip:  1.84 kB\ndist/assets/TechnologyMark-HNJhIEu6.js                  4.71 kB │ gzip:  2.11 kB\ndist/assets/InstructorWorkspace-CiK461tV.js             4.76 kB │ gzip:  1.63 kB\ndist/assets/Workspace-CsEbQ1Bi.js                       4.93 kB │ gzip:  2.00 kB\ndist/assets/Login-b2G6C7BN.js                           5.21 kB │ gzip:  2.02 kB\ndist/assets/LessonProcessingState-jKipPaSC.js           5.25 kB │ gzip:  2.16 kB\ndist/assets/Analytics-BfvhTrA8.js                       5.52 kB │ gzip:  1.80 kB\ndist/assets/Overview-CHMUM7Ya.js                        5.56 kB │ gzip:  1.90 kB\ndist/assets/CareerGoals-CLxKdVVu.js                     5.89 kB │ gzip:  2.42 kB\ndist/assets/Register-DHLbHm5V.js                        6.01 kB │ gzip:  2.18 kB\ndist/assets/Skills-C_m06mp-.js                          6.17 kB │ gzip:  2.27 kB\ndist/assets/RecordManager-BoNj2tSH.js                   6.47 kB │ gzip:  2.70 kB\ndist/assets/Records-CUa5k75f.js                         6.92 kB │ gzip:  2.34 kB\ndist/assets/SharedUi-BtINPYmy.js                        7.15 kB │ gzip:  2.78 kB\ndist/assets/Quizzes-CCNseIHW.js                         7.17 kB │ gzip:  2.46 kB\ndist/assets/Settings-N50_L4Gj.js                        8.03 kB │ gzip:  2.55 kB\ndist/assets/UserDirectory-DyL685T6.js                   8.94 kB │ gzip:  3.02 kB\ndist/assets/LearningPaths-D-662lv3.js                   9.47 kB │ gzip:  3.26 kB\ndist/assets/Quizzes-CoRJHgtW.js                        10.06 kB │ gzip:  3.32 kB\ndist/assets/AssessmentPage-Df-07lDu.js                 10.10 kB │ gzip:  3.41 kB\ndist/assets/PlatformContent-Dc5Q_Qg3.js                10.63 kB │ gzip:  3.65 kB\ndist/assets/Lessons-TCrp2kHB.js                        11.57 kB │ gzip:  3.68 kB\ndist/assets/LessonPage-EiQ7ZnnH.js                     12.20 kB │ gzip:  4.36 kB\ndist/assets/free-brands-svg-icons--2bzr_MK.js          14.22 kB │ gzip:  5.98 kB\ndist/assets/lib-CDjFq5U1.js                            47.06 kB │ gzip: 16.71 kB\ndist/assets/api-B265FLsz.js                            57.57 kB │ gzip: 21.37 kB\ndist/assets/sweetalert2.all-DR-ETznc.js                78.02 kB │ gzip: 20.81 kB\ndist/assets/free-solid-svg-icons-BYVQLbDr.js          129.54 kB │ gzip: 36.89 kB\ndist/assets/index-D_OW9M8M.js                         262.91 kB │ gzip: 79.99 kB\n\n✓ built in 500ms\n"
+  },
+  "migration": {
+    "applied": true,
+    "path": "server/database/migrations/2026_12_04_190000_create_learning_workflow_records.php",
+    "tables": [
+      "path_instructors",
+      "quiz_generation_requests"
+    ],
+    "existing_learning_rows_rewritten": false
+  },
+  "browser": {
+    "performed": false,
+    "reason": "Explicit user instruction: do not preview using browser; owner will review UI/UX.",
+    "screenshots": [],
+    "actual_device_and_zoom_verification": false
+  },
+  "source_drift_during_final_checks": [],
+  "real_data_readiness": [
+    {
+      "path_id": 7,
+      "required_leaves": 110,
+      "ready_lesson_outcomes": 0,
+      "placement_ready": false,
+      "curriculum_ready": false
+    },
+    {
+      "path_id": 8,
+      "required_leaves": 54,
+      "ready_lesson_outcomes": 0,
+      "placement_ready": false,
+      "curriculum_ready": false
+    },
+    {
+      "path_id": 9,
+      "required_leaves": 103,
+      "ready_lesson_outcomes": 0,
+      "placement_ready": false,
+      "curriculum_ready": false
+    },
+    {
+      "path_id": 10,
+      "required_leaves": 107,
+      "ready_lesson_outcomes": 0,
+      "placement_ready": false,
+      "curriculum_ready": false
+    }
+  ],
+  "scope_exclusions": [
+    "Docker",
+    "Stripe/payments",
+    "GitHub evaluation",
+    "Safe Runner/code execution",
+    "deployment",
+    "unrelated AI model optimization"
+  ]
+}

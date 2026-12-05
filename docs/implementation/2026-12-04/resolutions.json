@@ -1,0 +1,1079 @@
+[
+  {
+    "id": "F01",
+    "title": "Onboarding and placement are bypassed",
+    "severity": "P1",
+    "revalidated": true,
+    "status": "implemented but unverified",
+    "implementation": "Resumable server-derived journey, real onboarding page, placement gating and next-step links implemented. Prepared API journey passes; browser transitions await owner review.",
+    "acceptance_criteria": [
+      "New learner completes relevant placement before receiving a plan.",
+      "Refresh resumes the correct step without duplicate enrollment.",
+      "Missing placement/content is explained honestly."
+    ],
+    "verification_scope": "Automated API/source/build checks where specified; no browser preview, screenshots or visual-quality certification.",
+    "files": [
+      {
+        "file": "server/app/Services/Learning/LearnerJourney.php",
+        "exists": true,
+        "sha256": "266960c0a156e14a084f575f5cd8830566b3b16c66d44399c1de768a28e4d3f2"
+      },
+      {
+        "file": "client/src/features/student/pages/Onboarding.jsx",
+        "exists": true,
+        "sha256": "0272db8e517f8fb75da2a382571a4ff3214ee7ad6d96731de7dbc57fbe9db916"
+      },
+      {
+        "file": "server/tests/Feature/EducationalContractTest.php",
+        "exists": true,
+        "sha256": "16c9e4ba7bdb066f59b097b5d0b2ffbdd631ca810fe5e98c18d6074679e02ed8"
+      }
+    ]
+  },
+  {
+    "id": "F02",
+    "title": "Current paths lack ready curriculum content",
+    "severity": "P1",
+    "revalidated": true,
+    "status": "partially fixed",
+    "implementation": "Leaf validation and derived path-specific lesson/placement coverage implemented and tested; old parent-level videos preserved. All four real paths still have zero matching ready lesson outcomes. Genuine learning material must be authored/reviewed; no content was fabricated.",
+    "acceptance_criteria": [
+      "All required leaf outcomes have an explicit content/assessment readiness state.",
+      "Parent categories cannot be new assessable lesson/question/path references.",
+      "Unavailable content cannot masquerade as a usable personal plan.",
+      "Preserve video/transcript/history; no guessed mappings."
+    ],
+    "verification_scope": "Automated API/source/build checks where specified; no browser preview, screenshots or visual-quality certification.",
+    "files": [
+      {
+        "file": "server/app/Services/Learning/AssessableSkill.php",
+        "exists": true,
+        "sha256": "de475ee8db9cc19468a68f6bfaef107c93fad93973bc5cb6579674a75e8487fd"
+      },
+      {
+        "file": "server/app/Services/Learning/CurriculumCoverageService.php",
+        "exists": true,
+        "sha256": "f30fea1465e0745302294a4095e485ed50d2024ccc9ced0ede8bdb78a51c109b"
+      },
+      {
+        "file": "server/app/Http/Controllers/Admin/SkillController.php",
+        "exists": true,
+        "sha256": "44bedc158a7b8cf49ede0623d30061f757ebde652198510a8e0c3d5008463d04"
+      },
+      {
+        "file": "client/src/features/admin/pages/Readiness.jsx",
+        "exists": true,
+        "sha256": "1bb71eb03157704936dd19a6962c26de3f80f6a68d13d43420cc62aab2f993be"
+      }
+    ]
+  },
+  {
+    "id": "F03",
+    "title": "Assigned lessons remain after mastery reaches target",
+    "severity": "P1",
+    "revalidated": true,
+    "status": "fixed and verified",
+    "implementation": "Required work is derived from targets/evidence; mastered ordinary items become optional without deleting completion history or adding an invalid source enum. Idempotence and history regression pass.",
+    "acceptance_criteria": [
+      "Mastered outcomes have no required pending work.",
+      "Completed learning remains reviewable.",
+      "A later justified remediation can reintroduce work once; retries are idempotent."
+    ],
+    "verification_scope": "Automated API/source/build checks where specified; no browser preview, screenshots or visual-quality certification.",
+    "files": [
+      {
+        "file": "server/app/Services/Learning/LearningWork.php",
+        "exists": true,
+        "sha256": "246b25636da3d929b0cb4d70ebc014fe35b20915c4f7daaf8b3f4f0961107e32"
+      },
+      {
+        "file": "server/app/Services/Learning/PersonalizedPathService.php",
+        "exists": true,
+        "sha256": "ab991a757107cb29a05c4b2b1c39c7a7dce751bd9d2d72129bb02271f7ba6f4b"
+      },
+      {
+        "file": "server/tests/Feature/EducationalContractTest.php",
+        "exists": true,
+        "sha256": "16c9e4ba7bdb066f59b097b5d0b2ffbdd631ca810fe5e98c18d6074679e02ed8"
+      }
+    ]
+  },
+  {
+    "id": "F04",
+    "title": "Second-path placement repeats assessed skills",
+    "severity": "P1",
+    "revalidated": true,
+    "status": "fixed and verified",
+    "implementation": "Placement snapshots contain only previously unassessed required leaf skills, including valid measured-zero reuse. Remaining eligible placement can move to another published quiz. Snapshot privacy and resume tests pass.",
+    "acceptance_criteria": [
+      "Shared assessed skills excluded on second-path placement.",
+      "Unassessed remains distinct from measured0.",
+      "All-assessed path skips placement with an explanation.",
+      "Preserve immutable snapshots and private answer keys."
+    ],
+    "verification_scope": "Automated API/source/build checks where specified; no browser preview, screenshots or visual-quality certification.",
+    "files": [
+      {
+        "file": "server/app/Services/Assessment/QuizSubmissionService.php",
+        "exists": true,
+        "sha256": "35473c284fbc87a2b2ad8f6a3f9fce52dbbb73d57340166fa915111410b3b511"
+      },
+      {
+        "file": "server/app/Services/Learning/LearnerJourney.php",
+        "exists": true,
+        "sha256": "266960c0a156e14a084f575f5cd8830566b3b16c66d44399c1de768a28e4d3f2"
+      },
+      {
+        "file": "server/tests/Feature/EducationalContractTest.php",
+        "exists": true,
+        "sha256": "16c9e4ba7bdb066f59b097b5d0b2ffbdd631ca810fe5e98c18d6074679e02ed8"
+      }
+    ]
+  },
+  {
+    "id": "F05",
+    "title": "Remediation trigger conflicts with the original rule",
+    "severity": "P1",
+    "revalidated": true,
+    "status": "fixed and verified",
+    "implementation": "Two wrong answers per skill in a checkpoint trigger remediation independently of weighted percentage. One wrong and placement do not. Alternative/reopen/history tests pass.",
+    "acceptance_criteria": [
+      "0/1 wrong checkpoint do not trigger;2 wrong do.",
+      "Placement does not use checkpoint remediation.",
+      "Prefer another ready same-skill lesson, otherwise reopen with reason and source attempt."
+    ],
+    "verification_scope": "Automated API/source/build checks where specified; no browser preview, screenshots or visual-quality certification.",
+    "files": [
+      {
+        "file": "server/app/Services/Assessment/QuizSubmissionService.php",
+        "exists": true,
+        "sha256": "35473c284fbc87a2b2ad8f6a3f9fce52dbbb73d57340166fa915111410b3b511"
+      },
+      {
+        "file": "server/app/Services/Learning/RemediationService.php",
+        "exists": true,
+        "sha256": "b3f19a4e4032e08a2b103b7d852864d33af293b522935c89b468d7ffeb0b81ab"
+      },
+      {
+        "file": "server/tests/Feature/RemediationTest.php",
+        "exists": true,
+        "sha256": "65437ed74c44982e1890bc7b1c2de938c4839d34bc3ff09193d351c08bfada6d"
+      },
+      {
+        "file": "server/tests/Feature/EducationalContractTest.php",
+        "exists": true,
+        "sha256": "16c9e4ba7bdb066f59b097b5d0b2ffbdd631ca810fe5e98c18d6074679e02ed8"
+      }
+    ]
+  },
+  {
+    "id": "F06",
+    "title": "Proposal contract rejects three current curricula",
+    "severity": "P1",
+    "revalidated": true,
+    "status": "blocked",
+    "implementation": "Owner explicitly deferred project-relevant outcomes. New AI reviews are paused with an actionable explanation, not truncated or relabeled as full-curriculum review. Human idea workflow works. Future configured scopes are validated against the existing bounded Python contract. Approval and scope selection remain required.",
+    "acceptance_criteria": [
+      "Largest supported curriculum produces a valid request.",
+      "Reviewed and omitted outcomes have an approved explicit policy.",
+      "Incompatibility is diagnosed before queuing.",
+      "Contract test covers more than100 skills and human fallback."
+    ],
+    "verification_scope": "Automated API/source/build checks where specified; no browser preview, screenshots or visual-quality certification.",
+    "files": [
+      {
+        "file": "server/config/learning.php",
+        "exists": true,
+        "sha256": "492b56cb95a217ec297bdd43892824a4b8cfe621aee8f2cf7dae6c23f74f5131"
+      },
+      {
+        "file": "server/app/Services/Learning/ProposalOutcomePolicy.php",
+        "exists": true,
+        "sha256": "afb85448fdf7004967d5ac307f3f636d1b53f4ab5d314d0d7a2d88831b5e3708"
+      },
+      {
+        "file": "server/app/Jobs/ReviewProjectProposalJob.php",
+        "exists": true,
+        "sha256": "86f592a30b9af1021f77758c9946e0d14602a8b016644f486608af8187d01074"
+      }
+    ]
+  },
+  {
+    "id": "F07",
+    "title": "Primary dashboard action has invisible text",
+    "severity": "P1",
+    "revalidated": true,
+    "status": "implemented but unverified",
+    "implementation": "Action variants explicitly own both foreground/background; prose-link selector no longer recolors custom actions. Blue and orange token contrasts computed, build/lint pass. Actual rendered hover/focus/dark/disabled/active review not performed by instruction.",
+    "acceptance_criteria": [
+      "All action labels visible in both themes and focus/hover states.",
+      "Normal text contrast>=4.5:1.",
+      "Check anchor/button variants, no-path and checkpoint actions."
+    ],
+    "verification_scope": "Automated API/source/build checks where specified; no browser preview, screenshots or visual-quality certification.",
+    "files": [
+      {
+        "file": "client/src/styles/WorkspaceUi.css",
+        "exists": true,
+        "sha256": "dc0fa7c6f1a21bbe731bfce50f6118b20779cc5b29bfa901b66ab53998953823"
+      },
+      {
+        "file": "client/src/styles/ProductSystem.css",
+        "exists": true,
+        "sha256": "7c62bf1a84726dd03b19805e3fe346ff968d612be3003d2716016e97bd61617f"
+      },
+      {
+        "file": "client/src/index.css",
+        "exists": true,
+        "sha256": "3b4cba011d48161eb45d53ff9bf28f216810137388d91906922c1ac425d5b106"
+      }
+    ]
+  },
+  {
+    "id": "F08",
+    "title": "Completion is undefined in proposal-only scope",
+    "severity": "P1",
+    "revalidated": true,
+    "status": "blocked",
+    "implementation": "Owner explicitly left completion undefined. Completion approval remains false, no completion award or implementation certificate. Evidence conditions can be inspected without declaring the program complete. Regression passes.",
+    "acceptance_criteria": [
+      "Completion explicitly excludes GitHub/runner.",
+      "Remaining conditions have contextual actions.",
+      "Approved idea never claims code execution or implementation certification.",
+      "Status reconstructable from evidence."
+    ],
+    "verification_scope": "Automated API/source/build checks where specified; no browser preview, screenshots or visual-quality certification.",
+    "files": [
+      {
+        "file": "server/config/learning.php",
+        "exists": true,
+        "sha256": "492b56cb95a217ec297bdd43892824a4b8cfe621aee8f2cf7dae6c23f74f5131"
+      },
+      {
+        "file": "server/app/Services/Learning/EnrollmentCompletionService.php",
+        "exists": true,
+        "sha256": "54ed1fe66c0e07c7cb3cd4ba374c753ed96471820798ebff07850243093c3606"
+      },
+      {
+        "file": "client/src/features/student/pages/ProgressPage.jsx",
+        "exists": true,
+        "sha256": "d3d28cbf6322c6bde1f741166fca8bc8b531e908cdc46c84684fe4f270a7a9a0"
+      }
+    ]
+  },
+  {
+    "id": "F09",
+    "title": "Expiry strands saved assessment work",
+    "severity": "P2",
+    "revalidated": true,
+    "status": "fixed and verified",
+    "implementation": "Approved expiry policy implemented: score last pre-deadline saved answers, ignore late payload, count attempt, retain result. Idempotence/privacy/cap tests pass. Read endpoint finalizes and local startup includes scheduler for background finalization. Historical missing snapshots are never invented.",
+    "acceptance_criteria": [
+      "Background/refresh/expiry while saving yield the same outcome.",
+      "Cap/deadline rules clear before start.",
+      "Return/retry/help action always available.",
+      "Client clock cannot permit unauthorized late scoring."
+    ],
+    "verification_scope": "Automated API/source/build checks where specified; no browser preview, screenshots or visual-quality certification.",
+    "files": [
+      {
+        "file": "server/app/Services/Assessment/QuizSubmissionService.php",
+        "exists": true,
+        "sha256": "35473c284fbc87a2b2ad8f6a3f9fce52dbbb73d57340166fa915111410b3b511"
+      },
+      {
+        "file": "server/app/Console/Commands/FinalizeExpiredAssessments.php",
+        "exists": true,
+        "sha256": "f45399c8ab5b6d15dc701c59adfadc34c725fd89297f0cdac4afa7fd137ded5a"
+      },
+      {
+        "file": "server/routes/console.php",
+        "exists": true,
+        "sha256": "16c4a6e530e3b0bf8cc022db1c739aab4a5a20d121e508e198dec1d83043093f"
+      },
+      {
+        "file": "ops/start-local.ps1",
+        "exists": true,
+        "sha256": "697052a967c2da9d2359ca83569ed76f3f036a6c6fe674288adc19517b5d9485"
+      }
+    ]
+  },
+  {
+    "id": "F10",
+    "title": "Results hide adaptive explanation and historical evidence gaps",
+    "severity": "P2",
+    "revalidated": true,
+    "status": "implemented but unverified",
+    "implementation": "Persistent result explains measured score, mastery before/after EMA, target/gap and next action. Historic missing results have honest unavailable state. Server result and privacy verified; UI awaits owner review.",
+    "acceptance_criteria": [
+      "New results persist and explain per-skill change.",
+      "Old missing evidence is explicit rather than invented.",
+      "Scoring stays based on displayed snapshot weights."
+    ],
+    "verification_scope": "Automated API/source/build checks where specified; no browser preview, screenshots or visual-quality certification.",
+    "files": [
+      {
+        "file": "client/src/features/student/pages/AssessmentPage.jsx",
+        "exists": true,
+        "sha256": "21c42e7f4a4cf64d181311a4fc2e14c80f957521712d1d1673716d21368c45be"
+      },
+      {
+        "file": "server/app/Services/Assessment/QuizSubmissionService.php",
+        "exists": true,
+        "sha256": "35473c284fbc87a2b2ad8f6a3f9fce52dbbb73d57340166fa915111410b3b511"
+      }
+    ]
+  },
+  {
+    "id": "F11",
+    "title": "Mobile student navigation dominates content",
+    "severity": "P2",
+    "revalidated": true,
+    "status": "implemented but unverified",
+    "implementation": "Student compact mobile Menu shares explicit aria controls/expanded, Escape and focus return; assessment presentation is task-focused. Responsive/zoom/keyboard browser verification intentionally not run.",
+    "acceptance_criteria": [
+      "390×844 shows task content without full nav preceding it.",
+      "Keyboard/Escape/focus return work.",
+      "390/768/1440 and200% zoom show no clipped actions."
+    ],
+    "verification_scope": "Automated API/source/build checks where specified; no browser preview, screenshots or visual-quality certification.",
+    "files": [
+      {
+        "file": "client/src/layouts/Workspace.jsx",
+        "exists": true,
+        "sha256": "22b03a849f45c62cb6c4a9903ffdec7b7fd5cec77c2cdf696094ef4048afd444"
+      },
+      {
+        "file": "client/src/styles/ProductSystem.css",
+        "exists": true,
+        "sha256": "7c62bf1a84726dd03b19805e3fe346ff968d612be3003d2716016e97bd61617f"
+      }
+    ]
+  },
+  {
+    "id": "F12",
+    "title": "Student overview favors banner over next action",
+    "severity": "P2",
+    "revalidated": true,
+    "status": "implemented but unverified",
+    "implementation": "Dashboard now leads with actual journey and one next action, then goal/evidence/gaps and learning requirements. Oversized greeting/banner removed. Visual quality awaits owner review.",
+    "acceptance_criteria": [
+      "Next action visible on desktop/mobile.",
+      "Assessed/unassessed and priority gaps link to evidence.",
+      "No fabricated streaks or decorative metrics."
+    ],
+    "verification_scope": "Automated API/source/build checks where specified; no browser preview, screenshots or visual-quality certification.",
+    "files": [
+      {
+        "file": "client/src/features/student/StudentDashboard.jsx",
+        "exists": true,
+        "sha256": "06502470314cc353743426fa32b9246781d1bb0c26742fb882740dd3294e9582"
+      },
+      {
+        "file": "server/app/Http/Controllers/StudentDashboardController.php",
+        "exists": true,
+        "sha256": "2d3501e9259845cc596032af84516f7ab7fee99a28b7f7f5de5293027b4b0229"
+      }
+    ]
+  },
+  {
+    "id": "F13",
+    "title": "Personal roadmap lacks skill progression",
+    "severity": "P2",
+    "revalidated": true,
+    "status": "implemented but unverified",
+    "implementation": "Personal skill roadmap uses ordered real outcomes, mastery/optional/remedial/completed states, prerequisite names and reasons. Map/List share identical response. API ownership/order verified; visual/navigation review pending.",
+    "acceptance_criteria": [
+      "Lesson shows skill/gap/recommendation reason.",
+      "Mastered/optional/remedial states not color-only.",
+      "Map/list agree and keyboard/narrow layout works."
+    ],
+    "verification_scope": "Automated API/source/build checks where specified; no browser preview, screenshots or visual-quality certification.",
+    "files": [
+      {
+        "file": "server/app/Services/Learning/PersonalRoadmap.php",
+        "exists": true,
+        "sha256": "3944e56fd48269213b1bb6a8472669fc83fba2bb2a4f69e589cd4bea92bf46ef"
+      },
+      {
+        "file": "client/src/features/student/pages/LearningPaths.jsx",
+        "exists": true,
+        "sha256": "4b0045c85bf52adf24669129fe4f1bbf8f4f34525a270e9ca13c4fb7b4c17f1f"
+      }
+    ]
+  },
+  {
+    "id": "F14",
+    "title": "Skill profile lacks triage and follow-up",
+    "severity": "P2",
+    "revalidated": true,
+    "status": "implemented but unverified",
+    "implementation": "Searchable/filterable skill table replaces repeated cards; explicit unassessed/mastered/gap and contextual actions. No active target is distinguished from below-target evidence. More than100 rows supported; large-device/assistive-tech review pending.",
+    "acceptance_criteria": [
+      "Missing evidence never displayed as measured0.",
+      "Target80/mastery100 shows mastered gap0; mastery50 shows30 percentage-point gap.",
+      "Links retain skill/path context."
+    ],
+    "verification_scope": "Automated API/source/build checks where specified; no browser preview, screenshots or visual-quality certification.",
+    "files": [
+      {
+        "file": "client/src/features/student/pages/SkillProfile.jsx",
+        "exists": true,
+        "sha256": "857f830a9321da924c43e03402160dbf0412791593d2e3cfb0f72006ab7968e0"
+      }
+    ]
+  },
+  {
+    "id": "F15",
+    "title": "Playback progress can be lost on navigation",
+    "severity": "P2",
+    "revalidated": true,
+    "status": "implemented but unverified",
+    "implementation": "Periodic/on-pause progress saves and best-effort pagehide/unmount save added; visible saved/error/retry state. Server persistence verified, actual media/navigation/offline behavior awaits owner test. No forced-watch rule introduced.",
+    "acceptance_criteria": [
+      "Resume near last reliably saved position.",
+      "Failed save never claims saved.",
+      "Completion behavior explicit and policy-consistent."
+    ],
+    "verification_scope": "Automated API/source/build checks where specified; no browser preview, screenshots or visual-quality certification.",
+    "files": [
+      {
+        "file": "client/src/features/student/pages/LessonPage.jsx",
+        "exists": true,
+        "sha256": "c1d839a4d232750a87c40a836464ab5328435699d8df6102781d843acab78eec"
+      },
+      {
+        "file": "server/app/Http/Controllers/Student/LessonController.php",
+        "exists": true,
+        "sha256": "c845a13d57d5e201d9c6fc19bc4cd8811a861bce743706c8a8f5cdbaa4f02331"
+      }
+    ]
+  },
+  {
+    "id": "F16",
+    "title": "Tutor citation fallback and code presentation remain incomplete",
+    "severity": "P2",
+    "revalidated": true,
+    "status": "implemented but unverified",
+    "implementation": "Version/media guards preserved, invalid timestamps filtered, no-media sources point to optional transcript; safe escaped code blocks/copy added. Actual video seeking and composer/device behavior not browser-tested.",
+    "acceptance_criteria": [
+      "Playable citation seeks actual segment.",
+      "No media has useful fallback or explained disabled state.",
+      "Persisted source/version survives refresh.",
+      "Generated HTML is not executed."
+    ],
+    "verification_scope": "Automated API/source/build checks where specified; no browser preview, screenshots or visual-quality certification.",
+    "files": [
+      {
+        "file": "client/src/features/tutor/TutorPanel.jsx",
+        "exists": true,
+        "sha256": "22f13a5cf58461058ca60eb54f823d6f786074e474fd6ba7f5d695b12cc69076"
+      },
+      {
+        "file": "client/src/features/tutor/SafeLessonText.jsx",
+        "exists": true,
+        "sha256": "7673a0531183907ea9aba899c7ceaa67d26e7b252d99f51168aca40b6f494cbb"
+      },
+      {
+        "file": "client/src/features/student/pages/LessonPage.jsx",
+        "exists": true,
+        "sha256": "c1d839a4d232750a87c40a836464ab5328435699d8df6102781d843acab78eec"
+      }
+    ]
+  },
+  {
+    "id": "F17",
+    "title": "Proposal revision starts with a blank form",
+    "severity": "P2",
+    "revalidated": true,
+    "status": "implemented but unverified",
+    "implementation": "Explicit revision editor prefilled from current idea, cancel, revision context, separate instructor/AI output. Server guards stale revision and changed active enrollment; regression passes. Editor interaction awaits owner review.",
+    "acceptance_criteria": [
+      "Revise preloads current values.",
+      "Cancel does not mutate.",
+      "Reviews carry revision/provenance.",
+      "Stale teacher/model output cannot attach to newer idea."
+    ],
+    "verification_scope": "Automated API/source/build checks where specified; no browser preview, screenshots or visual-quality certification.",
+    "files": [
+      {
+        "file": "client/src/features/student/pages/ProjectProposals.jsx",
+        "exists": true,
+        "sha256": "81f73f12a5a06c63acfab577d1d6fc658149ed2936ce07cb5c981a25c7687fa8"
+      },
+      {
+        "file": "server/app/Http/Controllers/Student/ProjectProposalController.php",
+        "exists": true,
+        "sha256": "757d2a676ce90bcc9289e9559a1725aae64a5ab788e8fae00c4f4097d48b4584"
+      },
+      {
+        "file": "server/tests/Feature/ProposalReviewTest.php",
+        "exists": true,
+        "sha256": "01cb4b9257ba88268ccbd7a05f6b9ee5804d2114496ed38e62462f423d02c4fb"
+      }
+    ]
+  },
+  {
+    "id": "F18",
+    "title": "One observed AI response contradicts readiness",
+    "severity": "P2",
+    "revalidated": true,
+    "status": "partially fixed",
+    "implementation": "Quoted-evidence validation retained, authoritative human decision separate, misleading global AI-ready badge removed. AI output is currently paused by deferred outcome policy. Live technical-quality/consistency evaluation remains pending approved scope; no accuracy claim.",
+    "acceptance_criteria": [
+      "Claims quote actual idea and only supplied outcomes.",
+      "Known HTML guidance correct.",
+      "Readiness and narrative consistent.",
+      "No repository inspection or proficiency award claimed."
+    ],
+    "verification_scope": "Automated API/source/build checks where specified; no browser preview, screenshots or visual-quality certification.",
+    "files": [
+      {
+        "file": "client/src/features/projects/ProposalReview.jsx",
+        "exists": true,
+        "sha256": "50bbd4bfedf26b6d08492eea8326ad631e9055be297cfa7ad25d6b671f57d3b3"
+      },
+      {
+        "file": "server/app/Jobs/ReviewProjectProposalJob.php",
+        "exists": true,
+        "sha256": "86f592a30b9af1021f77758c9946e0d14602a8b016644f486608af8187d01074"
+      },
+      {
+        "file": "ai-service/app/api/proposals.py",
+        "exists": true,
+        "sha256": "fbbb40c02f2cff535a4cc069ad7e70e0603fb942fec177853171b0f0afed82ec"
+      }
+    ]
+  },
+  {
+    "id": "F19",
+    "title": "Generated quiz request has no visible final failure",
+    "severity": "P2",
+    "revalidated": true,
+    "status": "fixed and verified",
+    "implementation": "Persistent role-scoped generation request state and final failure/retry added. Pending requests deduplicate and failed retries reuse identity; generated quiz stays draft. Queue/idempotence/failure/privacy tests pass. Request panel still awaits owner visual review.",
+    "acceptance_criteria": [
+      "Request revisitable after navigation.",
+      "Final failure visible with retry.",
+      "Retry cannot create duplicate drafts.",
+      "Manual drafts preserved."
+    ],
+    "verification_scope": "Automated API/source/build checks where specified; no browser preview, screenshots or visual-quality certification.",
+    "files": [
+      {
+        "file": "server/app/Models/QuizGenerationRequest.php",
+        "exists": true,
+        "sha256": "d8e6afc056d3a942a09965a3c1c7e4a4d54a84fe89d3623bced3c79b2eb2db53"
+      },
+      {
+        "file": "server/app/Http/Controllers/Admin/GenerateQuizController.php",
+        "exists": true,
+        "sha256": "770f6c2b23cdbaacf32a981c84f37183895655d51fb9cf8921943e3668dd9828"
+      },
+      {
+        "file": "server/app/Jobs/GenerateQuizJob.php",
+        "exists": true,
+        "sha256": "b7dd5c611cfbaa909a44544016d8e33830e097603d63de19ec21dae77ca309c2"
+      },
+      {
+        "file": "client/src/features/learning/components/QuizGeneration.jsx",
+        "exists": true,
+        "sha256": "f663f45b6ae86a61930ce951b55b676b44a3b2401dbe11d963993ad3db964766"
+      }
+    ]
+  },
+  {
+    "id": "F20",
+    "title": "Human review responsibility depends on lesson assignments",
+    "severity": "P2",
+    "revalidated": true,
+    "status": "fixed and verified",
+    "implementation": "Admin explicitly assigns responsible instructors; scope no longer depends on incidental lessons or an instructor-created draft. Assigned teacher can review without plan items; unassigned teacher and student/admin-role misuse are denied in tests. Real assignments deliberately not guessed.",
+    "acceptance_criteria": [
+      "Responsible teacher sees proposal before lesson recommendations exist.",
+      "Unassigned teacher cannot review.",
+      "proposal_revision conflict guard remains."
+    ],
+    "verification_scope": "Automated API/source/build checks where specified; no browser preview, screenshots or visual-quality certification.",
+    "files": [
+      {
+        "file": "server/app/Http/Controllers/Admin/PathInstructorController.php",
+        "exists": true,
+        "sha256": "f0e4034e563b45a76f5f06a62dfe603f0b8f1caae4ec91e125ca7653f2805788"
+      },
+      {
+        "file": "server/app/Http/Controllers/InstructorWorkspaceController.php",
+        "exists": true,
+        "sha256": "22fc4cf91881adcc767e497cbc40fb6e196bba12469c72dfa20ee67b8ae4e012"
+      },
+      {
+        "file": "server/app/Models/Path.php",
+        "exists": true,
+        "sha256": "fc1230ca044f56c2e69048804839279aa001f0509b35d3006fc6731c62394a1e"
+      },
+      {
+        "file": "client/src/features/admin/pages/Readiness.jsx",
+        "exists": true,
+        "sha256": "1bb71eb03157704936dd19a6962c26de3f80f6a68d13d43420cc62aab2f993be"
+      }
+    ]
+  },
+  {
+    "id": "F21",
+    "title": "Study target is saved without shaping learning",
+    "severity": "P2",
+    "revalidated": true,
+    "status": "implemented but unverified",
+    "implementation": "Study target clearly presented as a personal planning aid, previewing actual known video durations only. It does not affect mastery/required outcomes; no invented duration or automatic pacing promise. Saved preference tests pass; visual interaction pending.",
+    "acceptance_criteria": [
+      "Target survives reload.",
+      "Actual effect explained.",
+      "No invented study-time or recommendation claim."
+    ],
+    "verification_scope": "Automated API/source/build checks where specified; no browser preview, screenshots or visual-quality certification.",
+    "files": [
+      {
+        "file": "server/app/Http/Controllers/StudentDashboardController.php",
+        "exists": true,
+        "sha256": "2d3501e9259845cc596032af84516f7ab7fee99a28b7f7f5de5293027b4b0229"
+      },
+      {
+        "file": "client/src/features/student/StudentDashboard.jsx",
+        "exists": true,
+        "sha256": "06502470314cc353743426fa32b9246781d1bb0c26742fb882740dd3294e9582"
+      },
+      {
+        "file": "client/src/features/student/pages/Settings.jsx",
+        "exists": true,
+        "sha256": "17b1b54bc204709b4ed0a421222d1ead66f922fb5cfc3c92e701210e29023914"
+      }
+    ]
+  },
+  {
+    "id": "F22",
+    "title": "Student notifications lack contextual destination",
+    "severity": "P2",
+    "revalidated": true,
+    "status": "implemented but unverified",
+    "implementation": "Role-safe destinations available in every notification variant; proposal feedback includes enrollment context; remediation targets its lesson. Existing read/unread/pagination/opt-out preserved. API/source checked, actual navigation awaits owner.",
+    "acceptance_criteria": [
+      "Feedback opens correct proposal.",
+      "Remediation opens corresponding lesson and source checkpoint.",
+      "Unread/pagination/opt-out remain correct."
+    ],
+    "verification_scope": "Automated API/source/build checks where specified; no browser preview, screenshots or visual-quality certification.",
+    "files": [
+      {
+        "file": "client/src/features/student/pages/Notifications.jsx",
+        "exists": true,
+        "sha256": "0f62f5ae529300827ecdc3876adf2b0bd28f04ecefc5a4403f984673b064941e"
+      },
+      {
+        "file": "server/app/Http/Controllers/InstructorWorkspaceController.php",
+        "exists": true,
+        "sha256": "22fc4cf91881adcc767e497cbc40fb6e196bba12469c72dfa20ee67b8ae4e012"
+      },
+      {
+        "file": "server/app/Jobs/ReviewProjectProposalJob.php",
+        "exists": true,
+        "sha256": "86f592a30b9af1021f77758c9946e0d14602a8b016644f486608af8187d01074"
+      }
+    ]
+  },
+  {
+    "id": "F23",
+    "title": "Trial/pricing promises lead to unavailable checkout",
+    "severity": "P2",
+    "revalidated": true,
+    "status": "fixed and verified",
+    "implementation": "Pricing now honest availability, no paid activation or timed-trial promise; registration copy aligned and billing code excluded. Source scan/lint/build verify integration; marketing visuals still owner-reviewed.",
+    "acceptance_criteria": [
+      "No activated trial/paid entitlement claimed without service.",
+      "Availability known before CTA.",
+      "No payment provider/schema/Docker added."
+    ],
+    "verification_scope": "Automated API/source/build checks where specified; no browser preview, screenshots or visual-quality certification.",
+    "files": [
+      {
+        "file": "client/src/features/subscription/Pricing.jsx",
+        "exists": true,
+        "sha256": "e1f02d32b3b3c05d257604759970bda1f5017933717084e7644831f6ac1b8db4"
+      },
+      {
+        "file": "client/src/features/auth/pages/Register.jsx",
+        "exists": true,
+        "sha256": "b9e2bf633d4a4f56f3c12925432ecff15b64b9a3b8a830437238371c610dd36a"
+      },
+      {
+        "file": "client/src/features/subscription/Checkout.jsx",
+        "exists": true,
+        "sha256": "a4fe9fd8450ef2398dfb4172189997e0f06b57f2cf675d6f0bcf9e653ee0384e"
+      }
+    ]
+  },
+  {
+    "id": "F24",
+    "title": "Registration policies are not navigable",
+    "severity": "P2",
+    "revalidated": true,
+    "status": "partially fixed",
+    "implementation": "Accessible service/privacy-information links added. Factual current behavior is explicit; no fabricated approved legal policy. Registration acknowledgment no longer claims agreement to nonexistent Terms. Formal policies/retention/contact terms require owner-approved content.",
+    "acceptance_criteria": [
+      "Both documents inspectable before submit.",
+      "Consent error keyboard/screen-reader usable.",
+      "Disposable registration/verification test follows approved content."
+    ],
+    "verification_scope": "Automated API/source/build checks where specified; no browser preview, screenshots or visual-quality certification.",
+    "files": [
+      {
+        "file": "client/src/pages/ServiceInformation.jsx",
+        "exists": true,
+        "sha256": "fa48604e21a10b0205c5c27ef7ac76c7ae7f59faa600487323a82899171eb36d"
+      },
+      {
+        "file": "client/src/features/auth/pages/Register.jsx",
+        "exists": true,
+        "sha256": "b9e2bf633d4a4f56f3c12925432ecff15b64b9a3b8a830437238371c610dd36a"
+      },
+      {
+        "file": "client/src/App.jsx",
+        "exists": true,
+        "sha256": "55eb5b91c363ee0b58aaa5f41eeaf2982f4f3886318a7355bbd57f8fa3107d1a"
+      }
+    ]
+  },
+  {
+    "id": "F25",
+    "title": "Palette and action token ownership drift",
+    "severity": "P2",
+    "revalidated": true,
+    "status": "partially fixed",
+    "implementation": "Brand/accent/semantic tokens and six explicit action variants consolidated; measured orange pressed shade adjusted. During work an independent background edit changed shade to#f8f2f2 and was preserved. Approved#EFECE3 target needs owner reconciliation; rendered full-theme contrast unverified.",
+    "acceptance_criteria": [
+      "Official light palette mapping explicit.",
+      "Dark equivalents meet contrast.",
+      "Load order cannot override action text.",
+      "Meaningful semantic/technology diversity retained."
+    ],
+    "verification_scope": "Automated API/source/build checks where specified; no browser preview, screenshots or visual-quality certification.",
+    "files": [
+      {
+        "file": "client/src/index.css",
+        "exists": true,
+        "sha256": "3b4cba011d48161eb45d53ff9bf28f216810137388d91906922c1ac425d5b106"
+      },
+      {
+        "file": "client/src/styles/ProductSystem.css",
+        "exists": true,
+        "sha256": "7c62bf1a84726dd03b19805e3fe346ff968d612be3003d2716016e97bd61617f"
+      },
+      {
+        "file": "docs/product-design-system.md",
+        "exists": true,
+        "sha256": "2ea6dd25f10cbb9f520b3b046a361349a84dd4a00dbef3e1318f144d40ff7777"
+      }
+    ]
+  },
+  {
+    "id": "F26",
+    "title": "Decorative material needs selective restraint",
+    "severity": "P3",
+    "revalidated": true,
+    "status": "implemented but unverified",
+    "implementation": "Auth ambient glow/glass content/repeated decorative icon tiles restrained; standalone FA and authentic tech colors retained; opaque educational surfaces. Existing useful teacher/admin composition preserved. Owner visual review remains.",
+    "acceptance_criteria": [
+      "No default icon wrapper.",
+      "No blur on long learning/assessment/table content.",
+      "Reduced motion/transparency usable.",
+      "No generic blue-purple/fake-metric template introduced."
+    ],
+    "verification_scope": "Automated API/source/build checks where specified; no browser preview, screenshots or visual-quality certification.",
+    "files": [
+      {
+        "file": "client/src/styles/ProductSystem.css",
+        "exists": true,
+        "sha256": "7c62bf1a84726dd03b19805e3fe346ff968d612be3003d2716016e97bd61617f"
+      },
+      {
+        "file": "docs/product-design-system.md",
+        "exists": true,
+        "sha256": "2ea6dd25f10cbb9f520b3b046a361349a84dd4a00dbef3e1318f144d40ff7777"
+      }
+    ]
+  },
+  {
+    "id": "F27",
+    "title": "Legacy links discard selected entity",
+    "severity": "P2",
+    "revalidated": true,
+    "status": "implemented but unverified",
+    "implementation": "Legacy quiz/enrollment/project IDs and query/hash retained by canonical redirects; initial-assessment alias now returns to guided journey. Unknown enrollment is validated/owner-scoped. Source/API tests pass; actual bookmark/navigation review pending.",
+    "acceptance_criteria": [
+      "Supported old link opens intended permitted entity.",
+      "Unknown/denied entity has recovery.",
+      "No redirect causes extra mutations."
+    ],
+    "verification_scope": "Automated API/source/build checks where specified; no browser preview, screenshots or visual-quality certification.",
+    "files": [
+      {
+        "file": "client/src/routes/LegacyRedirect.jsx",
+        "exists": true,
+        "sha256": "9c11da4a582be5f0e141481abba9b8b80ad4305213f14b512873f42e5abe7ca6"
+      },
+      {
+        "file": "client/src/App.jsx",
+        "exists": true,
+        "sha256": "55eb5b91c363ee0b58aaa5f41eeaf2982f4f3886318a7355bbd57f8fa3107d1a"
+      },
+      {
+        "file": "server/app/Http/Controllers/StudentPathController.php",
+        "exists": true,
+        "sha256": "72100fee6a5897acc3d33f5298d6d41917dfb1a032230ad40cf2324c31f91dc4"
+      }
+    ]
+  },
+  {
+    "id": "F28",
+    "title": "Dead page candidates and runtime docs are stale",
+    "severity": "P3",
+    "revalidated": true,
+    "status": "fixed and verified",
+    "implementation": "Only empty unrouted legacy copies removed, runtime documentation rewritten to actual integrations and approved exclusions. No working feature removed merely for duplication.",
+    "acceptance_criteria": [
+      "One authoritative route implementation.",
+      "No working import/CSS removed blindly.",
+      "Docs distinguish implementation/live validation/exclusions."
+    ],
+    "verification_scope": "Automated API/source/build checks where specified; no browser preview, screenshots or visual-quality certification.",
+    "files": [
+      {
+        "file": "docs/learning-ai-runtime.md",
+        "exists": true,
+        "sha256": "21eab115f88d728e9ce733259710337715be31396ddac81541232d7ef974d4c9"
+      },
+      {
+        "file": "client/src/App.jsx",
+        "exists": true,
+        "sha256": "55eb5b91c363ee0b58aaa5f41eeaf2982f4f3886318a7355bbd57f8fa3107d1a"
+      }
+    ]
+  },
+  {
+    "id": "F29",
+    "title": "Numbered homepage sequence is alphabetical",
+    "severity": "P2",
+    "revalidated": true,
+    "status": "fixed and verified",
+    "implementation": "Homepage preview uses explicit curriculum-sequence preview_skills instead of numbered alphabetical roots. Regression verifies Z-first/A-second respects sequence.",
+    "acceptance_criteria": [
+      "First numbered steps match actual curriculum.",
+      "Technology summary does not imply prerequisite order."
+    ],
+    "verification_scope": "Automated API/source/build checks where specified; no browser preview, screenshots or visual-quality certification.",
+    "files": [
+      {
+        "file": "server/app/Http/Controllers/LearningCatalogController.php",
+        "exists": true,
+        "sha256": "d1ffe240b1003924767c52135394f8ee8d542395e0077499be0bb66627ab216e"
+      },
+      {
+        "file": "client/src/pages/Home.jsx",
+        "exists": true,
+        "sha256": "c9c02fd0e78bf393cb259b00b32b20ffa53ab332c09c260667c73064c826330d"
+      },
+      {
+        "file": "server/tests/Feature/EducationalContractTest.php",
+        "exists": true,
+        "sha256": "16c9e4ba7bdb066f59b097b5d0b2ffbdd631ca810fe5e98c18d6074679e02ed8"
+      }
+    ]
+  },
+  {
+    "id": "F30",
+    "title": "Progress loses enrollment context and no-content meaning",
+    "severity": "P2",
+    "revalidated": true,
+    "status": "fixed and verified",
+    "implementation": "Progress links keep enrollment ID; backend focus/coverage/roadmap owner-scoped. No-content state no longer expresses a meaningful0% result. Ownership and ordering tested; visual inspection pending.",
+    "acceptance_criteria": [
+      "Each card opens its own plan with explicit resume.",
+      "No content is distinct from actual0% effort.",
+      "Lesson completion distinct from mastery."
+    ],
+    "verification_scope": "Automated API/source/build checks where specified; no browser preview, screenshots or visual-quality certification.",
+    "files": [
+      {
+        "file": "client/src/features/student/pages/ProgressPage.jsx",
+        "exists": true,
+        "sha256": "d3d28cbf6322c6bde1f741166fca8bc8b531e908cdc46c84684fe4f270a7a9a0"
+      },
+      {
+        "file": "server/app/Http/Controllers/StudentPathController.php",
+        "exists": true,
+        "sha256": "72100fee6a5897acc3d33f5298d6d41917dfb1a032230ad40cf2324c31f91dc4"
+      },
+      {
+        "file": "server/tests/Feature/EducationalContractTest.php",
+        "exists": true,
+        "sha256": "16c9e4ba7bdb066f59b097b5d0b2ffbdd631ca810fe5e98c18d6074679e02ed8"
+      }
+    ]
+  },
+  {
+    "id": "F31",
+    "title": "Admin totals hide curriculum coverage",
+    "severity": "P2",
+    "revalidated": true,
+    "status": "implemented but unverified",
+    "implementation": "Admin readiness workspace shows each required outcome, missing lessons/placement, legacy parents, content links and reviewers; overview links to it. Counts derived from real data; API verified, actual management UI review pending.",
+    "acceptance_criteria": [
+      "Exact missing outcomes and matching ready content visible.",
+      "Video ready/published distinct from curriculum ready.",
+      "No redundant readiness counters/schema by default."
+    ],
+    "verification_scope": "Automated API/source/build checks where specified; no browser preview, screenshots or visual-quality certification.",
+    "files": [
+      {
+        "file": "client/src/features/admin/pages/Readiness.jsx",
+        "exists": true,
+        "sha256": "1bb71eb03157704936dd19a6962c26de3f80f6a68d13d43420cc62aab2f993be"
+      },
+      {
+        "file": "client/src/features/admin/pages/Overview.jsx",
+        "exists": true,
+        "sha256": "f6b35ec5efbb8dac2f8c52cf373602e88fdde89af0cb6060a813e88cccb0f899"
+      },
+      {
+        "file": "server/app/Services/Learning/CurriculumCoverageService.php",
+        "exists": true,
+        "sha256": "f30fea1465e0745302294a4095e485ed50d2024ccc9ced0ede8bdb78a51c109b"
+      }
+    ]
+  },
+  {
+    "id": "F32",
+    "title": "Demo SQL and changing data require provenance review",
+    "severity": "P2",
+    "revalidated": true,
+    "status": "fixed and verified",
+    "implementation": "No demo import or legitimate learning-data rewrite performed. All new attempts/accounts in automated tests use isolated SQLite. Local migration creates only persistent workflow state tables. Existing data provenance was not invented.",
+    "acceptance_criteria": [
+      "No automatic demo import into real DB.",
+      "Fixture and real evidence clearly identified.",
+      "Any cleanup separately authorized and reversible."
+    ],
+    "verification_scope": "Automated API/source/build checks where specified; no browser preview, screenshots or visual-quality certification.",
+    "files": [
+      {
+        "file": "server/phpunit.xml",
+        "exists": true,
+        "sha256": "68ea83bbf80923ac0144e800cf5c109a2dfa97e164fc852073d6901c329dda84"
+      },
+      {
+        "file": "server/tests/Feature/EducationalContractTest.php",
+        "exists": true,
+        "sha256": "16c9e4ba7bdb066f59b097b5d0b2ffbdd631ca810fe5e98c18d6074679e02ed8"
+      },
+      {
+        "file": "server/database/migrations/2026_12_04_190000_create_learning_workflow_records.php",
+        "exists": true,
+        "sha256": "41479f2e5f337bc29711104636e375549adf3002b18b4b9f02077359b49a6641"
+      }
+    ]
+  },
+  {
+    "id": "F33",
+    "title": "Accessibility strengths need full state validation",
+    "severity": "P2",
+    "revalidated": true,
+    "status": "partially fixed",
+    "implementation": "Labels/status text, focus behavior, low-specificity action ownership, responsive menu/table rules, reduced-motion retention and token contrast checks implemented. No browser/keyboard/screen-reader/device/200%-zoom sweep by explicit user request; accessibility conformance not claimed.",
+    "acceptance_criteria": [
+      "Keyboard/focus and dialog return work.",
+      "Field errors announced and values retained.",
+      "Normal4.5:1/large3:1 contrast; WCAG AA target24px or spacing exception, product goal44px.",
+      "390/768/1440 and200% zoom in both themes; no color-only state."
+    ],
+    "verification_scope": "Automated API/source/build checks where specified; no browser preview, screenshots or visual-quality certification.",
+    "files": [
+      {
+        "file": "client/src/styles/ProductSystem.css",
+        "exists": true,
+        "sha256": "7c62bf1a84726dd03b19805e3fe346ff968d612be3003d2716016e97bd61617f"
+      },
+      {
+        "file": "client/src/layouts/Workspace.jsx",
+        "exists": true,
+        "sha256": "22b03a849f45c62cb6c4a9903ffdec7b7fd5cec77c2cdf696094ef4048afd444"
+      },
+      {
+        "file": "docs/product-design-system.md",
+        "exists": true,
+        "sha256": "2ea6dd25f10cbb9f520b3b046a361349a84dd4a00dbef3e1318f144d40ff7777"
+      }
+    ]
+  },
+  {
+    "id": "F34",
+    "title": "Lesson selection ignores difficulty and overrides gap priority",
+    "severity": "P2",
+    "revalidated": true,
+    "status": "fixed and verified",
+    "implementation": "Prerequisite-safe eligibility, weighted gap priority and deterministic sequence ties; evidence-based preferred difficulty, no incidental-ID-first when suitable lesson exists. Regression covers ranking, prerequisite gating and difficulty.",
+    "acceptance_criteria": [
+      "Prerequisites stay before dependents.",
+      "Within eligible stage use approved priority.",
+      "Lesson choice explained by evidence not incidental ID.",
+      "Deterministic/idempotent recommendations."
+    ],
+    "verification_scope": "Automated API/source/build checks where specified; no browser preview, screenshots or visual-quality certification.",
+    "files": [
+      {
+        "file": "server/app/Services/Learning/PersonalizedPathService.php",
+        "exists": true,
+        "sha256": "ab991a757107cb29a05c4b2b1c39c7a7dce751bd9d2d72129bb02271f7ba6f4b"
+      },
+      {
+        "file": "server/tests/Feature/EducationalContractTest.php",
+        "exists": true,
+        "sha256": "16c9e4ba7bdb066f59b097b5d0b2ffbdd631ca810fe5e98c18d6074679e02ed8"
+      },
+      {
+        "file": "server/tests/Feature/RemediationTest.php",
+        "exists": true,
+        "sha256": "65437ed74c44982e1890bc7b1c2de938c4839d34bc3ff09193d351c08bfada6d"
+      }
+    ]
+  },
+  {
+    "id": "F35",
+    "title": "Transcript reading was removed during concurrent edits",
+    "severity": "P2",
+    "revalidated": true,
+    "status": "implemented but unverified",
+    "implementation": "Optional transcript restored through lazy on-demand owner-scoped endpoint, no summary generation requirement. API access/privacy and preserved main payload tested; actual disclosure/reading UI review pending.",
+    "acceptance_criteria": [
+      "Authorized learner can read lesson transcript in an intentional disclosure/tab/drawer.",
+      "No-media citation can offer relevant textual evidence.",
+      "Preserve new playback errors/history retry and avoid exposing private internal metadata."
+    ],
+    "verification_scope": "Automated API/source/build checks where specified; no browser preview, screenshots or visual-quality certification.",
+    "files": [
+      {
+        "file": "server/app/Http/Controllers/Student/LessonController.php",
+        "exists": true,
+        "sha256": "c845a13d57d5e201d9c6fc19bc4cd8811a861bce743706c8a8f5cdbaa4f02331"
+      },
+      {
+        "file": "client/src/features/student/pages/LessonPage.jsx",
+        "exists": true,
+        "sha256": "c1d839a4d232750a87c40a836464ab5328435699d8df6102781d843acab78eec"
+      },
+      {
+        "file": "server/tests/Feature/EducationalContractTest.php",
+        "exists": true,
+        "sha256": "16c9e4ba7bdb066f59b097b5d0b2ffbdd631ca810fe5e98c18d6074679e02ed8"
+      }
+    ]
+  }
+]

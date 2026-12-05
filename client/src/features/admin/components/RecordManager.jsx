@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router";
 import { faPenToSquare, faPlus } from "@fortawesome/free-solid-svg-icons";
 import { Header, Icon, Notice } from "../../../components/ui/SharedUi";
 import AdminTable from "./AdminTable";
@@ -9,7 +10,8 @@ import RecordForm from "./RecordForm";
 import { adminError, getAdmin } from "../services/adminService";
 
 export default function RecordManager({ resource, title, noun, icon, description, columns, cells, filters, filterControls, fields, extra, toPayload, prepare, details, detailsLabel = "Details", createDefaults, headingAs, canSubmit, canEdit = () => true }) {
-  const [editor, setEditor] = useState(null);
+  const [params] = useSearchParams();
+  const [editor, setEditor] = useState(() => params.get("edit") && /^\d+$/.test(params.get("edit")) ? { id: Number(params.get("edit")), mode: details ? "details" : "edit" } : null);
   const [record, setRecord] = useState(null);
   const [version, setVersion] = useState(0);
   const [error, setError] = useState("");
@@ -57,7 +59,7 @@ export default function RecordManager({ resource, title, noun, icon, description
           if (!keepOpen) closeEditor();
           if (message) setNotice(message);
           setVersion((value) => value + 1);
-        })}
+        }, fields && canEdit(record) ? () => setEditor((current) => ({ ...current, mode: "edit" })) : undefined)}
       </section>}
       {editor?.mode === "edit" && record && <RecordForm resource={resource} noun={noun} fields={fields} extra={extra}
         record={prepare ? prepare(record) : record} toPayload={toPayload} canSubmit={canSubmit} onCancel={closeEditor}

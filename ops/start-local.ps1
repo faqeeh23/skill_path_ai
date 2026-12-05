@@ -12,7 +12,8 @@ $definitions = @(
     @{ Name='client'; File=$nodePath; Directory='client'; Arguments=@('node_modules/vite/bin/vite.js','--host','localhost','--port',"$ClientPort",'--strictPort') },
     @{ Name='ai'; File=$pythonPath; Directory='ai-service'; Arguments=@('-m','uvicorn','app.main:app','--host','127.0.0.1','--port',"$AiPort") },
     @{ Name='video-worker'; File=$phpPath; Directory='server'; Arguments=@('artisan','queue:work','ai','--queue=video-processing','--timeout=60','--tries=250') },
-    @{ Name='ai-worker'; File=$phpPath; Directory='server'; Arguments=@('artisan','queue:work','ai','--queue=lesson-indexing,quiz-generation,proposal-review','--timeout=310','--tries=3') }
+    @{ Name='ai-worker'; File=$phpPath; Directory='server'; Arguments=@('artisan','queue:work','ai','--queue=lesson-indexing,quiz-generation,proposal-review','--timeout=310','--tries=3') },
+    @{ Name='assessment-scheduler'; File=$phpPath; Directory='server'; Arguments=@('artisan','schedule:work','--no-interaction') }
 )
 foreach ($port in @($ApiPort,$ClientPort,$AiPort)) {
     if (Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue) { throw "Port $port is already in use. Keep the existing service or choose another port with matching application settings." }

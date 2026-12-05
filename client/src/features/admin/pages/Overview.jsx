@@ -12,6 +12,7 @@ const dateFormat = new Intl.DateTimeFormat(undefined, { month: "short", day: "nu
 const periodDays = 30;
 
 const shortcuts = [
+  { to: "curriculum/readiness", title: "Curriculum readiness", description: "Inspect missing content and assign reviewers", icon: faRoute },
   { to: "users", title: "Users", description: "Manage accounts and access", icon: faUsers },
   { to: "curriculum", title: "Curriculum", description: "Manage paths, goals and skills", icon: faRoute },
   { to: "content", title: "Lessons", description: "Review and publish lessons", icon: faBookOpen },

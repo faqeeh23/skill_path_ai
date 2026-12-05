@@ -1,0 +1,133 @@
+.assessment-workspace-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin-block: 0 1.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.assessment-workspace-tabs a {
+  padding: .65rem .2rem;
+  border-bottom: 3px solid transparent;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.assessment-workspace-tabs a[aria-current] {
+  border-bottom-color: var(--color-accent);
+  color: var(--text);
+}
+
+.skill-assessment-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.skill-assessment-heading h2,
+.skill-assessment-card h3 {
+  margin: 0;
+}
+
+.skill-assessment-heading p,
+.skill-assessment-card-title p {
+  margin: .3rem 0 0;
+  color: var(--text-muted);
+}
+
+.sp-toolbar.skill-assessment-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+  align-items: end;
+  margin-bottom: 0;
+}
+
+.sp-toolbar.skill-assessment-filters label:first-child {
+  min-width: 0;
+}
+
+.skill-assessment-filters .sp-check {
+  min-height: 2.75rem;
+  align-items: center;
+}
+
+.skill-assessment-count {
+  margin-block: 1rem;
+  color: var(--text-muted);
+  font-size: .875rem;
+}
+
+.skill-assessment-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skill-assessment-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .8rem;
+  min-width: 0;
+  padding: 1.2rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, .6rem);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+.skill-assessment-card-title {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+}
+
+.skill-assessment-card h3 {
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+
+.skill-assessment-card p {
+  margin-block: 0;
+  color: var(--text-muted);
+  font-size: .875rem;
+}
+
+.skill-assessment-card-title p {
+  margin-top: .2rem;
+}
+
+.skill-assessment-card-actions,
+.skill-assessment-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .65rem;
+}
+
+.skill-assessment-card-actions {
+  margin-top: auto;
+}
+
+.skill-assessment-pagination {
+  justify-content: flex-end;
+  margin-block: 1rem;
+}
+
+@media (max-width: 800px) {
+  .sp-toolbar.skill-assessment-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .sp-toolbar.skill-assessment-filters {
+    grid-template-columns: 1fr;
+  }
+}

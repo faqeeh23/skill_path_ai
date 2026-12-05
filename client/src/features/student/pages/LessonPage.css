@@ -1,4 +1,4 @@
-﻿.lesson-room {
+.lesson-room {
   --lesson-radius: 12px;
   color: var(--text);
 }
@@ -70,8 +70,9 @@
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
-  border-radius: calc(var(--lesson-radius) - 1px) calc(var(--lesson-radius) - 1px) 0 0;
-  background: #101720;
+  border-radius: calc(var(--lesson-radius) - 1px)
+    calc(var(--lesson-radius) - 1px) 0 0;
+  background: var(--media-bg);
 }
 
 .lesson-player video {
@@ -88,7 +89,7 @@
   justify-items: center;
   padding: 1rem;
   text-align: center;
-  color: #e4ebf5;
+  color: var(--media-ink);
 }
 
 .lesson-player-footer {
@@ -333,7 +334,7 @@ button.lesson-tutor-citation:hover,
   max-height: 8rem;
   resize: vertical;
   padding: 0.55rem 0.65rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 8px;
   background: var(--bg);
   color: var(--text);

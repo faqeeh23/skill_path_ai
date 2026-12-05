@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\CareerGoal;
 use App\Models\Enrollment;
+use App\Models\Lesson;
 use App\Models\Path;
 use App\Models\PathItem;
 use App\Models\Project;
@@ -99,20 +100,21 @@ class AdminDashboardTest extends TestCase
 
         $goal = CareerGoal::create(['name' => 'Web', 'slug' => 'web']);
         $payload = ['title' => 'React essentials', 'career_goal_id' => $goal->id, 'is_active' => true,
-            'skills' => [['id' => $root, 'importance_score' => 0.7, 'target_mastery' => 0.8]]];
+            'skills' => [['id' => $child, 'importance_score' => 0.7, 'target_mastery' => 0.8]]];
         $path = $this->postJson('/api/admin/paths', $payload)->assertCreated()
-            ->assertJsonPath('skills.0.id', $root)->json('id');
-        $this->assertDatabaseHas('path_skills', ['path_id' => $path, 'skill_id' => $root, 'importance_score' => 0.7, 'target_mastery' => 0.8]);
+            ->assertJsonPath('skills.0.id', $child)->json('id');
+        $this->assertDatabaseHas('path_skills', ['path_id' => $path, 'skill_id' => $child, 'importance_score' => 0.7, 'target_mastery' => 0.8]);
         $this->postJson('/api/admin/paths', $payload)->assertUnprocessable()->assertJsonValidationErrors('slug');
-        $this->putJson("/api/admin/paths/$path", array_replace($payload, ['skills' => [['id' => $root, 'importance_score' => 1.1, 'target_mastery' => 0.8]]]))
+        $this->putJson("/api/admin/paths/$path", array_replace($payload, ['skills' => [['id' => $child, 'importance_score' => 1.1, 'target_mastery' => 0.8]]]))
             ->assertUnprocessable()->assertJsonValidationErrors('skills.0.importance_score');
-        $this->deleteJson("$skills/$child")->assertNoContent();
+        $this->deleteJson("$skills/$child")->assertConflict();
         $this->deleteJson("$skills/$root")->assertConflict();
         $this->putJson("/api/admin/paths/$path", array_replace($payload, ['title' => 'React fundamentals']))
             ->assertOk()->assertJsonPath('slug', 'react-essentials');
         $this->getJson('/api/catalog/paths/react-essentials')->assertOk()->assertJsonPath('title', 'React fundamentals');
         $this->putJson("/api/admin/paths/$path", array_replace($payload, ['title' => 'React fundamentals', 'is_active' => false, 'skills' => []]))
             ->assertOk()->assertJsonPath('is_active', false)->assertJsonCount(0, 'skills');
+        $this->deleteJson("$skills/$child")->assertNoContent();
         $this->deleteJson("$skills/$root")->assertNoContent();
     }
 
@@ -197,7 +199,7 @@ class AdminDashboardTest extends TestCase
         ]))->assertOk()->assertJsonPath('video_public_id', $replacement)->assertJsonPath('duration_seconds', 95)
             ->assertJsonPath('processing_status', 'transcribing')->json();
         // Publish only after the replacement has completed processing.
-        \App\Models\Lesson::findOrFail($lesson['id'])->forceFill(['pending_content_version' => null, 'processing_status' => 'ready', 'status' => 'published', 'transcript' => 'Verified replacement transcript.'])->save();
+        Lesson::findOrFail($lesson['id'])->forceFill(['pending_content_version' => null, 'processing_status' => 'ready', 'status' => 'published', 'transcript' => 'Verified replacement transcript.'])->save();
 
         $goal = CareerGoal::create(['name' => 'Video goal', 'slug' => 'video-goal']);
         $path = $goal->paths()->create(['title' => 'Video path', 'slug' => 'video-path']);

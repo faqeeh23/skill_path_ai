@@ -1,36 +1,136 @@
-import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router";
+﻿import { useEffect, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router";
 import api from "../../services/api";
 import { getCsrfCookie } from "../../services/authService";
-import { Header, Notice, Confirm } from "../../../components/ui/SharedUi";
+import { Confirm, Notice } from "../../../components/ui/SharedUi";
 import { useResource } from "../../learning/hooks/useResource";
 import { ResourceState } from "../../learning/components/FeatureUi";
 
+import { LearnerPageHeader } from "../LearnerWorkspace";
+
+const percent = (value) =>
+  value == null ? "Not assessed" : `${Math.round(value * 100)}%`;
+function Results({ result, onBack }) {
+  return (
+    <section className="learning-section">
+      <h2>
+        {result.expired
+          ? "Time ended — saved answers submitted"
+          : "Assessment submitted"}
+      </h2>
+      <p>
+        {percent(result.score)} · {result.earned} of {result.total} weighted
+        points.
+      </p>
+      {result.expired && (
+        <p>
+          Only answers saved before the server deadline were scored. This
+          attempt counts toward the limit.
+        </p>
+      )}
+      {result.skill_changes?.length > 0 && (
+        <div className="skill-table-wrap">
+          <table className="skill-table">
+            <caption>
+              How this assessment changed your evidence. A result is not an
+              implementation certificate.
+            </caption>
+            <thead>
+              <tr>
+                <th>Skill</th>
+                <th>Before</th>
+                <th>Measured / after EMA</th>
+                <th>Target / remaining gap</th>
+              </tr>
+            </thead>
+            <tbody>
+              {result.skill_changes.map((skill) => (
+                <tr key={skill.skill_id}>
+                  <th scope="row">{skill.name ?? `Skill ${skill.skill_id}`}</th>
+                  <td>{percent(skill.previous)}</td>
+                  <td>
+                    {percent(skill.measured)} / {percent(skill.mastery_after)}
+                  </td>
+                  <td>
+                    {percent(skill.target)} /{" "}
+                    {skill.gap_after == null
+                      ? "No path target"
+                      : `${Math.round(skill.gap_after * 100)} points`}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <div className="sp-actions">
+        <Link className="btn btn-accent" to="/dashboard/skills">
+          Review skill analysis
+        </Link>
+        <Link className="btn btn-outline" to="/dashboard/path">
+          See updated recommendations
+        </Link>
+        <button className="btn btn-ghost" onClick={onBack}>
+          Assessment history
+        </button>
+      </div>
+    </section>
+  );
+}
 function Attempt({ initial, onBack }) {
   const [answers, setAnswers] = useState(initial.draft_answers ?? {});
   const [index, setIndex] = useState(0);
   const [now, setNow] = useState(Date.now);
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [saveState, setSaveState] = useState("All changes saved");
+  const [saveState, setSaveState] = useState("Saved answers loaded");
   const [error, setError] = useState("");
-  const [result, setResult] = useState(initial.result ?? null);
+  const [result, setResult] = useState(initial.result);
   const writes = useRef(Promise.resolve());
   const revision = useRef(Number(initial.draft_revision));
+  const [deadline] = useState(
+    () =>
+      Date.now() +
+      Math.max(
+        0,
+        Date.parse(initial.expires_at) - Date.parse(initial.server_now),
+      ),
+  );
+  const heading = useRef(null);
+  const remaining = Math.max(0, Math.ceil((deadline - now) / 1000));
+  const question = initial.questions[index];
   useEffect(() => {
+    if (result || initial.submitted_at) return;
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
-  }, []);
-  const remaining = Math.max(
-    0,
-    Math.floor(
-      (Date.parse(initial.started_at) +
-        initial.time_limit_minutes * 60000 -
-        now) /
-        1000,
-    ),
-  );
-  const question = initial.questions[index];
+  }, [result, initial.submitted_at]);
+  useEffect(() => {
+    heading.current?.focus({ preventScroll: true });
+  }, [index]);
+  useEffect(() => {
+    if (remaining > 0 || result || initial.submitted_at) return;
+    const controller = new AbortController();
+    async function finish() {
+      try {
+        const { data } = await api.get(
+          `/api/student/assessment-attempts/${initial.id}`,
+          { signal: controller.signal },
+        );
+        if (!controller.signal.aborted && data.result) setResult(data.result);
+      } catch {
+        if (!controller.signal.aborted)
+          setError(
+            "Time ended. Reconnect or refresh to retrieve the server outcome. Your saved answers are retained.",
+          );
+      }
+    }
+    void finish();
+    const poll = setInterval(finish, 3000);
+    return () => {
+      controller.abort();
+      clearInterval(poll);
+    };
+  }, [remaining, result, initial.id, initial.submitted_at]);
   function persist(next) {
     setSaveState("Saving answers…");
     writes.current = writes.current
@@ -48,16 +148,11 @@ function Attempt({ initial, onBack }) {
         setSaveState("Answers not saved");
         setError(
           failure.response?.data?.message ??
-            "Unable to save answers. Retry before leaving.",
+            "Reconnect and retry saving before the deadline.",
         );
         throw failure;
       });
     writes.current.catch(() => {});
-  }
-  function choose(option) {
-    const next = { ...answers, [question.id]: option };
-    setAnswers(next);
-    persist(next);
   }
   async function submit() {
     setBusy(true);
@@ -74,62 +169,69 @@ function Attempt({ initial, onBack }) {
     } catch (failure) {
       setConfirm(false);
       setError(
-        failure.response?.data?.message ?? "Unable to submit assessment.",
+        failure.response?.data?.message ??
+          "Unable to submit. Your answers remain here for retry.",
       );
     } finally {
       setBusy(false);
     }
   }
-  if (result)
-    return (
-      <section className="sp-panel">
-        <h2>Assessment complete</h2>
-        <strong className="learning-big-number">
-          {Math.round(result.score * 100)}%
-        </strong>
-        <p>
-          {result.earned} of {result.total} points. Your skill evidence and
-          recommendations have been updated.
-        </p>
-        <button className="btn btn-primary" onClick={onBack}>
-          Back to assessments
-        </button>
-      </section>
-    );
+  if (result) return <Results result={result} onBack={onBack} />;
   if (initial.submitted_at)
     return (
-      <section className="sp-panel">
-        <h2>This attempt is complete</h2>
+      <section className="learning-section">
+        <h2>Historical attempt submitted</h2>
         <p>
-          Submitted {new Date(initial.submitted_at).toLocaleString()}. You can
-          review your updated skill profile.
+          The original stored result is unavailable. No score has been invented.
+          Your current skill evidence is available separately.
         </p>
+        <Link to="/dashboard/skills">View recorded evidence</Link>
         <button className="btn btn-outline" onClick={onBack}>
-          Back to assessments
+          Return to assessments
         </button>
       </section>
     );
   return (
     <>
+      <header className="product-heading">
+        <h1>{initial.title}</h1>
+        <p>
+          {initial.purpose === "placement"
+            ? "Placement measures previously unassessed required skills."
+            : "Checkpoint practice can recommend remediation after two wrong answers for a skill."}
+        </p>
+        <p>
+          Time ends on the server. The last saved answers are submitted
+          automatically and this attempt counts toward your limit.
+        </p>
+      </header>
       <Notice error>{error}</Notice>
       <div className="learning-assessment-layout">
         <section className="sp-panel">
-          <span>
+          <p>
             Question {index + 1} of {initial.questions.length}
-          </span>
-          <h2>{question?.text}</h2>
-          {question?.options.map((option) => (
-            <label className="learning-answer-option" key={option.id}>
-              <input
-                type="radio"
-                name={`question-${question.id}`}
-                disabled={busy || remaining === 0}
-                checked={answers[question.id] === option.id}
-                onChange={() => choose(option.id)}
-              />
-              <span>{option.text}</span>
-            </label>
-          ))}
+          </p>
+          <h2 ref={heading} tabIndex={-1}>
+            {question?.text}
+          </h2>
+          <fieldset disabled={busy || remaining === 0}>
+            <legend>Choose one answer</legend>
+            {question?.options.map((option) => (
+              <label className="learning-answer-option" key={option.id}>
+                <input
+                  type="radio"
+                  name={`question-${question.id}`}
+                  checked={answers[question.id] === option.id}
+                  onChange={() => {
+                    const next = { ...answers, [question.id]: option.id };
+                    setAnswers(next);
+                    persist(next);
+                  }}
+                />
+                <span>{option.text}</span>
+              </label>
+            ))}
+          </fieldset>
           <div className="sp-actions">
             <button
               className="btn btn-outline"
@@ -154,7 +256,7 @@ function Attempt({ initial, onBack }) {
             </button>
           </div>
           <p role="status">{saveState}</p>
-          {saveState === "Answers not saved" && (
+          {saveState === "Answers not saved" && remaining > 0 && (
             <button
               className="btn btn-outline"
               onClick={() => persist(answers)}
@@ -167,7 +269,6 @@ function Attempt({ initial, onBack }) {
           <h2>Time remaining</h2>
           <p
             className="learning-timer"
-            data-expired={remaining === 0}
             role="timer"
             aria-label="Time remaining"
           >
@@ -175,29 +276,28 @@ function Attempt({ initial, onBack }) {
             {String(remaining % 60).padStart(2, "0")}
           </p>
           {remaining === 0 && (
-            <Notice error>
-              Time has expired. Answers can no longer be submitted.
-            </Notice>
+            <p role="status">Retrieving the saved-answer result…</p>
           )}
           <p>
-            {Object.keys(answers).length} of {initial.questions.length} answered
+            {Object.values(answers).filter((v) => v != null).length} of{" "}
+            {initial.questions.length} answered
           </p>
-          <nav
-            className="learning-question-nav"
-            aria-label="Assessment questions"
-          >
+          <nav className="learning-question-nav" aria-label="Questions">
             {initial.questions.map((q, i) => (
               <button
                 key={q.id}
                 aria-current={i === index ? "step" : undefined}
-                aria-label={`Question ${i + 1}${answers[q.id] ? " answered" : ""}`}
+                aria-label={`Question ${i + 1}${answers[q.id] ? ", answered" : ", unanswered"}`}
                 onClick={() => setIndex(i)}
               >
                 {i + 1}
-                {answers[q.id] ? " ✓" : ""}
               </button>
             ))}
           </nav>
+          <button className="btn btn-ghost" onClick={onBack}>
+            Leave and resume later
+          </button>
+          <p>The timer continues when you leave.</p>
         </aside>
       </div>
       {confirm && (
@@ -209,8 +309,9 @@ function Attempt({ initial, onBack }) {
           onCancel={() => setConfirm(false)}
         >
           <p>
-            {initial.questions.length - Object.keys(answers).length} unanswered
-            questions will count as incorrect. Submitted answers cannot be
+            {initial.questions.length -
+              Object.values(answers).filter((v) => v != null).length}{" "}
+            unanswered questions count as incorrect. Submission cannot be
             changed.
           </p>
         </Confirm>
@@ -234,11 +335,11 @@ function Resume({ id, onBack }) {
 }
 export default function AssessmentPage() {
   const [params, setParams] = useSearchParams();
-  const quizzes = useResource("/api/student/assessments");
-  const [busy, setBusy] = useState(false);
+  const resource = useResource("/api/student/assessments");
+  const [busy, setBusy] = useState(null);
   const [error, setError] = useState("");
   async function start(quiz) {
-    setBusy(true);
+    setBusy(quiz.id);
     setError("");
     try {
       await getCsrfCookie();
@@ -248,55 +349,95 @@ export default function AssessmentPage() {
       setParams({ attempt: String(data.id) });
     } catch (failure) {
       setError(
-        failure.response?.data?.message ?? "Unable to start this assessment.",
+        failure.response?.data?.message ??
+          "Unable to start or resume this assessment.",
       );
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   }
+  function back() {
+    setParams({});
+    resource.refresh();
+  }
+  if (params.get("attempt"))
+    return <Resume id={params.get("attempt")} onBack={back} />;
+  const quizzes = (resource.data?.quizzes ?? []).filter(
+    (q) =>
+      (!params.get("quiz") || String(q.id) === params.get("quiz")) &&
+      (!params.get("skill") ||
+        q.purpose === "placement" ||
+        String(q.skill_id) === params.get("skill")),
+  );
+  const attempts = resource.data?.attempts ?? [];
+  const placement = resource.data?.journey;
+  const requiresPlacement = ["placement", "missing_placement"].includes(placement?.step);
+  const filtered = params.has("quiz") || params.has("skill");
+
   return (
-    <>
-      <Header title="Skill assessments">
-        Find your starting point and check the skills you have practiced.
-      </Header>
+    <div className="learner-workspace learner-account-page">
+      <LearnerPageHeader title="Assessments and evidence" description="Find your starting point with placement, then check your progress with skill assessments.">
+        <Link className="btn btn-outline" to="/dashboard/skills">View skill evidence</Link>
+      </LearnerPageHeader>
       <Notice error>{error}</Notice>
-      {params.get("attempt") ? (
-        <Resume
-          key={params.get("attempt")}
-          id={params.get("attempt")}
-          onBack={() => setParams({})}
-        />
-      ) : (
-        <ResourceState
-          resource={quizzes}
-          empty={quizzes.data && !quizzes.data.length}
-        >
-          <div className="learning-card-grid">
-            {quizzes.data?.map((quiz) => (
-              <section className="sp-panel" key={quiz.id}>
-                <h2>{quiz.title}</h2>
-                <p>
-                  {quiz.time_limit_minutes ?? 10} minutes ·{" "}
-                  {quiz.max_attempts
-                    ? `${quiz.max_attempts} attempts allowed`
-                    : "No attempt cap"}
-                </p>
-                <p>
-                  Answers save as you work. Starting again resumes an
-                  unfinished, unexpired attempt.
-                </p>
-                <button
-                  className="btn btn-primary"
-                  disabled={busy}
-                  onClick={() => start(quiz)}
-                >
-                  Start or resume
-                </button>
-              </section>
+      <ResourceState resource={resource}>
+        {placement?.step === "missing_placement" && <p className="learner-inline-note"><strong>Placement is unavailable for this path.</strong> You can review past attempts while you wait.</p>}
+        <section className="learner-panel" aria-labelledby="assessment-catalog-heading">
+          <header className="learner-panel-heading">
+            <h2 id="assessment-catalog-heading">{filtered ? "Matching assessments" : "Assessments for your path"}</h2>
+            {filtered && <button type="button" className="btn btn-outline" onClick={back}>Show all assessments</button>}
+          </header>
+          {quizzes.length ? <ul className="learner-records">
+            {quizzes.map((quiz) => {
+              const resumable = attempts.find((attempt) => attempt.quiz_id === quiz.id && attempt.resumable);
+              const latest = attempts.find((attempt) => attempt.quiz_id === quiz.id);
+              const capped = quiz.max_attempts != null && quiz.attempts_used >= quiz.max_attempts;
+              const locked = quiz.purpose !== "placement" && requiresPlacement;
+              const notice = capped ? "Attempt limit reached" : locked ? "Complete placement first" : null;
+              return <li className="learner-record learner-assessment-record" key={quiz.id}>
+                <div>
+                  <h3>{quiz.title}</h3>
+                  <p>{quiz.purpose === "placement" ? "Placement assessment" : "Skill checkpoint"}</p>
+                </div>
+                <div className="learner-assessment-meta">
+                  <span>{quiz.time_limit_minutes ?? 10} min</span>
+                  {quiz.max_attempts != null && <span>{quiz.attempts_used} / {quiz.max_attempts} attempts used</span>}
+                </div>
+                <div className="learner-record-action">
+                  {resumable ? <Link className="btn btn-primary" to={`/dashboard/assessment?attempt=${resumable.id}`}>Resume attempt</Link>
+                    : notice ? <>
+                      <span className="learner-muted">{notice}</span>
+                      {latest && <Link to={`/dashboard/assessment?attempt=${latest.id}`}>{latest.submitted_at ? "Review last result" : "Open last attempt"}</Link>}
+                    </> : <button type="button" className="btn btn-primary" disabled={busy !== null} onClick={() => start(quiz)}>
+                      {busy === quiz.id ? "Opening…" : quiz.purpose === "placement" ? "Start placement" : "Start checkpoint"}
+                    </button>}
+                </div>
+              </li>;
+            })}
+          </ul> : <p className="learner-panel-body learner-muted">{filtered ? "No published assessment matches this view." : "Published assessments will appear here when available."}</p>}
+          {quizzes.length > 0 && <details className="learner-panel-disclosure">
+            <summary>How timed attempts work</summary>
+            <p>When time runs out, saved answers are scored and unanswered questions count as incorrect. Expired attempts count toward the limit.</p>
+          </details>}
+        </section>
+
+        <section className="learner-panel" aria-labelledby="assessment-history-heading">
+          <header className="learner-panel-heading"><h2 id="assessment-history-heading">Recent attempts</h2></header>
+          {attempts.length > 0 ? <ul className="learner-records">
+            {attempts.map((attempt) => (
+              <li className="learner-record learner-assessment-record" key={attempt.id}>
+                <h3>{attempt.title}</h3>
+                <span className="learner-state" data-state={attempt.submitted_at ? "mastered" : undefined}>
+                  {attempt.submitted_at ? "Submitted" : attempt.resumable ? "In progress" : "Time expired"}
+                </span>
+                <Link className="btn btn-outline" to={`/dashboard/assessment?attempt=${attempt.id}`}>
+                  {attempt.submitted_at ? "Review result" : attempt.resumable ? "Resume attempt" : "View result"}
+                </Link>
+              </li>
             ))}
-          </div>
-        </ResourceState>
-      )}
-    </>
+          </ul> : <p className="learner-panel-body learner-muted">Your attempts and results will appear here after you start an assessment.</p>}
+        </section>
+      </ResourceState>
+    </div>
   );
 }

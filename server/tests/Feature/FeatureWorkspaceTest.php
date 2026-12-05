@@ -31,7 +31,8 @@ class FeatureWorkspaceTest extends TestCase
         $goal = CareerGoal::create(['name' => 'Frontend', 'slug' => 'frontend']);
         $path = $goal->paths()->create(['title' => 'Web', 'slug' => 'web']);
         $enrollment = $student->enrollments()->create(['path_id' => $path->id, 'status' => 'active']);
-        $this->actingAs($student)->postJson('/api/student/project-proposals', ['title' => 'Accessible planner', 'description' => 'I will build an accessible planner with clear semantic HTML and forms.', 'enrollment_id' => 999])->assertCreated();
+        $this->actingAs($student)->postJson('/api/student/project-proposals', ['title' => 'Accessible planner', 'description' => 'I will build an accessible planner with clear semantic HTML and forms.', 'enrollment_id' => 999])->assertConflict();
+        $this->postJson('/api/student/project-proposals', ['title' => 'Accessible planner', 'description' => 'I will build an accessible planner with clear semantic HTML and forms.', 'enrollment_id' => $enrollment->id])->assertCreated();
         $this->assertDatabaseHas('projects', ['enrollment_id' => $enrollment->id, 'status' => 'proposed']);
         $this->actingAs(User::factory()->create())->getJson('/api/student/project-proposals')->assertExactJson([]);
     }

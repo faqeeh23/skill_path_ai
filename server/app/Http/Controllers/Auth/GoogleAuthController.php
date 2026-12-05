@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use GuzzleHttp\Exception\GuzzleException;
+use Illuminate\Auth\Events\Verified;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,7 +33,7 @@ class GoogleAuthController extends Controller
 
         try {
             $profile = Socialite::driver('google')->user();
-        } catch (InvalidStateException | GuzzleException) {
+        } catch (InvalidStateException|GuzzleException) {
             return redirect()->away($failure);
         }
 
@@ -64,7 +65,9 @@ class GoogleAuthController extends Controller
         }
 
         if (! $user->hasVerifiedEmail() && $user->email === $email) {
-            $user->markEmailAsVerified();
+            if ($user->markEmailAsVerified()) {
+                event(new Verified($user));
+            }
         }
 
         Auth::guard('web')->login($user);

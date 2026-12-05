@@ -1,85 +1,162 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router";
-import { Header, Empty, Notice, Confirm } from "../../../components/ui/SharedUi";
-import { activateStudentPath, getStudentPaths } from "../../services/catalogService";
+﻿import { useState } from "react";
+import { Link, useSearchParams } from "react-router";
+import { faChevronRight } from "@fortawesome/free-solid-svg-icons";
+import { useResource } from "../../learning/hooks/useResource";
+import { ResourceState } from "../../learning/components/FeatureUi";
+import { activateStudentPath } from "../../services/catalogService";
+import { Confirm, Icon, Notice } from "../../../components/ui/SharedUi";
+import TechnologyMark from "../../../components/ui/TechnologyMark";
+import { LearnerNextStep, LearnerPageHeader } from "../LearnerWorkspace";
+
+const outcomeLabels = { unassessed: "Not assessed", mastered: "Target reached", below_target: "Below target" };
+
+function RoadmapOutcome({ skill, active, expanded }) {
+  return (
+    <li>
+      <details className="learner-outcome" open={expanded || undefined}>
+        <summary>
+          <Icon icon={faChevronRight} />
+          <TechnologyMark technology={skill.catalog_key ?? skill.slug} name={skill.name} iconUrl={skill.icon_url} size="sm" />
+          <strong>{skill.name}</strong>
+          <span className="learner-state" data-state={skill.state}>{outcomeLabels[skill.state]}</span>
+        </summary>
+        <div className="learner-outcome-body">
+          <p>{skill.required ? "Required" : "Optional"} outcome
+            {skill.mastery != null && ` · ${Math.round(skill.mastery * 100)}% mastery`}
+            {skill.gap > 0 && ` · ${Math.round(skill.gap * 100)} points below target`}
+          </p>
+          {skill.prerequisites.length > 0 && <p>Prerequisites · {skill.prerequisites.map((item) => item.name).join(", ")}</p>}
+          {skill.lessons.length > 0 ? (
+            <ul className="learner-outcome-lessons">
+              {skill.lessons.map((lesson) => (
+                <li key={lesson.id}>
+                  <div>
+                    <strong>{lesson.title}</strong>
+                    <p>{lesson.completed_at ? "Completed" : lesson.optional_review ? "Optional review" : lesson.source === "remedial" ? "Checkpoint practice" : "Upcoming"}{lesson.difficulty && ` · ${lesson.difficulty}`}</p>
+                    {lesson.reason && <p>{lesson.reason}</p>}
+                    {lesson.access && !lesson.access.allowed && <p>{lesson.access.can_unlock ? `${lesson.access.remaining} trial unlocks left` : "Subscription access required"}</p>}
+                  </div>
+                  {active && <Link to={`/dashboard/lessons/${lesson.id}`}>{lesson.completed_at || lesson.optional_review ? "Review lesson" : "Open lesson"}</Link>}
+                </li>
+              ))}
+            </ul>
+          ) : <p>{skill.state === "unassessed" ? "Placement evidence is needed before lessons can be assigned." : skill.state === "mastered" ? "No required lesson for this outcome." : "No ready lesson is assigned yet. Check prerequisites or available content."}</p>}
+          <Link to={`/dashboard/assessment?skill=${skill.id}`}>Assessment evidence</Link>
+        </div>
+      </details>
+    </li>
+  );
+}
 
 export default function LearningPaths() {
-  const [request, setRequest] = useState(0);
-  const [result, setResult] = useState(null);
+  const [params, setParams] = useSearchParams();
+  const enrollment = params.get("enrollment");
+  const selectedSkill = params.get("skill");
+  const resource = useResource(`/api/student/paths${enrollment ? `?enrollment_id=${encodeURIComponent(enrollment)}` : ""}`);
+  const [view, setView] = useState("list");
+  const [search, setSearch] = useState("");
   const [switchTo, setSwitchTo] = useState(null);
-  const [changing, setChanging] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const current = result?.request === request ? result : null;
+  const data = resource.data;
+  const focus = data?.enrollments.find((item) => item.id === data.focus_enrollment_id);
+  const outcomes = data?.roadmap ?? [];
+  const query = search.trim().toLowerCase();
+  const visible = outcomes.filter((skill) => selectedSkill ? String(skill.id) === selectedSkill : `${skill.name} ${skill.stage}`.toLowerCase().includes(query));
+  const stages = new Map();
+  for (const skill of visible) {
+    if (!stages.has(skill.stage)) stages.set(skill.stage, []);
+    stages.get(skill.stage).push(skill);
+  }
 
-  useEffect(() => {
-    const controller = new AbortController();
-    getStudentPaths(controller.signal)
-      .then((data) => { if (!controller.signal.aborted) setResult({ request, data }); })
-      .catch(() => { if (!controller.signal.aborted) setResult({ request, error: true }); });
-    return () => controller.abort();
-  }, [request]);
-
-  async function resumePath() {
-    setChanging(true);
+  async function resume() {
+    setBusy(true);
     setError("");
     try {
       await activateStudentPath(switchTo.path.slug);
       setSwitchTo(null);
-      setRequest((previous) => previous + 1);
+      resource.refresh();
     } catch (failure) {
-      setError(failure.response?.status === 404
-        ? "This path is no longer available."
-        : "Unable to resume this path. Try again.");
+      setError(failure.response?.data?.message ?? "Unable to resume this path.");
     } finally {
-      setChanging(false);
+      setBusy(false);
     }
   }
 
-  const enrollments = current?.data?.enrollments;
-  const active = enrollments?.find((item) => item.status === "active");
-  const lessons = current?.data?.lessons;
-
-  return <>
-    <Header title="Your learning paths" action={
-      <Link className="btn btn-outline" to="/dashboard/explore">Explore paths by career goal</Link>
-    } />
-    {!current && <p role="status">Loading your learning paths…</p>}
-    {current?.error && <>
-      <Notice error>Unable to load your learning paths.</Notice>
-      <button className="btn btn-outline" onClick={() => setRequest((previous) => previous + 1)}>Try again</button>
-    </>}
-    {enrollments?.length === 0 && <Empty title="No enrollments yet" to="/dashboard/explore" label="Choose a learning path">
-      Find a curriculum for your career goal.
-    </Empty>}
-    {enrollments?.length > 0 && <div className="sp-enrollments">
-      {enrollments.map((item) => <section className="sp-panel" key={item.id}>
-        <span className="sp-tag">{item.status === "active" ? "Active enrollment" : "Paused enrollment"}</span>
-        <h2>{item.path.title}</h2>
-        <p>{item.path.career_goal?.name}</p>
-        <p>{item.completed_lessons_count} of {item.lessons_count} lessons completed</p>
-        {item.path.is_active && item.status === "active" && <Link className="btn btn-outline"
-          to={`/dashboard/explore/${item.path.slug}`}>View path skills</Link>}
-        {item.path.is_active && item.status === "paused" && <button className="btn btn-outline"
-          onClick={() => { setError(""); setSwitchTo(item); }}>Resume this path</button>}
-        {!item.path.is_active && <p>This curriculum has been archived.</p>}
-      </section>)}
-    </div>}
-    {active && <section className="sp-panel">
-      <h2>Lesson plan for {active.path.title}</h2>
-      {lessons.length ? <ol>{lessons.map((item) => <li className="sp-list-row" key={item.id}>
-        <div>
-          <h3><Link to={`/dashboard/lessons/${item.lesson.id}`}>{item.lesson.title}</Link></h3>
-          {item.reason && <p>{item.reason}</p>}
-        </div>
-        <span className="sp-tag">{item.completed_at ? "Completed" : "Upcoming"}</span>
-      </li>)}</ol> : <p>No lessons have been assigned to this enrollment yet.</p>}
-      {lessons.some((item) => !item.completed_at) &&
-        <Link className="btn btn-primary" to="/dashboard">Go to next lesson</Link>}
-    </section>}
-    {switchTo && <Confirm title={`Resume ${switchTo.path.title}?`} label="Resume path" busy={changing}
-      onConfirm={resumePath} onCancel={() => setSwitchTo(null)}>
-      {active && <p>Your current path will pause and its progress will be saved.</p>}
-      {error && <p role="alert">{error}</p>}
-    </Confirm>}
-  </>;
+  return (
+    <div className="learner-workspace">
+      <LearnerPageHeader title="Your personal roadmap" description="Browse the outcomes in your path and see which lessons are available.">
+        <Link className="btn btn-outline" to="/dashboard/explore">Explore paths</Link>
+      </LearnerPageHeader>
+      <ResourceState resource={resource}>
+        {data && !focus && (
+          <section className="learner-panel learner-panel-body">
+            <h2>Choose a learning path</h2>
+            <p>A path gives you a roadmap of the skills you’ll work toward.</p>
+            <Link className="btn btn-primary" to="/dashboard/onboarding">Choose your goal</Link>
+          </section>
+        )}
+        {focus && <>
+          <div className="learner-path-heading">
+            <div>
+              <div className="learner-path-context">
+                <span>{focus.path.career_goal?.name}</span>
+                <span className="learner-state" data-state={focus.status === "active" ? "mastered" : undefined}>{focus.status === "active" ? "Active path" : "Paused path"}</span>
+              </div>
+              <h2>{focus.path.title}</h2>
+            </div>
+            {data.enrollments.length > 1 && <label className="learner-field">Switch roadmap
+              <select value={focus.id} onChange={(event) => {
+                setSearch("");
+                setParams({ enrollment: event.target.value });
+              }}>
+                {data.enrollments.map((item) => <option key={item.id} value={item.id}>{item.path.title}{item.status === "active" ? " (active)" : ""}</option>)}
+              </select>
+            </label>}
+            {focus.status === "paused" && focus.path.is_active && (
+              <button type="button" className="btn btn-primary" onClick={() => { setError(""); setSwitchTo(focus); }}>Resume this path</button>
+            )}
+          </div>
+          {data.journey && focus.status === "active" && <LearnerNextStep journey={data.journey} onRoadmap headingId="roadmap-next-step" />}
+          <section className="learner-roadmap" aria-labelledby="roadmap-outcomes">
+            <div className="learner-panel-heading learner-roadmap-heading">
+              <div><h2 id="roadmap-outcomes">Learning outcomes</h2><p role="status">{visible.length} of {outcomes.length} outcomes</p></div>
+              <div className="learner-toolbar">
+                {selectedSkill ? <button className="btn btn-outline" type="button" onClick={() => {
+                  setSearch("");
+                  setParams((current) => { const next = new URLSearchParams(current); next.delete("skill"); return next; });
+                }}>Show all outcomes</button> : <label className="learner-field">Find an outcome
+                  <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search skills or stages" />
+                </label>}
+                <div className="learner-view-switch" role="group" aria-label="Roadmap view">
+                  {["list", "map"].map((mode) => <button type="button" key={mode} aria-pressed={view === mode} onClick={() => setView(mode)}>{mode === "list" ? "List" : "Map"}</button>)}
+                </div>
+              </div>
+            </div>
+            <div className="learner-stages" data-view={view}>
+              {[...stages].map(([stage, skills], index) => (
+                <details key={stage} className="learner-stage" open={view === "list" && index === 0 || Boolean(query || selectedSkill)}>
+                  <summary>
+                    <Icon icon={faChevronRight} />
+                    <strong>{stage}</strong>
+                    <span>{skills.length} outcomes</span>
+                  </summary>
+                  <ul>
+                    {skills.map((skill) => <RoadmapOutcome key={skill.id} skill={skill} active={focus.status === "active"} expanded={Boolean(selectedSkill)} />)}
+                  </ul>
+                </details>
+              ))}
+            </div>
+            {!visible.length && <p className="learner-panel-body learner-muted">{outcomes.length ? "No matching outcomes. Try another search." : "This path has no outcomes yet."}</p>}
+          </section>
+        </>}
+      </ResourceState>
+      {switchTo && (
+        <Confirm title={`Resume ${switchTo.path.title}?`} label="Resume path" busy={busy} onConfirm={resume} onCancel={() => setSwitchTo(null)}>
+          <p>Your current path will pause. You can return to its evidence and completed lessons later.</p>
+          <Notice error>{error}</Notice>
+        </Confirm>
+      )}
+    </div>
+  );
 }

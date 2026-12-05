@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Models\Quiz;
+use App\Models\QuizGenerationRequest;
 use App\Models\Skill;
 use App\Models\User;
 use App\Notifications\LearningUpdate;
@@ -38,13 +39,16 @@ class GenerateQuizJob implements ShouldQueue
 
     public function handle(): void
     {
-        if (Quiz::where('generation_key', $this->generationKey)->exists()) {
+        $existing = Quiz::where('generation_key', $this->generationKey)->first();
+        if ($existing) {
+            QuizGenerationRequest::whereKey($this->generationKey)->update(['status' => 'completed', 'quiz_id' => $existing->id, 'error' => null]);
+
             return;
         }
+        QuizGenerationRequest::whereKey($this->generationKey)->update(['status' => 'running', 'error' => null]);
         $skill = Skill::findOrFail($this->skillId);
-        $lessons = $skill->lessons()->readyForQuizGeneration()->orderBy('id')->limit(3)->get();
-        $context = mb_substr($lessons->pluck('transcript')->implode("\n\n"), 0, 16000);
-        if (mb_strlen($context) < 50 || ! config('ai.token')) {
+        $context = $skill->quizGenerationContext();
+        if ($context === null || ! config('ai.token')) {
             throw new \RuntimeException('Quiz generation needs configured AI and published lesson context.');
         }
         $data = Http::baseUrl(config('ai.url'))->withToken(config('ai.token'))->acceptJson()->connectTimeout(5)->timeout(300)
@@ -58,16 +62,17 @@ class GenerateQuizJob implements ShouldQueue
                 throw new \RuntimeException('Invalid quiz answer key.');
             }
         }
-        DB::transaction(function () use ($data, $lessons) {
+        DB::transaction(function () use ($data, $skill) {
             if (Quiz::where('generation_key', $this->generationKey)->exists()) {
                 return;
             }
             $quiz = new Quiz(['skill_id' => $this->skillId, 'title' => $data['title'], 'source' => 'ai', 'status' => 'draft',
-                'created_by' => $this->creatorId, 'source_lesson_id' => $lessons->first()->id]);
+                'created_by' => $this->creatorId, 'source_lesson_id' => $skill->quizSourceLessons->first()->id]);
             $quiz->generation_key = $this->generationKey;
             $quiz->save();
+            QuizGenerationRequest::whereKey($this->generationKey)->update(['status' => 'completed', 'quiz_id' => $quiz->id, 'error' => null]);
             $creator = User::findOrFail($this->creatorId);
-            $actionUrl = $creator->role === 'instructor' ? '/instructor/quizzes?edit='.$quiz->id : null;
+            $actionUrl = $creator->role === 'instructor' ? '/instructor/quizzes?edit='.$quiz->id : '/admin/assessments?view=library&edit='.$quiz->id;
             $creator->notify(new LearningUpdate('Assessment draft ready', $data['title'].' is ready for your review.', $actionUrl));
             foreach ($data['questions'] as $position => $item) {
                 $question = $quiz->questions()->create(['skill_id' => $this->skillId, 'text' => $item['text'], 'explanation' => $item['explanation'], 'points' => $item['points'], 'position' => $position]);
@@ -76,5 +81,17 @@ class GenerateQuizJob implements ShouldQueue
                 }
             }
         });
+    }
+
+    public function failed(?\Throwable $error): void
+    {
+        $request = QuizGenerationRequest::find($this->generationKey);
+        if (! $request || $request->status === 'completed') {
+            return;
+        }
+        $request->update(['status' => 'failed', 'error' => 'The draft could not be generated. Verify published lesson context and retry this request.']);
+        $creator = User::find($this->creatorId);
+        $actionUrl = $creator?->role === 'instructor' ? '/instructor/quizzes' : '/admin/assessments';
+        $creator?->notify(new LearningUpdate('Assessment generation failed', $request->error, $actionUrl));
     }
 }

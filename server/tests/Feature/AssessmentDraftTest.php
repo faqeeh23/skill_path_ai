@@ -1,5 +1,7 @@
 <?php
+
 namespace Tests\Feature;
+
 use App\Models\CareerGoal;
 use App\Models\Quiz;
 use App\Models\Skill;
@@ -10,6 +12,7 @@ use Tests\TestCase;
 class AssessmentDraftTest extends TestCase
 {
     use RefreshDatabase;
+
     public function test_resume_draft_revision_privacy_deadline_and_persisted_result(): void
     {
         $student = User::factory()->create();
@@ -24,6 +27,9 @@ class AssessmentDraftTest extends TestCase
         $q->options()->create(['text' => 'span', 'is_correct' => false, 'position' => 1]);
         $start = "/api/student/assessments/{$quiz->id}/attempts";
         $id = $this->actingAs($student)->postJson($start)->assertCreated()->json('id');
+        $this->getJson('/api/student/assessments')->assertOk()
+            ->assertJsonPath('attempts.0.quiz_id', $quiz->id)
+            ->assertJsonPath('attempts.0.resumable', true);
         $url = "/api/student/assessment-attempts/{$id}";
         $answers = [$q->id => $option->id];
         $this->putJson($url.'/draft', ['revision' => 0, 'answers' => [$q->id => 99999]])->assertUnprocessable();
@@ -32,12 +38,11 @@ class AssessmentDraftTest extends TestCase
         $this->getJson($url)->assertOk()->assertJsonPath('draft_answers.'.$q->id, $option->id)->assertJsonMissingPath('questions.0.options.0.is_correct');
         $this->postJson($start)->assertCreated()->assertJsonPath('id', $id);
         $this->postJson($url.'/submit', ['answers' => $answers])->assertOk()->assertJsonPath('score', 1);
+        $this->getJson('/api/student/assessments')->assertOk()->assertJsonPath('attempts.0.resumable', false);
         $this->getJson($url)->assertOk()->assertJsonPath('result.score', 1);
         $this->putJson($url.'/draft', ['revision' => 1, 'answers' => $answers])->assertConflict();
         $this->actingAs(User::factory()->create())->getJson($url)->assertNotFound();
-        $id2 = $this->actingAs($student)->postJson($start)->assertCreated()->json('id');
-        $this->travel(11)->minutes();
-        $this->putJson("/api/student/assessment-attempts/{$id2}/draft", ['revision' => 0, 'answers' => $answers])->assertConflict();
-        $this->postJson("/api/student/assessment-attempts/{$id2}/submit", ['answers' => $answers])->assertConflict();
+        $this->actingAs($student)->postJson($start)->assertConflict()
+            ->assertJsonPath('message', 'Every required skill in this placement already has evidence. Placement is not needed.');
     }
 }

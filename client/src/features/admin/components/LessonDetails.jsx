@@ -79,6 +79,10 @@ export default function LessonDetails({ record, onProcessed }) {
         const { data } = await api.patch(lessonUrl + "/archive");
         setLesson(data);
         onProcessed({ keepOpen: true, message: "Lesson archived." });
+      } else if (confirm === "publish") {
+        const { data } = await api.patch(lessonUrl + "/publish");
+        setLesson(data);
+        onProcessed({ keepOpen: true, message: "Lesson published." });
       } else if (confirm === "stop") {
         const { data } = await api.delete(lessonUrl + "/process");
         setLesson(data);
@@ -116,12 +120,14 @@ export default function LessonDetails({ record, onProcessed }) {
   const assignments = lesson.path_items_count ?? 0;
   const linked = Boolean(assignments || lesson.guided_paths_count || lesson.generated_quizzes_count || lesson.tutor_messages_exists);
   const stopped = lesson.processing_stage === "cancelled";
+  const canPublish = hasVideo && status === "ready" && !lesson.pending_content_version && lesson.status === "draft";
   const actionConfig = {
     process: { label: action, text: lesson.status === "published"
       ? "This moves the lesson back to draft while its video is processed."
       : "The transcript and search index will be prepared in the background." },
     stop: { label: "Stop processing", text: "The current processing run will end at its next checkpoint. You can start a new run later." },
     archive: { label: "Archive lesson", text: "Learners will lose access to this lesson. Their progress and history will be preserved." },
+    publish: { label: "Publish lesson", text: "Learners assigned to this lesson will be able to open it." },
     delete: { label: "Delete lesson", text: "This permanently removes the lesson record. Its uploaded video is kept in Cloudinary." },
   };
   const duration = formatDuration(lesson.duration_seconds);
@@ -188,6 +194,9 @@ export default function LessonDetails({ record, onProcessed }) {
           {statusUnavailable && <p role="status">Status is temporarily unavailable. Checking again shortly.</p>}
           {!stopped && <LessonProcessingState lesson={lesson} showVersion={false} />}
           <Notice error>{error}</Notice>
+          {canPublish && <button type="button" className="btn btn-primary" disabled={busy} onClick={() => setConfirm("publish")}>
+            Publish lesson
+          </button>}
           {processing ? (
             <button type="button" className="btn btn-outline" disabled={busy} onClick={() => setConfirm("stop")}>
               <Icon icon={faStop} /> Stop processing

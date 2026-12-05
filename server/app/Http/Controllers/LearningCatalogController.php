@@ -6,6 +6,7 @@ use App\Models\CareerGoal;
 use App\Models\Path;
 use App\Models\Skill;
 use App\Services\CurriculumCatalog;
+use App\Services\Learning\CurriculumCoverageService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -79,9 +80,11 @@ class LearningCatalogController extends Controller
 
         return [
             'slug' => $path->slug,
+            'coverage' => collect(app(CurriculumCoverageService::class)->forPath($path))->only(['required_leaf_count', 'ready_lesson_outcomes', 'curriculum_ready', 'placement_ready'])->all(),
             'title' => $path->title,
             'description' => $path->description,
             'thumbnail_url' => $path->thumbnail_url,
+            'preview_skills' => $path->skills->filter(fn ($skill) => $skill->pivot->sequence !== null)->sortBy('pivot.sequence')->take(4)->values()->map($presentSkill),
             'technology_keys' => $this->catalog->technologyKeys($path->template_slug),
             'career_goal' => $path->careerGoal,
             'skills' => $path->skills->sortBy('name')->values()->map($presentSkill),

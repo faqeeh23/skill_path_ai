@@ -1,12 +1,12 @@
-﻿/* Shared by /paths and /dashboard/explore. Keep catalog rules inside its scope. */
+/* Shared by /paths and /dashboard/explore. Keep catalog rules inside its scope. */
 .paths-catalog {
-  --catalog-bg: var(--bg, var(--paint-f3f6fb));
-  --catalog-surface: var(--surface, var(--paint-fff));
-  --catalog-ink: var(--text, var(--paint-203552));
-  --catalog-muted: var(--text-muted, var(--paint-526680));
-  --catalog-line: var(--border, var(--paint-dce4ef));
-  --catalog-accent: var(--accent, var(--paint-365e95));
-  --catalog-tint: var(--surface2, var(--paint-e8eff9));
+  --catalog-bg: var(--bg);
+  --catalog-surface: var(--surface);
+  --catalog-ink: var(--text);
+  --catalog-muted: var(--text-muted);
+  --catalog-line: var(--border);
+  --catalog-accent: var(--accent);
+  --catalog-tint: var(--surface2);
   width: 100%;
   min-width: 0;
   padding: 48px 0 72px;
@@ -342,14 +342,6 @@
   box-shadow: none;
   border-radius: 0;
 }
-.paths-catalog .explore-empty .btn {
-  background: var(--paint-365e95);
-  color: var(--paint-fff);
-}
-.paths-catalog .explore-empty .btn:hover {
-  background: var(--paint-284b7c);
-}
-
 .learning-dash .paths-catalog {
   padding: 35px 42px 56px;
 }
@@ -369,7 +361,7 @@
   margin: 12px 0 16px;
 }
 .dash-path-detail .dash-page-heading > p {
-  color: var(--dash-muted);
+  color: var(--text-muted);
   line-height: 1.75;
   font-size: 15px;
 }
@@ -462,4 +454,8 @@
   }
 }
 /* Skills keep their technology marks without enclosing icon chips. */
-.paths-catalog .path-skills li { background:none; border:0; padding-inline:0; }
+.paths-catalog .path-skills li {
+  background: none;
+  border: 0;
+  padding-inline: 0;
+}

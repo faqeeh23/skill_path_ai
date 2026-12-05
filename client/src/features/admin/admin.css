@@ -85,7 +85,7 @@
   line-height: 1;
 }
 
-.admin-overview svg {
+.admin-overview :is(h2, h3, dt) > svg {
   color: var(--accent);
   background: transparent;
   flex-shrink: 0;
@@ -267,7 +267,7 @@
   min-width: 0;
   min-height: 46px;
   padding: 0.65rem 0.75rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-sm);
   background: var(--bg);
   color: var(--text);
@@ -568,7 +568,7 @@
 }
 
 .admin-trend > div > span:nth-child(2) {
-  background: #8fabd4;
+  background: var(--color-secondary);
 }
 
 .admin-trend-dates {
@@ -590,7 +590,7 @@
 }
 
 .admin-trend-legend span:nth-child(2)::before {
-  background: #8fabd4;
+  background: var(--color-secondary);
 }
 
 .admin-workspace .sp-panel + .sp-panel {

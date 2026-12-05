@@ -1,4 +1,4 @@
-﻿.pricing-page {
+.pricing-page {
   position: relative;
   isolation: isolate;
   min-height: 100vh;
@@ -12,16 +12,8 @@
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(
-      ellipse at 50% 5%,
-      var(--paint-mix-58),
-      var(--paint-transparent) 55%
-    ),
-    radial-gradient(
-      ellipse at 95% 90%,
-      var(--paint-mix-59),
-      var(--paint-transparent) 45%
-    );
+    radial-gradient(ellipse at 50% 5%, var(--surface2), transparent 55%),
+    radial-gradient(ellipse at 95% 90%, var(--border), transparent 45%);
 }
 
 .pricing-header {
@@ -48,14 +40,14 @@
   margin-top: 35px;
   border: 1px solid var(--border);
   border-radius: 50px;
-  background: var(--paint-mix-60);
+  background: var(--surface);
   backdrop-filter: blur(20px);
 }
 
 .billing-switch button {
   border: 0;
   border-radius: 50px;
-  background: var(--paint-transparent);
+  background: transparent;
   padding: 12px 20px;
   font-weight: 650;
   color: var(--text);
@@ -93,14 +85,14 @@
   gap: 4px;
   margin-left: 4px;
   padding: 3px 8px;
-  background: color-mix(in srgb, var(--accent) 18%, var(--paint-transparent));
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
   border-radius: 999px;
   font-size: 0.72rem;
   font-weight: 700;
 }
 
 .billing-switch button.active .save-badge {
-  background: var(--paint-mix-61);
+  background: var(--surface2);
   color: var(--btn-text);
 }
 
@@ -115,12 +107,12 @@
 
 .plan-card {
   position: relative;
-  background: var(--paint-mix-62);
-  border: 1px solid var(--paint-mix-63);
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 28px;
   backdrop-filter: blur(24px) saturate(140%);
   -webkit-backdrop-filter: blur(24px) saturate(140%);
-  box-shadow: 0 20px 55px var(--paint-mix-64);
+  box-shadow: 0 20px 55px var(--shadow-color);
   padding: 40px 35px;
   overflow: hidden;
   color: var(--text);
@@ -257,8 +249,8 @@
   transform: translateY(-2px);
 }
 .plan-button.secondary {
-  background: var(--paint-mix-65);
-  border: 1px solid var(--paint-mix-66);
+  background: var(--surface);
+  border: 1px solid var(--border);
   color: var(--color-primary);
 }
 .plan-button.secondary:hover {
@@ -269,7 +261,7 @@
   list-style: none;
   padding: 25px 0 0;
   margin: 28px 0 0;
-  border-top: 1px solid var(--paint-mix-59);
+  border-top: 1px solid var(--border);
 }
 
 .plan-features li {
@@ -321,9 +313,9 @@
 
 .checkout-card {
   width: min(100%, 560px);
-  background: var(--paint-mix-67);
+  background: var(--surface);
   border: 1px solid var(--border);
-  box-shadow: 0 20px 50px var(--paint-mix-68);
+  box-shadow: 0 20px 50px var(--shadow-color);
   border-radius: 26px;
   padding: clamp(24px, 4vw, 42px);
   color: var(--text);
@@ -343,7 +335,7 @@
   border-radius: 0;
 }
 .checkout-status-icon.error {
-  color: var(--paint-b3261e);
+  color: var(--danger);
   background: none;
   border: 0;
   box-shadow: none;
@@ -387,10 +379,10 @@
 }
 
 .checkout-summary span {
-  color: var(--text-muted, var(--paint-586779));
+  color: var(--text-muted);
 }
 .checkout-total {
-  border-top: 1px solid var(--border, var(--border));
+  border-top: 1px solid var(--border);
   padding-top: 20px;
   font-size: 1.1rem;
 }
@@ -399,8 +391,8 @@
 }
 
 html[data-theme="dark"] .billing-switch {
-  background: var(--paint-mix-69);
-  border-color: var(--paint-mix-70);
+  background: var(--surface);
+  border-color: var(--border);
 }
 
 html[data-theme="dark"] .billing-switch button {
@@ -409,18 +401,18 @@ html[data-theme="dark"] .billing-switch button {
 
 html[data-theme="dark"] .plan-card,
 html[data-theme="dark"] .checkout-card {
-  background: var(--paint-mix-71);
-  border-color: var(--paint-mix-70);
-  box-shadow: 0 20px 55px var(--paint-mix-72);
+  background: var(--surface);
+  border-color: var(--border);
+  box-shadow: 0 20px 55px var(--shadow-color);
 }
 
 html[data-theme="dark"] .plan-card.featured {
-  border-color: var(--paint-mix-73);
+  border-color: var(--border);
 }
 
 html[data-theme="dark"] .plan-button.secondary {
-  background: var(--paint-mix-74);
-  border-color: var(--paint-mix-75);
+  background: var(--surface2);
+  border-color: var(--border);
   color: var(--text);
 }
 
@@ -435,16 +427,8 @@ html[data-theme="dark"] .checkout-card > p {
 
 html[data-theme="dark"] .pricing-ambient {
   background:
-    radial-gradient(
-      ellipse at 50% 5%,
-      var(--paint-mix-70),
-      var(--paint-transparent) 55%
-    ),
-    radial-gradient(
-      ellipse at 95% 90%,
-      var(--paint-mix-76),
-      var(--paint-transparent) 45%
-    );
+    radial-gradient(ellipse at 50% 5%, var(--border), transparent 55%),
+    radial-gradient(ellipse at 95% 90%, var(--surface2), transparent 45%);
 }
 
 @media (max-width: 750px) {

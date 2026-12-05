@@ -144,6 +144,7 @@ export default function LearningPaths() {
       {record.thumbnail_url && /^https:\/\/res\.cloudinary\.com\//i.test(record.thumbnail_url)
         && <img className="admin-path-thumbnail" src={record.thumbnail_url} alt="" width="240" loading="lazy" />}
       <p>{record.description || "No description."}</p>
+      <Link to="/admin/curriculum/readiness">Review required outcome coverage and responsible instructors</Link>
       {record.career_goal && <p>Career goal · {record.career_goal.name}</p>}
       <p>{record.enrollments_count} enrollments · {record.completed_curricula_count} with every assigned lesson completed</p>
       <Link to={`/admin/enrollments?path_id=${record.id}`}>View enrollments</Link>

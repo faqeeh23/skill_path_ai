@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router";
 import { Header, Notice } from "../../../components/ui/SharedUi";
 import { useResource } from "../../learning/hooks/useResource";
@@ -12,6 +12,7 @@ export default function Notifications({ instructor = false }) {
   const [notice, setNotice] = useState(null);
   const [busy, setBusy] = useState(false);
   const resource = useResource(`/api/notifications?page=${page}&unread=${Number(unread)}`, 30000);
+  const allowedPrefix = instructor ? "/instructor/" : window.location.pathname.startsWith("/admin") ? "/admin/" : "/dashboard/";
   const rows = resource.data?.data ?? [];
   const count = resource.data?.unread_count ?? 0;
 
@@ -61,7 +62,7 @@ export default function Notifications({ instructor = false }) {
                   {new Date(notification.created_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}
                 </time>
               </div>
-              {instructor && notification.data.action_url?.startsWith("/instructor/") &&
+              {notification.data.action_url?.startsWith(allowedPrefix) &&
                 <Link className="btn btn-outline" to={notification.data.action_url}>Open update</Link>}
               {!instructor && <StatusPill value={notification.read_at ? "read" : "new"} />}
             </article>

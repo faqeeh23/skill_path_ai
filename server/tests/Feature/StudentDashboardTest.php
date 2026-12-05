@@ -79,7 +79,7 @@ class StudentDashboardTest extends TestCase
         $this->putJson("/api/student/paths/{$path->slug}")->assertNotFound();
         $this->getJson('/api/student/paths')->assertOk()->assertJsonPath('lessons.0.lesson.id', $lesson->id);
         $this->actingAs(User::factory()->create())->getJson('/api/student/paths')
-            ->assertExactJson(['enrollments' => [], 'lessons' => []]);
+            ->assertJsonPath('enrollments', [])->assertJsonPath('lessons', [])->assertJsonPath('journey.step', 'select_path');
     }
 
     public function test_dashboard_reports_only_the_signed_in_students_published_learning_progress(): void
@@ -134,6 +134,6 @@ class StudentDashboardTest extends TestCase
             ->assertJsonPath('checkpoint.next', 'Next checkpoint');
 
         $this->actingAs($otherStudent)->getJson('/api/student/dashboard')->assertOk()
-            ->assertExactJson(['path' => null]);
+            ->assertJsonPath('path', null)->assertJsonPath('journey.step', 'select_path');
     }
 }

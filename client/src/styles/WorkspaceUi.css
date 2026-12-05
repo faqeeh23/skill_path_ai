@@ -105,10 +105,8 @@ button:disabled {
 .sp-panel li {
   margin-block: 8px;
 }
-.sp-panel a,
-.sp-content a:not(.btn),
-.sp-public a:not(.btn),
-.sp-tutor a {
+:where(.sp-panel, .sp-content, .sp-public, .sp-tutor)
+  a:not(.btn):not(.student-dash-action) {
   color: var(--accent);
   text-underline-offset: 4px;
 }
@@ -117,11 +115,6 @@ button:disabled {
 .sp-content .btn {
   font-size: 13px;
   min-height: 44px;
-}
-.sp-panel .btn-primary,
-.sp-public .btn-primary,
-.sp-content .btn-primary {
-  color: var(--btn-text);
 }
 .sp-columns {
   display: grid;
@@ -167,19 +160,19 @@ button:disabled {
   margin-block: 18px;
 }
 .sp-notice.error {
-  border-color: var(--paint-b52d3b);
+  border-color: var(--danger);
 }
 .sp-error {
-  color: var(--paint-b52d3b);
+  color: var(--danger);
   font-size: 12px;
 }
 html[data-theme="dark"] .sp-error {
-  color: var(--paint-ffadb6);
+  color: var(--danger);
 }
 .sp-notice button,
 .sp-text-button {
   border: 0;
-  background: var(--paint-transparent);
+  background: transparent;
   color: var(--accent);
   text-decoration: underline;
   padding: 8px;
@@ -226,8 +219,8 @@ html[data-theme="dark"] .sp-error {
   font: inherit;
   font-size: 14px;
   color: var(--text);
-  background: var(--bg);
-  border: 1px solid var(--border);
+  background: var(--surface);
+  border: 1px solid var(--control-border);
   border-radius: 7px;
 }
 :is(.sp-form, .sp-panel, .sp-tutor) textarea {
@@ -235,7 +228,7 @@ html[data-theme="dark"] .sp-error {
   resize: vertical;
 }
 .sp-form [aria-invalid="true"] {
-  border-color: var(--paint-b52d3b) !important;
+  border-color: var(--danger) !important;
 }
 .sp-check {
   display: flex;
@@ -269,7 +262,7 @@ html[data-theme="dark"] .sp-error {
   color: var(--text);
 }
 .sp-dialog::backdrop {
-  background: var(--paint-101827b3);
+  background: var(--overlay);
 }
 .sp-dialog h2 {
   margin: 0 0 18px;
@@ -612,7 +605,7 @@ progress::-moz-progress-bar {
   width: 100%;
   aspect-ratio: 16/9;
   display: block;
-  background: var(--paint-000);
+  background: var(--media-bg);
   border-radius: 9px;
 }
 .sp-muted {

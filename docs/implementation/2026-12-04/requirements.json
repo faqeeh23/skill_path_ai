@@ -1,0 +1,296 @@
+[
+  {
+    "id": "R01",
+    "requirement": "Session authentication and roles",
+    "previous_status": "Implemented and verified",
+    "status": "Implemented and verified",
+    "findings": [],
+    "evidence": "See linked F01–F35 resolutions and verification.json. Verification is scoped to automated/source evidence; owner visual review pending.",
+    "limitations": "No new browser or actual device verification."
+  },
+  {
+    "id": "R02",
+    "requirement": "Registration, verification and recovery",
+    "previous_status": "Implemented but unverified",
+    "status": "Implemented but unverified",
+    "findings": [
+      "F24"
+    ],
+    "evidence": "See linked F01–F35 resolutions and verification.json. Verification is scoped to automated/source evidence; owner visual review pending.",
+    "limitations": "No new browser or actual device verification."
+  },
+  {
+    "id": "R03",
+    "requirement": "Guided onboarding",
+    "previous_status": "Missing",
+    "status": "Implemented but unverified",
+    "findings": [
+      "F01"
+    ],
+    "evidence": "See linked F01–F35 resolutions and verification.json. Verification is scoped to automated/source evidence; owner visual review pending.",
+    "limitations": "No new browser or actual device verification."
+  },
+  {
+    "id": "R04",
+    "requirement": "Learning preferences",
+    "previous_status": "Partially implemented",
+    "status": "Partially implemented",
+    "findings": [
+      "F21"
+    ],
+    "evidence": "See linked F01–F35 resolutions and verification.json. Verification is scoped to automated/source evidence; owner visual review pending.",
+    "limitations": "No new browser or actual device verification."
+  },
+  {
+    "id": "R05",
+    "requirement": "Goal/catalog selection",
+    "previous_status": "Implemented and verified",
+    "status": "Implemented and verified",
+    "findings": [
+      "F29"
+    ],
+    "evidence": "See linked F01–F35 resolutions and verification.json. Verification is scoped to automated/source evidence; owner visual review pending.",
+    "limitations": "No new browser or actual device verification."
+  },
+  {
+    "id": "R06",
+    "requirement": "Placement purpose and eligibility",
+    "previous_status": "Inconsistent with requirements",
+    "status": "Implemented and verified",
+    "findings": [
+      "F01",
+      "F04"
+    ],
+    "evidence": "See linked F01–F35 resolutions and verification.json. Verification is scoped to automated/source evidence; owner visual review pending.",
+    "limitations": "No new browser or actual device verification."
+  },
+  {
+    "id": "R07",
+    "requirement": "Weighted scoring and EMA",
+    "previous_status": "Implemented and verified",
+    "status": "Implemented and verified",
+    "findings": [],
+    "evidence": "See linked F01–F35 resolutions and verification.json. Verification is scoped to automated/source evidence; owner visual review pending.",
+    "limitations": "No new browser or actual device verification."
+  },
+  {
+    "id": "R08",
+    "requirement": "Unassessed versus measured zero",
+    "previous_status": "Implemented and verified",
+    "status": "Implemented and verified",
+    "findings": [
+      "F14"
+    ],
+    "evidence": "See linked F01–F35 resolutions and verification.json. Verification is scoped to automated/source evidence; owner visual review pending.",
+    "limitations": "No new browser or actual device verification."
+  },
+  {
+    "id": "R09",
+    "requirement": "Skill-gap explanation",
+    "previous_status": "Partially implemented",
+    "status": "Implemented but unverified",
+    "findings": [
+      "F10",
+      "F14"
+    ],
+    "evidence": "See linked F01–F35 resolutions and verification.json. Verification is scoped to automated/source evidence; owner visual review pending.",
+    "limitations": "No new browser or actual device verification."
+  },
+  {
+    "id": "R10",
+    "requirement": "Usable published curriculum coverage",
+    "previous_status": "Inconsistent with requirements",
+    "status": "Partially implemented",
+    "findings": [
+      "F02",
+      "F31"
+    ],
+    "evidence": "See linked F01–F35 resolutions and verification.json. Verification is scoped to automated/source evidence; owner visual review pending.",
+    "limitations": "R23 intentionally deferred by owner; R21 AI outcomes deferred; R10 actual content unavailable. Existing video/RAG code was preserved, not freshly live-inference tested."
+  },
+  {
+    "id": "R11",
+    "requirement": "Personalized generation and selection",
+    "previous_status": "Partially implemented",
+    "status": "Implemented and verified",
+    "findings": [
+      "F01",
+      "F03",
+      "F13",
+      "F34"
+    ],
+    "evidence": "See linked F01–F35 resolutions and verification.json. Verification is scoped to automated/source evidence; owner visual review pending.",
+    "limitations": "No new browser or actual device verification."
+  },
+  {
+    "id": "R12",
+    "requirement": "Skip mastered learning",
+    "previous_status": "Inconsistent with requirements",
+    "status": "Implemented and verified",
+    "findings": [
+      "F03"
+    ],
+    "evidence": "See linked F01–F35 resolutions and verification.json. Verification is scoped to automated/source evidence; owner visual review pending.",
+    "limitations": "No new browser or actual device verification."
+  },
+  {
+    "id": "R13",
+    "requirement": "Assessment timer/save/resume/results",
+    "previous_status": "Partially implemented",
+    "status": "Partially implemented",
+    "findings": [
+      "F09",
+      "F10"
+    ],
+    "evidence": "See linked F01–F35 resolutions and verification.json. Verification is scoped to automated/source evidence; owner visual review pending.",
+    "limitations": "No new browser or actual device verification."
+  },
+  {
+    "id": "R14",
+    "requirement": "Checkpoint remediation rule",
+    "previous_status": "Inconsistent with requirements",
+    "status": "Implemented and verified",
+    "findings": [
+      "F05"
+    ],
+    "evidence": "See linked F01–F35 resolutions and verification.json. Verification is scoped to automated/source evidence; owner visual review pending.",
+    "limitations": "No new browser or actual device verification."
+  },
+  {
+    "id": "R15",
+    "requirement": "Same-skill remedial assignment",
+    "previous_status": "Implemented and verified",
+    "status": "Implemented and verified",
+    "findings": [
+      "F05"
+    ],
+    "evidence": "See linked F01–F35 resolutions and verification.json. Verification is scoped to automated/source evidence; owner visual review pending.",
+    "limitations": "No new browser or actual device verification."
+  },
+  {
+    "id": "R16",
+    "requirement": "Playback and durable progress",
+    "previous_status": "Partially implemented",
+    "status": "Partially implemented",
+    "findings": [
+      "F15",
+      "F35"
+    ],
+    "evidence": "See linked F01–F35 resolutions and verification.json. Verification is scoped to automated/source evidence; owner visual review pending.",
+    "limitations": "R23 intentionally deferred by owner; R21 AI outcomes deferred; R10 actual content unavailable. Existing video/RAG code was preserved, not freshly live-inference tested."
+  },
+  {
+    "id": "R17",
+    "requirement": "RAG tutor and persistent citations",
+    "previous_status": "Partially implemented",
+    "status": "Partially implemented",
+    "findings": [
+      "F16"
+    ],
+    "evidence": "See linked F01–F35 resolutions and verification.json. Verification is scoped to automated/source evidence; owner visual review pending.",
+    "limitations": "R23 intentionally deferred by owner; R21 AI outcomes deferred; R10 actual content unavailable. Existing video/RAG code was preserved, not freshly live-inference tested."
+  },
+  {
+    "id": "R18",
+    "requirement": "Automated video pipeline",
+    "previous_status": "Implemented and verified",
+    "status": "Implemented and verified",
+    "findings": [],
+    "evidence": "See linked F01–F35 resolutions and verification.json. Verification is scoped to automated/source evidence; owner visual review pending.",
+    "limitations": "R23 intentionally deferred by owner; R21 AI outcomes deferred; R10 actual content unavailable. Existing video/RAG code was preserved, not freshly live-inference tested."
+  },
+  {
+    "id": "R19",
+    "requirement": "Visible processing and recovery",
+    "previous_status": "Partially implemented",
+    "status": "Implemented but unverified",
+    "findings": [],
+    "evidence": "See linked F01–F35 resolutions and verification.json. Verification is scoped to automated/source evidence; owner visual review pending.",
+    "limitations": "R23 intentionally deferred by owner; R21 AI outcomes deferred; R10 actual content unavailable. Existing video/RAG code was preserved, not freshly live-inference tested."
+  },
+  {
+    "id": "R20",
+    "requirement": "Instructor content/assessment management",
+    "previous_status": "Partially implemented",
+    "status": "Partially implemented",
+    "findings": [
+      "F19"
+    ],
+    "evidence": "See linked F01–F35 resolutions and verification.json. Verification is scoped to automated/source evidence; owner visual review pending.",
+    "limitations": "No new browser or actual device verification."
+  },
+  {
+    "id": "R21",
+    "requirement": "AI project idea review",
+    "previous_status": "Inconsistent with requirements",
+    "status": "Partially implemented",
+    "findings": [
+      "F06",
+      "F18"
+    ],
+    "evidence": "See linked F01–F35 resolutions and verification.json. Verification is scoped to automated/source evidence; owner visual review pending.",
+    "limitations": "R23 intentionally deferred by owner; R21 AI outcomes deferred; R10 actual content unavailable. Existing video/RAG code was preserved, not freshly live-inference tested."
+  },
+  {
+    "id": "R22",
+    "requirement": "Instructor feedback and revision",
+    "previous_status": "Partially implemented",
+    "status": "Partially implemented",
+    "findings": [
+      "F17",
+      "F20"
+    ],
+    "evidence": "See linked F01–F35 resolutions and verification.json. Verification is scoped to automated/source evidence; owner visual review pending.",
+    "limitations": "No new browser or actual device verification."
+  },
+  {
+    "id": "R23",
+    "requirement": "Completion in reduced scope",
+    "previous_status": "Missing",
+    "status": "Missing",
+    "findings": [
+      "F08"
+    ],
+    "evidence": "See linked F01–F35 resolutions and verification.json. Verification is scoped to automated/source evidence; owner visual review pending.",
+    "limitations": "R23 intentionally deferred by owner; R21 AI outcomes deferred; R10 actual content unavailable. Existing video/RAG code was preserved, not freshly live-inference tested."
+  },
+  {
+    "id": "R24",
+    "requirement": "Admin management/analytics",
+    "previous_status": "Partially implemented",
+    "status": "Partially implemented",
+    "findings": [
+      "F31",
+      "F33"
+    ],
+    "evidence": "See linked F01–F35 resolutions and verification.json. Verification is scoped to automated/source evidence; owner visual review pending.",
+    "limitations": "No new browser or actual device verification."
+  },
+  {
+    "id": "R25",
+    "requirement": "Notifications and account settings",
+    "previous_status": "Partially implemented",
+    "status": "Partially implemented",
+    "findings": [
+      "F22"
+    ],
+    "evidence": "See linked F01–F35 resolutions and verification.json. Verification is scoped to automated/source evidence; owner visual review pending.",
+    "limitations": "No new browser or actual device verification."
+  },
+  {
+    "id": "R26",
+    "requirement": "Professional accessible responsive system",
+    "previous_status": "Partially implemented",
+    "status": "Implemented but unverified",
+    "findings": [
+      "F07",
+      "F11",
+      "F12",
+      "F25",
+      "F26",
+      "F33"
+    ],
+    "evidence": "See linked F01–F35 resolutions and verification.json. Verification is scoped to automated/source evidence; owner visual review pending.",
+    "limitations": "No new browser or actual device verification."
+  }
+]

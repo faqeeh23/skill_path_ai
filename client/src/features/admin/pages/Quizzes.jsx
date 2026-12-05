@@ -1,9 +1,11 @@
 import { useState } from "react";
+import { Link, useSearchParams } from "react-router";
 import { faClipboardCheck } from "@fortawesome/free-solid-svg-icons";
-import { Confirm } from "../../../components/ui/SharedUi";
+import { Confirm, Header, Icon } from "../../../components/ui/SharedUi";
 import AdminTable from "../components/AdminTable";
 import { AdminStatus } from "../components/AdminData";
 import RecordManager from "../components/RecordManager";
+import SkillAssessmentCards from "../components/SkillAssessmentCards";
 import { adminError, saveAdmin } from "../services/adminService";
 
 const fields = [
@@ -59,7 +61,7 @@ function QuestionEditor({ values, change, busy, options }) {
   </fieldset>;
 }
 
-function QuizDetails({ record, onArchive }) {
+function QuizDetails({ record, onArchive, onEdit }) {
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -85,7 +87,10 @@ function QuizDetails({ record, onArchive }) {
       <li key={question.id}>{question.text} · {question.points} points <ul>{question.options.map((option) =>
         <li key={option.id}>{option.text}{option.is_correct && " (correct)"}</li>)}</ul></li>,
     )}</ol></details>
-    {record.status !== "archived" && <button type="button" className="btn btn-outline" onClick={() => setConfirm(true)}>Archive assessment</button>}
+    <div className="sp-actions">
+      {onEdit && <button type="button" className="btn btn-primary" onClick={onEdit}>Edit and publish</button>}
+      {record.status !== "archived" && <button type="button" className="btn btn-outline" onClick={() => setConfirm(true)}>Archive assessment</button>}
+    </div>
     {confirm && <Confirm title={`Archive ${record.title}?`} label="Archive" busy={busy} onConfirm={archive} onCancel={() => setConfirm(false)}>
       <p>Existing submission history will be preserved.</p>
       {error && <p className="sp-notice error" role="alert">{error}</p>}
@@ -97,11 +102,18 @@ function QuizDetails({ record, onArchive }) {
   </>;
 }
 
-import QuizGeneration from "../../learning/components/QuizGeneration";
-
 export default function Quizzes() {
   const [status, setStatus] = useState("");
-  return <><QuizGeneration base="/api/admin"/><RecordManager resource="quizzes" title="Assessments" noun="assessment" icon={faClipboardCheck}
+  const [params] = useSearchParams();
+  const edit = params.get("edit");
+  const library = params.get("view") === "library" || Boolean(edit);
+  return <>
+    <Header title={<><Icon icon={faClipboardCheck} /> Assessments</>}>Create skill assessments and manage published assessments and learner attempts.</Header>
+    <nav className="assessment-workspace-tabs" aria-label="Assessment views">
+      <Link to="?view=skills" aria-current={!library ? "page" : undefined}>By skill</Link>
+      <Link to="?view=library" aria-current={library ? "page" : undefined}>Assessment library</Link>
+    </nav>
+    {library ? <RecordManager key={edit ?? "library"} headingAs="h2" resource="quizzes" title="Assessment library" noun="assessment" icon={faClipboardCheck}
     description="Write and publish assessments, and review learner attempts."
     fields={fields} columns={["Assessment", "Assigned to", "Status", "Questions", "Attempts"]}
     filters={{ status: status || undefined }}
@@ -119,6 +131,7 @@ export default function Quizzes() {
     toPayload={(data, { questions }) => ({ ...data, questions: questions.map(({ skill_id, points, text, explanation, options, correct }) => ({
       skill_id, points, text, explanation, options: options.map((option, index) => ({ text: option.text, is_correct: index === correct })),
     })) })}
-    details={(record, onArchive) => <QuizDetails record={record} onArchive={onArchive} />}
-  /></>;
+    details={(record, onArchive, onEdit) => <QuizDetails record={record} onArchive={onArchive} onEdit={onEdit} />}
+  /> : <SkillAssessmentCards />}
+  </>;
 }

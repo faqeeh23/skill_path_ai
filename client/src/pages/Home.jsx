@@ -126,11 +126,11 @@ export default function Home() {
               <Icon icon={faRoute} />
               Learning with direction
             </span>
-            <h1 id="home-heading">Build the skills for what comes next.</h1>
+            <h1 id="home-heading">Your knowledge shapes the path ahead.</h1>
             <p className="lh-lead">
-              A career goal. A clear learning path. The right next step. Bring
-              your lessons, skill assessments and practical projects together
-              with SkillPath AI.
+              Choose a career goal, assess what you already know, and focus on the
+              skills that need practice. Lessons and checkpoints adapt to your
+              evidence, with a lesson-aware tutor and instructor idea feedback.
             </p>
             <form className="lh-goal-form" onSubmit={submit}>
               <label htmlFor="goal-input">Where do you want to go?</label>
@@ -201,7 +201,7 @@ export default function Home() {
                   </span>
                 </div>
                 <ol className="lh-plan-steps">
-                  {rootSkills(selected).slice(0, 4).map((skill, index) => (
+                  {(selected.preview_skills ?? []).slice(0, 4).map((skill, index) => (
                     <li key={skill.id}>
                       <span className="lh-step-index">
                         {String(index + 1).padStart(2, "0")}

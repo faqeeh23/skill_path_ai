@@ -68,13 +68,17 @@ export default function CatalogPathDetail({ dashboard }) {
               {user ? "Choose this path" : "Sign in to choose this path"}
             </Link>
           )}
-          {modules.length > 0 && <button type="button" className="btn path-detail-roadmap-button" onClick={viewRoadmap}>
+          {path.coverage && <section className="learning-section"><h2>Content availability</h2><p>{path.coverage.ready_lesson_outcomes} of {path.coverage.required_leaf_count} required outcomes have published, ready lessons.</p><p>{path.coverage.curriculum_ready ? "Required lesson coverage is ready." : "This curriculum is not fully available yet. Choosing it saves your selection; missing lessons will not be replaced with demo content."} {path.coverage.placement_ready ? "Placement coverage is ready." : "Placement coverage is incomplete."}</p></section>}
+
+    {modules.length > 0 && <button type="button" className="btn path-detail-roadmap-button" onClick={viewRoadmap}>
             View roadmap <Icon icon={faArrowDown} />
           </button>}
         </div>
         {dashboard && <p className="path-detail-enrollment-note">Choosing this path pauses any other active enrollment and saves its progress.</p>}
       </div>
     </header>
+
+    {path.coverage && <section className="learning-section"><h2>Content availability</h2><p>{path.coverage.ready_lesson_outcomes} of {path.coverage.required_leaf_count} required outcomes have published, ready lessons.</p><p>{path.coverage.curriculum_ready ? "Required lesson coverage is ready." : "This curriculum is not fully available yet. Choosing it saves your selection; missing lessons will not be replaced with demo content."} {path.coverage.placement_ready ? "Placement coverage is ready." : "Placement coverage is incomplete."}</p></section>}
 
     {modules.length > 0
       ? <PathRoadmap key={path.slug} modules={modules} hasSequence={hasSequence} />
@@ -92,7 +96,7 @@ function JoinPath({ slug }) {
     setError("");
     try {
       await activateStudentPath(slug);
-      navigate("/dashboard/path");
+      navigate("/dashboard/onboarding");
     } catch (failure) {
       setError(failure.response?.status === 404
         ? "This path is no longer available."

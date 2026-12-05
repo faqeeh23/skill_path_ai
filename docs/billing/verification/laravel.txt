@@ -1,0 +1,143 @@
+
+   PASS  Tests\Unit\ExampleTest
+  ✓ that true is true                                                                                            0.01s  
+
+   PASS  Tests\Feature\AdminDashboardTest
+  ✓ admin endpoints require an active verified administrator                                                     0.54s  
+  ✓ career goal deletion checks learning path relationships                                                      0.09s  
+  ✓ icon catalog can be revalidated only with admin access                                                       0.05s  
+  ✓ skills and paths preserve hierarchy and pivot values                                                         0.17s  
+  ✓ curriculum can filter paths by shared skill and career goal                                                  0.04s  
+  ✓ admin can attach an authenticated upload and enrolled students receive a playback url                        0.19s  
+  ✓ lessons assessments and monitoring use real related records                                                  0.12s  
+  ✓ public catalog and student skill profile share icons without exposing private fields                         0.04s  
+
+   PASS  Tests\Feature\AssessmentDraftTest
+  ✓ resume draft revision privacy deadline and persisted result                                                  0.09s  
+
+   PASS  Tests\Feature\AssessmentIntegrationTest
+  ✓ scoring is weighted private and cannot be replayed                                                           0.05s  
+
+   PASS  Tests\Feature\Billing\BillingIntegrationTest
+  ✓ verified trial starts once but existing accounts require explicit activation                                 0.05s  
+  ✓ expiry keeps history and billing available but denies new learning                                           0.06s  
+  ✓ three distinct lessons are atomic idempotent and urls remain hidden                                          0.05s  
+  ✓ unavailable and unauthorized lessons do not consume allowance                                                0.03s  
+  ✓ concurrent reservations and upstream failure release quota                                                   0.08s  
+  ✓ trial project denial is machine readable                                                                     0.03s  
+  ✓ only signed paid invoice and current subscription enable pro and duplicates do not inflate payments          0.12s  
+  ✓ out of order subscription uses canonical state and webhook failures are retriable                            0.03s  
+  ✓ webhook rejects live events and invalid signatures                                                           0.03s  
+  ✓ checkout is coordinated and ignores frontend price and user ids                                              0.03s  
+  ✓ pending subscription cannot create another checkout or restart trial                                         0.05s  
+  ✓ configured price rejects wrong amount currency mode and interval                                             0.02s  
+  ✓ paid coverage renewal cancel grace and expiry                                                                0.03s  
+  ✓ completed checkout can be replaced after terminal subscription                                               0.03s  
+  ✓ quota resets at amman midnight and expired reservations do not consume it                                    0.03s  
+  ✓ checkpoint requires unlocked skill and trial reminder is once                                                0.03s  
+  ✓ failed payment preserves trial and notifies once per invoice                                                 0.03s  
+  ✓ paid checkout return is informational until invoice verification                                             0.03s  
+  ✓ path context change does not reset distinct lesson allowance                                                 0.04s  
+
+   PASS  Tests\Feature\CareerGoalIconsTest
+  ✓ one career goal can keep multiple library logos                                                              0.05s  
+  ✓ saved goal icons are available in catalog and student paths                                                  0.06s  
+  ✓ career goal name collisions have a clear error and edits can keep their name                                 0.02s  
+  ✓ admin can create and switch icon sources                                                                     0.08s  
+  ✓ invalid icons and failed upload preserve the saved icon                                                      0.03s  
+  ✓ failed database update cleans up the new image and keeps the old one                                         0.02s  
+
+   PASS  Tests\Feature\CurriculumTemplateTest
+  ✓ path technology icons follow the saved template across the catalog                                           0.06s  
+  ✓ import reuses renamed records and keeps existing paths                                                       0.13s  
+  ✓ catalog labels update existing templates without overwriting custom labels                                   0.02s  
+  ✓ admin can save a complete template as a draft                                                                0.39s  
+  ✓ manual paths require assessable skills and respect prerequisites                                             0.15s  
+
+   PASS  Tests\Feature\EducationalContractTest
+  ✓ placement gates generation and second path reuses even zero evidence                                         0.03s  
+  ✓ mastered items become optional without invalid source or history deletion                                    0.03s  
+  ✓ two wrong answers trigger remediation even at eighty percent                                                 0.04s  
+  ✓ one wrong or placement does not trigger checkpoint remediation                                               0.03s  
+  ✓ expiry scores saved answers ignores late payload and is idempotent                                           0.04s  
+  ✓ completion and project scope remain unapproved and idea is saved                                             0.03s  
+  ✓ explicit instructor assignment allows review without any lesson plan                                         0.03s  
+  ✓ generation failure is persistent role scoped and retry uses same request                                     0.03s  
+  ✓ transcript is optional owner scoped and unrelated quiz does not cover placement                              0.03s  
+  ✓ prerequisites block dependents and lesson selection matches difficulty                                       0.02s  
+  ✓ enrollment history is owner scoped and catalog preview uses sequence                                         0.03s  
+  ✓ new parent references are rejected without remapping existing content                                        0.03s  
+  ✓ prepared api journey reaches human idea approval without claiming completion                                 0.13s  
+
+   PASS  Tests\Feature\EmailVerificationCodeTest
+  ✓ a signed in user can request and verify an emailed code                                                      0.07s  
+  ✓ registration sends a code and immediate resend is blocked                                                    0.03s  
+  ✓ code is rejected after expiry or email change                                                                0.02s  
+  ✓ five wrong codes block further attempts                                                                      0.03s  
+
+   PASS  Tests\Feature\ExampleTest
+  ✓ the application returns a successful response                                                                0.02s  
+
+   PASS  Tests\Feature\FeatureWorkspaceTest
+  ✓ instructor cannot read or edit another instructors lesson                                                    0.02s  
+  ✓ project idea uses the signed in students enrollment                                                          0.03s  
+  ✓ instructor lesson filters run before pagination and keep owner scope                                         0.03s  
+
+   PASS  Tests\Feature\GoogleSignInTest
+  ✓ verified google account can sign in again without a duplicate user                                           0.03s  
+  ✓ a matching password account is not automatically linked                                                      0.02s  
+  ✓ invalid oauth state returns to login                                                                         0.02s  
+  ✓ inactive google account cannot sign in                                                                       0.02s  
+
+   PASS  Tests\Feature\LearningIntegrationTest
+  ✓ ema preserves unassessed state and uses the new evidence                                                     0.02s  
+  ✓ tutor requires an enrollment and uses trusted lesson metadata                                                0.03s  
+
+   PASS  Tests\Feature\LearningPreferencesTest
+  ✓ preferences belong to current user and control learning updates                                              0.02s  
+
+   PASS  Tests\Feature\LessonIndexingTest
+  ✓ index activation is verified versioned and idempotent                                                        0.02s  
+
+   PASS  Tests\Feature\LessonVideoMetadataTest
+  ✓ lesson video verification requests duration and can be retried                                               0.06s  
+
+   PASS  Tests\Feature\PasswordRecoveryTest
+  ✓ reset link changes the password and can only be used once                                                    0.48s  
+
+   PASS  Tests\Feature\ProposalReviewTest
+  ✓ review is evidenced queued and cannot overwrite newer proposals or instructor decisions                      0.03s  
+
+   PASS  Tests\Feature\QuizGenerationTest
+  ✓ instructor generation requires a published lesson and ready context                                          0.03s  
+  ✓ generated quiz is an idempotent unreviewed draft                                                             0.02s  
+
+   PASS  Tests\Feature\RemediationTest
+  ✓ plan ranks eligible gaps and two wrong checkpoint answers choose an alternative                              0.04s  
+
+   PASS  Tests\Feature\StudentDashboardTest
+  ✓ dashboard requires a student session                                                                         0.02s  
+  ✓ catalog selection activates a single enrollment and keeps the skill hierarchy                                0.08s  
+  ✓ dashboard reports only the signed in students published learning progress                                    0.04s  
+
+   PASS  Tests\Feature\VideoProcessingTest
+  ✓ admin can stop and restart processing without reusing the cancelled version                                  0.03s  
+  ✓ admin can delete unused lessons and archive assigned lessons                                                 0.03s  
+  ✓ verified processing activates once and stale jobs cannot replace it                                          0.02s  
+  ✓ a failed ai attempt is terminal until an explicit retry                                                      0.03s  
+
+   PASS  Tests\Feature\AccountSettings
+  ✓ login with an existing session returns json without redirecting                                              0.02s  
+  ✓ admin can filter users and update another account                                                            0.03s  
+  ✓ disabling an account invalidates its existing spa session                                                    0.03s  
+  ✓ inactive account cannot sign in with its password                                                            0.02s  
+  ✓ email change requires a verified session and recent password confirmation                                    0.26s  
+  ✓ email change uses a single use code sent only to the new address                                             0.03s  
+  ✓ security alert failure does not fail email change                                                            0.02s  
+  ✓ expired email change code is rejected after password is confirmed again                                      0.03s  
+  ✓ profile update changes only the display name                                                                 0.02s  
+  ✓ password update requires the current password and matching confirmation                                      0.03s  
+
+  Tests:    93 passed (959 assertions)
+  Duration: 5.82s
+

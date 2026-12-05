@@ -16,6 +16,24 @@ class VideoProcessingTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_admin_quick_publish_requires_a_ready_video(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $instructor = User::factory()->create(['role' => 'instructor']);
+        $skill = Skill::create(['name' => 'HTML', 'slug' => 'html']);
+        $lesson = Lesson::create([
+            'title' => 'HTML', 'skill_id' => $skill->id, 'instructor_id' => $instructor->id,
+            'video_url' => 'https://legacy.example.test/html.mp4', 'processing_status' => 'transcribing',
+        ]);
+        $url = "/api/admin/lessons/{$lesson->id}/publish";
+
+        $this->actingAs($instructor)->patchJson($url)->assertForbidden();
+        $this->actingAs($admin)->patchJson($url)->assertUnprocessable();
+        $lesson->update(['processing_status' => 'ready', 'transcript' => 'A processed transcript.']);
+        $this->patchJson($url)->assertOk()->assertJsonPath('status', 'published');
+        $this->assertDatabaseHas('lessons', ['id' => $lesson->id, 'status' => 'published', 'transcript' => 'A processed transcript.']);
+    }
+
     public function test_admin_can_stop_and_restart_processing_without_reusing_the_cancelled_version(): void
     {
         config(['ai.token' => 'test-token']);

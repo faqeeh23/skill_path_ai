@@ -2,20 +2,27 @@
 
 namespace App\Models;
 
+use App\Services\EmailVerificationService;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Contracts\Auth\MustVerifyEmail;
-use App\Services\EmailVerificationService;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, \Laravel\Cashier\Billable, Notifiable;
+
+    protected static function booted(): void
+    {
+        static::creating(function (User $user) {
+            $user->billing_eligible_at = now();
+        });
+    }
 
     protected $attributes = [
         'role' => 'student',
@@ -37,7 +44,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'remember_token',
         'two_factor_secret',
         'two_factor_recovery_codes',
-        'google_id',
+        'google_id', 'stripe_id', 'pm_type', 'pm_last_four',
     ];
 
     protected function casts(): array
@@ -47,6 +54,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'password_hash' => 'hashed',
             'is_active' => 'boolean',
             'learning_preferences' => 'array',
+            'trial_ends_at' => 'datetime', 'trial_started_at' => 'datetime', 'billing_eligible_at' => 'datetime',
         ];
     }
 
@@ -101,6 +109,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->belongsToMany(Skill::class, 'user_skills')
             ->using(UserSkill::class)->withPivot('mastery_score', 'updated_at');
     }
+
     public function sendEmailVerificationNotification(): void
     {
         app(EmailVerificationService::class)->send($this);

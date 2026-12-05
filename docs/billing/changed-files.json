@@ -1,0 +1,317 @@
+[
+  {
+    "path": "server/config/billing.php",
+    "before_sha256": null,
+    "after_sha256": "97317431077c8560bd3c23007616874ff85081df5b6c60722c27fb18f7bc7a78"
+  },
+  {
+    "path": "server/database/migrations/2019_05_03_000001_create_customer_columns.php",
+    "before_sha256": null,
+    "after_sha256": "154abaf12e597be5eec90705ed8c73847a9a330fe4c573d23445cbde2c0fec7f"
+  },
+  {
+    "path": "server/database/migrations/2019_05_03_000002_create_subscriptions_table.php",
+    "before_sha256": null,
+    "after_sha256": "3497abc74c8ebeddcbd992c55735765bb4b2a11b2530a72841d9af103df8250c"
+  },
+  {
+    "path": "server/database/migrations/2019_05_03_000003_create_subscription_items_table.php",
+    "before_sha256": null,
+    "after_sha256": "813659a69809b823d6b72270e7058cf9b7353c0df29bfcfc807de834c02924c7"
+  },
+  {
+    "path": "server/database/migrations/2025_06_06_000004_add_meter_id_to_subscription_items_table.php",
+    "before_sha256": null,
+    "after_sha256": "f6f19c2ec7da2b9cd6b8aabd553ea2238f5a3336b7bfc74a056e1deff02f3eb0"
+  },
+  {
+    "path": "server/database/migrations/2025_06_06_000005_add_meter_event_name_to_subscription_items_table.php",
+    "before_sha256": null,
+    "after_sha256": "e95066a939430e2955c4115a61277e59aa5059cb8370ec98b1f3f1e35c5f341a"
+  },
+  {
+    "path": "server/database/migrations/2026_12_05_000001_create_billing_operations.php",
+    "before_sha256": null,
+    "after_sha256": "8f1de14ca793d9de1604dcde2147cd1e59439655ba7c5de8e6152cdbbfbf2e3a"
+  },
+  {
+    "path": "server/app/Enums/BillingPlan.php",
+    "before_sha256": null,
+    "after_sha256": "eb3a6b3423cd8010fec69b3b422867403e13337b225ae027ae42da356f3288e4"
+  },
+  {
+    "path": "server/app/Enums/Feature.php",
+    "before_sha256": null,
+    "after_sha256": "394f78c76ae1b452fd960239fb47c3e67c71a8b3073d3d3d96d5ade46b109662"
+  },
+  {
+    "path": "server/app/Exceptions/BillingDenied.php",
+    "before_sha256": null,
+    "after_sha256": "9755a36af9d854604b442b986d908789a0dd3e9bf0a984841a259e01b61eccf7"
+  },
+  {
+    "path": "server/app/Services/Billing/TrialService.php",
+    "before_sha256": null,
+    "after_sha256": "1bc298d4865a6d44927ab9787731b88df6096cf8f73fd60a183048459c1a2567"
+  },
+  {
+    "path": "server/app/Services/Billing/SubscriptionService.php",
+    "before_sha256": null,
+    "after_sha256": "ea15729f4280731c62057608761aaeea08667dacc7de19af316b27b4e8ebb1af"
+  },
+  {
+    "path": "server/app/Services/Billing/EntitlementService.php",
+    "before_sha256": null,
+    "after_sha256": "d2b0918de8de9da18d2f2e436f603bd454de93e349eaf1903d7287b1e2a76dec"
+  },
+  {
+    "path": "server/app/Services/Billing/UsageLimitService.php",
+    "before_sha256": null,
+    "after_sha256": "89db0475015dcb1012fedd82cbb584aa2415d91ce6be2e213965e33736c8e2fa"
+  },
+  {
+    "path": "server/app/Models/User.php",
+    "before_sha256": "7168a9b3e9169fa2f03c3a15ba7b8333933f4b68f59858addb83a090940b1b79",
+    "after_sha256": "b51ce792d7b9dce35241a972a437d13318579065a262793cadab058c96ef0a5a"
+  },
+  {
+    "path": "server/app/Providers/AppServiceProvider.php",
+    "before_sha256": "93cbaa24a84435c3da370efa45b4f52df317cee3f0a28d1d9d269d62dcb67522",
+    "after_sha256": "2945677ca33d6a98a7b72028d10225a2137113771e37c2c68350c74283d83d19"
+  },
+  {
+    "path": "server/app/Http/Controllers/Auth/GoogleAuthController.php",
+    "before_sha256": "06ea7a2c1f1a74dd0841d95b43d16742edc73618d9006b09c9d13fd7b61a1028",
+    "after_sha256": "71eb864337652bd029fa43a7ec346fa8e7e32031005ff90388ddd7053750d598"
+  },
+  {
+    "path": "server/app/Services/Billing/StripeGateway.php",
+    "before_sha256": null,
+    "after_sha256": "4929bc6be65b4be26c70f0d0f41ff077e2ba99cb7cf6452c6d7000297ed33e75"
+  },
+  {
+    "path": "server/app/Services/Billing/CheckoutService.php",
+    "before_sha256": null,
+    "after_sha256": "d3e3462f1c1d7367ca58cec549d77e71b1ab239ffd45b041927be721d290cc92"
+  },
+  {
+    "path": "server/app/Notifications/Billing/BillingNotice.php",
+    "before_sha256": null,
+    "after_sha256": "0ffe3568708d5a4a0d1b081f68a111148e5d76baaadd58febc36d4fb1a9ed0d8"
+  },
+  {
+    "path": "server/app/Http/Controllers/Billing/WebhookController.php",
+    "before_sha256": null,
+    "after_sha256": "01763b75e6ef1e77b335a2f4610e28dfd646b0753ebaea7361c6bffd22aee348"
+  },
+  {
+    "path": "server/app/Http/Controllers/Billing/BillingController.php",
+    "before_sha256": null,
+    "after_sha256": "cc8d0f15050f4e5595ca9ac82b7baf755372639c474b952d47510ed7e89c7172"
+  },
+  {
+    "path": "server/app/Http/Controllers/Billing/AdminBillingController.php",
+    "before_sha256": null,
+    "after_sha256": "babd3ee41dbf3682ed38449266f33ff709bf4599ca69ef1b72a78c1ee6a9fe63"
+  },
+  {
+    "path": "server/app/Http/Middleware/EnsureFeatureAccess.php",
+    "before_sha256": null,
+    "after_sha256": "546d466e03424219e89bfbeae808d0708d3077f3d478b64043d6348c08407955"
+  },
+  {
+    "path": "server/bootstrap/app.php",
+    "before_sha256": "8deb50318a2b08172ce610f7e622416c9ca3b0d7bf0021476d26e001dd6fd7f1",
+    "after_sha256": "8bb252598e394e80f2e1defcd4aab6b008280ca13a84866de5c9282e35d8f0a5"
+  },
+  {
+    "path": "server/routes/web.php",
+    "before_sha256": "a091778ef5b0c38e0830b57573898f3d45064e1968d4eef178d4221353a988a8",
+    "after_sha256": "bbcfb14d7b3782eaf5b42251365078d0383eb1c8198d2826bca845dfac66ecfe"
+  },
+  {
+    "path": "server/routes/api.php",
+    "before_sha256": "a99e98cb11a4ff80653a634b489d943e17ea099a2593de86b5ba312949001070",
+    "after_sha256": "9f4f9fb34c25310376d018ba637760240f70b2809acbd29c5b6317d51916628d"
+  },
+  {
+    "path": "server/app/Http/Controllers/Student/LessonController.php",
+    "before_sha256": "c845a13d57d5e201d9c6fc19bc4cd8811a861bce743706c8a8f5cdbaa4f02331",
+    "after_sha256": "268c9e9023584b7d39d523a8d2d686ea6ff1ff0e2734cad44dcddccd57a151dd"
+  },
+  {
+    "path": "server/app/Http/Controllers/Media/LessonPlaybackController.php",
+    "before_sha256": "b538e38053f66cec1fc40e0888b9270770d59f3d0449143ba5a0d55445b5e3ed",
+    "after_sha256": "15d1e560fa992d7b8dd0134e3773701305f6914ac2a6fa7b9391f102f43a9c83"
+  },
+  {
+    "path": "server/app/Http/Controllers/Student/TutorController.php",
+    "before_sha256": "01217e9afc703fbdc37537679f3e7ca0e603dc1d07c0551b5b01a32d0fbf6f6b",
+    "after_sha256": "a680400bc42df70ebda82ac967f4a6d28466852db40ccf0cec987eea1bb1f25f"
+  },
+  {
+    "path": "server/app/Services/Assessment/QuizSubmissionService.php",
+    "before_sha256": "35473c284fbc87a2b2ad8f6a3f9fce52dbbb73d57340166fa915111410b3b511",
+    "after_sha256": "f98681d37f2b09a1870438645b96fb286540b62ad167ceebc9c64036a74627e8"
+  },
+  {
+    "path": "server/app/Http/Controllers/StudentDashboardController.php",
+    "before_sha256": "2d3501e9259845cc596032af84516f7ab7fee99a28b7f7f5de5293027b4b0229",
+    "after_sha256": "d699001963d6e21c317dd99f236b98e26f768324143e0304e6e0445fa7a9399b"
+  },
+  {
+    "path": "server/app/Services/Learning/PersonalRoadmap.php",
+    "before_sha256": "3944e56fd48269213b1bb6a8472669fc83fba2bb2a4f69e589cd4bea92bf46ef",
+    "after_sha256": "146f943ef20fd06f34499bf04c50f7b9872e4ead7227149dccc30f5cd6e3518c"
+  },
+  {
+    "path": "server/phpunit.xml",
+    "before_sha256": "68ea83bbf80923ac0144e800cf5c109a2dfa97e164fc852073d6901c329dda84",
+    "after_sha256": "9ebea46204c3da9ce4ddc3fdfb885cce7fb27917594c20301cbe75919a5b74b2"
+  },
+  {
+    "path": "server/tests/Feature/Billing/BillingIntegrationTest.php",
+    "before_sha256": null,
+    "after_sha256": "43018b69777811c6d05845a0126e6682856af103b2de710c127d4698e8160f39"
+  },
+  {
+    "path": "client/src/features/subscription/BillingPage.jsx",
+    "before_sha256": null,
+    "after_sha256": "b0cbbcbd918802e75135184509afabe0bdb2180d2cc6320863e7ae68094423f1"
+  },
+  {
+    "path": "client/src/features/subscription/BillingAccessBanner.jsx",
+    "before_sha256": null,
+    "after_sha256": "ba4daf962ae6243776b81b35442a0c0839adf2de7aaf3b4c8b5a256d1bb8df83"
+  },
+  {
+    "path": "client/src/features/subscription/Pricing.jsx",
+    "before_sha256": "e1f02d32b3b3c05d257604759970bda1f5017933717084e7644831f6ac1b8db4",
+    "after_sha256": "a6d719b49337de4e314ae609887afe315586e40ca789149f5a2d7cbe0af3520b"
+  },
+  {
+    "path": "client/src/features/subscription/Checkout.jsx",
+    "before_sha256": "a4fe9fd8450ef2398dfb4172189997e0f06b57f2cf675d6f0bcf9e653ee0384e",
+    "after_sha256": "fab9afc5c8ace8b32a479634b8acf319f4cfecd706aba426977517806e6b3ebe"
+  },
+  {
+    "path": "client/src/features/subscription/billing.css",
+    "before_sha256": null,
+    "after_sha256": "94e2988c61c1487e6cd44b197f1b9c4d6066510953d7ab7dc6252c50f5738a63"
+  },
+  {
+    "path": "client/src/App.jsx",
+    "before_sha256": "55eb5b91c363ee0b58aaa5f41eeaf2982f4f3886318a7355bbd57f8fa3107d1a",
+    "after_sha256": "362dea953ac4acef9c6476bc802c794f7f5a8011439cc5839f882cc54bd0f26e"
+  },
+  {
+    "path": "client/src/layouts/Workspace.jsx",
+    "before_sha256": "22b03a849f45c62cb6c4a9903ffdec7b7fd5cec77c2cdf696094ef4048afd444",
+    "after_sha256": "c158fe0e08b946397f0fcf447b39e51ac85c8f8190964e8a8c9dbdc311aad867"
+  },
+  {
+    "path": "client/src/features/student/pages/LessonPage.jsx",
+    "before_sha256": "c1d839a4d232750a87c40a836464ab5328435699d8df6102781d843acab78eec",
+    "after_sha256": "316d9ef9072950452577019a1f5b788a5dbd1dcb17c92d695d9a026a2b2fa81e"
+  },
+  {
+    "path": "client/src/features/tutor/TutorPanel.jsx",
+    "before_sha256": "22f13a5cf58461058ca60eb54f823d6f786074e474fd6ba7f5d695b12cc69076",
+    "after_sha256": "d79c0e2936f60144c1c0c4b2578949c6bb74bd5725621d4fefd8b3546eb3d499"
+  },
+  {
+    "path": "client/src/features/student/pages/LearningPaths.jsx",
+    "before_sha256": "4b0045c85bf52adf24669129fe4f1bbf8f4f34525a270e9ca13c4fb7b4c17f1f",
+    "after_sha256": "053eb3105910dbf32d56a3f807755efab2115b39cde1151ee748f344ec75ee7e"
+  },
+  {
+    "path": "client/src/features/auth/pages/Register.jsx",
+    "before_sha256": "b9e2bf633d4a4f56f3c12925432ecff15b64b9a3b8a830437238371c610dd36a",
+    "after_sha256": "85168fe9687ab42e290426fa5f9b72bc32a32f29c58fcbe35b695dfd1d647485"
+  },
+  {
+    "path": "client/src/pages/ServiceInformation.jsx",
+    "before_sha256": "fa48604e21a10b0205c5c27ef7ac76c7ae7f59faa600487323a82899171eb36d",
+    "after_sha256": "421f9dedfc83db4b58fee8b21a100b6a00c619251d80e53d8f40692d48e8d2c6"
+  },
+  {
+    "path": "server/app/Services/Billing/BillingEventProcessor.php",
+    "before_sha256": null,
+    "after_sha256": "8d9aec463a5e74a4f30bc2a7ac0202d7885eb13ea42016e27736ada1f9144c41"
+  },
+  {
+    "path": "server/app/Services/Billing/CashierSynchronizer.php",
+    "before_sha256": null,
+    "after_sha256": "cc19661301ebe3c29b0701ff2d46685339e06abab444a1f4234814de0143c05a"
+  },
+  {
+    "path": "server/app/Services/Billing/BillingReconciler.php",
+    "before_sha256": null,
+    "after_sha256": "e7fd15e53e2f1668cad9bc78122bcafb9ca7b212d929515ad6e25df541039159"
+  },
+  {
+    "path": "server/app/Console/Commands/MaintainBilling.php",
+    "before_sha256": null,
+    "after_sha256": "f5b2f95606edea3a74af5a7ead88dc4ba14b3975a2a710ba7b68a87cd1e12438"
+  },
+  {
+    "path": "server/routes/console.php",
+    "before_sha256": "16c4a6e530e3b0bf8cc022db1c739aab4a5a20d121e508e198dec1d83043093f",
+    "after_sha256": "b102fc339ec062ae2f1765f6896ed1b045c5df85e8dce699bf32d2e0c8a91291"
+  },
+  {
+    "path": "client/src/features/subscription/billingApi.js",
+    "before_sha256": null,
+    "after_sha256": "3c080a083dbc26c5cb04dda86d28d565f1045dfec5260dd30a4ae2388e64637b"
+  },
+  {
+    "path": "client/src/features/subscription/useBillingStatus.js",
+    "before_sha256": null,
+    "after_sha256": "e79507df07e5e31f4b32146c8fbfdec9bc60db17fac9e20b8758d8fd6c2e1fd2"
+  },
+  {
+    "path": "client/src/features/admin/pages/Subscriptions.jsx",
+    "before_sha256": "022acbca5e0e4472b4fdba956cd32df638365b6cbee4270dc88fc40b7456d198",
+    "after_sha256": "2d8fe6b493817a749da31b1c0f5b23a07180f3c5dd8df06679233968b68e2f64"
+  },
+  {
+    "path": "server/.env.example",
+    "before_sha256": "5a438ae9ba88142a34e88e136a8c4c61c2e02b4a92bd0f58d59b03c3618a1d0f",
+    "after_sha256": "5dc550a637d1d2b5e2be86114ea04326bf47fc26b7658ee7871d167dd658f21e"
+  },
+  {
+    "path": "client/src/features/student/pages/ProjectProposals.jsx",
+    "before_sha256": "81f73f12a5a06c63acfab577d1d6fc658149ed2936ce07cb5c981a25c7687fa8",
+    "after_sha256": "9ff61d82bcddac9691772fb046586d5b26a1fd7a66d8d9f31ac7de4e85d64c2d"
+  },
+  {
+    "path": "client/src/index.css",
+    "before_sha256": "5653fc8c0963353ed45ec6dc6cd56a40e8bad465ff3068d185c4a857b7ddb6fb",
+    "after_sha256": "a46e8978e225625600fefe30be44521db72cba80a8b751aad0b318483ec68ea0"
+  },
+  {
+    "path": "docs/learning-ai-runtime.md",
+    "before_sha256": "21eab115f88d728e9ce733259710337715be31396ddac81541232d7ef974d4c9",
+    "after_sha256": "ecfa233ff3f772df56ae255383d8482c087cad0db145d456207a7eb0d3873f64"
+  },
+  {
+    "path": "server/app/Services/Billing/BillingNotifier.php",
+    "before_sha256": null,
+    "after_sha256": "ec4cdc577c7e46b66730c117423a948062cd07502aadb2f9c83a7b042302e98e"
+  },
+  {
+    "path": "docs/billing/README.md",
+    "before_sha256": null,
+    "after_sha256": "2949592366a4d2b9c600634d163ca1617710a1c02663913428db550a3582f07f"
+  },
+  {
+    "path": "docs/billing/verification/live.json",
+    "before_sha256": null,
+    "after_sha256": "78d52eb7d9f13151212648d8ba95397d405a1365fd5136202ca18c92e0e4cd62"
+  },
+  {
+    "path": "docs/billing/verification/race.json",
+    "before_sha256": null,
+    "after_sha256": "4d27c6fee6d291ff00b3942e7182c502a075935fe0c6fb48b9112439c29cdbb8"
+  }
+]

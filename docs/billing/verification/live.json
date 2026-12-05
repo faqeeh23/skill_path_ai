@@ -1,0 +1,40 @@
+{
+  "setup": {
+    "price": "validated_test_usd1999_month",
+    "checkout": "created_then_expired",
+    "portal": "created"
+  },
+  "charge": {
+    "provider_status": "active",
+    "test_mode": true
+  },
+  "status": {
+    "plan": "pro",
+    "cancel_at_period_end": true,
+    "processed": 4,
+    "paid": 2,
+    "failed": 0
+  },
+  "cancel": {
+    "cancel_at_period_end_requested": true
+  },
+  "cancel_state": {
+    "plan": "pro",
+    "cancel_at_period_end": true,
+    "processed": 4,
+    "paid": 2,
+    "failed": 0
+  },
+  "http_delivery_codes": [
+    200,
+    200,
+    200,
+    200,
+    200
+  ],
+  "transport": "Official Stripe CLI forwarding to isolated Laravel HTTP kernel",
+  "database": "temporary SQLite; legitimate student database untouched",
+  "cleanup": {
+    "synthetic_test_subscriptions": "canceled"
+  }
+}

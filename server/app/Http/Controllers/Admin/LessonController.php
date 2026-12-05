@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessLessonVideoJob;
 use App\Models\Lesson;
+use App\Services\Learning\AssessableSkill;
 use App\Services\VideoVerificationService;
 use Closure;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -62,6 +63,21 @@ class LessonController extends Controller
         return $this->show($lesson->refresh());
     }
 
+    public function publish(Lesson $lesson)
+    {
+        Gate::authorize('update', $lesson);
+        $published = $lesson->getConnection()->transaction(function () use ($lesson) {
+            $current = Lesson::lockForUpdate()->findOrFail($lesson->id);
+            abort_if($current->status === 'archived', 409, 'Restore this lesson to draft before publishing it.');
+            $this->ensureReadyToPublish($current);
+            $current->update(['status' => 'published']);
+
+            return $current;
+        });
+
+        return $this->show($published);
+    }
+
     public function destroy(Lesson $lesson)
     {
         Gate::authorize('delete', $lesson);
@@ -106,6 +122,9 @@ class LessonController extends Controller
         ]);
 
         $userId = $request->user()->id;
+        if (! $lesson->exists || (int) $lesson->skill_id !== (int) $data['skill_id']) {
+            AssessableSkill::assertLeaf((int) $data['skill_id']);
+        }
         try {
             $record = $lesson->getConnection()->transaction(function () use ($lesson, $data, $verification, $userId) {
                 $record = $lesson->exists ? Lesson::query()->lockForUpdate()->findOrFail($lesson->id) : $lesson;
@@ -126,10 +145,10 @@ class LessonController extends Controller
                 if ($record->isDirty(['video_public_id', 'video_url', 'transcript'])) {
                     $processing = $hasVideo && filled($record->transcript) ? 'ready' : 'uploaded';
                 }
-                if ($record->status === 'published' && ($processing !== 'ready' || ! $hasVideo || $record->pending_content_version)) {
-                    throw ValidationException::withMessages(['status' => 'Publish a lesson after its video and transcript are ready.']);
-                }
                 $record->processing_status = $processing;
+                if ($record->status === 'published') {
+                    $this->ensureReadyToPublish($record);
+                }
                 $record->saveOrFail();
                 if ($videoChanged && $hasVideo && $record->status === 'draft' && config('ai.token')) {
                     $version = $record->nextContentVersion();
@@ -144,6 +163,14 @@ class LessonController extends Controller
         }
 
         return $this->show($record);
+    }
+
+    private function ensureReadyToPublish(Lesson $lesson): void
+    {
+        if ($lesson->processing_status !== 'ready' || $lesson->pending_content_version
+            || (! filled($lesson->video_public_id) && ! filled($lesson->video_url))) {
+            throw ValidationException::withMessages(['status' => 'Publish a lesson after its video and transcript are ready.']);
+        }
     }
 
     private function withVerifiedVideo(Lesson $lesson, array $data, VideoVerificationService $verification, int $userId): array

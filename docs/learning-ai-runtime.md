@@ -1,59 +1,52 @@
-# Learning and AI runtime
+# SkillPath AI learning runtime
 
-This implementation belongs to `C:/xampp/htdocs/skill_path_ai`, not the older nested checkout.
-Docker and payment/Stripe implementation are deliberately excluded at the owner's request.
+Implementation updated 2026-12-04. Correct checkout: `C:/xampp/htdocs/skill_path_ai`.
 
-## Start locally
+## Boundaries
 
-- Laravel: `cd server` then `php artisan serve --host=127.0.0.1 --port=8000`.
-- AI: `cd ai-service` then `.venv/Scripts/python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8001`.
-- React: `cd client` then `npm run dev`. Keep the existing VITE_API_URL and Sanctum configuration.
-- Index worker: from server run `php artisan queue:work ai --queue=lesson-indexing --timeout=310 --tries=3`.
+React calls Laravel with the existing axios/Sanctum session and CSRF integration. Laravel owns identity, roles, enrollment, assessment snapshots, mastery and learning policies. FastAPI owns inference, structured generation, retrieval and indexing. Internal tokens remain server-side. Existing media/version boundaries, queues and persistent citations are preserved.
 
-`AI_SERVICE_TOKEN` in Laravel and `INTERNAL_API_TOKEN` in Python must match. Never put this secret in Vite variables.
-The AI connection uses a separate database queue with retry_after=360, greater than the worker timeout.
-Configure a process supervisor and a shared persistent queue/cache in production. Do not expose FastAPI publicly.
+## Local operation
 
-## Lesson indexing
+Keep MariaDB and the existing Ollama/Qdrant dependencies available. Use `ops/start-local.ps1` for a fresh local session with free ports; it does not replace running services. It launches the API, client, AI service, video/AI workers and assessment scheduler hidden, with local logs. Existing services were not restarted during this change.
 
-An authenticated administrator can POST `/api/admin/lessons/{lesson}/index` with validated `segments`, each containing text, start, and end.
-This accepts an existing timestamped transcript; it does not automatically download, transcribe, or refine a video.
-The endpoint makes the lesson a draft and allocates a pending version. The worker chunks at 750 characters,
-embeds and indexes that version, verifies the result, then activates it atomically. Publication is a separate review.
-Retries use stable versioned point IDs; overlapping lesson jobs are prevented. Run `php artisan queue:failed` to inspect failures.
-No existing index is assumed to correspond to a database lesson. Existing lessons remain unindexed until processed.
+- API: from `server`, `php artisan serve --host=localhost --port=8000`.
+- React: from `client`, `npm run dev`.
+- AI: from `ai-service`, `.venv/Scripts/python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8001`.
+- Video worker: `php artisan queue:work ai --queue=video-processing --timeout=60 --tries=250`.
+- Other AI work: `php artisan queue:work ai --queue=lesson-indexing,quiz-generation,proposal-review --timeout=310 --tries=3`.
+- Expiry scheduler: `php artisan schedule:work`. For one explicit pass use `php artisan assessments:finalize-expired`. The attempt-read endpoint also finalizes overdue attempts. Historical attempts without trustworthy snapshots are not assigned invented results.
 
-## Student boundaries
+Port/service credentials retain the existing local configuration. Do not put internal AI credentials in Vite variables.
 
-Student lesson, progress, tutor and assessment routes require verified active Sanctum accounts and an active enrollment.
-Tutor requests derive identity and the active content version on Laravel, send only six bounded messages,
-and fail clearly if dependencies are unavailable. Generated answers are rendered as text, not executable HTML.
-The local daily tutor cap is configurable with AI_TUTOR_DAILY_LIMIT; it is not a billing entitlement implementation.
-Tutor citations are returned with each answer; citation metadata is not yet persisted with conversation history.
+## Educational policies
 
-Assessment starts snapshot questions and correct options privately. Only question and option text/IDs reach React.
-Scoring uses database snapshots, validates option membership, enforces server deadlines, and serializes mastery updates.
-Scores range from 0 to 1. First evidence initializes mastery; subsequent evidence uses EMA alpha 0.3.
-Personalized plans select published, ready lessons for required skill gaps with deterministic priority ordering.
-Low-scoring evidence reopens existing lessons for remediation. This is an initial policy, not a calibrated learning model.
+Select career goal/path, assess previously unassessed required leaf outcomes, then generate learning only after relevant evidence exists. Measured zero is valid evidence and is not retested as unknown. Placement can span published assessments; each subsequent placement excludes outcomes already measured. Required learning respects prerequisite eligibility; eligible gaps rank by weighted priority with deterministic sequence ties, and lesson selection prefers evidence-appropriate difficulty.
 
-## Verification
+Mastery uses server-side weighted question snapshots. First evidence initializes mastery; subsequent evidence uses EMA alpha0.3. Two or more wrong checkpoint answers for a skill trigger same-skill remediation; placement does not. An alternative ready lesson is preferred, otherwise existing work reopens. Mastered ordinary work becomes optional by deriving requirement status, without deleting history or inventing a new source enum value.
 
-- `cd server && php artisan test` uses an isolated SQLite in-memory database.
-- `cd ai-service && .venv/Scripts/python.exe -m unittest discover -s tests -v` uses isolated API/evaluation tests.
-- `cd client && npm run build` verifies frontend compilation.
-- `/health/live` checks the AI process. `/health/ready` checks authentication configuration, installed Ollama models, and the Qdrant collection.
+The owner approved expiry scoring: the server scores only the last answers saved before the deadline, unanswered questions are incorrect, and the expired attempt counts toward the limit. Closing the UI does not pause time. The scheduler must be running for background finalization without a subsequent request.
 
-## Roadmap items still requiring implementation or live validation
+The owner deferred program completion. `config/learning.php` keeps completion approval false; UI exposes evidence indicators without claiming completion or implementation certification.
 
-- Automated download/Whisper/refinement pipeline with durable stage artifacts and recovery.
-- Instructor-facing generation controls and live question-quality evaluation; the generation API/job now saves AI drafts for the existing admin review workflow.
-- Project proposal review, isolated repository runner, and evidence-based final evaluation.
-- Complete instructor UI integration, persisted citations, assessment timer/resume UI, notification delivery.
-- Baseline/holdout live evaluation, 256/512-token comparison, model benchmarking and load testing.
-- Production host selection, backup/restore exercises, monitoring, staged deployment and rollback.
-- Docker and Stripe are owner-managed and not implemented here.
+The owner deferred project-specific outcomes. AI idea suggestions are paused until that scope is approved; human submission, explicit revision and instructor decisions remain available. No curriculum skills are silently truncated. Future configured review scopes are validated against required leaf outcomes and the current bounded Python contract; configurations over100 are rejected clearly rather than pretending to evaluate everything.
 
-CI performs builds and isolated tests only. Passing CI is not proof of live AI accuracy or production readiness.
+## Content and responsibility
 
-Quiz generation: POST `/api/admin/skills/{skill}/quizzes/generate`; run `php artisan queue:work ai --queue=quiz-generation --timeout=310 --tries=3`. Generated quizzes are always drafts and retain the existing human publishing checks.
+Readiness is derived from actual ready published leaf-linked lessons and this path’s published placement question coverage. Existing parent-linked videos are preserved and diagnosed; no automatic remapping or demonstration content is imported. Admins can inspect `/admin/curriculum/readiness` and assign responsible instructors explicitly. An instructor gains no learner-review access merely by creating a lesson or receiving incidental plan items.
+
+`2026_12_04_190000_create_learning_workflow_records` adds only persistent `path_instructors` and `quiz_generation_requests`: explicit reviewer responsibility and queue request final outcomes are genuine state, not derivable display counters. It does not rewrite content, mastery or enrollments. Applied to the local database after isolated tests.
+
+Quiz generation requests preserve queued/running/completed/failed outcomes, reuse pending/failed request identities, expose role-scoped state and keep generated quizzes unpublished until human review.
+
+## Workspace behavior
+
+Student overview uses actual journey/gaps and one next action. Personal roadmap Map/List share the same response and preserve enrollment context. Skills are searchable/filterable rows with unassessed/mastered/gap states. Assessment results persist and explain per-skill evidence. Lesson progress saves periodically/on pause and best-effort navigation boundaries, with retry; optional transcript reading is fetched through an owner-scoped endpoint. Code examples are rendered as escaped React text, never generated executable HTML. Citation seek respects content version and available media.
+
+## Verification and scope
+
+Use `php artisan test` (SQLite in-memory), Python `-m unittest discover -s tests -q`, `npm run lint`, `npm run build`. Regression tests cover educational boundaries, expiry, ownership, persistent requests, transcript access and prerequisite/difficulty selection.
+
+No browser preview or screenshots were produced for this implementation, as requested by the owner. UI/UX review and actual playback/seek/keyboard/device checks remain explicitly unverified. See the implementation resolution matrix for per-finding evidence.
+
+Stripe Test Mode billing is now implemented; see `docs/billing/README.md` for configuration, entitlement boundaries and verification evidence. Docker, GitHub evaluation, Safe Runner, deployment and unrelated AI model optimization remain excluded.

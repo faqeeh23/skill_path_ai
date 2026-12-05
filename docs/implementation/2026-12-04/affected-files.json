@@ -1,0 +1,506 @@
+[
+  {
+    "file": "client/src/index.css",
+    "exists": true,
+    "sha256": "3b4cba011d48161eb45d53ff9bf28f216810137388d91906922c1ac425d5b106",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "client/src/styles/WorkspaceUi.css",
+    "exists": true,
+    "sha256": "dc0fa7c6f1a21bbe731bfce50f6118b20779cc5b29bfa901b66ab53998953823",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "client/src/styles/ProductSystem.css",
+    "exists": true,
+    "sha256": "7c62bf1a84726dd03b19805e3fe346ff968d612be3003d2716016e97bd61617f",
+    "existed_before_change": false,
+    "deleted": false
+  },
+  {
+    "file": "client/src/App.jsx",
+    "exists": true,
+    "sha256": "55eb5b91c363ee0b58aaa5f41eeaf2982f4f3886318a7355bbd57f8fa3107d1a",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "client/src/layouts/Workspace.jsx",
+    "exists": true,
+    "sha256": "22b03a849f45c62cb6c4a9903ffdec7b7fd5cec77c2cdf696094ef4048afd444",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "server/config/learning.php",
+    "exists": true,
+    "sha256": "492b56cb95a217ec297bdd43892824a4b8cfe621aee8f2cf7dae6c23f74f5131",
+    "existed_before_change": false,
+    "deleted": false
+  },
+  {
+    "file": "server/app/Services/Learning/EnrollmentCompletionService.php",
+    "exists": true,
+    "sha256": "54ed1fe66c0e07c7cb3cd4ba374c753ed96471820798ebff07850243093c3606",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "server/app/Services/Learning/ProposalOutcomePolicy.php",
+    "exists": true,
+    "sha256": "afb85448fdf7004967d5ac307f3f636d1b53f4ab5d314d0d7a2d88831b5e3708",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "server/app/Jobs/ReviewProjectProposalJob.php",
+    "exists": true,
+    "sha256": "86f592a30b9af1021f77758c9946e0d14602a8b016644f486608af8187d01074",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "server/app/Services/Learning/LearningWork.php",
+    "exists": true,
+    "sha256": "246b25636da3d929b0cb4d70ebc014fe35b20915c4f7daaf8b3f4f0961107e32",
+    "existed_before_change": false,
+    "deleted": false
+  },
+  {
+    "file": "server/app/Services/Learning/PersonalizedPathService.php",
+    "exists": true,
+    "sha256": "ab991a757107cb29a05c4b2b1c39c7a7dce751bd9d2d72129bb02271f7ba6f4b",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "server/app/Services/Learning/LearnerJourney.php",
+    "exists": true,
+    "sha256": "266960c0a156e14a084f575f5cd8830566b3b16c66d44399c1de768a28e4d3f2",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "server/app/Services/Learning/CurriculumCoverageService.php",
+    "exists": true,
+    "sha256": "f30fea1465e0745302294a4095e485ed50d2024ccc9ced0ede8bdb78a51c109b",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "server/app/Http/Controllers/Student/LessonController.php",
+    "exists": true,
+    "sha256": "c845a13d57d5e201d9c6fc19bc4cd8811a861bce743706c8a8f5cdbaa4f02331",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "server/routes/api.php",
+    "exists": true,
+    "sha256": "a99e98cb11a4ff80653a634b489d943e17ea099a2593de86b5ba312949001070",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "server/app/Services/Learning/PersonalRoadmap.php",
+    "exists": true,
+    "sha256": "3944e56fd48269213b1bb6a8472669fc83fba2bb2a4f69e589cd4bea92bf46ef",
+    "existed_before_change": false,
+    "deleted": false
+  },
+  {
+    "file": "server/app/Http/Controllers/StudentPathController.php",
+    "exists": true,
+    "sha256": "72100fee6a5897acc3d33f5298d6d41917dfb1a032230ad40cf2324c31f91dc4",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "server/app/Http/Controllers/Admin/PathController.php",
+    "exists": true,
+    "sha256": "402fcdc6ef279b5a5b1a07baf0df3f33ebee70c5a1c8201fefd62950d579742e",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "server/app/Http/Controllers/LearningCatalogController.php",
+    "exists": true,
+    "sha256": "d1ffe240b1003924767c52135394f8ee8d542395e0077499be0bb66627ab216e",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "server/app/Http/Controllers/StudentDashboardController.php",
+    "exists": true,
+    "sha256": "2d3501e9259845cc596032af84516f7ab7fee99a28b7f7f5de5293027b4b0229",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "client/src/features/student/StudentDashboard.jsx",
+    "exists": true,
+    "sha256": "06502470314cc353743426fa32b9246781d1bb0c26742fb882740dd3294e9582",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "client/src/features/student/pages/Onboarding.jsx",
+    "exists": true,
+    "sha256": "0272db8e517f8fb75da2a382571a4ff3214ee7ad6d96731de7dbc57fbe9db916",
+    "existed_before_change": false,
+    "deleted": false
+  },
+  {
+    "file": "client/src/features/student/pages/SkillProfile.jsx",
+    "exists": true,
+    "sha256": "857f830a9321da924c43e03402160dbf0412791593d2e3cfb0f72006ab7968e0",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "client/src/features/student/pages/LearningPaths.jsx",
+    "exists": true,
+    "sha256": "4b0045c85bf52adf24669129fe4f1bbf8f4f34525a270e9ca13c4fb7b4c17f1f",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "client/src/features/student/pages/ProgressPage.jsx",
+    "exists": true,
+    "sha256": "d3d28cbf6322c6bde1f741166fca8bc8b531e908cdc46c84684fe4f270a7a9a0",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "client/src/pages/explore/CatalogPathDetail.jsx",
+    "exists": true,
+    "sha256": "3f455cfb1226eb24e0415199415433bfff83658d0231ee9a6094d92460e150b2",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "client/src/features/student/pages/AssessmentPage.jsx",
+    "exists": true,
+    "sha256": "21c42e7f4a4cf64d181311a4fc2e14c80f957521712d1d1673716d21368c45be",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "server/app/Http/Controllers/Student/AssessmentController.php",
+    "exists": true,
+    "sha256": "5867ac8a938ed88226e284eeb56db52d2113fbdd3d0b82e9120819ed9063c09b",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "server/app/Services/Assessment/QuizSubmissionService.php",
+    "exists": true,
+    "sha256": "35473c284fbc87a2b2ad8f6a3f9fce52dbbb73d57340166fa915111410b3b511",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "client/src/features/student/pages/ProjectProposals.jsx",
+    "exists": true,
+    "sha256": "81f73f12a5a06c63acfab577d1d6fc658149ed2936ce07cb5c981a25c7687fa8",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "client/src/features/projects/ProposalReview.jsx",
+    "exists": true,
+    "sha256": "50bbd4bfedf26b6d08492eea8326ad631e9055be297cfa7ad25d6b671f57d3b3",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "server/app/Http/Controllers/Student/ProjectProposalController.php",
+    "exists": true,
+    "sha256": "757d2a676ce90bcc9289e9559a1725aae64a5ab788e8fae00c4f4097d48b4584",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "server/database/migrations/2026_12_04_190000_create_learning_workflow_records.php",
+    "exists": true,
+    "sha256": "41479f2e5f337bc29711104636e375549adf3002b18b4b9f02077359b49a6641",
+    "existed_before_change": false,
+    "deleted": false
+  },
+  {
+    "file": "server/app/Models/QuizGenerationRequest.php",
+    "exists": true,
+    "sha256": "d8e6afc056d3a942a09965a3c1c7e4a4d54a84fe89d3623bced3c79b2eb2db53",
+    "existed_before_change": false,
+    "deleted": false
+  },
+  {
+    "file": "server/app/Http/Controllers/Admin/PathInstructorController.php",
+    "exists": true,
+    "sha256": "f0e4034e563b45a76f5f06a62dfe603f0b8f1caae4ec91e125ca7653f2805788",
+    "existed_before_change": false,
+    "deleted": false
+  },
+  {
+    "file": "server/app/Models/Path.php",
+    "exists": true,
+    "sha256": "fc1230ca044f56c2e69048804839279aa001f0509b35d3006fc6731c62394a1e",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "server/app/Http/Controllers/InstructorWorkspaceController.php",
+    "exists": true,
+    "sha256": "22fc4cf91881adcc767e497cbc40fb6e196bba12469c72dfa20ee67b8ae4e012",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "server/app/Http/Controllers/Admin/GenerateQuizController.php",
+    "exists": true,
+    "sha256": "770f6c2b23cdbaacf32a981c84f37183895655d51fb9cf8921943e3668dd9828",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "server/app/Jobs/GenerateQuizJob.php",
+    "exists": true,
+    "sha256": "b7dd5c611cfbaa909a44544016d8e33830e097603d63de19ec21dae77ca309c2",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "server/app/Console/Commands/FinalizeExpiredAssessments.php",
+    "exists": true,
+    "sha256": "f45399c8ab5b6d15dc701c59adfadc34c725fd89297f0cdac4afa7fd137ded5a",
+    "existed_before_change": false,
+    "deleted": false
+  },
+  {
+    "file": "server/routes/console.php",
+    "exists": true,
+    "sha256": "16c4a6e530e3b0bf8cc022db1c739aab4a5a20d121e508e198dec1d83043093f",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "client/src/features/tutor/SafeLessonText.jsx",
+    "exists": true,
+    "sha256": "7673a0531183907ea9aba899c7ceaa67d26e7b252d99f51168aca40b6f494cbb",
+    "existed_before_change": false,
+    "deleted": false
+  },
+  {
+    "file": "client/src/features/tutor/TutorPanel.jsx",
+    "exists": true,
+    "sha256": "22f13a5cf58461058ca60eb54f823d6f786074e474fd6ba7f5d695b12cc69076",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "client/src/features/student/pages/LessonPage.jsx",
+    "exists": true,
+    "sha256": "c1d839a4d232750a87c40a836464ab5328435699d8df6102781d843acab78eec",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "client/src/features/student/pages/Notifications.jsx",
+    "exists": true,
+    "sha256": "0f62f5ae529300827ecdc3876adf2b0bd28f04ecefc5a4403f984673b064941e",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "client/src/features/learning/components/QuizGeneration.jsx",
+    "exists": true,
+    "sha256": "f663f45b6ae86a61930ce951b55b676b44a3b2401dbe11d963993ad3db964766",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "client/src/features/admin/pages/Readiness.jsx",
+    "exists": true,
+    "sha256": "1bb71eb03157704936dd19a6962c26de3f80f6a68d13d43420cc62aab2f993be",
+    "existed_before_change": false,
+    "deleted": false
+  },
+  {
+    "file": "client/src/features/admin/pages/Curriculum.jsx",
+    "exists": true,
+    "sha256": "0eb5e5e8ddad2fa8fcc40fc5c014ad113dc424184351f186b22277963040b0fc",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "client/src/features/subscription/Pricing.jsx",
+    "exists": true,
+    "sha256": "e1f02d32b3b3c05d257604759970bda1f5017933717084e7644831f6ac1b8db4",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "client/src/pages/ServiceInformation.jsx",
+    "exists": true,
+    "sha256": "fa48604e21a10b0205c5c27ef7ac76c7ae7f59faa600487323a82899171eb36d",
+    "existed_before_change": false,
+    "deleted": false
+  },
+  {
+    "file": "client/src/features/auth/pages/Register.jsx",
+    "exists": true,
+    "sha256": "b9e2bf633d4a4f56f3c12925432ecff15b64b9a3b8a830437238371c610dd36a",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "client/src/components/layaout/Footer.jsx",
+    "exists": true,
+    "sha256": "64c5ba0a01c99912bcce17d24a54be03d3622d2214ec74e049d655a2a80229c7",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "client/src/pages/Home.jsx",
+    "exists": true,
+    "sha256": "c9c02fd0e78bf393cb259b00b32b20ffa53ab332c09c260667c73064c826330d",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "client/src/routes/LegacyRedirect.jsx",
+    "exists": true,
+    "sha256": "9c11da4a582be5f0e141481abba9b8b80ad4305213f14b512873f42e5abe7ca6",
+    "existed_before_change": false,
+    "deleted": false
+  },
+  {
+    "file": "server/.env",
+    "exists": true,
+    "sha256": null,
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "server/tests/Feature/AdminDashboardTest.php",
+    "exists": true,
+    "sha256": "7fdc617d65ae63ecd16eb52ad597ee21b06074d282c4b229a55a6cb85af03426",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "server/tests/Feature/AssessmentDraftTest.php",
+    "exists": true,
+    "sha256": "9f0393d821d6c0e073df4381a19b3abde791f71e56787e3ad92e3b2e07f95b49",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "server/tests/Feature/ProposalReviewTest.php",
+    "exists": true,
+    "sha256": "01cb4b9257ba88268ccbd7a05f6b9ee5804d2114496ed38e62462f423d02c4fb",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "server/tests/Feature/StudentDashboardTest.php",
+    "exists": true,
+    "sha256": "8e8dcfa05e552636615357f875b81560e8190fca1405edab04addaec70e9aac0",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "server/tests/Feature/RemediationTest.php",
+    "exists": true,
+    "sha256": "65437ed74c44982e1890bc7b1c2de938c4839d34bc3ff09193d351c08bfada6d",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "server/tests/Feature/EducationalContractTest.php",
+    "exists": true,
+    "sha256": "16c9e4ba7bdb066f59b097b5d0b2ffbdd631ca810fe5e98c18d6074679e02ed8",
+    "existed_before_change": false,
+    "deleted": false
+  },
+  {
+    "file": "client/src/features/admin/pages/PlatformContent.jsx",
+    "exists": true,
+    "sha256": "1a9ee61cb34e7316abdb085feaad3f1dd125ec09047e23031a6f9f1fb55aefe4",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "client/src/features/admin/components/RecordManager.jsx",
+    "exists": true,
+    "sha256": "a0e190795b5ad6f896b09e0ff2b2e4243f8788c2c94084e1e170761b52fc4896",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "client/src/features/admin/pages/LearningPaths.jsx",
+    "exists": true,
+    "sha256": "1988077389ba28bc408249af39618f519542ff74a64f60f8709d76ef7be7adfe",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "client/src/features/admin/pages/Overview.jsx",
+    "exists": true,
+    "sha256": "f6b35ec5efbb8dac2f8c52cf373602e88fdde89af0cb6060a813e88cccb0f899",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "client/src/pages/Register.jsx",
+    "exists": false,
+    "sha256": null,
+    "existed_before_change": true,
+    "deleted": true
+  },
+  {
+    "file": "client/src/pages/Login.jsx",
+    "exists": false,
+    "sha256": null,
+    "existed_before_change": true,
+    "deleted": true
+  },
+  {
+    "file": "server/app/Http/Controllers/Admin/SkillController.php",
+    "exists": true,
+    "sha256": "44bedc158a7b8cf49ede0623d30061f757ebde652198510a8e0c3d5008463d04",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "ops/start-local.ps1",
+    "exists": true,
+    "sha256": "697052a967c2da9d2359ca83569ed76f3f036a6c6fe674288adc19517b5d9485",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "docs/learning-ai-runtime.md",
+    "exists": true,
+    "sha256": "21eab115f88d728e9ce733259710337715be31396ddac81541232d7ef974d4c9",
+    "existed_before_change": true,
+    "deleted": false
+  },
+  {
+    "file": "docs/product-design-system.md",
+    "exists": true,
+    "sha256": "2ea6dd25f10cbb9f520b3b046a361349a84dd4a00dbef3e1318f144d40ff7777",
+    "existed_before_change": false,
+    "deleted": false
+  },
+  {
+    "file": "server/tests/Feature/FeatureWorkspaceTest.php",
+    "exists": true,
+    "sha256": "6334229c348e8365dbc456d27f7ecb10df038a5c9e52554ec9bffe573e88e068",
+    "existed_before_change": true,
+    "deleted": false
+  }
+]

@@ -1,0 +1,1185 @@
+[
+  {
+    "route": "/",
+    "role": "Public",
+    "source": "client/src/pages/Home.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F23",
+      "F29"
+    ],
+    "resolution_notes": [
+      "Pricing now honest availability, no paid activation or timed-trial promise; registration copy aligned and billing code excluded. Source scan/lint/build verify integration; marketing visuals still owner-reviewed.",
+      "Homepage preview uses explicit curriculum-sequence preview_skills instead of numbered alphabetical roots. Regression verifies Z-first/A-second respects sequence."
+    ],
+    "acceptance_criteria": [
+      "Numbering agrees with real curriculum and discovery CTA works.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/paths",
+    "role": "Public/Student",
+    "source": "client/src/pages/explore/ExplorePaths.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F01",
+      "F02"
+    ],
+    "resolution_notes": [
+      "Resumable server-derived journey, real onboarding page, placement gating and next-step links implemented. Prepared API journey passes; browser transitions await owner review.",
+      "Leaf validation and derived path-specific lesson/placement coverage implemented and tested; old parent-level videos preserved. All four real paths still have zero matching ready lesson outcomes. Genuine learning material must be authored/reviewed; no content was fabricated."
+    ],
+    "acceptance_criteria": [
+      "Search, no-results, back-navigation and path selection preserve goal/context.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/dashboard/explore",
+    "role": "Public/Student",
+    "source": "client/src/pages/explore/ExplorePaths.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F01",
+      "F02"
+    ],
+    "resolution_notes": [
+      "Resumable server-derived journey, real onboarding page, placement gating and next-step links implemented. Prepared API journey passes; browser transitions await owner review.",
+      "Leaf validation and derived path-specific lesson/placement coverage implemented and tested; old parent-level videos preserved. All four real paths still have zero matching ready lesson outcomes. Genuine learning material must be authored/reviewed; no content was fabricated."
+    ],
+    "acceptance_criteria": [
+      "Search, no-results, back-navigation and path selection preserve goal/context.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/paths/:pathId",
+    "role": "Public/Student",
+    "source": "client/src/pages/explore/CatalogPathDetail.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F01",
+      "F02"
+    ],
+    "resolution_notes": [
+      "Resumable server-derived journey, real onboarding page, placement gating and next-step links implemented. Prepared API journey passes; browser transitions await owner review.",
+      "Leaf validation and derived path-specific lesson/placement coverage implemented and tested; old parent-level videos preserved. All four real paths still have zero matching ready lesson outcomes. Genuine learning material must be authored/reviewed; no content was fabricated."
+    ],
+    "acceptance_criteria": [
+      "Disclosure/list/map agree and next action reflects auth, current enrollment and availability.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/dashboard/explore/:pathId",
+    "role": "Public/Student",
+    "source": "client/src/pages/explore/CatalogPathDetail.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F01",
+      "F02"
+    ],
+    "resolution_notes": [
+      "Resumable server-derived journey, real onboarding page, placement gating and next-step links implemented. Prepared API journey passes; browser transitions await owner review.",
+      "Leaf validation and derived path-specific lesson/placement coverage implemented and tested; old parent-level videos preserved. All four real paths still have zero matching ready lesson outcomes. Genuine learning material must be authored/reviewed; no content was fabricated."
+    ],
+    "acceptance_criteria": [
+      "Disclosure/list/map agree and next action reflects auth, current enrollment and availability.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/login",
+    "role": "Auth",
+    "source": "client/src/features/auth/pages/Login.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F26"
+    ],
+    "resolution_notes": [
+      "Auth ambient glow/glass content/repeated decorative icon tiles restrained; standalone FA and authentic tech colors retained; opaque educational surfaces. Existing useful teacher/admin composition preserved. Owner visual review remains."
+    ],
+    "acceptance_criteria": [
+      "Correct role/intended allowed return; invalid credentials announced.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/register",
+    "role": "Auth",
+    "source": "client/src/features/auth/pages/Register.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F23",
+      "F24",
+      "F26"
+    ],
+    "resolution_notes": [
+      "Pricing now honest availability, no paid activation or timed-trial promise; registration copy aligned and billing code excluded. Source scan/lint/build verify integration; marketing visuals still owner-reviewed.",
+      "Accessible service/privacy-information links added. Factual current behavior is explicit; no fabricated approved legal policy. Registration acknowledgment no longer claims agreement to nonexistent Terms. Formal policies/retention/contact terms require owner-approved content.",
+      "Auth ambient glow/glass content/repeated decorative icon tiles restrained; standalone FA and authentic tech colors retained; opaque educational surfaces. Existing useful teacher/admin composition preserved. Owner visual review remains."
+    ],
+    "acceptance_criteria": [
+      "Disposable registration retains invalid values and reaches verification with policies inspectable.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/forgot-password",
+    "role": "Auth",
+    "source": "client/src/features/auth/pages/ForgotPassword.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F33"
+    ],
+    "resolution_notes": [
+      "Labels/status text, focus behavior, low-specificity action ownership, responsive menu/table rules, reduced-motion retention and token contrast checks implemented. No browser/keyboard/screen-reader/device/200%-zoom sweep by explicit user request; accessibility conformance not claimed."
+    ],
+    "acceptance_criteria": [
+      "Known/unknown email does not expose existence; separately verify real delivery.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/reset-password",
+    "role": "Auth",
+    "source": "client/src/features/auth/pages/ResetPassword.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F33"
+    ],
+    "resolution_notes": [
+      "Labels/status text, focus behavior, low-specificity action ownership, responsive menu/table rules, reduced-motion retention and token contrast checks implemented. No browser/keyboard/screen-reader/device/200%-zoom sweep by explicit user request; accessibility conformance not claimed."
+    ],
+    "acceptance_criteria": [
+      "Failure recoverable; success returns to sign-in.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/verify-email",
+    "role": "Auth",
+    "source": "client/src/features/auth/pages/VerifyEmail.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F33"
+    ],
+    "resolution_notes": [
+      "Labels/status text, focus behavior, low-specificity action ownership, responsive menu/table rules, reduced-motion retention and token contrast checks implemented. No browser/keyboard/screen-reader/device/200%-zoom sweep by explicit user request; accessibility conformance not claimed."
+    ],
+    "acceptance_criteria": [
+      "Wrong/expired/throttled code differentiated and verified redirect correct.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/pricing",
+    "role": "Public",
+    "source": "client/src/features/subscription/Pricing.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F23"
+    ],
+    "resolution_notes": [
+      "Pricing now honest availability, no paid activation or timed-trial promise; registration copy aligned and billing code excluded. Source scan/lint/build verify integration; marketing visuals still owner-reviewed."
+    ],
+    "acceptance_criteria": [
+      "No activated trial/paid entitlement or payment collection implied.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/checkout",
+    "role": "Public",
+    "source": "client/src/features/subscription/Checkout.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F23"
+    ],
+    "resolution_notes": [
+      "Pricing now honest availability, no paid activation or timed-trial promise; registration copy aligned and billing code excluded. Source scan/lint/build verify integration; marketing visuals still owner-reviewed."
+    ],
+    "acceptance_criteria": [
+      "No activated trial/paid entitlement or payment collection implied.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/onboarding",
+    "role": "Student",
+    "source": "client/src/App.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F01"
+    ],
+    "resolution_notes": [
+      "Resumable server-derived journey, real onboarding page, placement gating and next-step links implemented. Prepared API journey passes; browser transitions await owner review."
+    ],
+    "acceptance_criteria": [
+      "Resume after refresh without duplicate activation.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/unauthorized",
+    "role": "Contextual",
+    "source": "client/src/pages/ErrorPage.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F33"
+    ],
+    "resolution_notes": [
+      "Labels/status text, focus behavior, low-specificity action ownership, responsive menu/table rules, reduced-motion retention and token contrast checks implemented. No browser/keyboard/screen-reader/device/200%-zoom sweep by explicit user request; accessibility conformance not claimed."
+    ],
+    "acceptance_criteria": [
+      "Back/sign-in/home works; SPA error screen alone is not HTTP status proof.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/forbidden",
+    "role": "Contextual",
+    "source": "client/src/pages/ErrorPage.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F33"
+    ],
+    "resolution_notes": [
+      "Labels/status text, focus behavior, low-specificity action ownership, responsive menu/table rules, reduced-motion retention and token contrast checks implemented. No browser/keyboard/screen-reader/device/200%-zoom sweep by explicit user request; accessibility conformance not claimed."
+    ],
+    "acceptance_criteria": [
+      "Back/sign-in/home works; SPA error screen alone is not HTTP status proof.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "*",
+    "role": "Contextual",
+    "source": "client/src/pages/ErrorPage.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F33"
+    ],
+    "resolution_notes": [
+      "Labels/status text, focus behavior, low-specificity action ownership, responsive menu/table rules, reduced-motion retention and token contrast checks implemented. No browser/keyboard/screen-reader/device/200%-zoom sweep by explicit user request; accessibility conformance not claimed."
+    ],
+    "acceptance_criteria": [
+      "Back/sign-in/home works; SPA error screen alone is not HTTP status proof.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/dashboard/*",
+    "role": "Contextual",
+    "source": "client/src/pages/ErrorPage.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F33"
+    ],
+    "resolution_notes": [
+      "Labels/status text, focus behavior, low-specificity action ownership, responsive menu/table rules, reduced-motion retention and token contrast checks implemented. No browser/keyboard/screen-reader/device/200%-zoom sweep by explicit user request; accessibility conformance not claimed."
+    ],
+    "acceptance_criteria": [
+      "Back/sign-in/home works; SPA error screen alone is not HTTP status proof.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/instructor/*",
+    "role": "Contextual",
+    "source": "client/src/pages/ErrorPage.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F33"
+    ],
+    "resolution_notes": [
+      "Labels/status text, focus behavior, low-specificity action ownership, responsive menu/table rules, reduced-motion retention and token contrast checks implemented. No browser/keyboard/screen-reader/device/200%-zoom sweep by explicit user request; accessibility conformance not claimed."
+    ],
+    "acceptance_criteria": [
+      "Back/sign-in/home works; SPA error screen alone is not HTTP status proof.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/admin/*",
+    "role": "Contextual",
+    "source": "client/src/pages/ErrorPage.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F33"
+    ],
+    "resolution_notes": [
+      "Labels/status text, focus behavior, low-specificity action ownership, responsive menu/table rules, reduced-motion retention and token contrast checks implemented. No browser/keyboard/screen-reader/device/200%-zoom sweep by explicit user request; accessibility conformance not claimed."
+    ],
+    "acceptance_criteria": [
+      "Back/sign-in/home works; SPA error screen alone is not HTTP status proof.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/dashboard",
+    "role": "Student",
+    "source": "client/src/features/student/StudentDashboard.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F07",
+      "F12"
+    ],
+    "resolution_notes": [
+      "Action variants explicitly own both foreground/background; prose-link selector no longer recolors custom actions. Blue and orange token contrasts computed, build/lint pass. Actual rendered hover/focus/dark/disabled/active review not performed by instruction.",
+      "Dashboard now leads with actual journey and one next action, then goal/evidence/gaps and learning requirements. Oversized greeting/banner removed. Visual quality awaits owner review."
+    ],
+    "acceptance_criteria": [
+      "Primary action visible and readable before lower-value detail in both themes.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/dashboard/path",
+    "role": "Student",
+    "source": "client/src/features/student/pages/LearningPaths.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F01",
+      "F03",
+      "F13"
+    ],
+    "resolution_notes": [
+      "Resumable server-derived journey, real onboarding page, placement gating and next-step links implemented. Prepared API journey passes; browser transitions await owner review.",
+      "Required work is derived from targets/evidence; mastered ordinary items become optional without deleting completion history or adding an invalid source enum. Idempotence and history regression pass.",
+      "Personal skill roadmap uses ordered real outcomes, mastery/optional/remedial/completed states, prerequisite names and reasons. Map/List share identical response. API ownership/order verified; visual/navigation review pending."
+    ],
+    "acceptance_criteria": [
+      "Mastered pending work reconciled; true no-content state explained.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/dashboard/lessons/:lessonId",
+    "role": "Student",
+    "source": "client/src/features/student/pages/LessonPage.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F15",
+      "F16",
+      "F35"
+    ],
+    "resolution_notes": [
+      "Periodic/on-pause progress saves and best-effort pagehide/unmount save added; visible saved/error/retry state. Server persistence verified, actual media/navigation/offline behavior awaits owner test. No forced-watch rule introduced.",
+      "Version/media guards preserved, invalid timestamps filtered, no-media sources point to optional transcript; safe escaped code blocks/copy added. Actual video seeking and composer/device behavior not browser-tested.",
+      "Optional transcript restored through lazy on-demand owner-scoped endpoint, no summary generation requirement. API access/privacy and preserved main payload tested; actual disclosure/reading UI review pending."
+    ],
+    "acceptance_criteria": [
+      "Playable citation seeks; no-media fallback honest; completion exposes real next step.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/dashboard/assessment",
+    "role": "Student",
+    "source": "client/src/features/student/pages/AssessmentPage.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F01",
+      "F04",
+      "F05",
+      "F09",
+      "F10",
+      "F11"
+    ],
+    "resolution_notes": [
+      "Resumable server-derived journey, real onboarding page, placement gating and next-step links implemented. Prepared API journey passes; browser transitions await owner review.",
+      "Placement snapshots contain only previously unassessed required leaf skills, including valid measured-zero reuse. Remaining eligible placement can move to another published quiz. Snapshot privacy and resume tests pass.",
+      "Two wrong answers per skill in a checkpoint trigger remediation independently of weighted percentage. One wrong and placement do not. Alternative/reopen/history tests pass.",
+      "Approved expiry policy implemented: score last pre-deadline saved answers, ignore late payload, count attempt, retain result. Idempotence/privacy/cap tests pass. Read endpoint finalizes and local startup includes scheduler for background finalization. Historical missing snapshots are never invented.",
+      "Persistent result explains measured score, mastery before/after EMA, target/gap and next action. Historic missing results have honest unavailable state. Server result and privacy verified; UI awaits owner review.",
+      "Student compact mobile Menu shares explicit aria controls/expanded, Escape and focus return; assessment presentation is task-focused. Responsive/zoom/keyboard browser verification intentionally not run."
+    ],
+    "acceptance_criteria": [
+      "Eligibility, draft, deadline, confirmation and persistent result agree with server.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/dashboard/skills",
+    "role": "Student",
+    "source": "client/src/features/student/pages/SkillProfile.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F14"
+    ],
+    "resolution_notes": [
+      "Searchable/filterable skill table replaces repeated cards; explicit unassessed/mastered/gap and contextual actions. No active target is distinguished from below-target evidence. More than100 rows supported; large-device/assistive-tech review pending."
+    ],
+    "acceptance_criteria": [
+      "Unassessed, below target and mastered understandable without color.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/dashboard/progress",
+    "role": "Student",
+    "source": "client/src/features/student/pages/ProgressPage.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F08",
+      "F30"
+    ],
+    "resolution_notes": [
+      "Owner explicitly left completion undefined. Completion approval remains false, no completion award or implementation certificate. Evidence conditions can be inspected without declaring the program complete. Regression passes.",
+      "Progress links keep enrollment ID; backend focus/coverage/roadmap owner-scoped. No-content state no longer expresses a meaningful0% result. Ownership and ordering tested; visual inspection pending."
+    ],
+    "acceptance_criteria": [
+      "Each card opens its own plan; no-content not meaningful0%.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/dashboard/projects",
+    "role": "Student",
+    "source": "client/src/features/student/pages/ProjectProposals.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F06",
+      "F08",
+      "F17",
+      "F18"
+    ],
+    "resolution_notes": [
+      "Owner explicitly deferred project-relevant outcomes. New AI reviews are paused with an actionable explanation, not truncated or relabeled as full-curriculum review. Human idea workflow works. Future configured scopes are validated against the existing bounded Python contract. Approval and scope selection remain required.",
+      "Owner explicitly left completion undefined. Completion approval remains false, no completion award or implementation certificate. Evidence conditions can be inspected without declaring the program complete. Regression passes.",
+      "Explicit revision editor prefilled from current idea, cancel, revision context, separate instructor/AI output. Server guards stale revision and changed active enrollment; regression passes. Editor interaction awaits owner review.",
+      "Quoted-evidence validation retained, authoritative human decision separate, misleading global AI-ready badge removed. AI output is currently paused by deferred outcome policy. Live technical-quality/consistency evaluation remains pending approved scope; no accuracy claim."
+    ],
+    "acceptance_criteria": [
+      "Large curriculum contract valid; no implementation/repository claims.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/dashboard/notifications",
+    "role": "Student",
+    "source": "client/src/features/student/pages/Notifications.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F22"
+    ],
+    "resolution_notes": [
+      "Role-safe destinations available in every notification variant; proposal feedback includes enrollment context; remediation targets its lesson. Existing read/unread/pagination/opt-out preserved. API/source checked, actual navigation awaits owner."
+    ],
+    "acceptance_criteria": [
+      "Mark-all/filters/opt-out accurate; each update opens allowed subject.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/instructor/notifications",
+    "role": "Instructor",
+    "source": "client/src/features/student/pages/Notifications.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F22"
+    ],
+    "resolution_notes": [
+      "Role-safe destinations available in every notification variant; proposal feedback includes enrollment context; remediation targets its lesson. Existing read/unread/pagination/opt-out preserved. API/source checked, actual navigation awaits owner."
+    ],
+    "acceptance_criteria": [
+      "Mark-all/filters/opt-out accurate; each update opens allowed subject.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/admin/notifications",
+    "role": "Admin",
+    "source": "client/src/features/student/pages/Notifications.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F22"
+    ],
+    "resolution_notes": [
+      "Role-safe destinations available in every notification variant; proposal feedback includes enrollment context; remediation targets its lesson. Existing read/unread/pagination/opt-out preserved. API/source checked, actual navigation awaits owner."
+    ],
+    "acceptance_criteria": [
+      "Mark-all/filters/opt-out accurate; each update opens allowed subject.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/dashboard/profile",
+    "role": "Student",
+    "source": "client/src/features/student/pages/Profile.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F33"
+    ],
+    "resolution_notes": [
+      "Labels/status text, focus behavior, low-specificity action ownership, responsive menu/table rules, reduced-motion retention and token contrast checks implemented. No browser/keyboard/screen-reader/device/200%-zoom sweep by explicit user request; accessibility conformance not claimed."
+    ],
+    "acceptance_criteria": [
+      "Server errors retain input; saved values survive reload.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/dashboard/settings",
+    "role": "Student",
+    "source": "client/src/features/student/pages/Settings.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F21"
+    ],
+    "resolution_notes": [
+      "Study target clearly presented as a personal planning aid, previewing actual known video durations only. It does not affect mastery/required outcomes; no invented duration or automatic pacing promise. Saved preference tests pass; visual interaction pending."
+    ],
+    "acceptance_criteria": [
+      "No unsupported planning claim; safeguards and retry preserved.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/instructor",
+    "role": "Instructor",
+    "source": "client/src/features/instructor/InstructorWorkspace.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F19",
+      "F31"
+    ],
+    "resolution_notes": [
+      "Persistent role-scoped generation request state and final failure/retry added. Pending requests deduplicate and failed retries reuse identity; generated quiz stays draft. Queue/idempotence/failure/privacy tests pass. Request panel still awaits owner visual review.",
+      "Admin readiness workspace shows each required outcome, missing lessons/placement, legacy parents, content links and reviewers; overview links to it. Counts derived from real data; API verified, actual management UI review pending."
+    ],
+    "acceptance_criteria": [
+      "Metrics open real filtered tasks.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/instructor/lessons",
+    "role": "Instructor",
+    "source": "client/src/features/instructor/Lessons.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F02",
+      "F33"
+    ],
+    "resolution_notes": [
+      "Leaf validation and derived path-specific lesson/placement coverage implemented and tested; old parent-level videos preserved. All four real paths still have zero matching ready lesson outcomes. Genuine learning material must be authored/reviewed; no content was fabricated.",
+      "Labels/status text, focus behavior, low-specificity action ownership, responsive menu/table rules, reduced-motion retention and token contrast checks implemented. No browser/keyboard/screen-reader/device/200%-zoom sweep by explicit user request; accessibility conformance not claimed."
+    ],
+    "acceptance_criteria": [
+      "Draft/edit/publish retains data and protects existing versions.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/instructor/resources",
+    "role": "Instructor",
+    "source": "client/src/features/instructor/Lessons.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F02"
+    ],
+    "resolution_notes": [
+      "Leaf validation and derived path-specific lesson/placement coverage implemented and tested; old parent-level videos preserved. All four real paths still have zero matching ready lesson outcomes. Genuine learning material must be authored/reviewed; no content was fabricated."
+    ],
+    "acceptance_criteria": [
+      "Uploaded/queued/transcribing/refinement/index/ready/failure have next actions; retry idempotent.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/instructor/quizzes",
+    "role": "Instructor",
+    "source": "client/src/features/instructor/Quizzes.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F19"
+    ],
+    "resolution_notes": [
+      "Persistent role-scoped generation request state and final failure/retry added. Pending requests deduplicate and failed retries reuse identity; generated quiz stays draft. Queue/idempotence/failure/privacy tests pass. Request panel still awaits owner visual review."
+    ],
+    "acceptance_criteria": [
+      "Failure visible; publish validates correct options/skill scope.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/instructor/students",
+    "role": "Instructor",
+    "source": "client/src/features/instructor/Records.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F20"
+    ],
+    "resolution_notes": [
+      "Admin explicitly assigns responsible instructors; scope no longer depends on incidental lessons or an instructor-created draft. Assigned teacher can review without plan items; unassigned teacher and student/admin-role misuse are denied in tests. Real assignments deliberately not guessed."
+    ],
+    "acceptance_criteria": [
+      "Only authorized learners, including explicitly assigned empty-plan responsibility.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/instructor/projects",
+    "role": "Instructor",
+    "source": "client/src/features/instructor/Records.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F17",
+      "F18",
+      "F20"
+    ],
+    "resolution_notes": [
+      "Explicit revision editor prefilled from current idea, cancel, revision context, separate instructor/AI output. Server guards stale revision and changed active enrollment; regression passes. Editor interaction awaits owner review.",
+      "Quoted-evidence validation retained, authoritative human decision separate, misleading global AI-ready badge removed. AI output is currently paused by deferred outcome policy. Live technical-quality/consistency evaluation remains pending approved scope; no accuracy claim.",
+      "Admin explicitly assigns responsible instructors; scope no longer depends on incidental lessons or an instructor-created draft. Assigned teacher can review without plan items; unassigned teacher and student/admin-role misuse are denied in tests. Real assignments deliberately not guessed."
+    ],
+    "acceptance_criteria": [
+      "Approve/request changes protected against stale revision and visible to student.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/instructor/paths",
+    "role": "Instructor",
+    "source": "client/src/features/instructor/Records.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F02",
+      "F31"
+    ],
+    "resolution_notes": [
+      "Leaf validation and derived path-specific lesson/placement coverage implemented and tested; old parent-level videos preserved. All four real paths still have zero matching ready lesson outcomes. Genuine learning material must be authored/reviewed; no content was fabricated.",
+      "Admin readiness workspace shows each required outcome, missing lessons/placement, legacy parents, content links and reviewers; overview links to it. Counts derived from real data; API verified, actual management UI review pending."
+    ],
+    "acceptance_criteria": [
+      "Relevant path/readiness explained.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/admin",
+    "role": "Admin",
+    "source": "client/src/features/admin/pages/Overview.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F31"
+    ],
+    "resolution_notes": [
+      "Admin readiness workspace shows each required outcome, missing lessons/placement, legacy parents, content links and reviewers; overview links to it. Counts derived from real data; API verified, actual management UI review pending."
+    ],
+    "acceptance_criteria": [
+      "Published totals do not imply usable curriculum.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/admin/users",
+    "role": "Admin",
+    "source": "client/src/features/admin/pages/Users.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F33"
+    ],
+    "resolution_notes": [
+      "Labels/status text, focus behavior, low-specificity action ownership, responsive menu/table rules, reduced-motion retention and token contrast checks implemented. No browser/keyboard/screen-reader/device/200%-zoom sweep by explicit user request; accessibility conformance not claimed."
+    ],
+    "acceptance_criteria": [
+      "Filter/page/detail context retained; mutations separately verified.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/admin/students",
+    "role": "Admin",
+    "source": "client/src/features/admin/pages/Students.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F33"
+    ],
+    "resolution_notes": [
+      "Labels/status text, focus behavior, low-specificity action ownership, responsive menu/table rules, reduced-motion retention and token contrast checks implemented. No browser/keyboard/screen-reader/device/200%-zoom sweep by explicit user request; accessibility conformance not claimed."
+    ],
+    "acceptance_criteria": [
+      "Only student scope; readable responsive records.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/admin/instructors",
+    "role": "Admin",
+    "source": "client/src/features/admin/pages/Instructors.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F33"
+    ],
+    "resolution_notes": [
+      "Labels/status text, focus behavior, low-specificity action ownership, responsive menu/table rules, reduced-motion retention and token contrast checks implemented. No browser/keyboard/screen-reader/device/200%-zoom sweep by explicit user request; accessibility conformance not claimed."
+    ],
+    "acceptance_criteria": [
+      "Name/role/status/verification/actions remain readable and keyboard accessible.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/admin/curriculum",
+    "role": "Admin",
+    "source": "client/src/features/admin/pages/Curriculum.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F31"
+    ],
+    "resolution_notes": [
+      "Admin readiness workspace shows each required outcome, missing lessons/placement, legacy parents, content links and reviewers; overview links to it. Counts derived from real data; API verified, actual management UI review pending."
+    ],
+    "acceptance_criteria": [
+      "Deep links/reload keep section location.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/admin/curriculum/paths",
+    "role": "Admin",
+    "source": "client/src/features/admin/pages/LearningPaths.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F02",
+      "F31",
+      "F34"
+    ],
+    "resolution_notes": [
+      "Leaf validation and derived path-specific lesson/placement coverage implemented and tested; old parent-level videos preserved. All four real paths still have zero matching ready lesson outcomes. Genuine learning material must be authored/reviewed; no content was fabricated.",
+      "Admin readiness workspace shows each required outcome, missing lessons/placement, legacy parents, content links and reviewers; overview links to it. Counts derived from real data; API verified, actual management UI review pending.",
+      "Prerequisite-safe eligibility, weighted gap priority and deterministic sequence ties; evidence-based preferred difficulty, no incidental-ID-first when suitable lesson exists. Regression covers ranking, prerequisite gating and difficulty."
+    ],
+    "acceptance_criteria": [
+      "Invalid order rejected, missing resources visible.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/admin/curriculum/goals",
+    "role": "Admin",
+    "source": "client/src/features/admin/pages/CareerGoals.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F33"
+    ],
+    "resolution_notes": [
+      "Labels/status text, focus behavior, low-specificity action ownership, responsive menu/table rules, reduced-motion retention and token contrast checks implemented. No browser/keyboard/screen-reader/device/200%-zoom sweep by explicit user request; accessibility conformance not claimed."
+    ],
+    "acceptance_criteria": [
+      "Conflicts and validation recoverable; no decorative icon grid forced.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/admin/curriculum/skills",
+    "role": "Admin",
+    "source": "client/src/features/admin/pages/Skills.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F02",
+      "F34"
+    ],
+    "resolution_notes": [
+      "Leaf validation and derived path-specific lesson/placement coverage implemented and tested; old parent-level videos preserved. All four real paths still have zero matching ready lesson outcomes. Genuine learning material must be authored/reviewed; no content was fabricated.",
+      "Prerequisite-safe eligibility, weighted gap priority and deterministic sequence ties; evidence-based preferred difficulty, no incidental-ID-first when suitable lesson exists. Regression covers ranking, prerequisite gating and difficulty."
+    ],
+    "acceptance_criteria": [
+      "Invalid hierarchy/cycle/leaf use diagnosed without loss.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/admin/content",
+    "role": "Admin",
+    "source": "client/src/features/admin/pages/PlatformContent.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F02",
+      "F31"
+    ],
+    "resolution_notes": [
+      "Leaf validation and derived path-specific lesson/placement coverage implemented and tested; old parent-level videos preserved. All four real paths still have zero matching ready lesson outcomes. Genuine learning material must be authored/reviewed; no content was fabricated.",
+      "Admin readiness workspace shows each required outcome, missing lessons/placement, legacy parents, content links and reviewers; overview links to it. Counts derived from real data; API verified, actual management UI review pending."
+    ],
+    "acceptance_criteria": [
+      "Legacy parent link identified, no guessed automatic remap.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/admin/assessments",
+    "role": "Admin",
+    "source": "client/src/features/admin/pages/Quizzes.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F01",
+      "F04",
+      "F19"
+    ],
+    "resolution_notes": [
+      "Resumable server-derived journey, real onboarding page, placement gating and next-step links implemented. Prepared API journey passes; browser transitions await owner review.",
+      "Placement snapshots contain only previously unassessed required leaf skills, including valid measured-zero reuse. Remaining eligible placement can move to another published quiz. Snapshot privacy and resume tests pass.",
+      "Persistent role-scoped generation request state and final failure/retry added. Pending requests deduplicate and failed retries reuse identity; generated quiz stays draft. Queue/idempotence/failure/privacy tests pass. Request panel still awaits owner visual review."
+    ],
+    "acceptance_criteria": [
+      "Exclusive path/skill target valid; student never receives correct flags.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/admin/enrollments",
+    "role": "Admin",
+    "source": "client/src/features/admin/pages/Enrollments.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F08",
+      "F30"
+    ],
+    "resolution_notes": [
+      "Owner explicitly left completion undefined. Completion approval remains false, no completion award or implementation certificate. Evidence conditions can be inspected without declaring the program complete. Regression passes.",
+      "Progress links keep enrollment ID; backend focus/coverage/roadmap owner-scoped. No-content state no longer expresses a meaningful0% result. Ownership and ordering tested; visual inspection pending."
+    ],
+    "acceptance_criteria": [
+      "Filters/detail open correct enrollment; active/paused not conflated with completion.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/admin/projects",
+    "role": "Admin",
+    "source": "client/src/features/admin/pages/Projects.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F06",
+      "F17",
+      "F20"
+    ],
+    "resolution_notes": [
+      "Owner explicitly deferred project-relevant outcomes. New AI reviews are paused with an actionable explanation, not truncated or relabeled as full-curriculum review. Human idea workflow works. Future configured scopes are validated against the existing bounded Python contract. Approval and scope selection remain required.",
+      "Explicit revision editor prefilled from current idea, cancel, revision context, separate instructor/AI output. Server guards stale revision and changed active enrollment; regression passes. Editor interaction awaits owner review.",
+      "Admin explicitly assigns responsible instructors; scope no longer depends on incidental lessons or an instructor-created draft. Assigned teacher can review without plan items; unassigned teacher and student/admin-role misuse are denied in tests. Real assignments deliberately not guessed."
+    ],
+    "acceptance_criteria": [
+      "Current idea and feedback identifiable; excluded GitHub workflow absent.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/admin/subscriptions",
+    "role": "Admin",
+    "source": "client/src/features/admin/pages/Subscriptions.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F23"
+    ],
+    "resolution_notes": [
+      "Pricing now honest availability, no paid activation or timed-trial promise; registration copy aligned and billing code excluded. Source scan/lint/build verify integration; marketing visuals still owner-reviewed."
+    ],
+    "acceptance_criteria": [
+      "No fake revenue or payment service implied.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/admin/analytics",
+    "role": "Admin",
+    "source": "client/src/features/admin/pages/Analytics.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F31",
+      "F33"
+    ],
+    "resolution_notes": [
+      "Admin readiness workspace shows each required outcome, missing lessons/placement, legacy parents, content links and reviewers; overview links to it. Counts derived from real data; API verified, actual management UI review pending.",
+      "Labels/status text, focus behavior, low-specificity action ownership, responsive menu/table rules, reduced-motion retention and token contrast checks implemented. No browser/keyboard/screen-reader/device/200%-zoom sweep by explicit user request; accessibility conformance not claimed."
+    ],
+    "acceptance_criteria": [
+      "7/30/90-day empty states truthful and chart text equivalent works.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/dashboard/goals",
+    "role": "Alias",
+    "source": "client/src/App.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F28"
+    ],
+    "resolution_notes": [
+      "Only empty unrouted legacy copies removed, runtime documentation rewritten to actual integrations and approved exclusions. No working feature removed merely for duplication."
+    ],
+    "acceptance_criteria": [
+      "Entity-specific aliases keep intended identity and authorization.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/assessment/initial",
+    "role": "Alias",
+    "source": "client/src/App.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F28"
+    ],
+    "resolution_notes": [
+      "Only empty unrouted legacy copies removed, runtime documentation rewritten to actual integrations and approved exclusions. No working feature removed merely for duplication."
+    ],
+    "acceptance_criteria": [
+      "Entity-specific aliases keep intended identity and authorization.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/learn/:enrollmentId",
+    "role": "Alias",
+    "source": "client/src/App.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F27"
+    ],
+    "resolution_notes": [
+      "Legacy quiz/enrollment/project IDs and query/hash retained by canonical redirects; initial-assessment alias now returns to guided journey. Unknown enrollment is validated/owner-scoped. Source/API tests pass; actual bookmark/navigation review pending."
+    ],
+    "acceptance_criteria": [
+      "Entity-specific aliases keep intended identity and authorization.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/quizzes/:quizId",
+    "role": "Alias",
+    "source": "client/src/App.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F27"
+    ],
+    "resolution_notes": [
+      "Legacy quiz/enrollment/project IDs and query/hash retained by canonical redirects; initial-assessment alias now returns to guided journey. Unknown enrollment is validated/owner-scoped. Source/API tests pass; actual bookmark/navigation review pending."
+    ],
+    "acceptance_criteria": [
+      "Entity-specific aliases keep intended identity and authorization.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/skills",
+    "role": "Alias",
+    "source": "client/src/App.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F28"
+    ],
+    "resolution_notes": [
+      "Only empty unrouted legacy copies removed, runtime documentation rewritten to actual integrations and approved exclusions. No working feature removed merely for duplication."
+    ],
+    "acceptance_criteria": [
+      "Entity-specific aliases keep intended identity and authorization.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/projects/:enrollmentId",
+    "role": "Alias",
+    "source": "client/src/App.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F27"
+    ],
+    "resolution_notes": [
+      "Legacy quiz/enrollment/project IDs and query/hash retained by canonical redirects; initial-assessment alias now returns to guided journey. Unknown enrollment is validated/owner-scoped. Source/API tests pass; actual bookmark/navigation review pending."
+    ],
+    "acceptance_criteria": [
+      "Entity-specific aliases keep intended identity and authorization.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/settings",
+    "role": "Alias",
+    "source": "client/src/App.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F28"
+    ],
+    "resolution_notes": [
+      "Only empty unrouted legacy copies removed, runtime documentation rewritten to actual integrations and approved exclusions. No working feature removed merely for duplication."
+    ],
+    "acceptance_criteria": [
+      "Entity-specific aliases keep intended identity and authorization.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/admin/paths",
+    "role": "Alias",
+    "source": "client/src/App.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F28"
+    ],
+    "resolution_notes": [
+      "Only empty unrouted legacy copies removed, runtime documentation rewritten to actual integrations and approved exclusions. No working feature removed merely for duplication."
+    ],
+    "acceptance_criteria": [
+      "Entity-specific aliases keep intended identity and authorization.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/admin/goals",
+    "role": "Alias",
+    "source": "client/src/App.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F28"
+    ],
+    "resolution_notes": [
+      "Only empty unrouted legacy copies removed, runtime documentation rewritten to actual integrations and approved exclusions. No working feature removed merely for duplication."
+    ],
+    "acceptance_criteria": [
+      "Entity-specific aliases keep intended identity and authorization.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/admin/skills",
+    "role": "Alias",
+    "source": "client/src/App.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F28"
+    ],
+    "resolution_notes": [
+      "Only empty unrouted legacy copies removed, runtime documentation rewritten to actual integrations and approved exclusions. No working feature removed merely for duplication."
+    ],
+    "acceptance_criteria": [
+      "Entity-specific aliases keep intended identity and authorization.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/lessons/:lessonId",
+    "role": "Student alias",
+    "source": "client/src/App.jsx",
+    "visual_status": "owner review pending — no browser preview",
+    "source_review": "Purpose/layout/state and shared-system impact reviewed; existing working role-specific patterns preserved.",
+    "corrections": [
+      "F27"
+    ],
+    "resolution_notes": [
+      "Legacy quiz/enrollment/project IDs and query/hash retained by canonical redirects; initial-assessment alias now returns to guided journey. Unknown enrollment is validated/owner-scoped. Source/API tests pass; actual bookmark/navigation review pending."
+    ],
+    "acceptance_criteria": [
+      "Same allowed lesson opens; unknown ID recoverable.",
+      "Check loading, honest empty state, recoverable error, keyboard focus, field validation where relevant and narrow viewport; preserve real API data."
+    ]
+  },
+  {
+    "route": "/dashboard/onboarding",
+    "role": "Student",
+    "source": "client/src/features/student/pages/Onboarding.jsx",
+    "visual_status": "implemented, owner review pending",
+    "source_review": "New purpose-specific route; lint/build pass.",
+    "acceptance_criteria": [
+      "Actual keyboard, light/dark,390/768/1440 and200%-zoom check still required; no claim of visual acceptance."
+    ]
+  },
+  {
+    "route": "/admin/curriculum/readiness",
+    "role": "Admin",
+    "source": "client/src/features/admin/pages/Readiness.jsx",
+    "visual_status": "implemented, owner review pending",
+    "source_review": "New purpose-specific route; lint/build pass.",
+    "acceptance_criteria": [
+      "Actual keyboard, light/dark,390/768/1440 and200%-zoom check still required; no claim of visual acceptance."
+    ]
+  },
+  {
+    "route": "/service-information",
+    "role": "Public",
+    "source": "client/src/pages/ServiceInformation.jsx",
+    "visual_status": "implemented, owner review pending",
+    "source_review": "New purpose-specific route; lint/build pass.",
+    "acceptance_criteria": [
+      "Actual keyboard, light/dark,390/768/1440 and200%-zoom check still required; no claim of visual acceptance."
+    ]
+  },
+  {
+    "route": "/privacy-information",
+    "role": "Public",
+    "source": "client/src/pages/ServiceInformation.jsx",
+    "visual_status": "implemented, owner review pending",
+    "source_review": "New purpose-specific route; lint/build pass.",
+    "acceptance_criteria": [
+      "Actual keyboard, light/dark,390/768/1440 and200%-zoom check still required; no claim of visual acceptance."
+    ]
+  }
+]

@@ -3,6 +3,7 @@ import { Navigate, NavLink, Outlet, useLocation } from "react-router";
 import { Header, Icon } from "../../../components/ui/SharedUi";
 
 const sections = [
+  { path: "readiness", label: "Readiness and reviewers", icon: faRoute },
   { path: "paths", label: "Learning paths", icon: faRoute },
   { path: "goals", label: "Career goals", icon: faBullseye },
   { path: "skills", label: "Skill library", icon: faCode },
