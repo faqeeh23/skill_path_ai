@@ -114,7 +114,7 @@ export default function ProjectProposals() {
         <Notice error>{access.error}</Notice>
         <button type="button" className="btn btn-outline" onClick={access.refresh}>Check access again</button>
       </div>}
-      {access.data?.features?.project_proposal === false && <aside className="learner-inline-note learner-access-note" aria-label="Project submission access">
+      {active && access.data?.features?.project_proposal === false && <aside className="learner-inline-note learner-access-note" aria-label="Project submission access">
         <div><strong>Submitting or revising an idea requires Pro</strong><p>You can still read your proposals and feedback below.</p></div>
         <Link className="btn btn-outline" to="/dashboard/billing">View Pro access</Link>
       </aside>}
@@ -134,13 +134,13 @@ export default function ProjectProposals() {
         {!rows.length && !isEditing && <section className="learner-panel learner-panel-body">
           <h2>No project proposal yet</h2>
           <p>{active ? "Your submitted project idea and instructor feedback will appear here." : "Activate a learning path before proposing an idea."}</p>
-          {!active && <Link to="/dashboard/path">Open learning paths</Link>}
+          {!active && <Link to="/dashboard/explore">Explore learning paths</Link>}
         </section>}
         {rows.map(({ id, path, project }) => (
           <article className="learner-panel learner-project-record" key={id}>
             <header className="learner-panel-heading">
               <div><h2>{project.title}</h2><p>{path.title}</p></div>
-              <span className="learner-state" data-state={project.status === "approved" ? "mastered" : project.status === "needs_changes" ? "below_target" : undefined}>
+              <span className="learner-state" data-state={project.status}>
                 {decisionLabels[project.status] ?? project.status.replaceAll("_", " ")}
               </span>
             </header>

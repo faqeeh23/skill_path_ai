@@ -1,14 +1,20 @@
 /* Shared SweetAlert dialogs: no component-owned color literals. */
 .swal2-popup.sp-alert {
+  --swal2-border-radius: 0;
+  --swal2-actions-border-radius: 0;
+  --swal2-input-border-radius: 0;
+  --swal2-confirm-button-border-radius: 0;
+  --swal2-cancel-button-border-radius: 0;
+  --swal2-deny-button-border-radius: 0;
   background: var(--surface);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  box-shadow: 0 30px 120px #0006;
   font-family: inherit;
 }
 .sp-alert .swal2-title {
-  color: var(--text);
-  font-size: 23px;
+  color: var(--heading);
+  font: 650 1.7rem/1.12 var(--font-display);
 }
 .sp-alert .swal2-html-container {
   color: var(--text-muted);
@@ -19,7 +25,6 @@
 .sp-alert .swal2-confirm,
 .sp-alert .swal2-cancel {
   min-height: 44px;
-  border-radius: var(--radius-md);
   font: inherit;
   padding: 10px 20px;
   cursor: pointer;
@@ -39,8 +44,7 @@
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
-@media (prefers-reduced-motion: reduce) {
-  .swal2-popup.sp-alert {
-    animation: none;
-  }
+@media (prefers-reduced-motion: no-preference) {
+  .swal2-popup.sp-alert.swal2-show { animation: workspaceShow var(--dur-dialog) ease; }
+  .swal2-popup.sp-alert.swal2-toast { animation: workspaceShow .24s ease; }
 }

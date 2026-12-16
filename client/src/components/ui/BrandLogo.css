@@ -3,14 +3,26 @@
   width: 190px;
   height: 54px;
   max-width: 100%;
-  aspect-ratio: 2160 / 716;
+  aspect-ratio: 3 / 1;
   flex-shrink: 0;
-  background: linear-gradient(90deg, var(--color-accent) 0 26.5%, var(--brand-logo-ink) 26.5% 82.5%, var(--color-accent) 82.5% 100%);
+  container-type: size;
   mask-repeat: no-repeat;
   mask-size: contain;
   mask-position: center;
   -webkit-mask-repeat: no-repeat;
   -webkit-mask-size: contain;
   -webkit-mask-position: center;
+}
+/* Keep the color breaks in the transparent gaps of the centered 3:1 mask. */
+.brand-logo::before {
+  content: "";
+  display: block;
+  margin-inline: auto;
+  width: min(100%, 300cqh);
+  height: 100%;
+  background: linear-gradient(90deg,
+    var(--highlight-ink) 0 26.55%,
+    var(--brand-logo-ink) 26.55% 81.85%,
+    var(--highlight-ink) 81.85% 100%);
 }
 .brand-logo--inverse { --brand-logo-ink: var(--brand-inverse-ink); }

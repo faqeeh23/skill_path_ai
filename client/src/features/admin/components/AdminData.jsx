@@ -6,7 +6,7 @@ const tones = {
   active: "success", approved: "success", completed: "success", passed: "success",
   published: "success", ready: "success", verified: "success",
   "in progress": "attention", needs_changes: "attention", paused: "attention",
-  pending: "attention", processing: "attention", unverified: "attention",
+  draft: "attention", pending: "attention", processing: "info", unverified: "attention",
   failed: "danger", rejected: "danger", suspended: "danger",
 };
 

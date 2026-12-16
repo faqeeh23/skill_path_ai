@@ -12,7 +12,6 @@
   padding: clamp(1.25rem, 4vw, 2rem);
   background: var(--surface2);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
 }
 
 .student-account-avatar {
@@ -20,7 +19,6 @@
   place-items: center;
   width: 3.75rem;
   aspect-ratio: 1;
-  border-radius: 50%;
   background: var(--hero-bg);
   color: var(--hero-text);
   font-size: 1.25rem;
@@ -103,7 +101,6 @@
 .student-account-steps li {
   padding: 0.3rem 0.55rem;
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
   color: var(--text-muted);
   font-size: 0.8rem;
 }

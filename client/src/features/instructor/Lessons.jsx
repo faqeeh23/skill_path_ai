@@ -4,8 +4,8 @@ import { Confirm, Header, Notice } from "../../components/ui/SharedUi";
 import VideoUploader from "../../components/VideoUploader/VideoUploader";
 import LessonProcessingState from "../learning/components/LessonProcessingState";
 import { useResource } from "../learning/hooks/useResource";
-import { Pagination, ResourceState, StatusPill } from "../learning/components/FeatureUi";
-import { InstructorFilters } from "./InstructorUi";
+import { ResourceState, StatusPill } from "../learning/components/FeatureUi";
+import { InstructorFilters, InstructorPagination } from "./InstructorUi";
 import { useInstructorList } from "./useInstructorList";
 import api from "../services/api";
 import { getCsrfCookie } from "../services/authService";
@@ -60,6 +60,7 @@ function LessonEditor({ lesson, onClose, onSaved }) {
 
   async function save(event) {
     event.preventDefault();
+    if (busy || uploadPending || skills.loading) return;
     setError("");
     setBusy(true);
     const status = event.nativeEvent.submitter?.value || (published && !replacingVideo ? "published" : editing.status);
@@ -137,7 +138,10 @@ function LessonEditor({ lesson, onClose, onSaved }) {
             </details>}
           </div>
           <aside className="sp-panel instructor-editor-aside">
-            <h2>Publishing</h2>
+            <div className="instructor-publish-heading">
+              <h2>Publishing</h2>
+              <StatusPill value={replacingVideo ? "draft" : lesson.status} />
+            </div>
             {processingFailed ? <p>Video processing failed. <Link to="/instructor/resources?filter=failed">Review and retry</Link>.</p>
               : processing ? <p>Processing is running in the background. <Link to="/instructor/resources?filter=processing">Track progress</Link>.</p>
               : replacingVideo || !lesson.id ? <p>Attach a video and save the draft to start processing. You can continue working while it runs.</p>
@@ -201,6 +205,7 @@ export default function InstructorLessons({ resourcesOnly = false }) {
   }
 
   async function process() {
+    if (busy || !processing) return;
     setBusy(true);
     try {
       await getCsrfCookie();
@@ -275,7 +280,7 @@ export default function InstructorLessons({ resourcesOnly = false }) {
             {!filtered && <Link className="btn btn-primary" to="/instructor/lessons?new=1">New lesson</Link>}
           </div>}
         </section>
-        <Pagination data={resource.data} page={list.page} setPage={list.setPage} />
+        <InstructorPagination data={resource.data} page={list.page} setPage={list.setPage} />
       </ResourceState>
       {processing && <Confirm title={`Process ${processing.title}?`} label="Start processing" busy={busy} onConfirm={process} onCancel={() => setProcessing(null)}>
         <p>Video processing runs in the background. The lesson will be a draft until you review its transcript and publish it.</p>

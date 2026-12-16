@@ -140,7 +140,7 @@ export default function CareerGoals() {
         Define the roles learners can work toward. Each goal can have several learning paths.
       </Header>
       {notice && <p className="sp-notice" role="status">{notice}</p>}
-      {deleting && <Confirm title={`Delete ${deleting.name}?`} label="Delete career goal" busy={saving}
+      {deleting && <Confirm destructive title={`Delete ${deleting.name}?`} label="Delete career goal" busy={saving}
         onCancel={() => { setDeleting(null); setError(""); }} onConfirm={removeGoal}>
         <p>Career goals with associated learning paths are protected.</p>
         {error && <p className="sp-notice error" role="alert">{error}</p>}
@@ -195,7 +195,7 @@ export default function CareerGoals() {
                           onClick={(event) => openForm(event.currentTarget, goal)}>
                           <Icon icon={faPenToSquare} /> Edit
                         </button>
-                        <button type="button" disabled={Boolean(draft || goal.paths_count || goal.catalog_key)} aria-label={`Delete ${goal.name}`}
+                        <button type="button" disabled={Boolean(draft || goal.paths_count || goal.catalog_key)} className="btn btn-destructive" aria-label={`Delete ${goal.name}`}
                           title={goal.catalog_key ? "Used by curriculum templates" : undefined}
                           onClick={() => { setError(""); setDeleting(goal); }}>Delete</button>
                         </div>

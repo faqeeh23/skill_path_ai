@@ -1,42 +1,9 @@
-.instructor-workspace {
-  grid-template-columns: 232px minmax(0, 1fr);
-}
-
-.instructor-workspace .sp-sidebar {
-  padding-inline: 16px;
-}
-
-.instructor-sidebar-brand {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-
-.instructor-menu-button {
-  display: none;
-}
-
-.instructor-workspace .sp-sidebar nav a[aria-current] {
-  box-shadow: inset 3px 0 var(--accent);
-}
-
-.instructor-workspace .sp-topbar {
-  min-height: 60px;
-  padding-block: 7px;
-}
-
-.instructor-workspace .sp-content {
-  max-width: 1350px;
-}
-
 .instructor-workspace .sp-page-heading {
   align-items: center;
   gap: 16px;
   margin-bottom: 24px;
 }
 
-.instructor-workspace .sp-page-heading h1,
 .instructor-editor-heading h1 {
   font-size: clamp(1.75rem, 3vw, 2.375rem);
   letter-spacing: -0.035em;
@@ -56,7 +23,6 @@
 .instructor-list {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
 }
 
 .instructor-metrics {
@@ -113,7 +79,6 @@
 
 .instructor-list-heading {
   background: var(--surface2);
-  border-radius: 11px 11px 0 0;
 }
 
 .instructor-list-heading h2,
@@ -165,8 +130,6 @@
 .instructor-task-count {
   display: grid;
   place-items: center;
-  background: var(--surface2);
-  border-radius: var(--radius-md);
   color: var(--accent);
   height: 2.5rem;
   font-variant-numeric: tabular-nums;
@@ -303,7 +266,6 @@
 
 .instructor-video {
   max-height: 350px;
-  border-radius: var(--radius-md);
 }
 
 .instructor-transcript-fields {
@@ -377,11 +339,6 @@
   border-top: 1px solid var(--border);
 }
 
-.instructor-disclosure:last-child .instructor-disclosure-body,
-.instructor-list > article:last-child .instructor-project-detail {
-  border-radius: 0 0 11px 11px;
-}
-
 .instructor-skills {
   display: flex;
   flex-wrap: wrap;
@@ -393,7 +350,6 @@
 
 .instructor-skills li {
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
   background: var(--surface);
   padding: 4px 9px;
   font-size: 0.85rem;
@@ -436,7 +392,6 @@
 .instructor-project-form,
 .instructor-ai-review {
   border: 1px solid var(--border);
-  border-radius: 9px;
   padding: 14px;
   background: var(--surface);
 }
@@ -463,14 +418,10 @@
   font-size: 0.75rem;
   font-weight: 600;
   margin-inline-start: 8px;
-  color: var(--accent);
+  color: var(--info);
 }
 
 @media (max-width: 1000px) {
-  .instructor-workspace {
-    grid-template-columns: 195px minmax(0, 1fr);
-  }
-
   .instructor-overview,
   .instructor-editor-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -489,41 +440,6 @@
     grid-column: 1 / -1;
     justify-content: start;
     justify-self: start;
-  }
-}
-
-@media (max-width: 800px) {
-  .instructor-workspace {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .instructor-workspace .sp-sidebar {
-    padding-block: 10px;
-  }
-
-  .instructor-workspace .sp-logo {
-    width: 150px;
-    height: 42px;
-  }
-
-  .instructor-menu-button {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 44px;
-    padding: 0 12px;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text);
-  }
-
-  .instructor-workspace .sp-sidebar:not([data-menu-open="true"]) > :is(nav, .sp-workspace-label, .sp-sidebar-footer) {
-    display: none;
-  }
-
-  .instructor-workspace .sp-sidebar nav {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -558,4 +474,81 @@
   .instructor-archive {
     margin-inline-start: 0;
   }
+}
+
+/* Teaching workspace surfaces and list controls. */
+.instructor-workspace {
+  --teaching-edge: var(--border);
+}
+
+.instructor-workspace .sp-page-heading { padding-block-end: 18px; border-block-end: 1px solid var(--border); }
+.instructor-workspace .sp-page-heading p { max-inline-size: 52ch; }
+.instructor-workspace .instructor-icon-action:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.instructor-workspace .instructor-icon-action:hover {
+  background: transparent;
+}
+.instructor-workspace .video-progress button {
+  min-height: 44px;
+  background: transparent;
+  border: 0;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+.instructor-metrics, .instructor-list {
+  border-color: var(--teaching-edge);
+}
+.instructor-metrics { background: var(--surface); }
+.instructor-metrics a {
+  color: var(--text-muted);
+  padding: clamp(14px, 2.5vw, 30px);
+}
+.instructor-metrics strong { font-size: clamp(1.65rem, 4vw, 3rem); letter-spacing: -.045em; }
+.instructor-list-heading { background: transparent; }
+.instructor-list-heading h2 { font-size: 1.1rem; }
+.instructor-row h3 a { color: var(--text); }
+.instructor-row h3 a:hover { color: var(--accent); }
+.instructor-record-status { align-content: center; }
+.instructor-filters {
+  padding: clamp(12px, 2vw, 18px);
+  background: var(--surface);
+}
+.instructor-filters .btn { min-height: 44px; white-space: nowrap; }
+.instructor-page-recovery {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-block: 12px;
+}
+.instructor-page-recovery p { margin: 0; color: var(--text-muted); }
+.instructor-publish-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.instructor-quiz-editor { max-width: 100%; }
+.instructor-quiz-editor > .instructor-quiz-fields > fieldset {
+  border: 1px solid var(--border);
+  padding: clamp(10px, 2vw, 22px);
+}
+.instructor-editor-aside, .instructor-project-form {
+  background: var(--surface);
+  border-color: var(--teaching-edge);
+}
+.instructor-editor-aside .btn, .instructor-project-form .btn { min-height: 44px; }
+.instructor-workspace :is(.instructor-row, .instructor-metrics a, .instructor-disclosure summary):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+@media (hover: hover) {
+  .instructor-metrics a:hover, .instructor-list summary:hover {
+    background: color-mix(in srgb, var(--accent) 7%, transparent);
+  }
+}
+@media (max-width: 580px) {
+  .instructor-workspace .sp-page-heading { align-items: flex-start; }
+  .instructor-record-row { gap: 8px; }
+  .instructor-filters > label { flex-basis: 100%; }
+  .instructor-row-actions > .btn { min-height: 44px; }
 }

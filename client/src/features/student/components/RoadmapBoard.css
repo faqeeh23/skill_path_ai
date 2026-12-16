@@ -1,0 +1,150 @@
+.progressToggle {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.94rem;
+  font-weight: 550;
+  color: var(--accent);
+}
+.pathSummary {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.pathSummary .option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+}
+.pathSummary button:hover {
+  background: var(--raised);
+}
+.board {
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(var(--line) 1.2px, transparent 1.2px),
+    radial-gradient(circle at 47% 15%, #ffd34d12, transparent 72%);
+  background-size:
+    22px 22px,
+    cover;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  isolation: isolate;
+  container-type: inline-size;
+}
+.pathSummary:has(button) {
+  flex: 1;
+}
+.roadmapCanvas:has(.pathSummary button) .drag {
+  height: clamp(345px, 45vh, 440px);
+}
+.drag {
+  height: clamp(430px, 57vh, 680px);
+  cursor: grab;
+  user-select: none;
+}
+.drag:active {
+  cursor: grabbing;
+}
+.network {
+  height: 100%;
+  width: 100%;
+  position: relative;
+}
+.positioner {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  transition:
+    left 0.46s cubic-bezier(0.2, 0.85, 0.32, 1),
+    top 0.46s cubic-bezier(0.2, 0.85, 0.32, 1);
+}
+.skillNode {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: left;
+  padding: 15px 12px;
+  min-height: 86px;
+  width: min(21cqw, 185px);
+  background: var(--raised);
+  border: 1px solid currentColor;
+  box-shadow: 0 5px 25px #072d5924;
+  line-height: 1.4;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .skillNode:hover { translate: 0 -4px; }
+}
+.skillNode b {
+  font-size: 1.03rem;
+  color: var(--text);
+}
+.skillNode small {
+  font-size: 0.78rem;
+  color: inherit;
+}
+.skillNode.current {
+  background: linear-gradient(40deg, var(--navy-blue), #204b78);
+  color: white;
+  border: 1px solid var(--yellow);
+  box-shadow: 0 0 40px #ffd34d51;
+}
+.skillNode.current b {
+  color: white;
+}
+.skillNode.locked {
+  border-color: var(--line);
+}
+.skillNode.master {
+  border-color: var(--success);
+}
+.zoom {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  z-index: 2;
+  background: var(--raised);
+  border: 1px solid var(--line);
+}
+.zoom button:hover {
+  color: var(--accent);
+}
+@container (max-width:735px) {
+  .skillNode {
+    flex-direction: column;
+    gap: 6px;
+    text-align: center;
+    padding: 12px 5px;
+  }
+  .skillNode b {
+    font-size: 0.93rem;
+  }
+  .skillNode > svg:last-child {
+    display: none;
+  }
+}
+
+.roadmapCanvas { padding: var(--panel-padding); display: grid; gap: 22px; min-width: 0; }
+.roadmapCanvas :is(.between,.option,.icon) { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.roadmapCanvas .between { justify-content: space-between; }
+.roadmapCanvas :is(.icon,.progressToggle,.option) { background: transparent; border: 0; }
+.roadmapCanvas .icon { color: var(--text); width: 44px; min-height: 44px; justify-content: center; }
+.roadmapCanvas .pathSummary .option { border: 1px solid var(--success); color: var(--success); background: var(--success-bg); }
+.roadmapCanvas .skillNode { color: var(--muted); }
+.roadmapCanvas .skillNode.current { color: white; }
+.skillNode.master small { color: var(--success); }
+.skillNode > span { min-width: 0; }
+.skillNode b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.skillNode small { display: block; }
+.roadmapCanvas .beam { animation: roadmapBeam 3.6s linear infinite; }
+@keyframes roadmapBeam { to { stroke-dashoffset: -100; } }
+.mapSelection { list-style: none; padding: 0; margin: 0; }
+@media (max-width:759px) {
+  .roadmapCanvas .skillNode { flex-direction: row; padding: 10px; width: min(225px, 82cqw); min-height: 78px; }
+  .roadmapCanvas .skillNode b { font-size: .9rem; }
+  .roadmapCanvas .board { padding-bottom: 54px; }
+}

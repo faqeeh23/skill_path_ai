@@ -1,6 +1,7 @@
 import BrandLogo from "../../../components/ui/BrandLogo";
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
+import { pathIntent, withPathIntent } from "../pathIntent";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faRocket,
@@ -51,6 +52,7 @@ export default function Register() {
   const [notice, setNotice] = useState("");
   const { register } = useAuth();
   const navigate = useNavigate();
+  const intent = pathIntent(useLocation().search);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   function handleChange(event) {
@@ -97,7 +99,7 @@ export default function Register() {
         return;
       }
 
-      navigate("/verify-email", { replace: true });
+      navigate(withPathIntent("/verify-email", intent), { replace: true });
     } catch (error) {
       const status = error.response?.status;
       const data = error.response?.data;
@@ -131,7 +133,6 @@ export default function Register() {
 
   return (
     <section className="auth-page register-page">
-      <div className="auth-ambient" aria-hidden="true" />
 
       <div className="auth-panel">
         <div className="auth-intro">
@@ -178,10 +179,11 @@ export default function Register() {
           </span>
           <h2>Create your account</h2>
           <p>
-            Your card-free trial starts after email verification. Lesson and
-            daily tutor limits apply.
+            Verify your email, then choose a card-free trial or SkillPath Pro
+            before opening your dashboard.
           </p>
-          <GoogleLoginButton />
+          {intent && <p>Your selected learning path will be ready to review after you sign up.</p>}
+          <GoogleLoginButton intent={intent} />
           <form onSubmit={handleSubmit} noValidate className="register-form">
             <div className="register-form-grid">
               <AuthField
@@ -286,7 +288,7 @@ export default function Register() {
           </form>
           <p className="auth-switch">
             Already have an account?{" "}
-            <Link to="/login">
+            <Link to={withPathIntent("/login", intent)}>
               <span>Log in</span>
               <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
             </Link>

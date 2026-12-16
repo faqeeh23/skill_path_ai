@@ -22,6 +22,74 @@ class StudentDashboardTest extends TestCase
         $this->actingAs($instructor)->getJson('/api/student/dashboard')->assertForbidden();
     }
 
+    public function test_an_instructor_publication_reaches_students_already_enrolled_and_placed(): void
+    {
+        config(['billing.enabled' => false]);
+        $instructor = User::factory()->create(['role' => 'instructor']);
+        $dashboardStudent = User::factory()->create();
+        $roadmapStudent = User::factory()->create();
+        $unplacedStudent = User::factory()->create();
+        $goal = CareerGoal::create(['name' => 'Frontend', 'slug' => 'frontend']);
+        $path = $goal->paths()->create(['title' => 'Web foundations', 'slug' => 'web-foundations']);
+        $skill = Skill::create(['name' => 'Semantic HTML', 'slug' => 'semantic-html']);
+        $path->skills()->attach($skill->id, ['importance_score' => 0.8, 'target_mastery' => 0.75, 'is_required' => true]);
+
+        foreach ([$dashboardStudent, $roadmapStudent] as $student) {
+            $student->enrollments()->create(['path_id' => $path->id, 'status' => 'active']);
+            $student->skills()->attach($skill->id, ['mastery_score' => 0.3]);
+        }
+        $unplacedStudent->enrollments()->create(['path_id' => $path->id, 'status' => 'active']);
+
+        $lesson = Lesson::create([
+            'skill_id' => $skill->id,
+            'instructor_id' => $instructor->id,
+            'title' => 'Build a semantic page',
+            'difficulty_level' => 'beginner',
+            'video_url' => 'https://example.com/semantic-html.mp4',
+            'transcript' => 'Use semantic landmarks to describe the page structure.',
+            'processing_status' => 'ready',
+            'status' => 'draft',
+        ]);
+        $archived = Lesson::create([
+            'skill_id' => $skill->id,
+            'instructor_id' => $instructor->id,
+            'title' => 'Previous HTML lesson',
+            'processing_status' => 'ready',
+            'status' => 'archived',
+        ]);
+        $enrollment = $dashboardStudent->enrollments()->firstOrFail();
+        $enrollment->pathItems()->create([
+            'lesson_id' => $archived->id, 'sequence' => 1, 'last_position_seconds' => 30,
+        ]);
+
+        $lessonEndpoint = "/api/student/lessons/{$lesson->id}";
+        $this->actingAs($dashboardStudent)->getJson($lessonEndpoint)->assertNotFound();
+        $this->getJson('/api/student/dashboard')->assertOk()->assertJsonPath('next_lesson', null);
+
+        $this->actingAs($instructor)->putJson("/api/instructor/lessons/{$lesson->id}", [
+            'title' => $lesson->title, 'skill_id' => $skill->id, 'status' => 'published',
+        ])->assertOk()->assertJsonPath('status', 'published');
+
+        $this->actingAs($dashboardStudent)->getJson('/api/student/dashboard')->assertOk()
+            ->assertJsonPath('next_lesson.id', $lesson->id)
+            ->assertJsonPath('journey.href', "/dashboard/lessons/{$lesson->id}");
+        $this->getJson($lessonEndpoint)->assertOk()
+            ->assertJsonPath('access.allowed', true)
+            ->assertJsonPath('playback_url', $lesson->video_url);
+        $this->getJson('/api/student/dashboard')->assertOk()->assertJsonPath('lessons.total', 1);
+        $this->assertSame(2, $enrollment->pathItems()->count());
+        $this->assertSame(30, $enrollment->pathItems()->where('lesson_id', $archived->id)->firstOrFail()->last_position_seconds);
+
+        $this->actingAs($roadmapStudent)->getJson('/api/student/paths')->assertOk()
+            ->assertJsonPath('enrollments.0.lessons_count', 1)
+            ->assertJsonPath('roadmap.0.lessons.0.id', $lesson->id);
+        $this->getJson($lessonEndpoint)->assertOk()->assertJsonPath('lesson.id', $lesson->id);
+
+        $this->actingAs($unplacedStudent)->getJson('/api/student/dashboard')->assertOk()
+            ->assertJsonPath('next_lesson', null);
+        $this->getJson($lessonEndpoint)->assertNotFound();
+    }
+
     public function test_catalog_selection_activates_a_single_enrollment_and_keeps_the_skill_hierarchy(): void
     {
         $goal = CareerGoal::create(['name' => 'Full-Stack Developer', 'slug' => 'full-stack-developer']);
@@ -45,7 +113,14 @@ class StudentDashboardTest extends TestCase
 
         $this->putJson("/api/student/paths/{$path->slug}")->assertUnauthorized();
         $student = User::factory()->create();
-        $this->actingAs($student)->putJson("/api/student/paths/{$path->slug}")->assertNoContent();
+        $this->actingAs($student)->getJson('/api/billing/subscription')
+            ->assertOk()->assertJsonPath('requires_path_selection', true);
+        $this->getJson("/api/catalog/paths/{$path->slug}")->assertOk();
+        $this->assertFalse($student->enrollments()->exists());
+
+        $this->putJson("/api/student/paths/{$path->slug}")->assertNoContent();
+        $this->getJson('/api/billing/subscription')
+            ->assertOk()->assertJsonPath('requires_path_selection', false);
         $enrollment = $student->enrollments()->where('path_id', $path->id)->firstOrFail();
         $lesson = Lesson::create([
             'skill_id' => $child->id,
@@ -69,6 +144,8 @@ class StudentDashboardTest extends TestCase
         $this->assertDatabaseHas('enrollments', ['id' => $enrollment->id, 'status' => 'paused']);
         $this->putJson("/api/student/paths/{$path->slug}")->assertNoContent();
         $this->putJson("/api/student/paths/{$path->slug}")->assertNoContent();
+        $this->getJson('/api/billing/subscription')
+            ->assertOk()->assertJsonPath('requires_path_selection', false);
         $this->assertSame(2, $student->enrollments()->count());
         $this->assertSame(1, $student->enrollments()->where('status', 'active')->count());
         $this->getJson('/api/student/paths')->assertOk()

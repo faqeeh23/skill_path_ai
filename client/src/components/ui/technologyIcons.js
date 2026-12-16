@@ -1,5 +1,5 @@
 import {
-  faAngular, faCss3Alt, faFigma, faGitAlt, faHtml5, faJs, faLaravel, faLinux,
+  faAngular, faCss3Alt, faFigma, faGitAlt, faGithub, faHtml5, faJs, faLaravel, faLinux,
   faNodeJs, faPhp, faPython, faReact,
 } from "@fortawesome/free-brands-svg-icons";
 import {
@@ -22,6 +22,7 @@ const technologies = {
   php: { name: "PHP", icon: faPhp, library: "php" },
   figma: { name: "Figma", icon: faFigma, library: "figma" },
   linux: { name: "Linux", icon: faLinux, library: "linux" },
+  github: { name: "GitHub", icon: faGithub, library: "github" },
   git: { name: "Git", icon: faGitAlt, library: "git" },
   mysql: { name: "MySQL", icon: faDatabase, library: "mysql" },
   sqlserver: { name: "SQL Server", icon: faDatabase, library: "microsoftsqlserver" },
@@ -90,6 +91,7 @@ const patterns = [
   [/\bhtml\b|\bsemantic\b|\bforms\b/, "html"],
   [/\bcss\b|\blayout\b|\bcontrast\b/, "css"],
   [/\bphp\b/, "php"],
+  [/\bgithub\b/, "github"],
   [/\bgit\b/, "git"],
   [/\bfigma\b|\bux\b|\bwireframe\b|prototyp/, "figma"],
   [/\bsecurity\b|\bdefense\b/, "security"],

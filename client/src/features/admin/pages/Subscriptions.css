@@ -22,7 +22,6 @@
   align-items: center;
   gap: .45rem;
   padding: .35rem .55rem;
-  border-radius: var(--radius-sm);
   background: var(--color-accent-soft);
   color: var(--color-accent-text);
   font-weight: 700;
@@ -37,7 +36,6 @@
   grid-template-columns: repeat(5, minmax(0, 1fr));
   margin: 0;
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
   overflow: hidden;
   background: var(--surface);
 }

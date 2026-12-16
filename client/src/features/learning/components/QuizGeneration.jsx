@@ -50,7 +50,7 @@ export default function QuizGeneration({
     <section className="sp-panel">
       <h2>Generate a skill assessment</h2>
       <p>
-        Use published lesson content to prepare an AI draft. Review every
+        Use published lesson content to prepare a 20-question checkpoint draft. Review every
         question before publishing.
       </p>
       <form className="learning-inline-form sp-form" onSubmit={generate}>
@@ -85,7 +85,7 @@ export default function QuizGeneration({
       {result && <Notice error={result.error}>{result.message}</Notice>}
       <section className="learning-section"><h3>Generation requests</h3><p>Requests survive leaving this page. Failed requests can be retried by choosing their skill above; the same request is reused.</p>
         {requests.error && <Notice error>{requests.error}</Notice>}
-        <ul className="learning-rows">{requests.data?.map(request => <li className="learning-row" key={request.id}><div><strong>{options.find(skill => skill.id === request.skill_id)?.name ?? `Skill ${request.skill_id}`}</strong><p>{request.status}</p>{request.error && <p>{request.error}</p>}</div>{request.quiz_id && <a className="btn btn-outline" href={`${base.includes("instructor") ? "/instructor/quizzes" : "/admin/assessments"}?edit=${request.quiz_id}`}>Review draft</a>}</li>)}</ul>
+        <ul className="learning-rows">{requests.data?.map(request => <li className="learning-row" key={request.id}><div><strong>{options.find(skill => skill.id === request.skill_id)?.name ?? `Skill ${request.skill_id}`}</strong><span className="learning-status" data-status={request.status}>{request.status}</span>{request.error && <p>{request.error}</p>}</div>{request.quiz_id && <a className="btn btn-outline" href={`${base.includes("instructor") ? "/instructor/quizzes" : "/admin/assessments"}?edit=${request.quiz_id}`}>Review draft</a>}</li>)}</ul>
       </section>
     </section>
   );

@@ -41,7 +41,11 @@ class BillingController extends Controller
             }
         }
 
-        return $this->plans() + ['plan' => $service->plan($user)->value, 'trial_started_at' => $user->trial_started_at, 'trial_ends_at' => $user->trial_ends_at,
+        $plan = $service->plan($user);
+
+        return $this->plans() + ['plan' => $plan->value, 'requires_plan_selection' => $service->requiresPlanSelection($user, $plan),
+            'requires_path_selection' => ! $user->enrollments()->exists(),
+            'trial_started_at' => $user->trial_started_at, 'trial_ends_at' => $user->trial_ends_at,
             'provider_status' => $subscription?->stripe_status, 'ends_at' => $subscription?->ends_at, 'cancel_at_period_end' => $subscription?->onGracePeriod() ?? false,
             'lesson_remaining' => $entitlements->remainingLessons($user), 'usage' => $usage->usage($user), 'checkout' => $checkout,
             'portal_available' => config('billing.enabled') && filled($user->stripe_id),

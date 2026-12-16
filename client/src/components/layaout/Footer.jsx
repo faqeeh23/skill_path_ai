@@ -1,7 +1,6 @@
-import BrandLogo from "../ui/BrandLogo";
+﻿import BrandLogo from "../ui/BrandLogo";
 import { Link } from "react-router";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowRight } from "@fortawesome/free-solid-svg-icons";
+import { Plus } from "lucide-react";
 import "../../styles/Footer.css";
 
 const groups = [
@@ -11,14 +10,14 @@ const groups = [
       ["Learning paths", "/paths"],
       ["Career goals", "/#goal-input"],
       ["Skill assessments", "/#features"],
-      ["Learning tutor", "/#features"],
+      ["Learning tutor", "/#tutor"],
     ],
   },
   {
     title: "SkillPath AI",
     links: [
-      ["How it works", "/#features"],
-      ["Availability", "/pricing"],
+      ["How it works", "/#how-it-works"],
+      ["Plans and availability", "/pricing"],
       ["Service information", "/service-information"],
       ["Privacy information", "/privacy-information"],
       ["Create an account", "/register"],
@@ -38,34 +37,11 @@ export default function Footer() {
   return (
     <footer className="site-footer pf-footer">
       <div className="pf-inner">
-        <div className="pf-invitation">
-          <div>
-            <span>Make your next move count.</span>
-            <h2>Your ambition deserves a path.</h2>
-          </div>
-          <Link className="pf-cta" to="/register">
-            Get started{" "}
-            <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
-          </Link>
-        </div>
         <div className="pf-main">
-          <div className="pf-brand">
-            <Link to="/" aria-label="SkillPath AI home">
-              <BrandLogo inverse />
-            </Link>
-            <p>
-              Learning with direction.
-              <br />
-              Build the skills for what comes next.
-            </p>
-            <Link className="pf-path-link" to="/paths">
-              Find your learning path{" "}
-              <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
-            </Link>
-          </div>
+          <Link className="pf-brand" to="/" aria-label="SkillPath AI home"><BrandLogo /></Link>
           {groups.map((group) => (
-            <nav key={group.title} aria-label={group.title + " footer links"}>
-              <h3>{group.title}</h3>
+            <details key={group.title}>
+              <summary>{group.title}<Plus size={15} /></summary>
               <ul>
                 {group.links.map(([label, to]) => (
                   <li key={label}>
@@ -73,14 +49,13 @@ export default function Footer() {
                   </li>
                 ))}
               </ul>
-            </nav>
+            </details>
           ))}
         </div>
         <div className="pf-bottom">
           <p>
             © {new Date().getFullYear()} SkillPath AI. All rights reserved.
           </p>
-          <span>Your goals. Your pace. Your path.</span>
           <a href="#main-content">Back to top ↑</a>
         </div>
       </div>

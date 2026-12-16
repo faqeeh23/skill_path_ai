@@ -2,6 +2,7 @@ import { Navigate, useLocation } from "react-router";
 import { useAuth } from "../hooks/useAuth";
 import LoadingScreen from "../components/ui/LoadingScreen";
 import ErrorPage from "../pages/ErrorPage";
+import { pathIntent, withPathIntent } from "../features/auth/pathIntent";
 
 export default function Guard({
     children,
@@ -31,7 +32,7 @@ export default function Guard({
     }
 
     if (requireVerified && !user.email_verified_at) {
-        return <Navigate to="/verify-email" replace />;
+        return <Navigate to={withPathIntent("/verify-email", pathIntent(location.search))} replace />;
     }
 
     if (role && user.role !== role) {

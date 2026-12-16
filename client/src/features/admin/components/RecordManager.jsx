@@ -10,9 +10,14 @@ import RecordForm from "./RecordForm";
 import { adminError, getAdmin } from "../services/adminService";
 
 export default function RecordManager({ resource, title, noun, icon, description, columns, cells, filters, filterControls, fields, extra, toPayload, prepare, details, detailsLabel = "Details", createDefaults, headingAs, canSubmit, canEdit = () => true, revision, onChanged }) {
-  const [params] = useSearchParams();
-  const [editor, setEditor] = useState(() => params.get("edit") && /^\d+$/.test(params.get("edit")) ? { id: Number(params.get("edit")), mode: details ? "details" : "edit" } : null);
-  const [record, setRecord] = useState(null);
+  const [params, setParams] = useSearchParams();
+  const addRequested = fields && params.get("add") === "1" && !params.has("edit");
+  const [editor, setEditor] = useState(() => {
+    if (addRequested) return { id: null, mode: "edit" };
+    const id = params.get("edit");
+    return /^\d+$/.test(id) ? { id: Number(id), mode: details ? "details" : "edit" } : null;
+  });
+  const [record, setRecord] = useState(() => addRequested ? createDefaults ?? {} : null);
   const [version, setVersion] = useState(0);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -42,6 +47,11 @@ export default function RecordManager({ resource, title, noun, icon, description
 
   function closeEditor() {
     setEditor(null);
+    if (addRequested) {
+      const next = new URLSearchParams(params);
+      next.delete("add");
+      setParams(next, { replace: true });
+    }
     restore();
   }
 

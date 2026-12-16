@@ -2,9 +2,9 @@
 import { Link } from "react-router";
 import { Confirm, Header, Notice } from "../../components/ui/SharedUi";
 import { useResource } from "../learning/hooks/useResource";
-import { Pagination, ResourceState, StatusPill } from "../learning/components/FeatureUi";
+import { ResourceState, StatusPill } from "../learning/components/FeatureUi";
 import QuizGeneration from "../learning/components/QuizGeneration";
-import { InstructorFilters } from "./InstructorUi";
+import { InstructorFilters, InstructorPagination } from "./InstructorUi";
 import { useInstructorList } from "./useInstructorList";
 import api from "../services/api";
 import { getCsrfCookie } from "../services/authService";
@@ -43,6 +43,7 @@ function AssessmentEditor({ assessment, onClose, onSaved }) {
   }
 
   async function save(status) {
+    if (busy || (locked && status !== "archived")) return;
     setBusy(true);
     setError("");
     try {
@@ -79,7 +80,10 @@ function AssessmentEditor({ assessment, onClose, onSaved }) {
         event.preventDefault();
         void save(event.nativeEvent.submitter?.value || "draft");
       }}>
-        <h2 ref={heading} tabIndex={-1}>{editing.id ? "Review assessment" : "Write an assessment"}</h2>
+        <div className="instructor-publish-heading">
+          <h2 ref={heading} tabIndex={-1}>{editing.id ? "Review assessment" : "Write an assessment"}</h2>
+          <StatusPill value={editing.status} />
+        </div>
         {locked && <p>Questions are locked after publication, archiving, or the first learner attempt.</p>}
         <fieldset className="instructor-quiz-fields sp-form" disabled={locked || busy}>
           <label>Title<input required maxLength={255} value={editing.title} onChange={(event) => update("title", event.target.value)} /></label>
@@ -236,7 +240,7 @@ export default function InstructorQuizzes() {
               <p>{list.search || list.filter ? "Try another search or filter." : "Write an assessment or generate a draft from a published lesson."}</p>
             </div>}
           </section>
-          <Pagination data={resource.data} page={list.page} setPage={list.setPage} />
+          <InstructorPagination data={resource.data} page={list.page} setPage={list.setPage} />
         </ResourceState>
       </>}
     </>

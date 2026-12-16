@@ -1,26 +1,41 @@
-﻿import { Link } from "react-router";
+import { motion } from "motion/react";
+import useReducedMotion from "../../hooks/useReducedMotion";
+import { ChevronRight, Target } from "lucide-react";
+import { useAuth } from "../../hooks/useAuth";
+import { Ring, Reveal } from "../../components/ui/WorkspacePrimitives";
+import TechnologyMark, { TechnologyStrip } from "../../components/ui/TechnologyMark";
+import { Link } from "react-router";
 import { useResource } from "../learning/hooks/useResource";
 import { ResourceState } from "../learning/components/FeatureUi";
-import { TechnologyStrip } from "../../components/ui/TechnologyMark";
-import { LearnerNextStep, LearnerPageHeader } from "./LearnerWorkspace";
+import { LearnerNextStep } from "./LearnerWorkspace";
+
+const SkillLink = motion.create(Link);
 
 export default function StudentDashboard() {
+  const { user } = useAuth();
+  const reduced = useReducedMotion();
   const resource = useResource("/api/student/dashboard");
   const data = resource.data;
 
   return (
-    <div className="learner-workspace">
-      <LearnerPageHeader title="Your next learning step" description={data?.path?.title}>
-        {data?.path && <Link className="btn btn-outline" to="/dashboard/path">Open roadmap</Link>}
-      </LearnerPageHeader>
+    <div className="hub learner-workspace">
+      <header className="between hubTitle">
+        <div>
+          <h1>Welcome back, {user.name}</h1>
+          {data?.path && <Link to="/dashboard/path" className="pathLink">{data.path.title}<ChevronRight size={15} /></Link>}
+        </div>
+        {data?.daily_plan && <Link to="/dashboard/settings" className="streakTag">
+          <Target size={18} />{data.daily_plan.target_minutes} min daily target
+        </Link>}
+      </header>
       <ResourceState resource={resource}>
+        <div className="overviewGrid">
         {data && (
           <LearnerNextStep journey={data.journey} lesson={data.next_lesson} headingId="next-step-title" />
         )}
         {data?.path && (
-          <div className="learner-dashboard-grid">
-            <div className="learner-stack">
-              <section className="learner-panel learner-progress" aria-labelledby="learning-progress-heading">
+          <>
+              <Reveal className="dashPanel timePanel learner-progress" delay={0.06} aria-labelledby="learning-progress-heading">
                 <header className="learner-panel-heading">
                   <div><h2 id="learning-progress-heading">Path progress</h2><p>{data.path.career_goal?.name}</p></div>
                   <Link to="/dashboard/progress">View progress</Link>
@@ -31,7 +46,7 @@ export default function StudentDashboard() {
                     <strong>{data.lessons.completed} / {data.lessons.total}</strong>
                   </div>
                   {data.lessons.total > 0
-                    ? <progress aria-label="Assigned lessons completed" max={data.lessons.total} value={data.lessons.completed} />
+                    ? <Ring value={Math.round(100 * data.lessons.completed / data.lessons.total)} />
                     : <p className="learner-muted">No lessons have been assigned yet.</p>}
                   <dl className="learner-facts">
                     <div><dt>Required lessons remaining</dt><dd>{data.lessons.required_remaining}</dd></div>
@@ -42,26 +57,28 @@ export default function StudentDashboard() {
                   <summary>Technologies in this path</summary>
                   <TechnologyStrip technologies={data.path.skills} />
                 </details>}
-              </section>
+              </Reveal>
 
-              <section className="learner-panel" aria-labelledby="learning-skill-heading">
+              <Reveal className="dashPanel skillStrip" delay={0.1} aria-labelledby="learning-skill-heading">
                 <header className="learner-panel-heading">
                   <h2 id="learning-skill-heading">Skills to work on</h2>
                   <Link to="/dashboard/skills">All skill evidence</Link>
                 </header>
-                {data.gaps?.length ? <ul className="learner-plain-list">
-                  {data.gaps.map((gap) => (
-                    <li key={gap.skill_id}>
-                      <Link to={`/dashboard/skills?skill=${gap.skill_id}`}>{gap.name ?? `Skill ${gap.skill_id}`}</Link>
-                      <span>{gap.assessed ? `${Math.round(gap.gap * 100)} points below target` : "Not assessed"}</span>
-                    </li>
+                {data.gaps?.length ? <div className="miniSkills">
+                  {data.gaps.map((gap, index) => (
+                    <SkillLink key={gap.skill_id} to={`/dashboard/skills?skill=${gap.skill_id}`}
+                      className={data.next_lesson?.skill_id === gap.skill_id ? "activeSkill" : "laterSkill"}
+                      initial={reduced ? false : { opacity: 0, scale: 0.87 }} animate={{ opacity: 1, scale: 1 }}
+                      transition={{ delay: reduced ? 0 : 0.14 + index * 0.05 }}>
+                      <span className="skillBadge"><TechnologyMark technology={gap.name} name={gap.name} /></span>
+                      <span>{gap.name ?? "Skill " + gap.skill_id}</span>
+                      <small>{gap.assessed ? Math.round(gap.gap * 100) + " points below target" : "Not assessed"}</small>
+                    </SkillLink>
                   ))}
-                </ul> : <p className="learner-panel-body learner-muted">There are no recorded gaps in your required skills.</p>}
-              </section>
-            </div>
+                </div> : <p className="learner-panel-body learner-muted">There are no recorded gaps in your required skills.</p>}
+              </Reveal>
 
-            <div className="learner-stack">
-              <section className="learner-panel" aria-labelledby="learning-study-heading">
+              <Reveal className="dashPanel planPreview" delay={0.16} aria-labelledby="learning-study-heading">
                 <header className="learner-panel-heading">
                   <h2 id="learning-study-heading">Study plan</h2>
                   <Link to="/dashboard/settings">Edit target</Link>
@@ -77,9 +94,9 @@ export default function StudentDashboard() {
                     </li>
                   ))}
                 </ul>}
-              </section>
+              </Reveal>
 
-              <section className="learner-panel" aria-labelledby="learning-completion-heading">
+              <Reveal className="dashPanel nextList" delay={0.19} aria-labelledby="learning-completion-heading">
                 <header className="learner-panel-heading"><h2 id="learning-completion-heading">Path completion</h2></header>
                 <div className="learner-panel-body">
                   {data.completion?.remaining.length > 0 ? <ul className="learner-checklist">
@@ -93,10 +110,10 @@ export default function StudentDashboard() {
                     <Link to="/dashboard/projects">Project idea</Link>
                   </div>
                 </div>
-              </section>
-            </div>
-          </div>
+              </Reveal>
+          </>
         )}
+        </div>
       </ResourceState>
     </div>
   );

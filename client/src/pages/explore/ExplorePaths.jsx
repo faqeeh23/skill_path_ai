@@ -8,11 +8,11 @@ import {
   faRotateLeft,
 } from "@fortawesome/free-solid-svg-icons";
 import { getCatalogGoals, getCatalogPaths } from "../../features/services/catalogService";
-import PathCard from "../../pages/explore/PathCard";
+import PathSelector from "./PathSelector";
 import PathFilters from "../../pages/explore/PathFilters";
 import "../../styles/explorePaths.css";
 
-export default function ExplorePaths({ basePath = "/paths" }) {
+export default function ExplorePaths({ basePath = "/paths", firstPath = false }) {
   const [params, setParams] = useSearchParams();
   const search = params.get("q") ?? "";
   const category = params.get("category") || "All";
@@ -84,10 +84,11 @@ export default function ExplorePaths({ basePath = "/paths" }) {
           <FontAwesomeIcon icon={faCompass} className="eyebrow-icon" />
           Discover your next skill
         </span>
-        <h1>Explore learning paths</h1>
+        <h1>{firstPath ? "Choose your first career path" : "Explore learning paths"}</h1>
         <p>
-          Find a learning journey that aligns with your goals, interests, and
-          future.
+          {firstPath
+            ? "Pick the career you want to work toward, then review and confirm one path to open your dashboard."
+            : "Find a learning journey that aligns with your goals, interests, and future."}
         </p>
       </section>
 
@@ -114,11 +115,7 @@ export default function ExplorePaths({ basePath = "/paths" }) {
             : current.error ? <div className="explore-empty"><p role="alert">Unable to load the learning catalog.</p>
               <button className="btn btn-outline" onClick={() => setAttempt(attempt + 1)}>Try again</button></div>
             : paths.length > 0 ? (
-            <div className="explore-grid">
-              {paths.map((path) => (
-                <PathCard key={path.slug} path={path} basePath={basePath} />
-              ))}
-            </div>
+            <PathSelector paths={paths} basePath={basePath} />
           ) : (
             <div className="explore-empty">
               <FontAwesomeIcon icon={faBoxOpen} className="empty-icon" />

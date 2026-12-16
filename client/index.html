@@ -2,13 +2,15 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/brand-mark.svg" />
-    <meta name="theme-color" content="#f6f5f1" />
+    <link rel="icon" type="image/svg+xml" href="/brand-mark.svg?v=3" />
+    <meta name="theme-color" content="#F5F7FC" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script>
+      document.documentElement.dataset.theme = "light";
       try {
         const theme = localStorage.getItem("theme");
         if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+        if (theme === "dark") document.querySelector('meta[name="theme-color"]').content = "#0B1426";
       } catch {}
     </script>
     <link rel="stylesheet" href="/src/styles/SiteLoading.css" />

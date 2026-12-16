@@ -2,9 +2,9 @@
 import { Link } from "react-router";
 import { Header, Notice } from "../../components/ui/SharedUi";
 import { useResource } from "../learning/hooks/useResource";
-import { Pagination, ResourceState, StatusPill } from "../learning/components/FeatureUi";
+import { ResourceState, StatusPill } from "../learning/components/FeatureUi";
 import ProposalReview from "../projects/ProposalReview";
-import { InstructorFilters } from "./InstructorUi";
+import { InstructorFilters, InstructorPagination } from "./InstructorUi";
 import { useInstructorList } from "./useInstructorList";
 import api from "../services/api";
 import { getCsrfCookie } from "../services/authService";
@@ -25,6 +25,7 @@ function Review({ row, onSaved, onCancel }) {
 
   async function submit(event) {
     event.preventDefault();
+    if (busy || stale || feedback.trim().length < 10) return;
     setError("");
     setBusy(true);
     try {
@@ -47,7 +48,7 @@ function Review({ row, onSaved, onCancel }) {
         <option value="approved">Approve idea</option>
       </select></label>
       <div className="sp-actions">
-        <button className="btn btn-primary" disabled={busy || stale || feedback.trim().length < 10}>{busy ? "Saving…" : "Send feedback"}</button>
+        <button className="btn btn-primary" disabled={busy || stale || feedback.trim().length < 10}>{busy ? "Saving…" : decision === "approved" ? "Approve and send" : "Request changes"}</button>
         <button type="button" className="btn btn-outline" disabled={busy} onClick={onCancel}>{stale ? "Close and reload proposal" : "Cancel review"}</button>
       </div>
       {error && <Notice error>{error}</Notice>}
@@ -149,7 +150,7 @@ export default function InstructorRecords({ section }) {
             {!list.search && !list.filter && section === "students" && <Link className="btn btn-outline" to="/instructor/lessons">View lessons</Link>}
           </div>}
         </section>
-        <Pagination data={resource.data} page={list.page} setPage={list.setPage} />
+        <InstructorPagination data={resource.data} page={list.page} setPage={list.setPage} />
       </ResourceState>
     </>
   );

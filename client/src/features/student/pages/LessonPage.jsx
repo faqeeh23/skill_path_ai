@@ -1,5 +1,8 @@
+import { motion } from "motion/react";
+import useReducedMotion from "../../../hooks/useReducedMotion";
+import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useLocation, useParams } from "react-router";
 import {
   faArrowLeft,
   faCircleCheck,
@@ -23,6 +26,26 @@ function LessonPage({ lessonId }) {
   const url = `/api/student/lessons/${lessonId}`;
   const resource = useResource(url);
   const result = resource.data;
+  const reduced = useReducedMotion();
+  const { hash } = useLocation();
+  const tutor = useRef(null);
+  useEffect(() => {
+    const panel = tutor.current;
+    if (!panel || !result) return;
+    const mobile = matchMedia("(max-width: 970px)");
+    function sync() {
+      panel.close();
+      if (!mobile.matches) panel.open = true;
+      else if (hash === "#lesson-tutor") panel.showModal();
+      if (hash === "#lesson-tutor") document.getElementById("lesson-tutor-question")?.focus({ preventScroll: true });
+    }
+    sync();
+    mobile.addEventListener("change", sync);
+    return () => {
+      panel.close();
+      mobile.removeEventListener("change", sync);
+    };
+  }, [hash, result]);
   const [completed, setCompleted] = useState(false);
   const [completing, setCompleting] = useState(false);
   const [error, setError] = useState("");
@@ -113,7 +136,8 @@ function LessonPage({ lessonId }) {
     player.currentTime = Number.isFinite(player.duration)
       ? Math.min(seconds, player.duration)
       : seconds;
-    if (window.matchMedia("(max-width: 900px)").matches) {
+    if (window.matchMedia("(max-width: 970px)").matches) {
+      tutor.current?.close();
       player.scrollIntoView({ block: "nearest" });
       player.focus({ preventScroll: true });
     }
@@ -135,12 +159,12 @@ function LessonPage({ lessonId }) {
                   <p dir="auto">{result.lesson.description}</p>
                 )}
               </div>
-              <a
-                className="btn btn-outline lesson-room-tutor-link"
-                href="#lesson-tutor"
+              <button type="button"
+                className="btn btn-outline lesson-room-tutor-link" aria-haspopup="dialog"
+                onClick={() => tutor.current?.showModal()}
               >
                 <Icon icon={faComments} /> Ask the tutor
-              </a>
+              </button>
             </header>
             {result.access && !result.access.allowed && (
               <section className="learning-next">
@@ -233,7 +257,11 @@ function LessonPage({ lessonId }) {
                   >
                     {isComplete ? (
                       <>
-                        <Icon icon={faCircleCheck} /> Lesson completed
+                        <motion.span className={completed ? "completion-mark" : ""}
+                          initial={completed && !reduced ? { scale: .2 } : false}
+                          animate={{ scale: 1 }} transition={{ type: "spring" }}>
+                          <Icon icon={faCircleCheck} />
+                        </motion.span> Lesson completed
                       </>
                     ) : (
                       "Lesson progress"
@@ -270,6 +298,13 @@ function LessonPage({ lessonId }) {
                   <Transcript lessonId={lessonId} />
                 )}
               </section>
+              <dialog ref={tutor} className="lesson-chat-panel" aria-label="Lesson tutor"
+                onClick={event => {
+                  if (event.target.closest('a[href="#lesson-transcript"]') && tutor.current.matches(":modal")) tutor.current.close();
+                }}>
+                <button className="close-tutor" type="button" onClick={() => tutor.current.close()}>
+                  <X size={18} />Close tutor
+                </button>
               <TutorPanel
                 lessonId={lessonId}
                 contentVersion={result.lesson.content_version}
@@ -277,6 +312,7 @@ function LessonPage({ lessonId }) {
                 canAsk={result.access?.allowed !== false}
                 onSeek={seekToCitation}
               />
+              </dialog>
             </div>
           </>
         )}

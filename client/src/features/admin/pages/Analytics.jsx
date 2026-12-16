@@ -6,7 +6,7 @@ import { AdminFeedback, AdminResults } from "../components/AdminData";
 export default function Analytics() {
   const [days, setDays] = useState(30);
   const { data, error, retry } = useAdminStatistics(days);
-  const breakdown = (source, labels) => labels.map(([key, label]) => [label, source?.[key] ?? 0]);
+  const breakdown = (source, labels) => labels.map(([key, label]) => [label, source?.[key] ?? 0, key]);
   const publishing = [["published", "Published"], ["draft", "Draft"], ["archived", "Archived"]];
   const groups = [
     {
@@ -54,8 +54,8 @@ export default function Analytics() {
           <section className="admin-overview-panel" key={title}>
             <header><h2><Icon icon={icon} /> {title}</h2></header>
             <dl className="admin-activity admin-breakdown">
-              {rows.map(([label, count]) => (
-                <div key={label}>
+              {rows.map(([label, count, category]) => (
+                <div key={label} data-category={category}>
                   <dt>{label}</dt>
                   <dd>{count.toLocaleString()}</dd>
                   <meter aria-hidden="true" min={0} max={Math.max(rows.reduce((total, [, value]) => total + value, 0), 1)} value={count} />

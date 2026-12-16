@@ -1,6 +1,7 @@
 import BrandLogo from "../../../components/ui/BrandLogo";
 import { useState } from "react";
 import { Link, Navigate, useLocation } from "react-router";
+import { pathIntent, withPathIntent } from "../pathIntent";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
     faRightToBracket,
@@ -22,6 +23,7 @@ const dashboardByRole = { admin: "/admin", instructor: "/instructor", student: "
 export default function Login() {
     const { login, user, loading, refreshUser } = useAuth();
     const location = useLocation();
+    const intent = pathIntent(location.search) ?? pathIntent(location.state?.from?.search);
 
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -128,14 +130,15 @@ export default function Login() {
     if (user) {
         const from = location.state?.from?.pathname;
         const catalogPath = user.role === "student" && typeof from === "string" && /^\/dashboard\/explore\/[^/]+$/.test(from);
-        const home = catalogPath ? from : dashboardByRole[user.role] ?? "/";
-        const destination = user.email_verified_at ? home : "/verify-email";
+        const home = catalogPath ? from : user.role === "student" && intent
+            ? withPathIntent("/dashboard/onboarding", intent)
+            : dashboardByRole[user.role] ?? "/";
+        const destination = user.email_verified_at ? home : withPathIntent("/verify-email", intent);
         return <Navigate to={destination} replace />;
     }
 
     return (
         <section className="auth-page">
-            <div className="auth-ambient" aria-hidden="true" />
             <div className="auth-panel">
                 <div className="auth-intro">
                     <span className="eyebrow">
@@ -179,7 +182,7 @@ export default function Login() {
                     </span>
                     <h2>Log in to your account</h2>
                     <p>Enter your credentials to continue.</p>
-                    <GoogleLoginButton/>
+                    <GoogleLoginButton intent={intent} />
                     <form onSubmit={handleSubmit} noValidate>
                         <AuthField
                             label="Email address"
@@ -254,7 +257,7 @@ export default function Login() {
 
                     <p className="auth-switch">
                         New to SkillPath AI?{" "}
-                        <Link to="/register">
+                        <Link to={withPathIntent("/register", intent)}>
                             <span>Start free trial</span>
                             <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
                         </Link>

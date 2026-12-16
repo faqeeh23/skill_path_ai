@@ -48,16 +48,25 @@ class GenerateQuizController extends Controller
     {
         AssessableSkill::assertLeaf($skill->id);
         abort_unless(config('ai.token'), 503, 'AI service is not configured.');
-        abort_unless($skill->lessons()->readyForQuizGeneration()->exists(), 409, 'A published lesson with a ready transcript is required.');
+        if ($request->user()->role === 'instructor') {
+            $skill->loadInstructorQuizSources($request->user()->id);
+        }
+        abort_unless($skill->quizSourceLessons->isNotEmpty(), 409, 'A published lesson with a ready transcript is required.');
         abort_unless($skill->quizGenerationContext() !== null, 409, 'The published transcript is too short. Add more lesson content before generating.');
         $generation = DB::transaction(function () use ($request, $skill) {
             $user = $request->user();
             $user->newQuery()->lockForUpdate()->findOrFail($user->id);
-            $existing = QuizGenerationRequest::where('user_id', $user->id)->where('skill_id', $skill->id)->latest('created_at')->first();
-            if ($existing && in_array($existing->status, ['queued', 'running', 'completed'], true)) {
+            $requests = QuizGenerationRequest::where('user_id', $user->id)->where('skill_id', $skill->id);
+            $pending = (clone $requests)->whereIn('status', ['queued', 'running'])->latest('created_at')->first();
+            if ($pending) {
+                return $pending;
+            }
+            $existing = $requests->latest('created_at')->latest('id')->first();
+            if ($existing?->status === 'completed' && Quiz::whereKey($existing->quiz_id)->where('status', 'draft')->exists()) {
                 return $existing;
             }
-            $generation = $existing ?? new QuizGenerationRequest(['id' => (string) Str::uuid(), 'user_id' => $user->id, 'skill_id' => $skill->id]);
+            $generation = $existing?->status === 'failed' ? $existing
+                : new QuizGenerationRequest(['id' => (string) Str::orderedUuid(), 'user_id' => $user->id, 'skill_id' => $skill->id]);
             $generation->fill(['status' => 'queued', 'error' => null])->save();
             GenerateQuizJob::dispatch($skill->id, $user->id, $generation->id)->afterCommit();
 

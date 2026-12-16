@@ -157,11 +157,11 @@ export default function Skills() {
             setDetailId(record.id);
           }}>Details</button>
           <button type="button" aria-label={`Edit ${record.name}`} disabled={Boolean(draft || detailId)} onClick={(event) => open(event.currentTarget, record)}><Icon icon={faPenToSquare} /> Edit</button>
-          <button type="button" aria-label={`Delete ${record.name}`} disabled={Boolean(draft || record.catalog_key)}
+          <button type="button" className="btn btn-destructive" aria-label={`Delete ${record.name}`} disabled={Boolean(draft || record.catalog_key)}
             title={record.catalog_key ? "Part of the shared curriculum catalog" : undefined} onClick={() => { setError(""); setDeleting(record); }}>Delete</button>
         </div></td>
       </tr>} />
-    {deleting && <Confirm title={`Delete ${deleting.name}?`} label="Delete skill" busy={busy}
+    {deleting && <Confirm destructive title={`Delete ${deleting.name}?`} label="Delete skill" busy={busy}
       onCancel={() => setDeleting(null)} onConfirm={remove}>
       <p>Skills in use must be kept until their dependencies are removed.</p>
       {error && <p className="sp-notice error" role="alert">{error}</p>}

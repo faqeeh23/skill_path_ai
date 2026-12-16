@@ -4,7 +4,6 @@
   padding: clamp(1.5rem, 5vw, 3rem);
   border: 1px solid var(--border);
   border-top: 4px solid var(--accent);
-  border-radius: var(--radius-lg);
   background: var(--surface);
   color: var(--text);
 }
@@ -39,7 +38,6 @@
   min-height: 44px;
   padding: .6rem 1rem;
   border: 1px solid var(--btn-primary);
-  border-radius: var(--radius-md);
   background: var(--btn-primary);
   color: var(--btn-text);
   font: inherit;

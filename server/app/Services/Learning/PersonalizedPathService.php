@@ -8,12 +8,29 @@ use Illuminate\Support\Facades\DB;
 
 class PersonalizedPathService
 {
-    public function generate(Enrollment $enrollment): void
+    public function refresh(Enrollment $enrollment): bool
     {
-        DB::transaction(function () use ($enrollment) {
+        // Publication can happen after placement. Skip plan generation when no ready lesson can fill a gap.
+        $assignedSkills = $enrollment->visiblePathItems()->reorder()
+            ->join('lessons', 'lessons.id', '=', 'path_items.lesson_id')
+            ->select('lessons.skill_id');
+        $needsLesson = $enrollment->path->placementSkills()
+            ->whereNotIn('skills.id', $assignedSkills)
+            ->whereHas('lessons', fn ($lessons) => $lessons->where('status', 'published')->where('processing_status', 'ready'))
+            ->whereExists(fn ($evidence) => $evidence->from('user_skills')->where('user_id', $enrollment->user_id)
+                ->whereColumn('user_skills.skill_id', 'skills.id')
+                ->whereColumn('user_skills.mastery_score', '<', 'path_skills.target_mastery'))
+            ->exists();
+
+        return $needsLesson && $this->generate($enrollment);
+    }
+
+    public function generate(Enrollment $enrollment): bool
+    {
+        return DB::transaction(function () use ($enrollment) {
             $enrollment = Enrollment::lockForUpdate()->findOrFail($enrollment->id);
-            if (! app(LearnerJourney::class)->canGeneratePlan($enrollment)) {
-                return;
+            if ($enrollment->status !== 'active' || ! app(LearnerJourney::class)->canGeneratePlan($enrollment)) {
+                return false;
             }
             $requirements = $enrollment->path->skills()->wherePivot('is_required', true)
                 ->whereDoesntHave('children')
@@ -30,8 +47,9 @@ class PersonalizedPathService
                 return $priority ?: (($order[$a['skill_id']] ?? PHP_INT_MAX) <=> ($order[$b['skill_id']] ?? PHP_INT_MAX));
             });
             $sequence = (int) $enrollment->pathItems()->max('sequence');
-            $assignedSkills = $enrollment->pathItems()->with('lesson:id,skill_id')->get()
+            $assignedSkills = $enrollment->visiblePathItems()->with('lesson:id,skill_id')->get()
                 ->pluck('lesson.skill_id')->filter()->unique();
+            $added = false;
             foreach ($eligible as $gap) {
                 if ($assignedSkills->contains($gap['skill_id'])) {
                     continue;
@@ -40,13 +58,16 @@ class PersonalizedPathService
                 if (! $lesson) {
                     continue;
                 }
-                $enrollment->pathItems()->firstOrCreate(['lesson_id' => $lesson->id], [
+                $item = $enrollment->pathItems()->firstOrCreate(['lesson_id' => $lesson->id], [
                     'sequence' => ++$sequence,
                     'source' => 'placement',
                     'reason' => $this->reason($gap, $lesson),
                 ]);
+                $added = $added || $item->wasRecentlyCreated;
                 $assignedSkills->push($gap['skill_id']);
             }
+
+            return $added;
         }, 3);
     }
 

@@ -69,19 +69,25 @@ class AssessmentController extends Controller
 
     public function index(Request $request, QuizSubmissionService $service)
     {
-        $enrollment = $request->user()->enrollments()->where('status', 'active')->firstOrFail();
-        $skills = $enrollment->path->skills()->pluck('skills.id');
+        $enrollment = $request->user()->enrollments()->where('status', 'active')->first();
         $journey = app(LearnerJourney::class)->for($enrollment);
+        $policy = [
+            'placement' => 'Placement measures previously unassessed required skills. Saved answers are scored if time expires. Already measured skills are not retested.',
+            'checkpoint' => 'Checkpoints can recommend extra practice when two or more answers for a skill are wrong. Placement never triggers that remediation.',
+        ];
+
+        if (! $enrollment) {
+            return ['journey' => $journey, 'policy' => $policy, 'attempts' => [], 'quizzes' => []];
+        }
+
+        $skills = $enrollment->path->skills()->pluck('skills.id');
         $quizzes = Quiz::where('status', 'published')->where(fn ($q) => $q->where('path_id', $enrollment->path_id)->orWhereIn('skill_id', $skills))
             ->withCount(['questions', 'submissions as attempts_used' => fn ($attempts) => $attempts->where('enrollment_id', $enrollment->id)])
             ->get(['id', 'title', 'time_limit_minutes', 'max_attempts', 'path_id', 'skill_id']);
 
         return [
             'journey' => $journey,
-            'policy' => [
-                'placement' => 'Placement measures previously unassessed required skills. Saved answers are scored if time expires. Already measured skills are not retested.',
-                'checkpoint' => 'Checkpoints can recommend extra practice when two or more answers for a skill are wrong. Placement never triggers that remediation.',
-            ],
+            'policy' => $policy,
             'attempts' => $enrollment->quizSubmissions()->with('quiz:id,title,time_limit_minutes')->latest('id')->limit(30)->get()
                 ->map(fn (QuizSubmission $attempt) => [
                     'id' => $attempt->id,

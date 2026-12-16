@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { faBookOpen } from "@fortawesome/free-solid-svg-icons";
 import { useSearchParams } from "react-router";
 import VideoUploader from "../../../components/VideoUploader/VideoUploader";
@@ -37,8 +36,8 @@ const fields = [
 ];
 
 export default function PlatformContent() {
-  const [status, setStatus] = useState("");
   const [params, setParams] = useSearchParams();
+  const status = statuses.find(([value]) => value === params.get("status"))?.[0] ?? "";
   const instructorId = params.get("instructor_id");
   const skillId = params.get("skill_id");
   return <RecordManager resource="lessons" title="Lessons" noun="lesson" icon={faBookOpen}
@@ -49,7 +48,10 @@ export default function PlatformContent() {
     toPayload={(data, values) => (values.video_public_id ? { ...data, video_public_id: values.video_public_id } : data)}
     filters={{ status: status || undefined, instructor_id: instructorId || undefined, skill_id: skillId || undefined }}
     filterControls={(resetPage) => <><label>Status <select value={status} onChange={(event) => {
-      setStatus(event.target.value);
+      const next = new URLSearchParams(params);
+      if (event.target.value) next.set("status", event.target.value);
+      else next.delete("status");
+      setParams(next, { replace: true });
       resetPage();
     }}><option value="">All statuses</option>{statuses.map(([value, name]) => <option value={value} key={value}>{name}</option>)}</select></label>
       {skillId && <button className="btn btn-outline" onClick={() => { const next = new URLSearchParams(params); next.delete("skill_id"); setParams(next); resetPage(); }}>Show all skills</button>}

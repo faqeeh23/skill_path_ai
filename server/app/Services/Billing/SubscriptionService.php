@@ -29,6 +29,18 @@ class SubscriptionService
         return $user->trial_started_at || $user->trial_ends_at || $user->subscriptions()->exists() ? BillingPlan::Expired : BillingPlan::Eligible;
     }
 
+    public function requiresPlanSelection(User $user, BillingPlan $plan): bool
+    {
+        if (in_array($plan, [BillingPlan::Open, BillingPlan::Trial, BillingPlan::Pro], true)
+            || ! $user->billing_eligible_at || $user->trial_started_at || $user->trial_ends_at) {
+            return false;
+        }
+
+        return ! DB::table('billing_webhook_events')->where('user_id', $user->id)
+            ->where('status', 'processed')->whereNotNull('invoice_id')->where('amount_paid', '>', 0)
+            ->where('currency', 'usd')->where('test_mode', config('billing.test_mode'))->exists();
+    }
+
     public function tutorLimit(User $user): int
     {
         return match ($this->plan($user)) {

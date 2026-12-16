@@ -22,6 +22,19 @@
 .billing-workspace h2 {
   font-size: 1.25rem;
 }
+.billing-standalone {
+  width: min(100% - 2rem, 1100px);
+  margin-inline: auto;
+  padding-block: clamp(2rem, 6vw, 5rem);
+}
+.billing-plan-choices .learner-panel {
+  display: grid;
+  align-content: start;
+  gap: .75rem;
+}
+.billing-plan-choices .btn {
+  justify-self: start;
+}
 @media (max-width: 700px) {
 .billing-access-banner {
     align-items: start;

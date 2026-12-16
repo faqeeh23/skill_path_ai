@@ -1,10 +1,10 @@
 # SkillPath AI subscriptions — implementation and operation
 
-Implemented 2026-12-04 in `C:/xampp/htdocs/skill_path_ai`. Stripe Test Mode only. Browser preview was explicitly declined by the owner and was not performed.
+This integration uses Stripe test mode. Billing is disabled by default.
 
 ## Approved behavior
 
-Pro is USD19.99 per month, recurring until renewal is canceled. There is no annual plan. A new student's card-free, seven-day local trial begins after email verification. Existing students activate their seven days once using the billing page. The migration does not bulk-start, bulk-expire or rewrite existing accounts. A local trial never automatically converts to a subscription, and an upgrade does not create an additional Stripe trial.
+Pro renews monthly at USD 19.99 until canceled. There is no annual plan. Verified students can activate a seven-day, card-free trial once from plan selection or billing. Verification alone does not start the trial. A local trial never automatically converts to a subscription, and an upgrade does not create an additional Stripe trial.
 
 Configurable defaults: three distinct trial lessons across the entire account, ten successful Tutor replies per day during the trial, and one hundred per day on Pro. Replaying a lesson, switching paths, retrying activation or resubscribing does not erase prior unlocks or learning history. Quota days reset at midnight Asia/Amman.
 
@@ -66,7 +66,7 @@ Keep `php artisan schedule:work` running, or invoke `php artisan billing:maintai
 
 ## Stripe Dashboard setup
 
-Use the Stripe test environment. Create an active product **SkillPath Pro**, with one licensed recurring **USD19.99 monthly** price and no trial/annual alternative. Copy its `price_...` into the server configuration. The implementation already created/validated test price `price_1Uj2k01oK1zsG35oNkTdPBN4` in the connected account, lookup key `skillpath_pro_usd_1999_monthly_v1`.
+In the Stripe test environment, create an active **SkillPath Pro** product with a single licensed monthly price of **USD 19.99** and no Stripe trial. Set `STRIPE_PRO_MONTHLY_PRICE_ID` to the resulting price ID.
 
 Enable a test Customer Portal configuration with invoice history, payment-method updates, name/address updates and cancellation at period end. Keep plan changes disabled for this single-plan application. The configured portal was created through the real test API. Stripe handles recurring invoices and payment details; local pages show actual provider invoices.
 
@@ -92,7 +92,7 @@ Admin subscriptions show real paginated students, provider state, trial dates, c
 
 ## Verification and remaining checks
 
-See `verification/` for sanitized actual-provider, concurrency and automated-check evidence, and `changed-files.json` for billing-scope paths and hashes. This report does not treat older unrelated working-tree changes as newly authored billing work.
+Run `php artisan test --filter=Billing` from the server directory for isolated billing checks. The following historical results also cover separate Stripe test mode and MariaDB checks.
 
 Actual Stripe test API verified the configured product/price, hosted Checkout creation/expiry and Portal creation. An official API test payment created an active subscription. Stripe CLI delivered signed HTTP events to the actual Laravel kernel using an isolated database; verified paid invoice coverage enabled Pro. Cancellation at period end was synchronized while Pro remained available. Synthetic test subscriptions were canceled during cleanup, and the temporary listener/server were stopped. The saved evidence omits customer IDs, card details and credentials. The main application signing secret was not overwritten by the isolated listener secret.
 

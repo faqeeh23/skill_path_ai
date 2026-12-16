@@ -1,14 +1,9 @@
 /* ==========================================================================
    Account Recovery Styles (ForgotPassword, ResetPassword, VerifyEmail)
-   Matches the Glassmorphism & Aurora design language of SkillPath AI
+   Uses the shared SkillPath AI theme.
    ========================================================================== */
 
 .recovery-page {
-  --g-bg: var(--glass-bg);
-  --g-strong: var(--glass-bg-strong);
-  --g-border: var(--glass-border);
-  --g-hi: var(--glass-highlight);
-  --g-shadow: var(--glass-shadow, 0 16px 40px var(--shadow-color));
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -20,109 +15,20 @@
   justify-content: center;
   overflow: hidden;
   padding: clamp(36px, 6vw, 72px) 20px;
-  background: var(--bg);
+  background: radial-gradient(ellipse at 48% 0, color-mix(in srgb, var(--glow) 8.6%, transparent), transparent 65%);
 }
 
-html[data-theme="dark"] .recovery-page {
-  --g-shadow: 0 16px 40px var(--shadow-color);
-}
-
-/* Ambient floating aurora orbs */
-.recovery-ambient {
-  display: none;
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.recovery-ambient::before,
-.recovery-ambient::after {
-  content: "";
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
-  animation: recovery-drift 24s ease-in-out infinite alternate;
-}
-
-.recovery-ambient::before {
-  width: 500px;
-  height: 500px;
-  top: -12%;
-  left: -8%;
-  opacity: 0.45;
-  background: radial-gradient(circle, var(--color-secondary), transparent 70%);
-}
-
-.recovery-ambient::after {
-  width: 540px;
-  height: 540px;
-  bottom: -16%;
-  right: -10%;
-  opacity: 0.35;
-  background: radial-gradient(circle, var(--color-primary), transparent 70%);
-  animation-delay: -10s;
-}
-
-@keyframes recovery-drift {
-  to {
-    transform: translate3d(40px, 30px, 0) scale(1.06);
-  }
-}
-
-/* Glass Recovery Card */
+/* Recovery card */
 .recovery-card {
   position: relative;
   isolation: isolate;
   width: min(100%, 490px);
   padding: clamp(30px, 5vw, 46px);
   color: var(--text);
-  background: var(--g-strong);
-  border: 1px solid var(--g-border);
-  border-radius: var(--radius-md);
-  box-shadow:
-    inset 0 1px 0 var(--g-hi),
-    var(--g-shadow);
+  background: var(--surface);
+  border: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  animation: recovery-rise 0.75s var(--ease) both;
-}
-
-@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  .recovery-card {
-    background: var(--g-bg);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    backdrop-filter: blur(24px) saturate(180%);
-  }
-}
-
-.recovery-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  pointer-events: none;
-  background: linear-gradient(135deg, var(--glass-highlight), transparent 45%);
-  opacity: 0.65;
-}
-
-html[data-theme="dark"] .recovery-card::before {
-  opacity: 0.25;
-}
-
-@keyframes recovery-rise {
-  from {
-    opacity: 0;
-    transform: translateY(22px);
-    filter: blur(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-    filter: blur(0);
-  }
 }
 
 /* Back Link */
@@ -149,7 +55,6 @@ html[data-theme="dark"] .recovery-card::before {
 .recovery-back:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
-  border-radius: 4px;
 }
 
 /* Feature/Status Icon */
@@ -165,7 +70,6 @@ html[data-theme="dark"] .recovery-card::before {
   background: none;
   border: 0;
   box-shadow: none;
-  border-radius: 0;
 }
 
 /* Eyebrow kicker */
@@ -241,10 +145,9 @@ html[data-theme="dark"] .recovery-card::before {
   font: inherit;
   font-size: 0.95rem;
   color: var(--text);
-  background: var(--g-bg);
+  background: var(--surface);
   border: 1px solid var(--control-border);
-  border-radius: var(--radius-md);
-  box-shadow: inset 0 1px 0 var(--g-hi);
+  box-shadow: inset 0 1px 0 var(--border);
   outline: none;
   transition:
     border-color 0.25s var(--ease),
@@ -257,13 +160,13 @@ html[data-theme="dark"] .recovery-card::before {
 }
 
 .recovery-input input:hover {
-  background: var(--g-strong);
+  background: var(--surface);
 }
 
 .recovery-input input:focus-visible {
   border-color: var(--accent);
-  background: var(--g-strong);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 24%, transparent);
+  background: var(--surface);
+  outline: 2px solid var(--accent);
 }
 
 .recovery-input input[aria-invalid="true"] {
@@ -301,9 +204,8 @@ html[data-theme="dark"] .recovery-card::before {
   color: var(--btn-text);
   background: var(--btn-primary);
   border: 1px solid transparent;
-  border-radius: var(--radius-md);
   box-shadow:
-    inset 0 1px 0 var(--glass-highlight),
+    inset 0 1px 0 var(--border),
     0 8px 24px color-mix(in srgb, var(--btn-primary) 35%, transparent);
   transition:
     transform 0.25s var(--ease),
@@ -329,8 +231,7 @@ html[data-theme="dark"] .recovery-card::before {
 }
 
 .recovery-submit:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 35%, transparent);
+  outline: 2px solid var(--accent);
 }
 
 .recovery-link-btn {
@@ -341,10 +242,9 @@ html[data-theme="dark"] .recovery-card::before {
 .recovery-feedback {
   margin-top: 20px;
   padding: 14px 18px;
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
-  color: var(--text);
+  background: var(--info-bg);
+  border: 1px solid var(--info);
+  color: var(--info);
   font-size: 0.9rem;
   line-height: 1.5;
   text-align: left;
@@ -401,7 +301,6 @@ html[data-theme="dark"] .recovery-card::before {
   gap: 14px;
   padding: 16px 18px;
   margin-bottom: 24px;
-  border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--accent) 10%, transparent);
   border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
 }
@@ -443,46 +342,16 @@ html[data-theme="dark"] .recovery-card::before {
   font-size: 0.96rem;
 }
 
-/* Dark Mode Overrides */
-html[data-theme="dark"] .recovery-card {
-  background: var(--g-strong);
-  border-color: var(--border);
-  box-shadow:
-    inset 0 1px 0 var(--glass-highlight),
-    0 20px 50px var(--shadow-color);
-}
-
-@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  html[data-theme="dark"] .recovery-card {
-    background: var(--g-bg);
-  }
-}
-
 html[data-theme="dark"] .recovery-input input {
-  background: color-mix(in srgb, var(--surface2) 70%, transparent);
+  background: var(--surface);
   border-color: var(--control-border);
 }
 
 html[data-theme="dark"] .recovery-input input:focus-visible {
   background: var(--surface2);
 }
-
-html[data-theme="dark"] .recovery-ambient::before {
-  opacity: 0.28;
-}
-
-html[data-theme="dark"] .recovery-ambient::after {
-  opacity: 0.22;
-}
-
 /* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
-  .recovery-ambient::before,
-  .recovery-ambient::after,
-  .recovery-card {
-    animation: none;
-  }
-
   .recovery-submit,
   .recovery-back,
   .recovery-input input {
@@ -494,7 +363,6 @@ html[data-theme="dark"] .recovery-ambient::after {
 @media (max-width: 480px) {
   .recovery-card {
     padding: 24px 20px;
-    border-radius: var(--radius-md);
   }
 
   .recovery-input input {

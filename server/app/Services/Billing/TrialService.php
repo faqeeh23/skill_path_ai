@@ -21,11 +21,4 @@ class TrialService
             $user->forceFill(['trial_started_at' => now(), 'trial_ends_at' => now()->addDays(max(1, config('billing.trial.days')))])->save();
         });
     }
-
-    public function verified(User $user): void
-    {
-        if ($user->role === 'student' && $user->billing_eligible_at && config('billing.enabled')) {
-            $this->start($user);
-        }
-    }
 }

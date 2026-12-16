@@ -5,7 +5,7 @@ import { Icon } from "../../components/ui/SharedUi";
 import { money } from "./billingApi";
 import "./CheckoutReceipt.css";
 
-export default function CheckoutReceipt({ checkout, testMode, proActive, activationDelayed }) {
+export default function CheckoutReceipt({ checkout, testMode, proActive, activationDelayed, continueTo = "/dashboard/path" }) {
   const [printRun, setPrintRun] = useState(0);
   const hasTotal = Number.isInteger(checkout.amount_total) && checkout.currency === "usd";
 
@@ -22,7 +22,7 @@ export default function CheckoutReceipt({ checkout, testMode, proActive, activat
               : "Your Pro access is being activated. You can view your invoice now."}
         </p>
         <div className="sp-actions">
-          {proActive && <Link className="btn btn-primary" to="/dashboard/path">Continue learning</Link>}
+          {proActive && <Link className="btn btn-primary" to={continueTo}>Continue learning</Link>}
           <a className={proActive ? "btn btn-outline" : "btn btn-primary"} href="#billing-invoices">View invoices</a>
         </div>
       </div>

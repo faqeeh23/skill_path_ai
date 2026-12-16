@@ -1,17 +1,19 @@
+import { Outlet, useLocation } from "react-router"
+import { PageEntrance } from "../components/ui/WorkspacePrimitives"
 import { Suspense } from "react"
-import { Outlet } from "react-router"
 import LoadingScreen from "../components/ui/LoadingScreen"
 import Navbar from "../components/layaout/Navbar"
 import Footer from "../components/layaout/Footer"
 
 export default function PublicLayout() {
+    const { pathname } = useLocation()
     return (
-        <div className="app-shell">
+        <div className="app-shell" data-home={pathname === "/"}>
             <a className="skip-link" href="#main-content">Skip to content</a>
             <Navbar/>
             <main className="app-main" id="main-content" tabIndex={-1}>
                 <Suspense fallback={<LoadingScreen />}>
-                    <Outlet/>
+                    <PageEntrance key={pathname}><Outlet/></PageEntrance>
                 </Suspense>
             </main>
             <Footer/>

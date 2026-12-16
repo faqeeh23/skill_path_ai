@@ -17,6 +17,55 @@ class PlacementAssessmentManagementTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_admin_controls_the_selected_skills_and_total_questions(): void
+    {
+        config(['ai.token' => 'test-token']);
+        Queue::fake();
+        Http::preventStrayRequests();
+        $admin = User::factory()->create(['role' => 'admin']);
+        $goal = CareerGoal::create(['name' => 'Frontend', 'slug' => 'frontend']);
+        $path = $goal->paths()->create(['title' => 'Web foundations', 'slug' => 'web-foundations']);
+        $skills = collect(['Git', 'HTML', 'CSS', 'JavaScript', 'PHP'])->map(function ($name, $index) use ($path) {
+            $skill = Skill::create(['name' => $name, 'slug' => strtolower($name)]);
+            $path->skills()->attach($skill->id, ['is_required' => true, 'sequence' => $index + 1]);
+
+            return $skill;
+        });
+        $selected = $skills->take(4)->pluck('id')->all();
+        $outside = Skill::create(['name' => 'SQL', 'slug' => 'sql']);
+        $endpoint = "/api/admin/placement-assessments/paths/{$path->id}/generate";
+
+        $this->actingAs($admin)->postJson($endpoint, ['question_count' => 3, 'skill_ids' => $selected])
+            ->assertUnprocessable()->assertJsonValidationErrors('question_count');
+        $this->postJson($endpoint, ['question_count' => 11, 'skill_ids' => [$outside->id]])
+            ->assertUnprocessable()->assertJsonValidationErrors('skill_ids');
+        $this->postJson($endpoint, ['question_count' => 41, 'skill_ids' => $selected])
+            ->assertUnprocessable()->assertJsonValidationErrors('question_count');
+
+        $this->travel(1)->minutes();
+        $requestId = $this->postJson($endpoint, ['question_count' => 11, 'skill_ids' => $selected])
+            ->assertAccepted()->json('id');
+        $this->travelBack();
+        $job = Queue::pushed(GenerateQuizJob::class)->sole();
+        $this->assertSame($selected, $job->placementSkillIds);
+        $this->assertSame(11, $job->placementQuestionCount);
+        $this->assertSame($requestId, $job->generationKey);
+
+        $questions = array_map(fn ($index) => [
+            'skill_id' => $selected[$index % 4], 'text' => 'Placement question '.($index + 1), 'points' => 1,
+            'explanation' => 'Explanation.',
+            'options' => [
+                ['text' => 'Correct', 'is_correct' => true], ['text' => 'Other', 'is_correct' => false], ['text' => 'Distractor', 'is_correct' => false],
+            ],
+        ], range(0, 10));
+        Http::fake(['*/quizzes/generate-placement' => Http::response(['title' => 'Web placement', 'questions' => $questions])]);
+        $job->handle();
+        Http::assertSent(fn ($request) => $request['question_count'] === 11 && array_column($request['skills'], 'skill_id') === $selected);
+        $quiz = Quiz::sole();
+        $this->assertSame('draft', $quiz->status);
+        $this->assertSame([3, 3, 3, 2], $quiz->questions()->orderBy('position')->pluck('skill_id')->countBy()->values()->all());
+    }
+
     public function test_admin_can_generate_review_and_publish_curriculum_scoped_placement(): void
     {
         config(['ai.token' => 'test-token']);

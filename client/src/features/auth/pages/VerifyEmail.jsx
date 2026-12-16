@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link, Navigate } from "react-router";
+import { Link, Navigate, useLocation } from "react-router";
+import { pathIntent, withPathIntent } from "../pathIntent";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEnvelopeOpenText, faKey } from "@fortawesome/free-solid-svg-icons";
 import { useAuth } from "../../../hooks/useAuth";
@@ -22,6 +23,7 @@ function getRequestError(error, action) {
 
 export default function VerifyEmail() {
   const { user, loading, error: sessionError, refreshUser } = useAuth();
+  const intent = pathIntent(useLocation().search);
   const [code, setCode] = useState("");
   const [pending, setPending] = useState(null);
   const [notice, setNotice] = useState("");
@@ -69,11 +71,14 @@ export default function VerifyEmail() {
     }
   }
 
-  if (user?.email_verified_at) return <Navigate to={roleHome[user.role] ?? "/"} replace />;
+  if (user?.email_verified_at) return <Navigate to={
+    user.role === "student" && intent
+      ? withPathIntent("/dashboard/onboarding", intent)
+      : roleHome[user.role] ?? "/"
+  } replace />;
 
   return (
     <section className="recovery-page">
-      <div className="recovery-ambient" aria-hidden="true" />
       <div className="recovery-card verification-card">
         <div className="recovery-icon">
           <FontAwesomeIcon icon={faEnvelopeOpenText} aria-hidden="true" />

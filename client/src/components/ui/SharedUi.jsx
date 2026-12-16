@@ -1,16 +1,10 @@
-import { createPortal } from "react-dom";
-import {
-  confirmAction,
-  showMessage,
-  closeAlert,
-  setAlertBusy,
-} from "../../lib/alerts";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { showMessage } from "../../lib/alerts";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faRoute, faCompass, faMoon, faSun } from "@fortawesome/free-solid-svg-icons";
 import { useTheme } from "../../hooks/useTheme";
-import "../../styles/Workspace.css";
 
 export function Icon({ icon = faRoute }) {
   return <FontAwesomeIcon icon={icon} aria-hidden="true" />;
@@ -27,13 +21,13 @@ export function Header({ eyebrow, title, children, action, as: Heading = "h1" })
     </header>
   );
 }
-export function Notice({ children, error = false }) {
+export function Notice({ children, error = false, tone = "success" }) {
   const last = useRef(children);
   useEffect(() => {
     if (children !== last.current && typeof children === "string" && children) {
       showMessage({
         text: children,
-        icon: error ? "error" : "success",
+        icon: error ? "error" : tone,
         toast: true,
         position: "top-end",
         timer: 4500,
@@ -42,10 +36,10 @@ export function Notice({ children, error = false }) {
       });
     }
     last.current = children;
-  }, [children, error]);
+  }, [children, error, tone]);
   return children ? (
     <p
-      className={`sp-notice ${error ? "error" : ""}`}
+      className={`sp-notice ${error ? "error" : tone}`}
       role={error ? "alert" : "status"}
     >
       {children}
@@ -72,51 +66,55 @@ export function Confirm({
   onConfirm,
   onCancel,
   label = "Confirm",
+  destructive = false,
   busy = false,
 }) {
-  const [host] = useState(() => document.createElement("div"));
-  const accepted = useEffectEvent(() => {
-    if (!busy) onConfirm();
-  });
-  const canceled = useEffectEvent(() => {
-    if (!busy) onCancel();
-  });
-  const currentBusy = useEffectEvent(() => busy);
-  useEffect(() => {
-    setAlertBusy(busy);
-  }, [busy]);
-  useEffect(() => {
-    let active = true;
-    let opened = false;
-    const frame = requestAnimationFrame(() => {
-      opened = true;
-      confirmAction({
-        title,
-        html: host,
-        confirmButtonText: label,
-        preConfirm: () => {
-          accepted();
-          return false;
-        },
-        allowOutsideClick: () => !currentBusy(),
-        allowEscapeKey: () => !currentBusy(),
-        didOpen: () => {
-          setAlertBusy(currentBusy());
-          host
-            .querySelector("input:not([disabled]), select, textarea")
-            ?.focus();
-        },
-      }).then((result) => {
-        if (active && result.isDismissed) canceled();
-      });
-    });
-    return () => {
-      active = false;
-      cancelAnimationFrame(frame);
-      if (opened) closeAlert();
-    };
-  }, [title, label, host]);
-  return createPortal(children, host);
+  const [previousFocus] = useState(() => document.activeElement);
+  const cancelButton = useRef(null);
+  const submitting = useRef(false);
+
+  function dismiss(event) {
+    event.preventDefault();
+    if (!busy && !submitting.current) onCancel();
+  }
+
+  async function submit() {
+    if (busy || submitting.current) return;
+    submitting.current = true;
+    try {
+      await onConfirm();
+    } finally {
+      submitting.current = false;
+    }
+  }
+
+  return (
+    <Dialog.Root open>
+      <Dialog.Portal>
+        <Dialog.Overlay className="sp-modal-overlay" />
+        <Dialog.Content
+          role="alertdialog"
+          className="sp-confirm-dialog"
+          aria-describedby={undefined}
+          aria-busy={busy}
+          onEscapeKeyDown={dismiss}
+          onPointerDownOutside={dismiss}
+          onOpenAutoFocus={(event) => { event.preventDefault(); cancelButton.current?.focus(); }}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            if (previousFocus?.isConnected) previousFocus.focus();
+          }}
+        >
+          <Dialog.Title>{title}</Dialog.Title>
+          <div className="sp-confirm-body">{children}</div>
+          <div className="sp-confirm-actions">
+            <button type="button" className="btn btn-outline" ref={cancelButton} onClick={dismiss} disabled={busy}>Cancel</button>
+            <button type="button" className={destructive ? "btn btn-destructive" : "btn btn-primary"} onClick={submit} disabled={busy}>{busy ? "Working…" : label}</button>
+          </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
 }
 
 export function ThemeToggle() {

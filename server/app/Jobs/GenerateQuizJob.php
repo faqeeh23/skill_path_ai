@@ -19,15 +19,31 @@ class GenerateQuizJob implements ShouldQueue
 {
     use Queueable;
 
+    public const CHECKPOINT_QUESTIONS = 20;
+
+    public const MAX_PLACEMENT_QUESTIONS = 40;
+
     public int $timeout = 310;
 
     public int $tries = 3;
 
     public ?int $pathId = null;
 
-    public function __construct(public ?int $skillId, public int $creatorId, public string $generationKey, ?int $pathId = null)
-    {
+    public ?array $placementSkillIds = null;
+
+    public ?int $placementQuestionCount = null;
+
+    public function __construct(
+        public ?int $skillId,
+        public int $creatorId,
+        public string $generationKey,
+        ?int $pathId = null,
+        ?array $placementSkillIds = null,
+        ?int $placementQuestionCount = null,
+    ) {
         $this->pathId = $pathId;
+        $this->placementSkillIds = $placementSkillIds;
+        $this->placementQuestionCount = $placementQuestionCount;
         $this->onConnection('ai')->onQueue('quiz-generation');
     }
 
@@ -56,18 +72,28 @@ class GenerateQuizJob implements ShouldQueue
             $path = Path::findOrFail($this->pathId);
             $skills = $this->placementContext($path);
             $skillIds = array_column($skills, 'skill_id');
-            $data = $client->post('/internal/v1/quizzes/generate-placement', ['path_title' => $path->title, 'skills' => $skills])->throw()->json();
+            $count = $this->placementQuestionCount ?? count($skills) * 2;
+            $data = $client->post('/internal/v1/quizzes/generate-placement', [
+                'path_title' => $path->title, 'skills' => $skills, 'question_count' => $count,
+            ])->throw()->json();
         } else {
             $skill = Skill::findOrFail($this->skillId);
+            $creator = User::findOrFail($this->creatorId);
+            if ($creator->role === 'instructor') {
+                $skill->loadInstructorQuizSources($creator->id);
+            }
             $context = $skill->quizGenerationContext();
             if ($context === null || ! config('ai.token')) {
                 throw new \RuntimeException('Quiz generation needs configured AI and published lesson context.');
             }
             $sourceLessonId = $skill->quizSourceLessons->first()->id;
             $skillIds = [$skill->id];
-            $data = $client->post('/internal/v1/quizzes/generate', ['skill_id' => $skill->id, 'skill_name' => $skill->name, 'lesson_context' => $context])->throw()->json();
+            $count = self::CHECKPOINT_QUESTIONS;
+            $data = $client->post('/internal/v1/quizzes/generate', [
+                'skill_id' => $skill->id, 'skill_name' => $skill->name, 'lesson_context' => $context, 'question_count' => $count,
+            ])->throw()->json();
         }
-        $data = Validator::make($data, ['title' => 'required|string|max:255', 'questions' => 'required|array|min:1|max:10',
+        $data = Validator::make($data, ['title' => 'required|string|max:255', 'questions' => 'required|array|list|size:'.$count,
             'questions.*.skill_id' => 'required|integer|in:'.implode(',', $skillIds), 'questions.*.text' => 'required|string|max:4000',
             'questions.*.explanation' => 'required|string|max:4000', 'questions.*.points' => 'required|integer|between:1,10',
             'questions.*.options' => 'required|array|min:3|max:4', 'questions.*.options.*.text' => 'required|string|max:2000', 'questions.*.options.*.is_correct' => 'required|boolean'])->validate();
@@ -76,22 +102,25 @@ class GenerateQuizJob implements ShouldQueue
                 throw new \RuntimeException('Invalid quiz answer key.');
             }
         }
-        $covered = collect($data['questions'])->pluck('skill_id')->map(fn ($id) => (int) $id)->unique();
-        if ($this->pathId !== null && ($covered->count() !== count($skillIds) || collect($data['questions'])->countBy('skill_id')->contains(fn ($count) => $count !== 2))) {
-            throw new \RuntimeException('The placement draft does not cover its selected skills.');
+        $actual = collect($data['questions'])->countBy('skill_id');
+        foreach ($skillIds as $position => $id) {
+            $expected = intdiv($count, count($skillIds)) + (int) ($position < $count % count($skillIds));
+            if ($actual->get($id) !== $expected) {
+                throw new \RuntimeException('The draft question distribution does not match the selected skills.');
+            }
         }
-        DB::transaction(function () use ($data, $sourceLessonId, $covered) {
+        DB::transaction(function () use ($data, $sourceLessonId, $skillIds, $count) {
             if (Quiz::where('generation_key', $this->generationKey)->exists()) {
                 return;
             }
             if ($this->pathId !== null) {
                 $path = Path::lockForUpdate()->findOrFail($this->pathId);
-                if ($covered->diff($path->placementSkills()->pluck('skills.id'))->isNotEmpty()) {
+                if (collect($skillIds)->diff($path->placementSkills()->pluck('skills.id'))->isNotEmpty()) {
                     throw new \RuntimeException('The placement curriculum changed during generation.');
                 }
             }
             $quiz = new Quiz(['skill_id' => $this->skillId, 'path_id' => $this->pathId, 'title' => $data['title'], 'source' => 'ai', 'status' => 'draft',
-                'created_by' => $this->creatorId, 'source_lesson_id' => $sourceLessonId]);
+                'created_by' => $this->creatorId, 'source_lesson_id' => $sourceLessonId, 'time_limit_minutes' => max(10, $count)]);
             $quiz->generation_key = $this->generationKey;
             $quiz->save();
             QuizGenerationRequest::whereKey($this->generationKey)->update(['status' => 'completed', 'quiz_id' => $quiz->id, 'error' => null]);
@@ -112,8 +141,15 @@ class GenerateQuizJob implements ShouldQueue
     private function placementContext(Path $path): array
     {
         $required = $path->placementSkills()->get();
-        $skills = $required->whereNotIn('id', $path->publishedPlacementSkillIds())->values();
-        $skills = ($skills->isEmpty() ? $required : $skills)->take(3);
+        if ($this->placementSkillIds !== null) {
+            $skills = $required->whereIn('id', $this->placementSkillIds);
+            if ($skills->count() !== count($this->placementSkillIds)) {
+                throw new \RuntimeException('The selected placement skills changed before generation.');
+            }
+        } else {
+            $uncovered = $required->whereNotIn('id', $path->publishedPlacementSkillIds());
+            $skills = ($uncovered->isEmpty() ? $required : $uncovered)->take(3);
+        }
         $skills->load('quizSourceLessons:id,skill_id,transcript');
         if ($skills->isEmpty() || ! config('ai.token')) {
             throw new \RuntimeException('Placement generation requires configured AI and required path skills.');

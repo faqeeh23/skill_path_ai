@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../src");
 const source = readFileSync(join(root, "index.css"), "utf8");
+assert.match(source, /@media \(prefers-reduced-motion: reduce\)[\s\S]*animation-iteration-count:\s*1[\s\S]*transition-duration:\s*\.001ms/);
+assert.match(readFileSync(join(root, "main.jsx"), "utf8"), /<MotionConfig reducedMotion="user"/);
 const palettes = { light: {}, dark: {} };
 for (const match of source.matchAll(
   /(:root(?:\[data-theme="dark"\])?)\s*\{([^{}]*)\}/g,
@@ -42,7 +44,50 @@ function luminance(hex) {
     );
   return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
 }
+function isGreen(hex) {
+  const channels = hex.slice(1);
+  const rgb = channels.length < 5
+    ? Array.from(channels.slice(0, 3), (digit) => digit.repeat(2))
+    : channels.slice(0, 6).match(/../g);
+  const [red, green, blue] = rgb.map((value) => parseInt(value, 16));
+  return green > red && green >= blue && green - Math.min(red, blue) >= 8;
+}
+
+function verifyBrandColors(text, file, allowSemanticTokens = false) {
+  for (const [lineNumber, line] of text.split("\n").entries()) {
+    if (allowSemanticTokens && /^\s*--success(?:-bg)?:/.test(line)) continue;
+    if (/^\.tech-[\w-]+ \{ color: #[\da-f]{6}; \}$/i.test(line)) continue;
+    for (const match of line.matchAll(/#(?:[\da-f]{8}|[\da-f]{6}|[\da-f]{4}|[\da-f]{3})\b/gi)) {
+      assert(!isGreen(match[0]), `Green color outside a status or technology token in ${file}:${lineNumber + 1}`);
+    }
+  }
+}
+
 const pairs = [
+  ["--secondary", "--surface"],
+  ["--heading", "--bg"],
+  ["--heading", "--surface"],
+  ["--tone-violet", "--tone-violet-bg"],
+  ...["info", "success", "warning", "danger"].flatMap((role) =>
+    ["surface", "bg", "surface2"].map((surface) => ["--" + role, "--" + surface])),
+  ["--info", "--info-bg"],
+  ["--brand-logo-ink", "--nav-bg"],
+  ["--brand-logo-ink", "--surface"],
+  ["--highlight-ink", "--nav-bg"],
+  ["--highlight-ink", "--surface"],
+  ["--highlight-ink", "--highlight-surface"],
+  ["--hero-progress", "--hero-bg"],
+  ["--text-muted", "--surface2"],
+  ["--btn-text", "--btn-pressed"],
+  ["--blueprint-ink", "--blueprint-bg"],
+  ["--blueprint-muted", "--blueprint-bg"],
+  ["--blueprint-line", "--blueprint-bg", 3],
+  ["--blueprint-action", "--blueprint-bg", 3],
+  ["--blueprint-action-ink", "--blueprint-action"],
+  ["--blueprint-action-ink", "--blueprint-action-hover"],
+  ["--step-ink", "--step-color"],
+  ["--step-ink", "--step-hover"],
+  ["--step-edge", "--bg", 3],
   ["--text", "--surface"],
   ["--text", "--bg"],
   ["--text", "--surface2"],
@@ -51,6 +96,8 @@ const pairs = [
   ["--text-muted", "--surface2"],
   ["--accent", "--surface"],
   ["--accent", "--bg"],
+  ["--project-ink", "--project-wash"],
+  ["--project-ink", "--surface"],
   ["--btn-text", "--btn-primary"],
   ["--btn-text", "--btn-hover"],
   ["--btn-text", "--btn-pressed"],
@@ -76,9 +123,6 @@ const pairs = [
   ["--editorial-ink", "--editorial-bg"],
   ["--editorial-muted", "--editorial-bg"],
   ["--color-primary", "--surface"],
-  ["--tone-blue", "--tone-blue-bg"],
-  ["--tone-violet", "--tone-violet-bg"],
-  ["--tone-rose", "--tone-rose-bg"],
   ["--control-border", "--surface", 3],
   ["--control-border", "--bg", 3],
 ];
@@ -88,6 +132,26 @@ for (const theme of ["light", "dark"]) {
     ...(theme === "dark" ? palettes.dark : {}),
   };
   for (const name of Object.keys(palette)) resolve(name, palette);
+  const dark = theme === "dark";
+  const expected = {
+    "--navy-blue": "#072D59",
+    "--yellow": "#FFD34D",
+    "--bg": dark ? "#0B1426" : "#F5F7FC",
+    "--surface": dark ? "#14243D" : "#FFFFFF",
+    "--nav-bg": dark ? "#14243D" : "#FFFFFF",
+    "--secondary": dark ? "#B8C7DB" : "#64748B",
+    "--border": dark ? "#263B55" : "#E2E8F0",
+    "--heading": dark ? "#FFFFFF" : "#072D59",
+    "--btn-primary": dark ? "#FFD34D" : "#072D59",
+    "--btn-text": dark ? "#0B1426" : "#FFFFFF",
+  };
+  for (const [name, value] of Object.entries(expected)) {
+    assert.equal(resolve(name, palette).toUpperCase(), value, theme + " " + name);
+  }
+  const inks = ["info", "success", "warning", "danger", "accent"].map(
+    (role) => resolve("--" + role, palette).toUpperCase(),
+  );
+  assert.equal(new Set(inks).size, inks.length, "Semantic inks must stay distinct");
   let lowest = Infinity;
   for (const [ink, background, minimum = 4.5] of pairs) {
     const values = [
@@ -124,6 +188,10 @@ const defined = new Set(
   ),
 );
 for (const { file, text } of styles) {
+  assert.doesNotMatch(text, /\bborder(?:-[a-z]+)*-radius\s*:(?!\s*0\s*[;}])/, file);
+  verifyBrandColors(text, file, file === join(root, "index.css"));
+  assert.doesNotMatch(text, /(?:\.sp-sidebar\b|\.sp-topbar\b|layer\(compatibility\))/, file);
+  assert.doesNotMatch(text, /(?:\.technology-logo|\.sp-tech-mark)[^{]*\{[^}]*\bfilter\s*:/, file);
   assert(!text.includes("--paint-"), `Retired palette alias in ${file}`);
   assert(
     !/^use\s+Illuminate\\/m.test(text),
@@ -135,6 +203,9 @@ for (const { file, text } of styles) {
       `Undefined ${match[1]} in ${file}`,
     );
 }
+const favicon = join(root, "../public/brand-mark.svg");
+verifyBrandColors(readFileSync(favicon, "utf8"), favicon);
+
 console.log(
-  `${styles.length} stylesheets checked for undefined references, retired aliases and invalid PHP imports. No browser was opened.`,
+  `${styles.length} stylesheets checked for palette usage, undefined references, retired aliases and invalid PHP imports. Favicon palette verified.`,
 );

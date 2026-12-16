@@ -31,12 +31,24 @@ use App\Http\Controllers\StudentPathController;
 use App\Http\Controllers\StudentSkillController;
 use App\Services\EmailVerificationService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('throttle:90,1')->group(function () {
     Route::get('/catalog/goals', [LearningCatalogController::class, 'goals']);
     Route::get('/catalog/paths', [LearningCatalogController::class, 'index']);
     Route::get('/catalog/paths/{slug}', [LearningCatalogController::class, 'show']);
+});
+
+Route::get('/session', function (Request $request) {
+    $user = $request->user('sanctum');
+
+    if ($user !== null) {
+        Gate::forUser($user)->authorize('active-account');
+    }
+
+    return response()->json(['user' => $user])
+        ->header('Cache-Control', 'private, no-store');
 });
 
 // Authenticated users

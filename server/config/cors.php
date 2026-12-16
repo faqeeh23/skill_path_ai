@@ -16,9 +16,10 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => [
+    'allowed_origins' => array_values(array_unique(array_filter([
         env('FRONTEND_URL', 'http://localhost:5173'),
-    ],
+        ...array_map('trim', explode(',', (string) env('CORS_EXTRA_ORIGINS', ''))),
+    ]))),
 
     'allowed_origins_patterns' => [],
 

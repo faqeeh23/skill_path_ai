@@ -21,7 +21,8 @@ class LLMService:
         temperature: float = 0.2,
         *,
         response_schema: dict | None = None,
-        max_output_tokens: int | None = None
+        max_output_tokens: int | None = None,
+        context_window: int | None = None,
     ) -> str:
 
         messages = []
@@ -51,6 +52,8 @@ class LLMService:
             payload["format"] = response_schema
         if max_output_tokens is not None:
             payload["options"]["num_predict"] = max_output_tokens
+        if context_window is not None:
+            payload["options"]["num_ctx"] = context_window
 
         try:
 

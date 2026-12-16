@@ -91,7 +91,7 @@ export default function SkillAssessmentCards() {
         <header className="skill-assessment-heading">
           <div>
             <h2 id="skill-assessment-heading">Assessments by skill</h2>
-            <p>Generate a draft from published lessons. Review the questions and answer key before publishing.</p>
+            <p>Generate a 20-question checkpoint from published lessons. Review the draft and answer key before publishing.</p>
           </div>
           <button type="button" className="btn btn-outline" onClick={() => { requests.refresh(); catalog.refresh(); }}>Refresh status</button>
         </header>
@@ -112,7 +112,7 @@ export default function SkillAssessmentCards() {
             const request = bySkill.get(skill.id);
             const state = cardStatus(skill, request);
             const assessmentId = skill.draft_id ?? skill.published_id ?? request?.quiz_id;
-            const canGenerate = catalog.data.ai_configured && skill.has_context && !queued(request) && !assessmentId;
+            const canGenerate = catalog.data.ai_configured && skill.has_context && !queued(request) && !skill.draft_id;
             const statusTone = queued(request) ? "processing" : state === "Published" || state === "Ready to generate" ? "ready" : state === "Generation failed" ? "failed" : "draft";
             return <li className="skill-assessment-card" key={skill.id}>
               <div className="skill-assessment-card-title">
@@ -129,11 +129,12 @@ export default function SkillAssessmentCards() {
               <div className="skill-assessment-card-actions">
                 {assessmentId ? <Link className={skill.draft_id ? "btn btn-primary" : "btn btn-outline"} to={assessmentLink(assessmentId)}>
                   {skill.draft_id ? "Review draft" : "View assessment"}
-                </Link> : canGenerate ? <button type="button" className="btn btn-primary" disabled={submitting !== null || requests.loading} onClick={() => generate(skill)}>
-                  {submitting === skill.id ? "Queuing…" : request?.status === "failed" ? "Retry generation" : "Generate draft"}
-                </button> : !queued(request) && !skill.has_context && <Link className="btn btn-outline" to={`/admin/content?skill_id=${skill.id}`}>
+                </Link> : !queued(request) && !skill.has_context && <Link className="btn btn-outline" to={`/admin/content?skill_id=${skill.id}`}>
                   {skill.lessons_count > 0 ? "Open lessons" : "Manage lessons"}
                 </Link>}
+                {canGenerate && <button type="button" className="btn btn-primary" disabled={submitting !== null || requests.loading} onClick={() => generate(skill)}>
+                  {submitting === skill.id ? "Queuing…" : request?.status === "failed" ? "Retry generation" : skill.published_id ? "Generate new draft" : "Generate draft"}
+                </button>}
                 {skill.draft_id && skill.published_id && <Link to={assessmentLink(skill.published_id)}>View published</Link>}
               </div>
             </li>;

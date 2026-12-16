@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { Header, Notice } from "../../../components/ui/SharedUi";
 import { useResource } from "../../learning/hooks/useResource";
 import { Pagination, ResourceState, StatusPill } from "../../learning/components/FeatureUi";
@@ -12,7 +12,8 @@ export default function Notifications({ instructor = false }) {
   const [notice, setNotice] = useState(null);
   const [busy, setBusy] = useState(false);
   const resource = useResource(`/api/notifications?page=${page}&unread=${Number(unread)}`, 30000);
-  const allowedPrefix = instructor ? "/instructor/" : window.location.pathname.startsWith("/admin") ? "/admin/" : "/dashboard/";
+  const { pathname } = useLocation();
+  const allowedPrefix = instructor ? "/instructor/" : pathname.startsWith("/admin") ? "/admin/" : "/dashboard/";
   const rows = resource.data?.data ?? [];
   const count = resource.data?.unread_count ?? 0;
 

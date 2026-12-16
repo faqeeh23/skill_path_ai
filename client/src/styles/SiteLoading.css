@@ -4,14 +4,14 @@
   box-sizing: border-box;
   min-block-size: clamp(14rem, 42vh, 28rem);
   padding: 1.5rem;
-  color: var(--text-muted, #62615d);
+  color: var(--text-muted, #506077);
   font: .875rem/1.5 var(--font-body, "Segoe UI", system-ui, sans-serif);
   text-align: center;
 }
 
 .site-loading--full {
   min-block-size: 100dvh;
-  background: var(--bg, #f6f5f1);
+  background: var(--bg, #F5F7FC);
 }
 
 body:has(#site-boot-loader) {
@@ -26,7 +26,7 @@ body:has(#site-boot-loader) {
 }
 
 .site-loading-brand {
-  color: var(--text, #171715);
+  color: var(--text, #072D59);
   font-size: clamp(1.6rem, 6vw, 2.1rem);
   font-weight: 750;
   letter-spacing: -.035em;
@@ -37,8 +37,7 @@ body:has(#site-boot-loader) {
   width: 100%;
   height: .25rem;
   margin-top: .4rem;
-  border-radius: 1rem;
-  background: var(--border, #d6d4ce);
+  background: var(--border, #E2E8F0);
   overflow: hidden;
 }
 
@@ -46,8 +45,7 @@ body:has(#site-boot-loader) {
   display: block;
   width: 38%;
   height: 100%;
-  border-radius: inherit;
-  background: var(--color-accent, #ff5100);
+  background: var(--color-accent, #072D59);
   content: "";
   animation: site-loading-slide 1.35s ease-in-out infinite alternate;
 }
@@ -63,19 +61,11 @@ body:has(.site-loading-no-script) #site-boot-loader {
 }
 
 :root[data-theme="dark"] #site-boot-loader {
-  --bg: #101010;
-  --text: #f5f4ef;
-  --text-muted: #bdbab2;
-  --border: #44413c;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) #site-boot-loader {
-    --bg: #101010;
-    --text: #f5f4ef;
-    --text-muted: #bdbab2;
-    --border: #44413c;
-  }
+  --bg: #0B1426;
+  --text: #ffffff;
+  --text-muted: #B8C7DB;
+  --border: #263B55;
+  --color-accent: #ffd34d;
 }
 
 @keyframes site-loading-slide {

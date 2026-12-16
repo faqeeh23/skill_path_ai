@@ -1,6 +1,6 @@
 # SkillPath AI learning runtime
 
-Implementation updated 2026-12-04. Correct checkout: `C:/xampp/htdocs/skill_path_ai`.
+Run the setup steps in the [project README](../README.md) before starting the services.
 
 ## Boundaries
 
@@ -47,6 +47,6 @@ Student overview uses actual journey/gaps and one next action. Personal roadmap 
 
 Use `php artisan test` (SQLite in-memory), Python `-m unittest discover -s tests -q`, `npm run lint`, `npm run build`. Regression tests cover educational boundaries, expiry, ownership, persistent requests, transcript access and prerequisite/difficulty selection.
 
-No browser preview or screenshots were produced for this implementation, as requested by the owner. UI/UX review and actual playback/seek/keyboard/device checks remain explicitly unverified. See the implementation resolution matrix for per-finding evidence.
+The automated checks do not verify playback, seeking, keyboard interaction or device performance.
 
-Stripe Test Mode billing is now implemented; see `docs/billing/README.md` for configuration, entitlement boundaries and verification evidence. Docker, GitHub evaluation, Safe Runner, deployment and unrelated AI model optimization remain excluded.
+See the [billing guide](billing/README.md) for Stripe test mode, configuration and access rules.

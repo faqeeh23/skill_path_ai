@@ -1,5 +1,5 @@
 ﻿import { useState } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router";
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
 import api from "../services/api";
 import { getCsrfCookie } from "../services/authService";
 import { Notice } from "../../components/ui/SharedUi";
@@ -7,19 +7,33 @@ import { useResource } from "../learning/hooks/useResource";
 import { ResourceState } from "../learning/components/FeatureUi";
 import { isCheckoutPaid, money } from "./billingApi";
 import CheckoutReceipt from "./CheckoutReceipt";
+import PlanChoices from "./PlanChoices";
 import useBillingStatus from "./useBillingStatus";
+import { pathIntent, withPathIntent } from "../auth/pathIntent";
 import { LearnerPageHeader } from "../student/LearnerWorkspace";
 import "./billing.css";
 
-export default function BillingPage() {
+const checkoutIntentKey = "skillpath.planCheckoutIntent";
+
+function readCheckoutIntent() {
+  try {
+    return pathIntent(sessionStorage.getItem(checkoutIntentKey) ?? "");
+  } catch {
+    return null;
+  }
+}
+
+export default function BillingPage({ choosePlan = false, standalone = false }) {
   const { result } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const [params] = useSearchParams();
+  const intent = pathIntent(params) ?? (result ? readCheckoutIntent() : null);
   const resource = useBillingStatus(
     params.get("session_id"),
     result === "success" && !!params.get("session_id"),
   );
-  const invoices = useResource("/api/billing/invoices");
+  const invoices = useResource(choosePlan ? null : "/api/billing/invoices");
   const [busy, setBusy] = useState(null);
   const [notice, setNotice] = useState(null);
   const [checkoutBlocked, setCheckoutBlocked] = useState(false);
@@ -32,6 +46,14 @@ export default function BillingPage() {
       if (name === "trial") {
         resource.refresh();
         return;
+      }
+      if (name === "checkout") {
+        try {
+          if (intent) sessionStorage.setItem(checkoutIntentKey, new URLSearchParams(intent).toString());
+          else sessionStorage.removeItem(checkoutIntentKey);
+        } catch {
+          // Checkout remains available when browser storage is disabled.
+        }
       }
       if (name === "checkout" && data.checkout_completed) {
         navigate(`/billing/success?session_id=${encodeURIComponent(data.session_id)}`);
@@ -62,6 +84,11 @@ export default function BillingPage() {
     }
   }
   const data = resource.data;
+  const showChoice = choosePlan || (result === "canceled" && data?.requires_plan_selection);
+  const requestedPage = location.state?.destination;
+  const dashboardDestination = typeof requestedPage === "string" && /^\/(?:dashboard|choose-path)(?:[/?#]|$)/.test(requestedPage)
+    ? requestedPage : "/dashboard";
+  const continueTo = intent ? withPathIntent("/dashboard/onboarding", intent) : dashboardDestination;
   const returnedFromCheckout = result === "success" && Boolean(params.get("session_id"));
   const paymentConfirmed = returnedFromCheckout && isCheckoutPaid(data?.checkout);
   const proActive = data?.plan === "pro";
@@ -72,21 +99,29 @@ export default function BillingPage() {
     trial_available: "Trial available", billing_disabled: "Billing unavailable",
   };
 
+  if (choosePlan && data && !data.requires_plan_selection) {
+    return <Navigate to={continueTo} replace />;
+  }
+
   return (
-    <div className="learner-workspace learner-account-page">
-      <LearnerPageHeader title="Subscription and billing" description="Review your plan, usage, and Stripe invoices.">
+    <div className={`learner-workspace learner-account-page${choosePlan || standalone ? " billing-standalone" : ""}`}>
+      <LearnerPageHeader
+        title={showChoice ? "Choose your learning plan" : "Subscription and billing"}
+        description={showChoice ? "Start a free trial or activate Pro to open your student dashboard." : "Review your plan, usage, and Stripe invoices."}
+      >
         <button type="button" className="btn btn-outline" disabled={Boolean(busy)} onClick={() => { setCheckoutBlocked(false); resource.refresh(); invoices.refresh(); }}>
           Refresh billing
         </button>
       </LearnerPageHeader>
       {data?.test_mode && <p className="learner-inline-note"><strong>Stripe sandbox</strong> · Payments are simulated.</p>}
-      {result === "canceled" && <Notice>Checkout was canceled. You can pick it up from your plan below.</Notice>}
+      {result === "canceled" && <Notice tone="info">Checkout was canceled. You can pick it up from your plan below.</Notice>}
       {paymentConfirmed && <CheckoutReceipt
         key={params.get("session_id")}
         checkout={data.checkout}
         testMode={data.test_mode}
         proActive={proActive}
         activationDelayed={resource.timedOut || Boolean(resource.error)}
+        continueTo={intent ? continueTo : undefined}
       />}
       {awaitingConfirmation && !paymentConfirmed && !resource.error && <p className="learner-inline-note" role="status">
         {resource.timedOut ? "Payment confirmation is taking longer than expected. Refresh billing to check again." : "Confirming your payment with Stripe…"}
@@ -96,7 +131,9 @@ export default function BillingPage() {
       </p>}
       <Notice error={notice?.error}>{notice?.message}</Notice>
       <ResourceState resource={resource}>
-        {data && <div className="learner-account-grid">
+        {data && (showChoice ? (
+          <PlanChoices data={data} busy={busy} onChoose={action} checkoutBlocked={checkoutBlocked} />
+        ) : <div className="learner-account-grid">
           <section className="learner-panel" aria-labelledby="billing-plan-heading">
             <header className="learner-panel-heading"><h2 id="billing-plan-heading">Your plan</h2></header>
             <div className="learner-panel-body learner-plan-body">
@@ -144,9 +181,9 @@ export default function BillingPage() {
               <Link to="/dashboard/path">Open roadmap</Link>
             </div>
           </section>
-        </div>}
+        </div>)}
       </ResourceState>
-      <section className="learner-panel" id="billing-invoices" aria-labelledby="billing-invoices-heading">
+      {!choosePlan && <section className="learner-panel" id="billing-invoices" aria-labelledby="billing-invoices-heading">
         <header className="learner-panel-heading"><h2 id="billing-invoices-heading">Recent invoices</h2></header>
         <ResourceState resource={invoices}>
           {invoices.data?.invoices.length ? (
@@ -157,7 +194,7 @@ export default function BillingPage() {
                   <tr key={invoice.id}>
                     <th scope="row">{invoice.number ?? invoice.id}</th>
                     <td>{invoice.created ? billingDate(invoice.created * 1000) : "—"}</td>
-                    <td><span className="learner-state" data-state={invoice.status === "paid" ? "mastered" : undefined}>{invoice.status}</span></td>
+                    <td><span className="learner-state" data-state={invoice.status}>{invoice.status}</span></td>
                     <td>{money(invoice.amount_paid, invoice.currency)}</td>
                     <td>{invoice.url?.startsWith("https://") && <a href={invoice.url} target="_blank" rel="noopener noreferrer">View invoice</a>}</td>
                   </tr>
@@ -166,7 +203,10 @@ export default function BillingPage() {
             </div>
           ) : <p className="learner-panel-body learner-muted">Stripe invoices will appear here once they’re available.</p>}
         </ResourceState>
-      </section>
+      </section>}
+      {standalone && data && !data.requires_plan_selection && !paymentConfirmed && (
+        <Link className="btn btn-primary" to={continueTo}>Open your dashboard</Link>
+      )}
     </div>
   );
 }

@@ -82,6 +82,11 @@ class Skill extends Model
         return $this->lessons()->readyForQuizGeneration()->orderBy('id')->limit(3);
     }
 
+    public function loadInstructorQuizSources(int $instructorId): void
+    {
+        $this->load(['quizSourceLessons' => fn ($query) => $query->where('instructor_id', $instructorId)]);
+    }
+
     public function quizGenerationContext(): ?string
     {
         $context = mb_substr(trim($this->quizSourceLessons->pluck('transcript')->implode("\n\n")), 0, 16000);

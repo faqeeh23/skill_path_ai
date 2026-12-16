@@ -1,6 +1,9 @@
+import { WorkspaceSummary, LessonDistribution } from "../../../components/ui/OverviewFeature";
 import { Link } from "react-router";
+import * as Dropdown from "@radix-ui/react-dropdown-menu";
 import {
-  faArrowRight, faBookOpen, faChalkboardUser, faChartLine, faClipboardCheck, faGraduationCap, faRoute, faUsers,
+  faArrowRight, faBolt, faBookOpen, faChalkboardUser, faChartLine, faChevronDown,
+  faClipboardCheck, faGraduationCap, faRoute, faUsers,
 } from "@fortawesome/free-solid-svg-icons";
 import { Header, Icon } from "../../../components/ui/SharedUi";
 import { AdminFeedback, AdminStatus } from "../components/AdminData";
@@ -19,6 +22,31 @@ const shortcuts = [
   { to: "content", title: "Lessons", description: "Review and publish lessons", icon: faBookOpen },
   { to: "assessments", title: "Assessments", description: "Manage quizzes and submissions", icon: faClipboardCheck },
 ];
+
+const quickActions = [
+  { to: "curriculum/paths?add=1", label: "Add learning path", icon: faRoute },
+  { to: "content?add=1", label: "Add lesson", icon: faBookOpen },
+  { to: "assessments?view=library&add=1", label: "Add assessment", icon: faClipboardCheck },
+];
+
+function QuickActions() {
+  return (
+    <Dropdown.Root modal={false}>
+      <Dropdown.Trigger className="btn btn-primary admin-quick-trigger">
+        <Icon icon={faBolt} /> Quick actions <Icon icon={faChevronDown} />
+      </Dropdown.Trigger>
+      <Dropdown.Portal>
+        <Dropdown.Content className="admin-quick-menu" align="end" sideOffset={8} collisionPadding={12} loop>
+          {quickActions.map(({ to, label, icon }) => (
+            <Dropdown.Item asChild key={to}>
+              <Link to={to}><Icon icon={icon} /> {label}</Link>
+            </Dropdown.Item>
+          ))}
+        </Dropdown.Content>
+      </Dropdown.Portal>
+    </Dropdown.Root>
+  );
+}
 
 function MetricStrip({ data }) {
   const totals = (data.trends ?? []).reduce((counts, day) => ({
@@ -108,14 +136,30 @@ function SummaryPanel({ id, title, rows }) {
 export default function Overview() {
   const { data, error, retry } = useAdminStatistics(periodDays);
 
+  const statuses = data?.lessons_by_status ?? {};
+  const drafts = statuses.draft ?? 0;
   return <div className="admin-overview admin-summary">
     <Header title="Platform overview" action={
-      <Link className="btn btn-outline" to="analytics"><Icon icon={faChartLine} /> View analytics</Link>
+      <div className="admin-summary-actions">
+        <Link className="btn btn-outline" to="analytics"><Icon icon={faChartLine} /> View analytics</Link>
+        <QuickActions />
+      </div>
     } />
     {error ? <AdminFeedback title="Could not load platform statistics" error
       action={<button type="button" className="btn btn-outline" onClick={retry}>Try again</button>}>{error}</AdminFeedback>
       : !data ? <AdminFeedback title="Loading platform statistics…" loading />
-        : <MetricStrip data={data} />}
+        : <>
+          <WorkspaceSummary title={drafts ? drafts + (drafts === 1 ? " draft lesson" : " draft lessons") : "Lesson library"}
+            label="Review queue" description="Review lesson content, check video processing and manage publishing."
+            to={drafts ? "content?status=draft" : "content"} action={drafts ? "Review drafts" : "Manage lessons"}>
+            <LessonDistribution total={countStatuses(statuses)} rows={[
+              ["Published", statuses.published ?? 0, "content?status=published"],
+              ["Draft", drafts, "content?status=draft"],
+              ["Archived", statuses.archived ?? 0, "content?status=archived"],
+            ]} />
+          </WorkspaceSummary>
+          <MetricStrip data={data} />
+        </>}
 
     <div className="admin-summary-grid">
       {data && <div className="admin-summary-primary">

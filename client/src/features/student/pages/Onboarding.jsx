@@ -1,11 +1,25 @@
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { useResource } from "../../learning/hooks/useResource";
 import { ResourceState } from "../../learning/components/FeatureUi";
 import ExplorePaths from "../../../pages/explore/ExplorePaths";
+import { pathIntent } from "../../auth/pathIntent";
+
+function SelectedPath({ intent }) {
+  const resource = useResource(`/api/catalog/paths/${encodeURIComponent(intent.path)}`);
+  const path = resource.data;
+  if (String(path?.career_goal?.id) !== intent.goal) return null;
+  return <section className="learning-next">
+    <p>{path.career_goal.name}</p>
+    <h2>{path.title}</h2>
+    <p>Review this curriculum and confirm your choice when you are ready.</p>
+    <Link className="btn btn-primary" to={`/dashboard/explore/${path.slug}`}>Review selected path</Link>
+  </section>;
+}
 
 export default function Onboarding() {
   const resource = useResource("/api/student/journey");
   const journey = resource.data?.journey;
+  const intent = pathIntent(useLocation().search);
   return (
     <>
       <header className="product-heading">
@@ -25,6 +39,7 @@ export default function Onboarding() {
         <li>Skill analysis</li>
         <li>Personalized roadmap</li>
       </ol>
+      {intent && <SelectedPath key={intent.path} intent={intent} />}
       <ResourceState resource={resource}>
         {journey &&
           (journey.step === "select_path" ? (

@@ -5,21 +5,27 @@ namespace App\Http\Controllers;
 use App\Models\CareerGoal;
 use App\Models\Quiz;
 use App\Models\Skill;
+use App\Exceptions\BillingDenied;
 use App\Services\Billing\EntitlementService;
+use App\Services\Billing\SubscriptionService;
 use App\Services\Learning\CurriculumCoverageService;
 use App\Services\Learning\EnrollmentCompletionService;
 use App\Services\Learning\LearnerJourney;
 use App\Services\Learning\LearningWork;
 use App\Services\Learning\MasteryService;
+use App\Services\Learning\PersonalizedPathService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class StudentDashboardController extends Controller
 {
-    public function __invoke(Request $request): JsonResponse
+    public function __invoke(Request $request, SubscriptionService $subscriptions): JsonResponse
     {
         $student = $request->user();
         abort_unless($student->role === 'student', 403);
+        if ($subscriptions->requiresPlanSelection($student, $subscriptions->plan($student))) {
+            throw new BillingDenied('plan_selection_required', 'Choose a learning plan before opening your dashboard.');
+        }
 
         $enrollment = $student->enrollments()->where('status', 'active')->with([
             'path:id,career_goal_id,title,slug,description',
@@ -36,6 +42,7 @@ class StudentDashboardController extends Controller
             ]);
         }
 
+        app(PersonalizedPathService::class)->refresh($enrollment);
         $items = app(LearningWork::class)->items($enrollment);
 
         $requiredPending = $items->first(fn ($item) => $item->completed_at === null && $item->is_required_work);

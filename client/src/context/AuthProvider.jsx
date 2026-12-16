@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { AuthContext } from "./AuthContext";
 import * as authService from "../features/services/authService";
 export function AuthProvider({ children }) {
@@ -6,12 +6,15 @@ export function AuthProvider({ children }) {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const initialSession = useRef(null);
 
     // Check authentication when the application starts
     useEffect(() => {
         let ignore = false;
 
-        authService.getUser()
+        initialSession.current ??= authService.getSession();
+
+        initialSession.current
             .then((data) => {
                 if (!ignore) {
                     setUser(data);
@@ -21,9 +24,7 @@ export function AuthProvider({ children }) {
                 if (!ignore) {
                     setUser(null);
 
-                    if (err.response?.status !== 401) {
-                        setError(err);
-                    }
+                    setError(err);
                 }
             })
             .finally(() => {

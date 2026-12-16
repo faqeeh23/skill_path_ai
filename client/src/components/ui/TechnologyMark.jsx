@@ -1,6 +1,9 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useState } from "react";
+import { siTypescript, siMysql } from "simple-icons";
 import { technologyIcon } from "./technologyIcons";
+
+const vectorFallbacks = { typescript: siTypescript, mysql: siMysql };
 
 function TechnologyImage({ url, fallback }) {
   const [failed, setFailed] = useState(false);
@@ -10,7 +13,12 @@ function TechnologyImage({ url, fallback }) {
 export default function TechnologyMark({ technology, iconUrl, name, size = "md" }) {
   const matched = technologyIcon(technology);
   const brand = matched.key === "code" && name ? technologyIcon(name) : matched;
-  const fallback = <FontAwesomeIcon icon={brand.icon} />;
+  const vector = vectorFallbacks[brand.key];
+  const fallback = vector
+    ? <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true">
+        <path d={vector.path} fill={"#" + vector.hex} />
+      </svg>
+    : <FontAwesomeIcon icon={brand.icon} />;
   const automatic = brand.url ? <TechnologyImage key={brand.url} url={brand.url} fallback={fallback} /> : fallback;
   const custom = /^https:\/\//i.test(iconUrl ?? "") && iconUrl !== brand.url;
 

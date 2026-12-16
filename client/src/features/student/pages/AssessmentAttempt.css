@@ -21,7 +21,6 @@
 .assessment-attempt-sidebar {
   min-width: 0;
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
   background: var(--surface);
 }
 
@@ -55,7 +54,6 @@
 
 .assessment-question code {
   padding: .08em .25em;
-  border-radius: .25rem;
   background: var(--surface2);
   font-size: .9em;
   overflow-wrap: anywhere;
@@ -82,11 +80,11 @@
   grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
   gap: .75rem;
-  padding: .8rem .9rem;
-  min-height: 3rem;
+  padding: 16px;
+  min-height: 52px;
   border: 1px solid var(--control-border);
-  border-radius: var(--radius-sm);
   line-height: 1.5;
+  transition: background-color var(--dur-control), border-color var(--dur-control);
   cursor: pointer;
   overflow-wrap: anywhere;
 }
@@ -105,6 +103,7 @@
 
 .assessment-option:has(input:checked) {
   border-color: var(--accent);
+  background: color-mix(in srgb,var(--yellow) 9%,var(--paper));
   box-shadow: inset 0 0 0 1px var(--accent);
 }
 
@@ -156,8 +155,6 @@
 
 .assessment-clock {
   border-bottom: 1px solid var(--border);
-  border-start-start-radius: inherit;
-  border-start-end-radius: inherit;
   background: var(--surface2);
 }
 
@@ -226,7 +223,6 @@
   min-height: 2.75rem;
   padding: .25rem;
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--text);
   font-variant-numeric: tabular-nums;
@@ -275,7 +271,6 @@
     gap: .3rem .75rem;
     padding: .65rem .85rem;
     border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
   }
 
   .assessment-clock p {
@@ -288,7 +283,23 @@
 
   .assessment-navigator {
     border: 1px solid var(--border);
-    border-radius: var(--radius-md);
     background: var(--surface);
   }
 }
+
+.assessment-question > .track { margin-bottom: 28px; }
+.assessment-navigator .track { margin: 12px 0; }
+.assessment-attempt .assessment-question { overflow-x: clip; }
+.assessment-results .progressRing { margin-block: 22px; }
+.assessment-results .sp-actions { margin-block-start: var(--space-6); }
+.assessment-attempt-layout { max-width: 1050px; margin-inline: auto; }
+
+.assessment-results .gainedTile th { color: var(--success); background: var(--success-bg); animation: newSkill 2s both; }
+@keyframes newSkill {
+  30% {
+    box-shadow: 0 0 24px color-mix(in srgb, var(--success) 36%, transparent);
+    border-color: var(--success);
+  }
+}
+
+.assessment-submitting { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }

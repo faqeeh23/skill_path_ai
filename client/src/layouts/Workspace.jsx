@@ -1,29 +1,16 @@
-import BrandLogo from "../components/ui/BrandLogo";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router";
-import LoadingScreen from "../components/ui/LoadingScreen";
 import {
-  faArrowRightFromBracket,
-  faBars,
-  faBell,
-  faBookOpen,
-  faChartLine,
-  faCompass,
-  faHouse,
-  faRoute,
-  faSliders,
-  faUser,
-  faChalkboardUser,
-  faClipboardCheck,
-  faCreditCard,
-  faFolderOpen,
-  faGraduationCap,
-  faListCheck,
-  faUsers,
-  faXmark,
-} from "@fortawesome/free-solid-svg-icons";
+  LayoutDashboard, Route, BookOpen, FolderCode, ChartNoAxesColumn, PanelLeft,
+  Search, ChevronRight, ChevronsUpDown, Ellipsis, House, Settings2, Bell,
+  Layers, Compass, User, CreditCard, ClipboardCheck, Users, GraduationCap,
+  Presentation, FileVideo, LogOut, ListChecks, LibraryBig,
+} from "lucide-react";
+import BrandLogo from "../components/ui/BrandLogo";
+import { Dialog, PageEntrance } from "../components/ui/WorkspacePrimitives";
+import LoadingScreen from "../components/ui/LoadingScreen";
 import { useAuth } from "../hooks/useAuth";
-import { Icon, ThemeToggle } from "../components/ui/SharedUi";
+import { ThemeToggle } from "../components/ui/SharedUi";
 import BillingAccessBanner from "../features/subscription/BillingAccessBanner";
 import "../features/subscription/billing.css";
 import "../features/admin/admin.css";
@@ -45,62 +32,69 @@ const navigation = {
     ["billing", "Subscription and billing"],
   ],
   instructor: [
-    ["", "Overview", faHouse],
-    ["lessons", "Lessons", faBookOpen],
-    ["resources", "Video processing", faFolderOpen],
-    ["quizzes", "Assessments", faClipboardCheck],
-    ["projects", "Project reviews", faListCheck],
-    ["students", "Learner progress", faUsers],
-    ["paths", "Learning paths", faRoute],
-    ["notifications", "Notifications", faBell],
+    ["", "Overview"],
+    ["lessons", "Lessons"],
+    ["resources", "Video processing"],
+    ["quizzes", "Assessments"],
+    ["projects", "Project reviews"],
+    ["students", "Learner progress"],
+    ["paths", "Learning paths"],
+    ["notifications", "Notifications"],
+  ],
+  admin: [
+    ["", "Overview"],
+    ["users", "Users"],
+    ["students", "Students"],
+    ["instructors", "Instructors"],
+    ["curriculum", "Curriculum"],
+    ["content", "Lessons"],
+    ["assessments", "Assessments"],
+    ["placement-assessments", "Placement assessments"],
+    ["enrollments", "Enrollments"],
+    ["projects", "Projects"],
+    ["analytics", "Analytics"],
+    ["subscriptions", "Subscriptions"],
+    ["notifications", "Notifications"],
   ],
 };
 
-const adminSections = [
-  { items: [["", "Overview", faHouse]] },
-  {
-    label: "People",
-    items: [
-      ["users", "Users", faUsers],
-      ["students", "Students", faGraduationCap],
-      ["instructors", "Instructors", faChalkboardUser],
-    ],
-  },
-  {
-    label: "Learning",
-    items: [
-      ["curriculum", "Curriculum", faRoute],
-      ["content", "Lessons", faBookOpen],
-      ["assessments", "Assessments", faClipboardCheck],
-      ["placement-assessments", "Placement assessments", faClipboardCheck],
-    ],
-  },
-  {
-    label: "Activity",
-    items: [
-      ["enrollments", "Enrollments", faListCheck],
-      ["projects", "Projects", faFolderOpen],
-    ],
-  },
-  {
-    label: "Platform",
-    items: [
-      ["analytics", "Analytics", faChartLine],
-      ["subscriptions", "Subscriptions", faCreditCard],
-      ["notifications", "Notifications", faBell],
-    ],
-  },
-];
-const adminLinks = adminSections.flatMap(({ items }) => items);
+const icons = {
+  "": LayoutDashboard, path: Route, explore: Compass, skills: Layers,
+  progress: ChartNoAxesColumn, assessment: ClipboardCheck, projects: FolderCode,
+  notifications: Bell, profile: User, settings: Settings2, billing: CreditCard,
+  lessons: BookOpen, resources: FileVideo, quizzes: ClipboardCheck,
+  students: GraduationCap, paths: Route, users: Users, instructors: Presentation,
+  curriculum: LibraryBig, content: BookOpen, assessments: ClipboardCheck,
+  "placement-assessments": ListChecks, enrollments: ListChecks,
+  analytics: ChartNoAxesColumn, subscriptions: CreditCard,
+};
+
+function SearchPanel({ close, pages }) {
+  const [term, setTerm] = useState("");
+  const matches = pages.filter(([, title]) => title.toLowerCase().includes(term.trim().toLowerCase()));
+  return <Dialog title="Search SkillPath" close={close}>
+    <input type="search" aria-label="Search workspace pages" placeholder="Find a workspace page"
+      value={term} onChange={event => setTerm(event.target.value)} />
+    <div className="searchList">
+      {matches.map(([url, title, Icon]) => <Link key={url} to={url} className="row" onClick={close}>
+        <Icon size={18} /><span className="grow">{title}</span><small>Page</small>
+      </Link>)}
+      {!matches.length && <p role="status">No matching pages.</p>}
+    </div>
+  </Dialog>;
+}
+
+function Logo() {
+  return <Link className="brand" to="/" aria-label="SkillPath AI home">
+    <BrandLogo /><img src="/brand-mark.svg" width="34" height="34" alt="" />
+  </Link>;
+}
 
 export default function Workspace({ role = "student" }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState(false);
-  const [menuPath, setMenuPath] = useState(null);
-  const menuButton = useRef(null);
-
   async function signOut() {
     setSigningOut(true);
     setSignOutError(false);
@@ -112,186 +106,187 @@ export default function Workspace({ role = "student" }) {
       setSigningOut(false);
     }
   }
+
   const location = useLocation();
   const main = useRef(null);
-  const base = role === "student" ? "/dashboard" : `/${role}`;
-  const segment = location.pathname.startsWith("/billing/")
-    ? "billing"
-    : location.pathname.slice(base.length + 1).split("/")[0];
-  const admin = role === "admin";
-  const instructor = role === "instructor";
-  const collapsible = true;
+  const [panel, setPanel] = useState("");
+  const [mini, setMini] = useState(() => {
+    try { return localStorage.getItem("compactSidebar") === "true"; }
+    catch { return false; }
+  });
+  const close = () => setPanel("");
   const student = role === "student";
+  const base = student ? "/dashboard" : "/" + role;
+  const segment = location.pathname.startsWith("/lessons/") ? "lessons"
+    : location.pathname.slice(base.length + 1).split("/")[0];
   const focused = student && segment === "assessment" && new URLSearchParams(location.search).has("attempt");
-  const current = (admin ? adminLinks : navigation[role]).find(
-    ([slug]) => slug === segment,
-  );
-  const menuOpen = menuPath === location.pathname;
+  const entries = navigation[role];
+  const pages = entries.map(([slug, label]) => [base + (slug ? "/" + slug : ""), label, icons[slug]]);
+  const core = pages.slice(0, 5);
+  const library = pages.slice(5);
+  const explore = [["/", "Home", House]];
+  const active = student && segment === "lessons" ? "/dashboard/path" : base + (segment ? "/" + segment : "");
+  const title = entries.find(([slug]) => slug === segment)?.[1] ?? (segment === "lessons" ? "Lesson" : "Learning workspace");
+  const workspace = { student: "Student", instructor: "Instructor", admin: "Administration" }[role];
 
-  function closeMenu(event) {
-    if (
-      event.key !== "Escape" ||
-      !menuOpen ||
-      !menuButton.current?.getClientRects().length
-    )
-      return;
-    setMenuPath(null);
-    menuButton.current.focus();
+  function toggleSidebar() {
+    setMini(!mini);
+    try { localStorage.setItem("compactSidebar", String(!mini)); } catch { /* Session only */ }
   }
   useEffect(() => {
-    document.title = `${current?.[1] ?? "Learning workspace"} | SkillPath AI`;
-    window.scrollTo(0, 0);
+    document.title = title + " | SkillPath AI";
+    window.scrollTo({ top: 0, behavior: "instant" });
     main.current?.focus({ preventScroll: true });
-  }, [location.pathname, current]);
-  const icons = [
-    faHouse,
-    faRoute,
-    faCompass,
-    faChartLine,
-    faSliders,
-    faBookOpen,
-    faBell,
-    faUser,
-    faSliders,
-  ];
-  return (
-    <div
-      className={
-        admin
-          ? "sp-workspace admin-workspace"
-          : instructor
-            ? "sp-workspace instructor-workspace"
-            : `sp-workspace student-workspace${focused ? " assessment-focus" : ""}`
+  }, [location.pathname, title]);
+  useEffect(() => {
+    function shortcut(e) {
+      if (
+        e.key === '/' &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        !document.querySelector('dialog:modal, [role=dialog], [role=alertdialog]') && !e.defaultPrevented && !e.repeat && !focused &&
+        !e.target.closest('textarea,input,select,[contenteditable]')
+      ) {
+        e.preventDefault()
+        setPanel('search')
       }
-    >
-      <a className="skip-link" href="#workspace-main">
-        Skip to content
-      </a>
-      <aside
-        className="sp-sidebar"
-        data-menu-open={collapsible ? menuOpen : undefined}
-        onKeyDown={collapsible ? closeMenu : undefined}
+    }
+    window.addEventListener('keydown', shortcut)
+    return () => window.removeEventListener('keydown', shortcut)
+  }, [focused])
+  function links(list) {
+    return list.map(([url, label, Icon]) => (
+      <Link
+        key={url}
+        aria-current={active === url ? 'page' : undefined}
+        to={url}
+        title={label}
+        aria-label={label}
+        onClick={close}
+        className={active === url ? 'active' : ''}
       >
-        <div
-          className={
-            admin
-              ? "admin-sidebar-brand"
-              : instructor
-                ? "instructor-sidebar-brand"
-                : "student-sidebar-brand"
-          }
-        >
-          <Link to="/" aria-label="SkillPath AI home">
-            <BrandLogo className="sp-logo" inverse />
-          </Link>
-          {collapsible && (
-            <button
-              type="button"
-              ref={menuButton}
-              className={
-                admin
-                  ? "admin-menu-button"
-                  : instructor
-                    ? "instructor-menu-button"
-                    : "student-menu-button"
-              }
-              aria-controls={
-                admin
-                  ? "admin-navigation"
-                  : instructor
-                    ? "instructor-navigation"
-                    : "student-navigation"
-              }
-              aria-expanded={menuOpen}
-              onClick={() => setMenuPath(menuOpen ? null : location.pathname)}
-            >
-              <Icon icon={menuOpen ? faXmark : faBars} /> Menu
-            </button>
+        <Icon size={19} strokeWidth={1.8} />
+        <span className="fullName">{label}</span>
+        <span className="shortName">{({
+          "My learning paths": "Paths", "Explore paths": "Explore", "My progress": "Progress",
+          "Video processing": "Videos", "Project reviews": "Projects"
+        })[label] ?? label}</span>
+      </Link>
+    ))
+  }
+  return (
+    <div className={'shell studentShell ' + role + '-workspace ' + (focused ? 'assessment-focus ' : '') + (mini ? 'mini' : '')}>
+      <a className="skip-link" href="#workspace-main">Skip to content</a>
+      <aside className="rail">
+        <Logo />
+        <nav aria-label={workspace + ' navigation'}>
+          <small>{!student ? 'Workspace' : 'Learn'}</small>
+          {links(core)}
+          {!!library.length && (
+            <small>{!student ? 'Management' : 'My workspace'}</small>
           )}
-        </div>
-        {!admin && (
-          <p className="sp-workspace-label">
-            {role[0].toUpperCase() + role.slice(1)} workspace
-          </p>
-        )}
-        {admin ? (
-          <nav
-            id="admin-navigation"
-            aria-label="admin navigation"
-            className="admin-navigation"
+          {links(library)}
+          <button
+            aria-label="More"
+            className={
+              'mobileMore ' +
+              ([core[3], ...library].some(([url]) => url === active)
+                ? 'active'
+                : '')
+            }
+            onClick={() => setPanel('more')}
           >
-            {adminSections.map(({ label, items }) => (
-              <div key={label ?? "overview"} className="admin-nav-group">
-                {label && <p>{label}</p>}
-                <ul>
-                  {items.map(([slug, name, icon]) => (
-                    <li key={slug}>
-                      <Link
-                        to={slug ? `/admin/${slug}` : "/admin"}
-                        data-section={slug || "overview"}
-                        aria-current={segment === slug ? "page" : undefined}
-                        onClick={() => setMenuPath(null)}
-                      >
-                        <Icon icon={icon} /> <span>{name}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </nav>
-        ) : (
-          <nav
-            id={instructor ? "instructor-navigation" : "student-navigation"}
-            aria-label={`${role} navigation`}
-          >
-            {navigation[role].map(([slug, label, icon], index) => (
-              <Link
-                key={slug}
-                to={`${base}${slug ? "/" + slug : ""}`}
-                aria-current={segment === slug ? "page" : undefined}
-                data-section={slug || "overview"}
-                onClick={() => setMenuPath(null)}
-              >
-                <Icon icon={icon ?? icons[index % icons.length]} />
-                <span>{label}</span>
-              </Link>
-            ))}
-          </nav>
-        )}
-        <div className="sp-sidebar-footer">
-          <strong>{user.name}</strong>
-
-          <button type="button" onClick={signOut} disabled={signingOut}>
-            <Icon icon={faArrowRightFromBracket} />{" "}
-            {signingOut ? "Signing out…" : "Sign out"}
+            <Ellipsis size={19} />
+            <span>More</span>
           </button>
-          {signOutError && <p role="alert">Couldn’t sign out. Try again.</p>}
+        </nav>
+        <div className="railEnd">
+          {links(explore)}
+          <button
+            className="account"
+            title="Account"
+            aria-label="Account"
+            onClick={() => setPanel('account')}
+          >
+            <div className="avatar">{user.name[0]}</div>
+            <span className="grow">
+              {user.name}
+              <small>{workspace}</small>
+            </span>
+            <ChevronsUpDown size={16} />
+          </button>
         </div>
       </aside>
-      <main ref={main} id="workspace-main" className="sp-main" tabIndex={-1}>
-        <div className="sp-topbar">
-          <span>
-            {role === "student"
-              ? "Your learning space"
-              : admin
-                ? "Administration"
-                : "Instructor workspace"}{" "}
-            / <strong>{current?.[1] ?? "Lesson"}</strong>
-          </span>
-          <div>
-            <ThemeToggle />
+      <div className="mainColumn">
+        <header className="appBar between">
+          <div className="appCrumb row">
+            <button
+              className="icon collapseMenu"
+              aria-label="Toggle sidebar"
+              aria-expanded={!mini}
+              onClick={toggleSidebar}
+            >
+              <PanelLeft size={19} />
+            </button>
+            <span>{workspace}</span>
+            <ChevronRight size={14} />
+            <b>{title}</b>
           </div>
-        </div>
-        <div className="sp-content">
-          {student && segment !== "billing" && (
-            <BillingAccessBanner key={location.pathname} />
-          )}
+          <div className="mobileLogo">
+            <Logo />
+          </div>
+          <div className="row">
+            <button
+              className="studentSearch"
+              aria-keyshortcuts="/"
+              onClick={() => setPanel('search')}
+              aria-label="Search SkillPath"
+            >
+              <Search size={17} />
+              <span>Search</span>
+              <kbd>/</kbd>
+            </button>
+            <ThemeToggle />
+            <button
+              className="mobileUser avatar"
+              aria-label="Account"
+              onClick={() => setPanel('account')}
+            >
+              {user.name[0]}
+            </button>
+          </div>
+        </header>
+        <main ref={main} id="workspace-main" className="appBody sp-content" tabIndex={-1}>
+          {student && segment !== "billing" && <BillingAccessBanner key={location.pathname} />}
           <Suspense fallback={<LoadingScreen />}>
-            <Outlet />
+            <PageEntrance key={location.pathname}><Outlet /></PageEntrance>
           </Suspense>
+        </main>
+      </div>
+      {panel === 'account' && <Dialog title={user.name} close={close}>
+        <small>{workspace}</small>
+        <div className="moreMenu">
+          {links(pages.filter(([url]) => /\/(settings|profile|billing|notifications)$/.test(url)))}
+          <button className="signOut" disabled={signingOut} onClick={signOut}><LogOut size={19} />{signingOut ? "Signing out…" : "Sign out"}</button>
         </div>
-      </main>
+        {signOutError && <p role="alert">Couldn’t sign out. Try again.</p>}
+      </Dialog>}
+      {panel === 'search' && (
+        <SearchPanel pages={[...pages,...explore]} close={close} />
+      )}
+      {panel === 'more' && (
+        <Dialog title="My workspace" close={close}>
+          <small>{workspace}</small>
+          <div className="moreMenu">
+            {links([core[3], ...library, ...explore])}
+            <button onClick={() => setPanel('account')}>
+              <Settings2 size={19} />
+              Account
+            </button>
+          </div>
+        </Dialog>
+      )}
     </div>
-  );
+  )
 }

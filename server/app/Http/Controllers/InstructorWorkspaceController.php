@@ -91,10 +91,14 @@ class InstructorWorkspaceController extends Controller
 
     public function quizGenerationSkills(Request $r)
     {
-        return Skill::whereHas('lessons', fn ($query) => $query
-            ->where('instructor_id', $r->user()->id)->where('status', 'published'))
-            ->whereHas('lessons', fn ($query) => $query->readyForQuizGeneration())
-            ->orderBy('name')->get(['id', 'name']);
+        $instructorId = $r->user()->id;
+        $ownedReadyLessons = fn ($query) => $query->where('instructor_id', $instructorId);
+        return Skill::whereDoesntHave('children')
+            ->whereHas('lessons', fn ($query) => $ownedReadyLessons($query)->readyForQuizGeneration())
+            ->with(['quizSourceLessons' => $ownedReadyLessons])
+            ->orderBy('name')->get(['id', 'name'])
+            ->filter(fn (Skill $skill) => $skill->quizGenerationContext() !== null)
+            ->map(fn (Skill $skill) => $skill->only(['id', 'name']))->values();
     }
 
     public function quiz(Request $r, Quiz $quiz)

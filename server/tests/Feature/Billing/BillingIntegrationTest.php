@@ -55,25 +55,45 @@ class BillingIntegrationTest extends TestCase
         return [$user, $lessons, $enrollment];
     }
 
-    public function test_verified_trial_starts_once_but_existing_accounts_require_explicit_activation(): void
+    public function test_new_student_must_choose_a_plan_after_email_verification(): void
     {
-        $new = User::factory()->create();
+        $new = User::factory()->unverified()->create();
+        $this->actingAs($new)->postJson('/api/billing/trial')->assertForbidden();
+        $new->markEmailAsVerified();
         event(new Verified($new));
-        $end = $new->fresh()->trial_ends_at;
+
+        $this->assertNull($new->fresh()->trial_started_at);
+        $this->getJson('/api/billing/subscription')->assertOk()->assertJsonPath('requires_plan_selection', true);
+        $this->getJson('/api/student/dashboard')->assertForbidden()->assertJsonPath('reason', 'plan_selection_required');
+        $this->postJson('/api/billing/trial')->assertNoContent();
+        $new->refresh();
+        $end = $new->trial_ends_at;
         $this->assertNotNull($end);
+        $this->getJson('/api/billing/subscription')->assertOk()->assertJsonPath('requires_plan_selection', false);
+        $this->getJson('/api/student/dashboard')->assertOk()->assertJsonPath('journey.step', 'select_path');
+
         $this->travel(2)->days();
-        event(new Verified($new->fresh()));
+        $this->postJson('/api/billing/trial')->assertNoContent();
         $this->assertTrue($new->fresh()->trial_ends_at->equalTo($end));
-        $old = User::factory()->create();
-        $old->forceFill(['billing_eligible_at' => null])->save();
-        event(new Verified($old));
-        $this->assertNull($old->fresh()->trial_ends_at);
-        $this->actingAs($old)->postJson('/api/billing/trial')->assertNoContent();
-        $this->assertNotNull($old->fresh()->trial_started_at);
-        $teacher = User::factory()->create(['role' => 'instructor']);
-        event(new Verified($teacher));
-        $this->assertNull($teacher->fresh()->trial_ends_at);
-        $this->assertTrue(app(EntitlementService::class)->allows($teacher, Feature::Project));
+    }
+
+    public function test_new_student_can_choose_pro_without_starting_a_trial(): void
+    {
+        $student = User::factory()->create(['stripe_id' => 'cus_test_1']);
+        $gateway = Mockery::mock(StripeGateway::class);
+        $gateway->shouldReceive('subscription')->andReturn($this->remoteSubscription());
+        $gateway->shouldReceive('invoice')->andReturn($this->invoice());
+        $this->app->instance(StripeGateway::class, $gateway);
+
+        $this->webhook('evt_sub', 'customer.subscription.created', ['id' => 'sub_test_1', 'customer' => 'cus_test_1'])->assertOk();
+        $this->actingAs($student)->getJson('/api/billing/subscription')->assertOk()
+            ->assertJsonPath('requires_plan_selection', true);
+
+        $this->webhook('evt_paid', 'invoice.paid', ['id' => 'in_test_1', 'customer' => 'cus_test_1'])->assertOk();
+        $this->getJson('/api/billing/subscription')->assertOk()
+            ->assertJsonPath('plan', 'pro')->assertJsonPath('requires_plan_selection', false);
+        $this->getJson('/api/student/dashboard')->assertOk();
+        $this->assertNull($student->fresh()->trial_started_at);
     }
 
     public function test_expiry_keeps_history_and_billing_available_but_denies_new_learning(): void

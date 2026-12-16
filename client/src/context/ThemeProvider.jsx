@@ -6,11 +6,9 @@ function getInitialTheme() {
     const saved = localStorage.getItem("theme");
     if (saved === "light" || saved === "dark") return saved;
   } catch {
-    // Fall back to the system preference when storage is unavailable.
+    // Theme selection still works when storage is unavailable.
   }
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
+  return "light";
 }
 
 export default function ThemeProvider({ children }) {
@@ -19,7 +17,7 @@ export default function ThemeProvider({ children }) {
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
     const themeColor = document.querySelector('meta[name="theme-color"]');
-    if (themeColor) themeColor.content = theme === "dark" ? "#101010" : "#f6f5f1";
+    if (themeColor) themeColor.content = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
     try {
       localStorage.setItem("theme", theme);
     } catch {

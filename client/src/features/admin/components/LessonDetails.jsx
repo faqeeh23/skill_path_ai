@@ -4,6 +4,7 @@ import { faBoxArchive, faClapperboard, faRotateRight, faStop, faTrash, faVideo }
 import { Confirm, Icon, Notice } from "../../../components/ui/SharedUi";
 import api from "../../services/api";
 import { getCsrfCookie } from "../../services/authService";
+import { adminError } from "../services/adminService";
 import { AdminStatus } from "./AdminData";
 import "./LessonDetails.css";
 
@@ -30,6 +31,7 @@ export default function LessonDetails({ record, onProcessed }) {
   const [error, setError] = useState("");
   const [statusUnavailable, setStatusUnavailable] = useState(false);
   const [failedPreview, setFailedPreview] = useState(null);
+  const [retryingPreview, setRetryingPreview] = useState(false);
   const previewId = useId();
   const processingId = useId();
   const lessonUrl = "/api/admin/lessons/" + record.id;
@@ -39,7 +41,7 @@ export default function LessonDetails({ record, onProcessed }) {
   const refreshList = useEffectEvent(() => onProcessed({ keepOpen: true }));
 
   useEffect(() => {
-    if (!processing || busy) return;
+    if (!processing || busy || retryingPreview) return;
     const controller = new AbortController();
     let timer;
 
@@ -65,7 +67,25 @@ export default function LessonDetails({ record, onProcessed }) {
       controller.abort();
       clearTimeout(timer);
     };
-  }, [lessonUrl, processing, busy]);
+  }, [lessonUrl, processing, busy, retryingPreview]);
+
+  async function retryPreview() {
+    setRetryingPreview(true);
+    setError("");
+    try {
+      const { data } = await api.get(lessonUrl);
+      setLesson(data);
+      setFailedPreview(null);
+      setStatusUnavailable(false);
+      if (processing && data.processing_status !== "transcribing") {
+        onProcessed({ keepOpen: true });
+      }
+    } catch (failure) {
+      setError(adminError(failure, "Unable to refresh the video preview. Try again."));
+    } finally {
+      setRetryingPreview(false);
+    }
+  }
 
   async function applyAction() {
     setBusy(true);
@@ -82,7 +102,7 @@ export default function LessonDetails({ record, onProcessed }) {
       } else if (confirm === "publish") {
         const { data } = await api.patch(lessonUrl + "/publish");
         setLesson(data);
-        onProcessed({ keepOpen: true, message: "Lesson published." });
+        onProcessed({ keepOpen: true, message: "Lesson approved and published." });
       } else if (confirm === "stop") {
         const { data } = await api.delete(lessonUrl + "/process");
         setLesson(data);
@@ -90,11 +110,18 @@ export default function LessonDetails({ record, onProcessed }) {
         onProcessed({ keepOpen: true, message: "Processing stopped." });
       } else {
         await api.post(lessonUrl + "/process");
-        setLesson((previous) => ({ ...previous, status: "draft", processing_status: "transcribing", processing_stage: "queued", processing_error: null }));
+        setLesson((previous) => ({
+          ...previous,
+          status: "draft",
+          awaiting_approval: false,
+          processing_status: "transcribing",
+          processing_stage: "queued",
+          processing_error: null,
+        }));
         onProcessed({ keepOpen: true });
       }
     } catch (failure) {
-      setError(failure.response?.data?.message ?? "Unable to update the lesson. Try again.");
+      setError(adminError(failure, "Unable to update the lesson. Try again."));
     } finally {
       setBusy(false);
       setConfirm(null);
@@ -113,21 +140,23 @@ export default function LessonDetails({ record, onProcessed }) {
   } else if (status === "ready") {
     message = lesson.status === "published"
       ? "The video and transcript are available to learners."
-      : "Review the video and transcript before publishing.";
+      : "Review the video and transcript before approving the lesson.";
     action = "Reprocess video";
   }
 
   const assignments = lesson.path_items_count ?? 0;
   const linked = Boolean(assignments || lesson.guided_paths_count || lesson.generated_quizzes_count || lesson.tutor_messages_exists);
   const stopped = lesson.processing_stage === "cancelled";
-  const canPublish = hasVideo && status === "ready" && !lesson.pending_content_version && lesson.status === "draft";
+  const canPublish = lesson.awaiting_approval
+    ?? (hasVideo && status === "ready" && !lesson.pending_content_version && lesson.status === "draft");
+  const actionsDisabled = busy || retryingPreview;
   const actionConfig = {
     process: { label: action, text: lesson.status === "published"
       ? "This moves the lesson back to draft while its video is processed."
       : "The transcript and search index will be prepared in the background." },
     stop: { label: "Stop processing", text: "The current processing run will end at its next checkpoint. You can start a new run later." },
     archive: { label: "Archive lesson", text: "Learners will lose access to this lesson. Their progress and history will be preserved." },
-    publish: { label: "Publish lesson", text: "Learners assigned to this lesson will be able to open it." },
+    publish: { label: "Approve and publish", text: "Learners assigned to this lesson will be able to watch the approved video." },
     delete: { label: "Delete lesson", text: "This permanently removes the lesson record. Its uploaded video is kept in Cloudinary." },
   };
   const duration = formatDuration(lesson.duration_seconds);
@@ -158,8 +187,8 @@ export default function LessonDetails({ record, onProcessed }) {
               <span role={previewFailed ? "status" : undefined}>
                 {hasVideo ? "The video preview is unavailable." : "No video attached"}
               </span>
-              {previewFailed && <button type="button" className="btn btn-outline"
-                onClick={() => setFailedPreview(null)}>Retry preview</button>}
+              {previewFailed && <button type="button" className="btn btn-outline" disabled={actionsDisabled}
+                onClick={retryPreview}>{retryingPreview ? "Refreshing preview…" : "Retry preview"}</button>}
             </div>
           )}
           {lesson.description && <p className="lesson-detail-description">{lesson.description}</p>}
@@ -194,24 +223,24 @@ export default function LessonDetails({ record, onProcessed }) {
           {statusUnavailable && <p role="status">Status is temporarily unavailable. Checking again shortly.</p>}
           {!stopped && <LessonProcessingState lesson={lesson} showVersion={false} />}
           <Notice error>{error}</Notice>
-          {canPublish && <button type="button" className="btn btn-primary" disabled={busy} onClick={() => setConfirm("publish")}>
-            Publish lesson
+          {canPublish && <button type="button" className="btn btn-primary" disabled={actionsDisabled} onClick={() => setConfirm("publish")}>
+            {actionConfig.publish.label}
           </button>}
           {processing ? (
-            <button type="button" className="btn btn-outline" disabled={busy} onClick={() => setConfirm("stop")}>
+            <button type="button" className="btn btn-outline" disabled={actionsDisabled} onClick={() => setConfirm("stop")}>
               <Icon icon={faStop} /> Stop processing
             </button>
           ) : hasVideo && (
             <button type="button" className={status === "ready" ? "btn btn-outline" : "btn btn-primary"}
-              disabled={busy} onClick={() => setConfirm("process")}>
+              disabled={actionsDisabled} onClick={() => setConfirm("process")}>
               {status === "failed" || status === "ready" ? <Icon icon={faRotateRight} /> : <Icon icon={faVideo} />} {action}
             </button>
           )}
           {!processing && <div className="sp-actions">
-            {lesson.status !== "archived" && <button type="button" className="btn btn-outline" disabled={busy} onClick={() => setConfirm("archive")}>
+            {lesson.status !== "archived" && <button type="button" className="btn btn-outline" disabled={actionsDisabled} onClick={() => setConfirm("archive")}>
               <Icon icon={faBoxArchive} /> Archive lesson
             </button>}
-            {!linked && <button type="button" className="btn btn-outline" disabled={busy} onClick={() => setConfirm("delete")}>
+            {!linked && <button type="button" className="btn btn-destructive" disabled={actionsDisabled} onClick={() => setConfirm("delete")}>
               <Icon icon={faTrash} /> Delete lesson
             </button>}
           </div>}
@@ -219,7 +248,7 @@ export default function LessonDetails({ record, onProcessed }) {
         </section>
       </div>
       {confirm && (
-        <Confirm title={actionConfig[confirm].label + "?"} label={actionConfig[confirm].label} busy={busy} onConfirm={applyAction} onCancel={() => setConfirm(null)}>
+        <Confirm destructive={confirm === "delete"} title={actionConfig[confirm].label + "?"} label={actionConfig[confirm].label} busy={busy} onConfirm={applyAction} onCancel={() => setConfirm(null)}>
           {actionConfig[confirm].text}
         </Confirm>
       )}

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\CareerGoal;
+use App\Models\Lesson;
 use App\Models\Path;
 use App\Models\Skill;
 use App\Services\CurriculumCatalog;
@@ -44,7 +45,7 @@ class LearningCatalogController extends Controller
         return $paths->through(fn (Path $path) => $this->present($path, $hierarchy));
     }
 
-    public function show(string $slug): array
+    public function show(Request $request, string $slug): array
     {
         $path = $this->publishedPaths()->where('slug', $slug)->firstOrFail();
 
@@ -57,7 +58,27 @@ class LearningCatalogController extends Controller
                 ])->values(),
             ])->values();
 
-        return $this->present($path, Skill::includingAncestors($path->skills)) + ['curriculum' => $curriculum];
+        $result = $this->present($path, Skill::includingAncestors($path->skills)) + ['curriculum' => $curriculum];
+
+        if ($request->boolean('preview')) {
+            $readyLessons = Lesson::query()
+                ->whereIn('skill_id', $path->skills->modelKeys())
+                ->where('status', 'published')
+                ->where('processing_status', 'ready');
+
+            $result['published_video_seconds'] = (int) (clone $readyLessons)->sum('duration_seconds');
+            $firstPerSkill = (clone $readyLessons)->selectRaw('MIN(id)')->groupBy('skill_id');
+            $result['lesson_previews'] = Lesson::query()->whereIn('id', $firstPerSkill)
+                ->get(['id', 'skill_id', 'title', 'description', 'duration_seconds'])
+                ->map(fn (Lesson $lesson) => [
+                    'skill_id' => $lesson->skill_id,
+                    'title' => $lesson->title,
+                    'description' => str($lesson->description ?? '')->stripTags()->squish()->limit(220)->toString(),
+                    'duration_seconds' => $lesson->duration_seconds,
+                ])->values();
+        }
+
+        return $result;
     }
 
     private function publishedPaths(): Builder
@@ -85,6 +106,10 @@ class LearningCatalogController extends Controller
             'description' => $path->description,
             'thumbnail_url' => $path->thumbnail_url,
             'preview_skills' => $path->skills->filter(fn ($skill) => $skill->pivot->sequence !== null)->sortBy('pivot.sequence')->take(4)->values()->map($presentSkill),
+            'skill_order' => $path->skills->sortBy([
+                fn (Skill $a, Skill $b) => ($a->pivot->sequence ?? PHP_INT_MAX) <=> ($b->pivot->sequence ?? PHP_INT_MAX),
+                ['id', 'asc'],
+            ])->values()->modelKeys(),
             'technology_keys' => $this->catalog->technologyKeys($path->template_slug),
             'career_goal' => $path->careerGoal,
             'skills' => $path->skills->sortBy('name')->values()->map($presentSkill),

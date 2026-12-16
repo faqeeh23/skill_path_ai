@@ -1,17 +1,18 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from "react-router";
 import PublicLayout from "./layouts/PublicLayout";
-import Home from "./pages/Home";
 import ErrorPage from "./pages/ErrorPage";
 import ExplorePaths from "./pages/explore/ExplorePaths";
 import Guard from "./routes/Guard";
+import StudentSetupGate from "./routes/StudentSetupGate";
 import LegacyRedirect from "./routes/LegacyRedirect";
 import CatalogPathDetail from "./pages/explore/CatalogPathDetail";
 import LoadingScreen from "./components/ui/LoadingScreen";
-import "./styles/Landing.css";
 import "./styles/WorkspaceUi.css";
-import "./styles/ProductSystem.css";
+import "./styles/Shell.css";
+import "./styles/Interface.css";
 
+const Home = lazy(() => import("./pages/Home"));
 const Workspace = lazy(() => import("./layouts/Workspace"));
 const ServiceInformation = lazy(() => import("./pages/ServiceInformation"));
 const BillingPage = lazy(() => import("./features/subscription/BillingPage"));
@@ -125,6 +126,13 @@ export default function App() {
             <Route element={<PublicLayout />}>
               <Route path="pricing" element={<Pricing />} />
               <Route path="checkout" element={<Checkout />} />
+              <Route path="choose-plan" element={<Guard role="student"><BillingPage choosePlan /></Guard>} />
+              <Route path="manage-plan" element={<Guard role="student"><BillingPage standalone /></Guard>} />
+              <Route path="choose-path" element={<Guard role="student"><StudentSetupGate selectingPath><Outlet /></StudentSetupGate></Guard>}>
+                <Route index element={<ExplorePaths basePath="/choose-path" firstPath />} />
+                <Route path=":pathId" element={<CatalogPathDetail firstPath />} />
+              </Route>
+              <Route path="billing/:result" element={<Guard role="student"><BillingPage standalone /></Guard>} />
               <Route
                 path="onboarding"
                 element={
@@ -138,7 +146,7 @@ export default function App() {
               path="dashboard"
               element={
                 <Guard role="student">
-                  <Workspace />
+                  <StudentSetupGate><Workspace /></StudentSetupGate>
                 </Guard>
               }
             >
@@ -186,7 +194,7 @@ export default function App() {
               path="lessons/:lessonId"
               element={
                 <Guard role="student">
-                  <Workspace />
+                  <StudentSetupGate><Workspace /></StudentSetupGate>
                 </Guard>
               }
             >
@@ -245,16 +253,6 @@ export default function App() {
               ))}
               <Route path="*" element={<ErrorPage />} />
             </Route>
-          </Route>
-          <Route
-            path="billing/:result"
-            element={
-              <Guard role="student">
-                <Workspace />
-              </Guard>
-            }
-          >
-            <Route index element={<BillingPage />} />
           </Route>
           <Route
             path="admin"

@@ -1,3 +1,5 @@
+import { motion } from "motion/react";
+import useReducedMotion from "../../hooks/useReducedMotion";
 import { useState } from "react";
 import { faChevronDown, faDiagramProject, faListUl } from "@fortawesome/free-solid-svg-icons";
 import { Icon } from "../../components/ui/SharedUi";
@@ -164,22 +166,25 @@ function StageIcons({ roots }) {
 }
 
 function SkillList({ skills }) {
+  const reduced = useReducedMotion();
   return <ul className="path-roadmap-skills" role="list">
-    {skills.map((skill) => (
-      <li key={skill.id}>
+    {skills.map((skill, index) => (
+      <motion.li key={skill.id} initial={reduced ? false : { opacity: 0, scale: .85 }}
+        animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", delay: reduced ? 0 : .08 * Math.min(index, 7) }}>
         <span>{skill.name}</span>
         {skill.is_required === false && <span className="path-roadmap-optional">Optional</span>}
-      </li>
+      </motion.li>
     ))}
   </ul>;
 }
 
 function BranchLines({ count }) {
+  const reduced = useReducedMotion();
   return (
     <svg className="path-roadmap-branches" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
       {Array.from({ length: count }, (_, index) => {
         const end = (index + 0.5) * 100 / count;
-        return <path key={index} d={`M0 50 C 46 50, 55 ${end}, 100 ${end}`} vectorEffect="non-scaling-stroke" />;
+        return <motion.path key={index} initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: .65, delay: reduced ? 0 : index * .08 }} d={`M0 50 C 46 50, 55 ${end}, 100 ${end}`} vectorEffect="non-scaling-stroke" />;
       })}
     </svg>
   );

@@ -13,6 +13,19 @@ class AssessmentIntegrationTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_student_without_an_enrollment_can_open_assessments(): void
+    {
+        $student = User::factory()->create();
+
+        $this->actingAs($student)->getJson('/api/student/assessments')
+            ->assertOk()
+            ->assertJsonPath('journey.step', 'select_path')
+            ->assertJsonPath('quizzes', [])
+            ->assertJsonPath('attempts', []);
+
+        $this->assertFalse($student->enrollments()->exists());
+    }
+
     public function test_scoring_is_weighted_private_and_cannot_be_replayed(): void
     {
         $student = User::factory()->create();

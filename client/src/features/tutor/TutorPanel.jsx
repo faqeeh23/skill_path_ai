@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   faArrowUp,
-  faComments,
   faPlay,
   faRotateRight,
 } from "@fortawesome/free-solid-svg-icons";
@@ -216,9 +215,7 @@ export default function TutorPanel({
       aria-labelledby="lesson-tutor-heading"
     >
       <header className="lesson-tutor-header">
-        <span className="lesson-tutor-icon">
-          <Icon icon={faComments} />
-        </span>
+        <span className="orb" aria-hidden="true" />
         <div>
           <h2 id="lesson-tutor-heading">Lesson tutor</h2>
           <p>Ask a question about this lesson.</p>

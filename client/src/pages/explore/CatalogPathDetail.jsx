@@ -3,18 +3,19 @@ import { Link, useNavigate, useParams } from "react-router";
 import { faArrowDown, faArrowLeft, faDiagramProject, faListCheck } from "@fortawesome/free-solid-svg-icons";
 import { Empty, Icon, Notice } from "../../components/ui/SharedUi";
 import PathTechnologyMarks from "../../components/ui/PathTechnologyMarks";
-import { activateStudentPath, getCatalogPath } from "../../features/services/catalogService";
+import { activateStudentPath, getCatalogPath, pathActivationError } from "../../features/services/catalogService";
+import PathActivationFeedback from "../../features/student/components/PathActivationFeedback";
 import { useAuth } from "../../hooks/useAuth";
 import PathRoadmap from "./PathRoadmap";
 import { roadmapModules } from "./pathPresentation";
 import "./CatalogPathDetail.css";
 
-export default function CatalogPathDetail({ dashboard }) {
+export default function CatalogPathDetail({ dashboard, firstPath = false }) {
   const { pathId } = useParams();
   const [result, setResult] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const current = result?.id === pathId && result.attempt === attempt ? result : null;
-  const base = dashboard ? "/dashboard/explore" : "/paths";
+  const base = firstPath ? "/choose-path" : dashboard ? "/dashboard/explore" : "/paths";
   const { user, loading } = useAuth();
 
   useEffect(() => {
@@ -40,7 +41,7 @@ export default function CatalogPathDetail({ dashboard }) {
   const modules = roadmapModules(path);
   const hasSequence = Boolean(path.curriculum?.length);
   const groupLabel = hasSequence ? "module" : "skill group";
-  const canChoose = dashboard || (!loading && (!user || user.role === "student"));
+  const canChoose = dashboard || firstPath || (!loading && (!user || user.role === "student"));
 
   return <div className={`path-detail${dashboard ? " path-detail--dashboard" : ""}`}>
     <Link className="path-detail-back" to={base}><Icon icon={faArrowLeft} /> All learning paths</Link>
@@ -56,9 +57,11 @@ export default function CatalogPathDetail({ dashboard }) {
       </div>
       {(path.coverage || canChoose) && <div className="path-detail-action-area">
         {path.coverage && <PathAvailability coverage={path.coverage} />}
-        {dashboard ? <div className="path-detail-actions">
-          <JoinPath key={path.slug} slug={path.slug} />
-          <p className="path-detail-enrollment-note">Switching paths pauses your current enrollment and saves your progress.</p>
+        {dashboard || firstPath ? <div className="path-detail-actions">
+          <JoinPath key={path.slug} slug={path.slug} firstPath={firstPath} />
+          {firstPath
+            ? <p className="path-detail-enrollment-note">Confirm this path to open your student dashboard.</p>
+            : <p className="path-detail-enrollment-note">If you already have an active path, choosing a different one pauses it and saves your progress.</p>}
         </div> : canChoose && (
           <div className="path-detail-actions">
             <Link className="btn btn-primary" to={`/dashboard/explore/${path.slug}`}>
@@ -90,33 +93,33 @@ function PathAvailability({ coverage }) {
   return <section className="path-detail-availability" aria-labelledby="path-availability-title">
     <h2 id="path-availability-title">Path availability</h2>
     <div className="path-detail-coverage">
-      <span>Published lessons</span>
+      <span>Skills with published lessons</span>
       {required > 0 && <strong>{ready} of {required} required skills</strong>}
       {required > 0 && <progress value={ready} max={required} aria-label="Required skills with published lessons" />}
       {required === 0 && <p>Required skills haven’t been configured yet.</p>}
     </div>
     <div className="path-detail-placement">
-      <span>Placement assessment</span>
-      <span className="path-detail-readiness" data-ready={hasPlacement}>{hasPlacement ? "Ready" : "Incomplete"}</span>
+      <span>Placement assessment coverage</span>
+      <span className="path-detail-readiness" data-ready={hasPlacement}>{hasPlacement ? "Ready" : "Pending"}</span>
+      {!hasPlacement && <p>Full placement assessment coverage for this path is still pending. You can choose the path now.</p>}
     </div>
   </section>;
 }
 
-function JoinPath({ slug }) {
+function JoinPath({ slug, firstPath }) {
   const navigate = useNavigate();
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(null);
 
   async function join() {
     setSaving(true);
-    setError("");
+    setError(null);
     try {
       await activateStudentPath(slug);
-      navigate("/dashboard/onboarding");
+      navigate(firstPath ? "/dashboard" : "/dashboard/onboarding", { replace: firstPath });
     } catch (failure) {
-      setError(failure.response?.status === 404
-        ? "This path is no longer available."
-        : "Unable to choose this path. Try again.");
+      setError(pathActivationError(failure));
+    } finally {
       setSaving(false);
     }
   }
@@ -125,6 +128,7 @@ function JoinPath({ slug }) {
     <button type="button" className="btn btn-primary" onClick={join} disabled={saving}>
       {saving ? "Saving…" : "Choose this path"}
     </button>
-    {error && <p className="path-detail-join-error" role="alert">{error}</p>}
+    <PathActivationFeedback error={error} className="path-detail-join-error"
+      billingPath={firstPath ? "/manage-plan" : undefined} />
   </>;
 }

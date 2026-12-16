@@ -3,9 +3,11 @@ import { Link, useSearchParams } from "react-router";
 import { faChevronRight } from "@fortawesome/free-solid-svg-icons";
 import { useResource } from "../../learning/hooks/useResource";
 import { ResourceState } from "../../learning/components/FeatureUi";
-import { activateStudentPath } from "../../services/catalogService";
-import { Confirm, Icon, Notice } from "../../../components/ui/SharedUi";
+import { activateStudentPath, pathActivationError } from "../../services/catalogService";
+import { Confirm, Icon } from "../../../components/ui/SharedUi";
 import TechnologyMark from "../../../components/ui/TechnologyMark";
+import RoadmapBoard from "../components/RoadmapBoard";
+import PathActivationFeedback from "../components/PathActivationFeedback";
 import { LearnerNextStep, LearnerPageHeader } from "../LearnerWorkspace";
 
 const outcomeLabels = { unassessed: "Not assessed", mastered: "Target reached", below_target: "Below target" };
@@ -57,7 +59,7 @@ export default function LearningPaths() {
   const [search, setSearch] = useState("");
   const [switchTo, setSwitchTo] = useState(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(null);
   const data = resource.data;
   const focus = data?.enrollments.find((item) => item.id === data.focus_enrollment_id);
   const outcomes = data?.roadmap ?? [];
@@ -71,13 +73,13 @@ export default function LearningPaths() {
 
   async function resume() {
     setBusy(true);
-    setError("");
+    setError(null);
     try {
       await activateStudentPath(switchTo.path.slug);
       setSwitchTo(null);
       resource.refresh();
     } catch (failure) {
-      setError(failure.response?.data?.message ?? "Unable to resume this path.");
+      setError(pathActivationError(failure));
     } finally {
       setBusy(false);
     }
@@ -101,7 +103,7 @@ export default function LearningPaths() {
             <div>
               <div className="learner-path-context">
                 <span>{focus.path.career_goal?.name}</span>
-                <span className="learner-state" data-state={focus.status === "active" ? "mastered" : undefined}>{focus.status === "active" ? "Active path" : "Paused path"}</span>
+                <span className="learner-state" data-state={focus.status}>{focus.status === "active" ? "Active path" : "Paused path"}</span>
               </div>
               <h2>{focus.path.title}</h2>
             </div>
@@ -114,7 +116,7 @@ export default function LearningPaths() {
               </select>
             </label>}
             {focus.status === "paused" && focus.path.is_active && (
-              <button type="button" className="btn btn-primary" onClick={() => { setError(""); setSwitchTo(focus); }}>Resume this path</button>
+              <button type="button" className="btn btn-primary" onClick={() => { setError(null); setSwitchTo(focus); }}>Resume this path</button>
             )}
           </div>
           {data.journey && focus.status === "active" && <LearnerNextStep journey={data.journey} onRoadmap headingId="roadmap-next-step" />}
@@ -133,7 +135,9 @@ export default function LearningPaths() {
                 </div>
               </div>
             </div>
-            <div className="learner-stages" data-view={view}>
+            {view === "map" ? <RoadmapBoard stages={stages}
+              renderSkill={skill => <RoadmapOutcome skill={skill} active={focus.status === "active"} expanded />} />
+              : <div className="learner-stages" data-view={view}>
               {[...stages].map(([stage, skills], index) => (
                 <details key={stage} className="learner-stage" open={view === "list" && index === 0 || Boolean(query || selectedSkill)}>
                   <summary>
@@ -146,7 +150,7 @@ export default function LearningPaths() {
                   </ul>
                 </details>
               ))}
-            </div>
+            </div>}
             {!visible.length && <p className="learner-panel-body learner-muted">{outcomes.length ? "No matching outcomes. Try another search." : "This path has no outcomes yet."}</p>}
           </section>
         </>}
@@ -154,7 +158,7 @@ export default function LearningPaths() {
       {switchTo && (
         <Confirm title={`Resume ${switchTo.path.title}?`} label="Resume path" busy={busy} onConfirm={resume} onCancel={() => setSwitchTo(null)}>
           <p>Your current path will pause. You can return to its evidence and completed lessons later.</p>
-          <Notice error>{error}</Notice>
+          <PathActivationFeedback error={error} />
         </Confirm>
       )}
     </div>

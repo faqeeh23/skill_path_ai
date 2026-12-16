@@ -1,0 +1,50 @@
+.study-width { width: var(--studio-width); margin-inline: auto; }
+.practice-connector { display: flex; align-items: center; gap: 1rem; margin: 1rem 0; color: var(--accent); }
+.practice-connector::after { content: ""; flex: 1; height: 1px; background: var(--studio-rule); }
+.technology-ribbon {
+  background: var(--surface);
+  border-block: 1px solid var(--studio-rule);
+  padding-block: clamp(1.5rem, 3vw, 2.6rem);
+  text-align: center;
+}
+.technology-ribbon h2 {
+  font: 650 .78rem/1.4 var(--font-body);
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.technology-ribbon ul {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  list-style: none;
+  margin: 1.35rem 0 0;
+  padding: 0;
+  row-gap: 1.25rem;
+}
+.technology-ribbon li {
+  display: grid;
+  justify-items: center;
+  gap: .5rem;
+  font: 550 clamp(.8rem, 1.1vw, 1rem)/1.3 var(--font-display);
+}
+.technology-ribbon .sp-tech-mark {
+  width: 1.25em;
+  height: 1.25em;
+  font-size: clamp(1.8rem, 2.6vw, 2.3rem);
+}
+@media (max-width: 960px) {
+  .technology-ribbon ul { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@media (max-width: 420px) {
+  .technology-ribbon li { font-size: .72rem; }
+  .technology-ribbon-inner.study-width { width: calc(100% - 1rem); }
+}
+@media (max-width: 350px) {
+  .technology-ribbon ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .technology-ribbon li { grid-template-columns: auto 1fr; align-items: center; padding-inline-start: .5rem; }
+}
+.invite-plans { display: block; width: fit-content; margin: .75rem auto 0; font-size: .88rem; color: var(--blueprint-ink); }
+@media (max-width: 620px) {
+  .study-width { width: calc(100% - 2rem); }
+  .invite-plans { margin-inline: 0; }
+}

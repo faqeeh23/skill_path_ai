@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Jobs\GenerateQuizJob;
+use App\Models\CareerGoal;
 use App\Models\Lesson;
 use App\Models\Quiz;
 use App\Models\QuizGenerationRequest;
@@ -67,12 +68,16 @@ class QuizGenerationTest extends TestCase
         $skillsUrl = '/api/instructor/quizzes/generation-skills';
         $generateUrl = "/api/instructor/skills/{$skill->id}/quizzes/generate";
 
+        $otherLesson = Lesson::create([
+            'title' => 'Other instructor tables', 'skill_id' => $skill->id, 'instructor_id' => $otherInstructor->id,
+            'status' => 'published', 'processing_status' => 'ready', 'transcript' => str_repeat('Other instructor material. ', 5),
+        ]);
         $lesson = Lesson::create([
             'title' => 'Tables', 'skill_id' => $skill->id, 'instructor_id' => $instructor->id,
             'status' => 'draft', 'processing_status' => 'ready', 'transcript' => str_repeat('HTML table rows use tr. ', 5),
         ]);
 
-        $this->actingAs($otherInstructor)->postJson($generateUrl)->assertForbidden();
+        $this->actingAs(User::factory()->create(['role' => 'instructor']))->postJson($generateUrl)->assertForbidden();
         $this->actingAs($instructor)->getJson($skillsUrl)->assertExactJson([]);
         $this->postJson($generateUrl)->assertConflict()
             ->assertJsonPath('message', 'Publish one of your lessons for this skill before generating an assessment.');
@@ -86,27 +91,48 @@ class QuizGenerationTest extends TestCase
 
         $lesson->update(['transcript' => str_repeat('HTML table rows use tr. ', 5)]);
         $this->getJson($skillsUrl)->assertExactJson([['id' => $skill->id, 'name' => 'HTML']]);
-        $this->postJson($generateUrl)->assertAccepted();
+        $requestId = $this->postJson($generateUrl)->assertAccepted()->json('request_id');
         Queue::assertPushed(GenerateQuizJob::class, fn (GenerateQuizJob $job) => $job->skillId === $skill->id && $job->creatorId === $instructor->id);
+
+        Http::fake(['*/internal/v1/quizzes/generate' => Http::response([
+            'title' => 'Tables quiz',
+            'questions' => $this->checkpointQuestions($skill->id),
+        ])]);
+        (new GenerateQuizJob($skill->id, $instructor->id, $requestId))->handle();
+        Http::assertSent(fn ($request) => $request['lesson_context'] === trim($lesson->transcript) && $request['question_count'] === 20);
+        $this->assertSame($lesson->id, Quiz::sole()->source_lesson_id);
+        $this->assertNotSame($otherLesson->id, Quiz::sole()->source_lesson_id);
     }
 
     public function test_generated_quiz_is_an_idempotent_unreviewed_draft(): void
     {
-        config(['ai.token' => 'secret']);
+        config(['ai.token' => 'secret', 'billing.enabled' => false]);
+        Queue::fake();
         $creator = User::factory()->create(['role' => 'admin']);
         $skill = Skill::create(['name' => 'HTML', 'slug' => 'html']);
         Lesson::create(['title' => 'Tables', 'skill_id' => $skill->id, 'instructor_id' => $creator->id, 'status' => 'published', 'processing_status' => 'ready', 'transcript' => str_repeat('HTML table rows use tr. ', 5)]);
-        Http::fake(['*/internal/v1/quizzes/generate' => Http::response(['title' => 'Tables quiz', 'questions' => [['skill_id' => $skill->id, 'text' => 'Which element defines a row?', 'explanation' => 'tr creates a table row.', 'points' => 2, 'options' => [['text' => 'tr', 'is_correct' => true], ['text' => 'span', 'is_correct' => false], ['text' => 'a', 'is_correct' => false]]]]])]);
+        $questions = $this->checkpointQuestions($skill->id);
+        Http::fake(['*/internal/v1/quizzes/generate' => Http::sequence()
+            ->push(['title' => 'Tables quiz', 'questions' => array_slice($questions, 0, 19)])
+            ->push(['title' => 'Tables quiz', 'questions' => $questions])]);
         $request = QuizGenerationRequest::create([
             'id' => 'd627c659-213c-4b87-9708-2099e2b48622',
             'skill_id' => $skill->id, 'user_id' => $creator->id, 'status' => 'queued',
         ]);
         $job = new GenerateQuizJob($skill->id, $creator->id, $request->id);
+        try {
+            $job->handle();
+            $this->fail('A checkpoint must have exactly 20 questions.');
+        } catch (\Illuminate\Validation\ValidationException $failure) {
+            $this->assertArrayHasKey('questions', $failure->errors());
+            $this->assertDatabaseCount('quizzes', 0);
+        }
         $job->handle();
         $job->handle();
-        Http::assertSentCount(1);
+        Http::assertSentCount(2);
         $this->assertDatabaseCount('quizzes', 1);
-        $this->assertDatabaseCount('question_options', 3);
+        $this->assertDatabaseCount('quiz_questions', 20);
+        $this->assertDatabaseCount('question_options', 60);
         $this->assertDatabaseHas('quizzes', ['status' => 'draft', 'source' => 'ai', 'reviewed_by' => null]);
 
         $quiz = Quiz::sole();
@@ -116,14 +142,34 @@ class QuizGenerationTest extends TestCase
             ->assertJsonPath('skills.0.draft_id', $quiz->id);
         $this->putJson("/api/admin/quizzes/{$quiz->id}", [
             'title' => $quiz->title, 'skill_id' => $skill->id, 'source_lesson_id' => $quiz->source_lesson_id,
-            'passing_score' => $quiz->passing_score, 'status' => 'published',
-            'questions' => [[
-                'skill_id' => $skill->id, 'text' => 'Which element defines a table row?', 'points' => 2,
-                'options' => [['text' => 'tr', 'is_correct' => true], ['text' => 'span', 'is_correct' => false], ['text' => 'a', 'is_correct' => false]],
-            ]],
+            'passing_score' => $quiz->passing_score, 'status' => 'published', 'time_limit_minutes' => $quiz->time_limit_minutes,
+            'questions' => $questions,
         ])->assertOk()->assertJsonPath('reviewed_by', $creator->id);
         $this->getJson('/api/admin/quizzes/generation-skills')
             ->assertJsonPath('skills.0.draft_id', null)
             ->assertJsonPath('skills.0.published_id', $quiz->id);
+        $newRequest = $this->postJson("/api/admin/skills/{$skill->id}/quizzes/generate")
+            ->assertAccepted()->assertJsonPath('status', 'queued')->json('request_id');
+        $this->assertNotSame($request->id, $newRequest);
+        $this->postJson("/api/admin/skills/{$skill->id}/quizzes/generate")
+            ->assertAccepted()->assertJsonPath('request_id', $newRequest);
+
+        $student = User::factory()->create();
+        $goal = CareerGoal::create(['name' => 'Frontend', 'slug' => 'frontend']);
+        $path = $goal->paths()->create(['title' => 'HTML path', 'slug' => 'html-path']);
+        $path->skills()->attach($skill->id, ['is_required' => true]);
+        $student->skills()->attach($skill->id, ['mastery_score' => 0.5]);
+        $student->enrollments()->create(['path_id' => $path->id, 'status' => 'active']);
+        $this->actingAs($student)->postJson("/api/student/assessments/{$quiz->id}/attempts")
+            ->assertCreated()->assertJsonCount(20, 'questions')
+            ->assertJsonPath('time_limit_minutes', 20);
+    }
+
+    private function checkpointQuestions(int $skillId): array
+    {
+        return array_map(fn ($position) => [
+            'skill_id' => $skillId, 'text' => "Question {$position} about tables?", 'explanation' => 'Use tr.', 'points' => 1,
+            'options' => [['text' => 'tr', 'is_correct' => true], ['text' => 'p', 'is_correct' => false], ['text' => 'a', 'is_correct' => false]],
+        ], range(1, 20));
     }
 }

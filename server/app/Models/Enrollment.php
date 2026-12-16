@@ -46,7 +46,7 @@ class Enrollment extends Model
     public function visiblePathItems(): HasMany
     {
         return $this->pathItems()->where(fn ($items) => $items->whereNotNull('completed_at')
-            ->orWhereHas('lesson', fn ($lesson) => $lesson->where('status', 'published')));
+            ->orWhereHas('lesson', fn ($lesson) => $lesson->where('status', 'published')->where('processing_status', 'ready')));
     }
 
     public function quizSubmissions(): HasMany

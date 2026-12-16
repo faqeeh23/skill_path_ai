@@ -22,6 +22,12 @@ export async function login(payload) {
     return response.data;
 }
 
+export async function getSession() {
+    const response = await api.get("/api/session");
+
+    return response.data.user;
+}
+
 // Get Authenticated User
 export async function getUser() {
     const response = await api.get("/api/user");

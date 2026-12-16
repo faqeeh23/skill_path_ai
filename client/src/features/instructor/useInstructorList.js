@@ -26,6 +26,11 @@ export function useInstructorList(endpoint, { filterName = "status", ...fixedPar
     search,
     filter,
     page,
+    clearFilters: () => setParams((current) => {
+      const next = new URLSearchParams(current);
+      ["search", "filter", "page"].forEach((key) => next.delete(key));
+      return next;
+    }),
     setPage: (value) => change("page", value === 1 ? "" : value),
     setSearch: (value) => change("search", value),
     setFilter: (value) => change("filter", value),

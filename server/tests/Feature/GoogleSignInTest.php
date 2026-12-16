@@ -48,7 +48,7 @@ class GoogleSignInTest extends TestCase
         Socialite::shouldReceive('user')->andThrow(new InvalidStateException);
 
         $this->get('/auth/google/callback?code=test')
-            ->assertRedirect('http://localhost:5173/login?google_error=sign_in_failed');
+            ->assertRedirect('http://localhost:5173/login?google_error=session_expired');
         $this->assertGuest();
     }
 
@@ -59,7 +59,16 @@ class GoogleSignInTest extends TestCase
         $this->mockGoogleProfile($user->email);
 
         $this->get('/auth/google/callback?code=test')
-            ->assertRedirect('http://localhost:5173/login?google_error=sign_in_failed');
+            ->assertRedirect('http://localhost:5173/login?google_error=account_unavailable');
+        $this->assertGuest();
+    }
+
+    public function test_cancelled_sign_in_returns_to_login_with_the_selected_path(): void
+    {
+        config(['app.frontend_url' => 'http://localhost:5173']);
+        $this->withSession(['google_path_intent' => ['path' => 'frontend', 'goal' => '3']])
+            ->get('/auth/google/callback?error=access_denied')
+            ->assertRedirect('http://localhost:5173/login?google_error=cancelled&path=frontend&goal=3');
         $this->assertGuest();
     }
 

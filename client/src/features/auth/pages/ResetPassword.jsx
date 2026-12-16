@@ -63,7 +63,6 @@ export default function ResetPassword() {
 
   return (
     <section className="recovery-page">
-      <div className="recovery-ambient" aria-hidden="true" />
       <div className="recovery-card">
         <Link to="/login" className="recovery-back">
           <FontAwesomeIcon icon={faArrowLeft} /> Back to login

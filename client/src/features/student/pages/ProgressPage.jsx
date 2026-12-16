@@ -1,4 +1,5 @@
-﻿import { Link } from "react-router";
+import { ProgressTrack } from "../../../components/ui/WorkspacePrimitives";
+import { Link } from "react-router";
 import { useResource } from "../../learning/hooks/useResource";
 import { ResourceState } from "../../learning/components/FeatureUi";
 import { LearnerPageHeader } from "../LearnerWorkspace";
@@ -19,7 +20,7 @@ export default function ProgressPage() {
               <li className="learner-record" key={enrollment.id}>
                 <div>
                   <h3>{enrollment.path.title}</h3>
-                  <span className="learner-state" data-state={enrollment.status === "active" ? "mastered" : undefined}>
+                  <span className="learner-state" data-state={enrollment.status}>
                     {enrollment.status === "active" ? "Active" : "Paused"}
                   </span>
                 </div>
@@ -29,7 +30,7 @@ export default function ProgressPage() {
                       <span>Assigned lessons completed</span>
                       <strong>{enrollment.completed_lessons_count} / {enrollment.lessons_count}</strong>
                     </div>
-                    <progress aria-label={`Assigned lessons completed for ${enrollment.path.title}`} max={enrollment.lessons_count} value={enrollment.completed_lessons_count} />
+                    <ProgressTrack label={`Assigned lessons completed for ${enrollment.path.title}`} max={enrollment.lessons_count} value={enrollment.completed_lessons_count} />
                   </> : <p className="learner-muted">No published lessons assigned yet.</p>}
                 </div>
                 <Link className="btn btn-outline" to={`/dashboard/path?enrollment=${enrollment.id}`}>Open roadmap</Link>
