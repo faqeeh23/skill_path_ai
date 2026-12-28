@@ -97,8 +97,8 @@
   background: var(--soft);
   color: var(--text);
 }
-.marketing .option:not(:disabled):hover,
-.marketing .icon:hover {
+.marketing .icon:hover { color: var(--accent); }
+.marketing .option:not(:disabled):hover {
   background: var(--raised);
   border-color: var(--accent);
 }
@@ -179,8 +179,8 @@
   background: linear-gradient(
     103deg,
     var(--yellow) 3%,
-    #ffe48b 37%,
-    #ffeab0 73%,
+    #91A0FF 37%,
+    #BEC8FF 73%,
     #ffffff 102%
   );
   background-clip: text;

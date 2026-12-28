@@ -29,12 +29,13 @@ class StudentPathController extends Controller
         $requestedId = $request->integer('enrollment_id') ?: null;
         $focus = $requestedId
             ? $enrollments->firstWhere('id', $requestedId)
-            : $active;
+            : ($active ?? $enrollments->first());
         abort_if($requestedId && ! $focus, 404);
         if ($active && app(PersonalizedPathService::class)->refresh($active)) {
             $active->loadCount($lessonCounts);
         }
         $items = $focus?->visiblePathItems()
+            ->whereHas('lesson', fn ($query) => $query->where('status', 'published')->where('processing_status', 'ready'))
             ->with('lesson:id,title,description,duration_seconds,status,skill_id,difficulty_level')
             ->get(['id', 'lesson_id', 'completed_at', 'reason', 'source', 'sequence']) ?? collect();
         $contentUnavailable = $focus && $items->isEmpty();
@@ -51,20 +52,28 @@ class StudentPathController extends Controller
         ];
     }
 
-    public function activate(Request $request, Path $path): Response
+    public function activate(Request $request, Path $path, PersonalizedPathService $plans): Response
     {
         $student = $request->user();
 
-        $student->getConnection()->transaction(function () use ($student, $path) {
+        $student->getConnection()->transaction(function () use ($student, $path, $plans) {
             $student->newQuery()->lockForUpdate()->findOrFail($student->id);
             $available = Path::query()->availableToLearners()->lockForUpdate()->findOrFail($path->id);
 
-            $student->enrollments()->where('status', 'active')
-                ->where('path_id', '<>', $available->id)->update(['status' => 'paused']);
-            $enrollment = $student->enrollments()->updateOrCreate(['path_id' => $available->id], ['status' => 'active']);
-            if (app(LearnerJourney::class)->canGeneratePlan($enrollment->load('path', 'user'))) {
-                app(PersonalizedPathService::class)->generate($enrollment);
+            // The student row lock serializes first selections, including requests from two tabs.
+            $selected = $student->enrollments()->orderByRaw("CASE WHEN status = 'active' THEN 0 ELSE 1 END")
+                ->latest('enrolled_at')->latest('id')->lockForUpdate()->first();
+            if ($selected && $selected->path_id !== $available->id) {
+                abort(response()->json([
+                    'reason' => 'path_already_selected',
+                    'message' => 'You already chose a learning path. You cannot switch to another path.',
+                ], 409));
             }
+            $enrollment = $selected ?? $student->enrollments()->create(['path_id' => $available->id, 'status' => 'active']);
+            if ($enrollment->status === 'paused') {
+                $enrollment->update(['status' => 'active']);
+            }
+            $plans->generate($enrollment);
         }, 3);
 
         return response()->noContent();

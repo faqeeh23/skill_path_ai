@@ -107,30 +107,30 @@ export default memo(function Summit() {
     >
       <defs>
         <linearGradient id="terrain" x2="0" y2="1">
-          <stop stopColor="#0a3465" />
-          <stop offset=".26" stopColor="#27578e" />
-          <stop offset=".56" stopColor="#ffd34d" />
-          <stop offset="1" stopColor="#184b82" />
+          <stop stopColor="#282D43" />
+          <stop offset=".26" stopColor="#48547C" />
+          <stop offset=".56" stopColor="#647BFF" />
+          <stop offset="1" stopColor="#394469" />
         </linearGradient>
         <radialGradient id="dawn">
-          <stop stopColor="#fff9df" />
-          <stop offset=".25" stopColor="#ffdc71" />
-          <stop offset=".65" stopColor="#ffd34d" stopOpacity=".55" />
-          <stop offset="1" stopColor="#efb82b" stopOpacity="0" />
+          <stop stopColor="#E8EBFF" />
+          <stop offset=".25" stopColor="#A2AFFF" />
+          <stop offset=".65" stopColor="#647BFF" stopOpacity=".55" />
+          <stop offset="1" stopColor="#647BFF" stopOpacity="0" />
         </radialGradient>
         <linearGradient id="summitRock" x2=".3" y2="1">
-          <stop stopColor="#24558a" />
-          <stop offset="1" stopColor="#041e40" />
+          <stop stopColor="#48547C" />
+          <stop offset="1" stopColor="#151821" />
         </linearGradient>
         <linearGradient id="shade">
-          <stop stopColor="#072d59" />
-          <stop offset=".27" stopColor="#072d59" stopOpacity=".94" />
-          <stop offset=".56" stopColor="#082951" stopOpacity=".35" />
-          <stop offset=".77" stopColor="#0d3259" stopOpacity="0" />
+          <stop stopColor="#222735" />
+          <stop offset=".27" stopColor="#222735" stopOpacity=".94" />
+          <stop offset=".56" stopColor="#242A3E" stopOpacity=".35" />
+          <stop offset=".77" stopColor="#303852" stopOpacity="0" />
         </linearGradient>
         <linearGradient id="lightCloud">
-          <stop stopColor="#ffde87" stopOpacity="0" />
-          <stop offset="1" stopColor="#fff5dd" />
+          <stop stopColor="#AAB5FF" stopOpacity="0" />
+          <stop offset="1" stopColor="#E7EBFF" />
         </linearGradient>
         <path
           id="pine"
@@ -142,8 +142,8 @@ export default memo(function Summit() {
       </defs>
       <path d="M0 0H760V310H0Z" fill="url(#terrain)" />
       <ellipse cx="544" cy="136" rx="218" ry="134" fill="url(#dawn)" />
-      <circle cx="531" cy="113" r="36" fill="#fff7d6" />
-      <g fill="#fff8ef">
+      <circle cx="531" cy="113" r="36" fill="#E0E5FF" />
+      <g fill="#F5F7FE">
         {Array.from({ length: 92 }, (_, i) => (
           <circle
             key={i}
@@ -163,41 +163,41 @@ export default memo(function Summit() {
         <path d="M385 69l89 -40" stroke="url(#lightCloud)" strokeWidth="1.3" />
         <circle cx="474" cy="29" r="1.7" fill="white" />
       </g>
-      <path d={distant} fill="#7095ba" opacity=".85" />
-      <path d={middle} fill="#446f9c" />
+      <path d={distant} fill="#7786B2" opacity=".85" />
+      <path d={middle} fill="#58678D" />
       <path
         d="M324 207L422 143 499 187 574 213 691 133 759 111V310H324Z"
-        fill="#1f528c"
+        fill="#3E4A72"
       />
       <path d={peak} fill="url(#summitRock)" />
       <path
         d="M577 84L522 136 491 146 453 174 504 153 522 150 557 125 537 149 575 112 563 115Z"
-        fill="#a7c0da"
+        fill="#D2DAEB"
       />
       <path
         d="M577 84L520 138 552 116 545 125 568 103 563 115 575 98 587 103Z"
-        fill="#ffe194"
+        fill="#AAB5FF"
       />
       <path
         d="M589 100L626 164 613 131 637 147 606 106 596 106Z"
-        fill="#113c70"
+        fill="#293450"
       />
-      <path d="M608 101L644 139 629 130 624 125Z" fill="#5782af" />
+      <path d="M608 101L644 139 629 130 624 125Z" fill="#6574A1" />
       <path
         d="M340 220Q497 165 550 161T760 125L760 310H300Z"
-        fill="#49709a"
+        fill="#556389"
         opacity=".37"
       />
       <path
         d="M307 226C436 175 548 213 642 175S734 154 760 142V310H307Z"
-        fill="#204b78"
+        fill="#384362"
       />
       <path
         d="M0 210C366 268 448 172 591 205S690 210 760 183V312H0Z"
-        fill="#123965"
+        fill="#29334B"
       />
-      <path d="M321 300Q582 224 760 220V310H320Z" fill="#092e56" />
-      <g fill="#042444">
+      <path d="M321 300Q582 224 760 220V310H320Z" fill="#222735" />
+      <g fill="#202538">
         {trees(94, 603, 157, (t) => 245 - 74 * t, 1.02)}
         <path d="M585 251L760 151V310H403Z" />
         {trees(68, 289, 175, (t) => 191 + 66 * t, 1.28)}
@@ -206,7 +206,7 @@ export default memo(function Summit() {
       <path
         d={trail}
         fill="none"
-        stroke="#ffd34d"
+        stroke="#647BFF"
         strokeWidth="8"
         filter="url(#trailGlow)"
         opacity=".8"
@@ -214,7 +214,7 @@ export default memo(function Summit() {
       <motion.path
         d={trail}
         fill="none"
-        stroke="#fff1c4"
+        stroke="#DAE0FF"
         strokeWidth="2.2"
         initial={paused ? false : { pathLength: 0 }}
         animate={{ pathLength: 1 }}
@@ -237,15 +237,15 @@ export default memo(function Summit() {
         [577, 86],
       ].map(([x, y], i) => (
         <g key={i}>
-          <circle cx={x} cy={y} r="7" fill="#ffde79" filter="url(#trailGlow)" />
-          <circle cx={x} cy={y} r="3" stroke="#ffdc79" fill="#fff" />
+          <circle cx={x} cy={y} r="7" fill="#AAB5FF" filter="url(#trailGlow)" />
+          <circle cx={x} cy={y} r="3" stroke="#AAB5FF" fill="#fff" />
         </g>
       ))}
-      <g stroke="#fff5de" fill="#fff4dd">
+      <g stroke="#E8EBFF" fill="#E8EBFF">
         <path d="M577 84V51" strokeWidth="2" />
         <path d="M578 52C588 46 594 58 604 50L604 64C593 72 589 60 578 66Z" />
       </g>
-      <g fill="#041c38">
+      <g fill="#151821">
         {trees(57, 611, 149, (t) => 312 - 65 * t, 2.26)}
         <path d="M581 310L760 235V310Z" />
         {trees(33, 300, 140, (t) => 234 + 88 * t, 2)}

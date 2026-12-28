@@ -1,0 +1,234 @@
+/* Corbel dashboard visual system by Code and Chill, MIT reference:
+   https://21st.dev/@codeandchill/components/corbel-sales-dashboard
+   Adapted for SkillPath routes, brand, themes and real learning evidence. */
+.corbel-shell {
+  --corbel-radius: var(--corbel-card-radius);
+  --corbel-control: var(--corbel-control-radius);
+  --corbel-dock-bg: var(--navy-blue);
+  --corbel-dock-text: var(--blueprint-ink);
+  --corbel-dock-muted: var(--blueprint-muted);
+  --corbel-pop: var(--corbel-surface-shadow);
+  background: var(--bg);
+}
+:root[data-theme="dark"] .corbel-shell { --corbel-dock-bg: var(--surface); --corbel-pop: none; }
+.corbel-shell :where(.corbel-top-navigation,.corbel-top-navigation a,.corbel-top-navigation button,.corbel-brand-row .corbel-toggle,.rail nav a,.railEnd .account,.railEnd a,.corbel-shell .appBar .btn) { border-radius: var(--corbel-control); }
+.corbel-shell :where(.dashPanel,.sp-panel,.admin-overview-panel,.instructor-list,.instructor-editor,.learner-panel,.learner-roadmap,.learner-next-step,.dashboard-metric,.admin-summary-metrics > div,.instructor-metrics > a) { border-radius: var(--corbel-radius); }
+.corbel-shell :where(.corbel-top-navigation,.corbel-top-navigation a,.corbel-top-navigation button,.corbel-account) { border-radius: 999px; }
+.corbel-shell :where(.rail,.currentLesson) { border-radius: 24px; }
+.corbel-shell :where(.corbel-gauge-card,.corbel-kpi-icon,.dashboard-gauge-legend) { border-radius: var(--corbel-radius); }
+.corbel-shell .corbel-brand-row,.corbel-shell .corbel-top-navigation { display:none; }
+.corbel-shell .appBar .corbel-account { background:var(--yellow);color:var(--brand-on-accent); }
+.corbel-shell .appBody.sp-content { width:min(calc(100% - 48px),1440px); padding-top:20px; }
+.corbel-shell .appBody :is(.hubTitle,.learner-page-heading,.sp-page-heading) { border-bottom:0; margin-bottom:13px; padding-bottom:8px; }
+.corbel-shell .appBody :is(.hubTitle,.learner-page-heading,.sp-page-heading) h1 {
+  font-weight:680; letter-spacing:-.055em;
+}
+.corbel-shell .appBody :is(.dashPanel,.admin-overview-panel,.instructor-list,.learner-panel) { box-shadow:var(--corbel-pop); }
+.corbel-shell .corbel-top-navigation :is(a,button):focus-visible,.corbel-shell .rail :is(a,button):focus-visible {
+  outline:2px solid var(--chart-accent); outline-offset:3px;
+}
+@media (min-width:760px) {
+  .shell.studentShell.corbel-shell:not(.assessment-focus) {
+    --rail:86px; grid-template-columns: var(--rail) minmax(0,1fr);
+    align-items:start;
+  }
+  .corbel-shell.studentShell .rail {
+    position:sticky; top:78px; margin:76px 11px 20px; align-self:start;
+    height:auto; max-height:calc(100dvh - 96px); min-height:0; overflow-y:auto; overflow-x:hidden;
+    padding:10px 6px; gap:10px; background:var(--corbel-dock-bg);
+    border:1px solid color-mix(in srgb,var(--blueprint-line) 22%,transparent);
+    color:var(--corbel-dock-text); box-shadow:var(--corbel-pop);
+    scrollbar-width:thin; scrollbar-color:var(--blueprint-line) transparent;
+  }
+  .corbel-shell.studentShell .rail .brand { display:none; }
+  .corbel-shell.studentShell .rail nav { display:grid; gap:3px; margin:0; }
+  .corbel-shell.studentShell .rail nav > small { display:none; }
+  .corbel-shell.studentShell .rail nav a,.corbel-shell.studentShell .railEnd a,.corbel-shell.studentShell .railEnd button {
+    min-height:42px; width:100%; padding:9px 7px; justify-content:center;
+    background:transparent;color:var(--corbel-dock-muted); gap:10px;
+  }
+  .corbel-shell.studentShell .rail nav a.active,.corbel-shell.studentShell .rail nav a.active:hover {
+    background:var(--yellow);color:var(--brand-on-accent);font-weight:650;
+  }
+  .corbel-shell.studentShell .rail nav a.active::before { display:none; }
+  .corbel-shell.studentShell .rail nav a:not(.active):hover,.corbel-shell.studentShell .railEnd :is(a,button):hover {
+    background:color-mix(in srgb,var(--blueprint-ink) 12%,transparent);color:var(--corbel-dock-text);
+  }
+  .corbel-shell.studentShell .rail :is(.fullName,.shortName,.account .grow,.account > svg) { display:none; }
+  .corbel-shell.studentShell .railEnd { margin:0; gap:4px; border-top:1px solid color-mix(in srgb,var(--blueprint-line) 26%,transparent);padding:8px 0 0; }
+  .corbel-shell.studentShell .railEnd .account { display:none; }
+  .corbel-shell.studentShell .appBar {
+    display:flex;gap:12px;justify-content:space-between;align-items:center;
+    min-height:76px; padding:9px clamp(16px,2vw,31px); background:transparent;border:0;
+  }
+  .corbel-shell.studentShell .appCrumb,.corbel-shell.studentShell .mobileLogo { display:none; }
+  .corbel-shell .corbel-brand-row { display:flex;align-items:center;gap:8px;flex:none;min-width:0; }
+  .corbel-shell .corbel-brand-row .brand { display:flex;align-items:center;min-width:0; }
+  .corbel-shell .corbel-brand-row .brand-logo { width:clamp(105px,10vw,151px);height:40px; }
+  .corbel-shell .corbel-brand-row .brand img { display:none; }
+  .corbel-shell .corbel-toggle { width:36px;min-height:36px;color:var(--text-muted); }
+  .corbel-shell .corbel-top-navigation {
+    display:flex;align-items:center;gap:3px;background:var(--surface);border:1px solid var(--border);padding:5px;
+    margin:auto;min-width:0;box-shadow:var(--corbel-pop);
+  }
+  .corbel-shell .corbel-top-navigation :is(a,button) {
+    display:flex;align-items:center;gap:6px;min-height:38px;padding:8px 11px;white-space:nowrap;
+    font-size:.8rem;font-weight:560;color:var(--text-muted);text-decoration:none;flex:none;border:0;background:transparent;
+  }
+  .corbel-shell .corbel-top-navigation :is(a,button).active {
+    background:var(--btn-primary);color:var(--btn-text);font-weight:650;
+  }
+  .corbel-shell .corbel-top-navigation :is(a,button):not(.active):hover { background:var(--surface2);color:var(--text); }
+  .corbel-shell.studentShell .appBar > .row { gap:7px;flex:none; }
+  .corbel-shell.studentShell .appBar .studentSearch { width:40px;padding:0;justify-content:center;background:var(--surface);border-color:var(--border);min-height:40px; }
+  .corbel-shell.studentShell .appBar .studentSearch :is(span,kbd) { display:none; }
+  .corbel-shell.studentShell .appBar .corbel-account { display:grid; width:38px; height:38px; }
+  .corbel-shell.studentShell .appBar .continueLearning { padding-inline:11px;width:auto; }
+  .corbel-shell.studentShell .appBar .continueLearning span { display:none; }
+  .corbel-shell.studentShell .appBar .continueLearning { width:42px;justify-content:center; }
+}
+@media (min-width:1151px) {
+  .shell.studentShell.corbel-shell:not(.mini):not(.assessment-focus) { --rail:230px; }
+  .corbel-shell.studentShell:not(.mini) .rail { padding:13px 10px; }
+  .corbel-shell.studentShell:not(.mini) .rail nav > small { display:block;margin:12px 0 4px 10px;color:var(--corbel-dock-muted); }
+  .corbel-shell.studentShell:not(.mini) .rail nav a,.corbel-shell.studentShell:not(.mini) .railEnd a { justify-content:start;padding-inline:10px; }
+  .corbel-shell.studentShell:not(.mini) .rail .fullName { display:block; font-size:.83rem; }
+  .corbel-shell.studentShell:not(.mini) .rail .shortName { display:none; }
+}
+@media (min-width:1450px) {
+  .corbel-shell.studentShell .appBar .continueLearning { width:auto; }
+  .corbel-shell.studentShell .appBar .continueLearning span { display:inline; }
+}
+@media (min-width:760px) and (max-width:1150px) {
+  .corbel-shell .corbel-toggle { display:none; }
+  .corbel-shell .corbel-top-navigation :is(a,button) { padding-inline:9px; }
+}
+@media (min-width:760px) and (max-width:950px) {
+  .corbel-shell .corbel-top-navigation :is(a,button) { width:39px;justify-content:center;padding:0; }
+  .corbel-shell .corbel-top-navigation :is(a,button) > span { display:none; }
+  .corbel-shell.studentShell .appBar { gap:8px;padding-inline:12px; }
+  .corbel-shell.studentShell .appBar > .row { gap:3px; }
+}
+@media(max-width:759px) {
+  .corbel-shell.studentShell .rail { border-radius:0; margin:0; }
+  .corbel-shell.studentShell .appBody.sp-content { width:calc(100% - 28px); padding-top:19px; }
+  .corbel-shell.studentShell .appBar { background:var(--surface); }
+  .corbel-shell.studentShell .appBar .corbel-account { display:grid; }
+  .corbel-shell .corbel-brand-row,.corbel-shell .corbel-top-navigation { display:none; }
+}
+.corbel-shell.assessment-focus :is(.rail,.appBar) { display:none; }
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .corbel-shell .corbel-top-navigation :is(a,button),.corbel-shell .rail :is(a,button) {
+    transition:background-color 150ms var(--ease-out),color 150ms var(--ease-out);
+  }
+}
+/* Real SkillPath equivalents of Corbel's four KPIs, gauge and detail charts. */
+.corbel-shell .learning-home .dashboard-corbel .dashboard-metrics:has(.dashboard-metric:nth-child(4)) {
+  grid-template-columns:repeat(4,minmax(0,1fr));
+}
+.corbel-shell .learning-home .dashboard-corbel .dashboard-metric {
+  min-height:142px; align-content:start; padding:clamp(15px,1.6vw,22px);
+  gap:8px; border:1px solid var(--border);
+}
+.corbel-shell .learning-home .dashboard-corbel .dashboard-metric:nth-child(3) { background:var(--surface2); }
+.corbel-shell .learning-home .dashboard-corbel .dashboard-metric:nth-child(4) {
+  background:color-mix(in srgb,var(--surface2) 58%,var(--surface));
+}
+.corbel-shell .learning-home .dashboard-corbel .dashboard-metric .metric-value {
+  font-size:clamp(1.6rem,2.6vw,2.6rem); line-height:1.1;
+}
+.corbel-shell .learning-home .dashboard-corbel .dashboard-metric .metric-caption { font-size:.77rem; min-width:0; overflow-wrap:anywhere; }
+.corbel-shell .learning-home .dashboard-corbel .dashboard-metric:first-child .metric-value,
+.corbel-shell .learning-home .dashboard-corbel .dashboard-metric:first-child .metric-caption { color:inherit; }
+.corbel-shell .learning-home .dashboard-corbel-primary {
+  display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.55fr);
+  align-items:stretch;gap:clamp(14px,1.5vw,22px); min-width:0;
+}
+.corbel-shell .learning-home .dashboard-corbel-primary > * { min-width:0; }
+.corbel-shell .learning-home .dashboard-corbel-primary .dashboard-study-column {
+  grid-template-rows:auto 1fr; align-content:start;
+}
+.corbel-shell .learning-home .dashboard-corbel-primary .currentLesson { min-height:235px; }
+.corbel-shell .learning-home .dashboard-corbel .corbel-gauge-card {
+  min-height:0;height:100%;display:flex;flex-direction:column;justify-content:space-between;
+  background:var(--blueprint-bg);color:var(--blueprint-ink);border:1px solid color-mix(in srgb,var(--blueprint-line) 26%,var(--navy-blue));
+  padding:clamp(19px,2vw,29px);box-shadow:var(--corbel-pop);
+}
+.corbel-shell .learning-home .corbel-gauge-card :is(h2,.learner-facts dd,.learner-panel-heading a,.learner-panel-heading h2) { color:var(--blueprint-ink); }
+.corbel-shell .learning-home .corbel-gauge-card :is(p,.learner-facts dt,.learner-muted,.dashboard-tech-disclosure summary) { color:var(--blueprint-muted); }
+.corbel-shell .learning-home .corbel-gauge-card .learner-panel-heading a { color:var(--blueprint-ink); }
+.corbel-shell .learning-home .corbel-gauge-card :is(.dashboard-tech-disclosure,.dashboard-facts) {
+  border-color:color-mix(in srgb,var(--blueprint-line) 28%,transparent);
+}
+.corbel-shell .learning-home .corbel-gauge-card .dashboard-progress-body { display:grid;align-content:center;gap:12px;min-width:0;padding-top:10px; }
+.corbel-shell .learning-home .dashboard-gauge {
+  width:min(100%,320px);aspect-ratio:240 / 139;position:relative;margin: 0 auto;min-width:0;
+}
+.corbel-shell .learning-home .dashboard-gauge svg { width:100%;height:auto;display:block; }
+.corbel-shell .learning-home .dashboard-gauge-tick { stroke:color-mix(in srgb,var(--blueprint-muted) 74%,transparent); }
+.corbel-shell .learning-home .dashboard-gauge-track { stroke:color-mix(in srgb,var(--blueprint-muted) 18%,transparent); }
+.corbel-shell .learning-home .dashboard-gauge-fill { stroke:var(--yellow); }
+.corbel-shell .learning-home .dashboard-gauge-reading {
+  position:absolute;left:50%;bottom:7%;transform:translateX(-50%);display:grid;justify-items:center;min-width:0;width:80%;gap:3px;
+}
+.corbel-shell .learning-home .dashboard-gauge-reading strong { font:700 clamp(2rem,3.6vw,3.3rem)/1 var(--font-display);color:var(--blueprint-ink);font-variant-numeric:tabular-nums; }
+.corbel-shell .learning-home .dashboard-gauge-reading span { font-size:.79rem;color:var(--blueprint-muted); }
+.corbel-shell .learning-home .dashboard-gauge-caption { text-align:center;font-size:.84rem; }
+.corbel-shell .learning-home .corbel-gauge-card .sp-technology-item { color:var(--blueprint-ink); }
+.corbel-shell .learning-home .dashboard-corbel .dashboard-lesson-link { min-height:74px; }
+.corbel-shell .learning-home .dashboard-corbel .dashboard-lesson-link .track { margin-top:6px;height:6px;background:var(--surface2); }
+.corbel-shell .learning-home .dashboard-corbel .dashboard-lower-grid { grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);align-items:stretch; }
+.corbel-shell .learning-home .dashboard-corbel .dashboard-roadmap { min-width:0; }
+.corbel-shell .learning-home .dashboard-corbel .dashboard-roadmap-track {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,126px),1fr));gap:12px;
+}
+@container(max-width:950px){
+  .corbel-shell .learning-home .dashboard-corbel .dashboard-metrics:has(.dashboard-metric:nth-child(4)) {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .corbel-shell .learning-home .dashboard-corbel .dashboard-metric:last-child {grid-column:auto;}
+}
+@container(max-width:750px){
+  .corbel-shell .learning-home .dashboard-corbel-primary,.corbel-shell .learning-home .dashboard-corbel .dashboard-lower-grid {grid-template-columns:minmax(0,1fr);}
+  .corbel-shell .learning-home .dashboard-corbel-primary .dashboard-study-column {grid-row:1;}
+  .corbel-shell .learning-home .dashboard-corbel .corbel-gauge-card {height:auto;}
+  .corbel-shell .learning-home .dashboard-corbel .dashboard-metric {min-height:112px;}
+}
+@container(max-width:420px){
+  .corbel-shell .learning-home .dashboard-corbel .dashboard-metrics:has(.dashboard-metric:nth-child(4)) {grid-template-columns:minmax(0,1fr);}
+  .corbel-shell .learning-home .dashboard-corbel .dashboard-roadmap-track {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+
+
+/* Keep the actual next action first in mobile reading order. */
+.corbel-shell .learning-home .dashboard-corbel-primary .dashboard-study-column { grid-column:2;grid-row:1; }
+.corbel-shell .learning-home .dashboard-corbel-primary .corbel-gauge-card { grid-column:1;grid-row:1; }
+.corbel-shell .learning-home .dashboard-corbel .dashboard-study-column .currentLesson { padding-block:22px; }
+.corbel-shell .learning-home .dashboard-corbel .dashboard-lesson-list { margin:0;padding:0; }
+.corbel-shell .learning-home .dashboard-corbel .dashboard-lesson-list li { padding:0; }
+.corbel-shell .learning-home .dashboard-corbel .dashboard-lesson-link { min-height:61px; }
+@container(max-width:750px){
+  .corbel-shell .learning-home .dashboard-corbel { display:flex;flex-direction:column; }
+  .corbel-shell .learning-home .dashboard-corbel-primary,.corbel-shell .learning-home .dashboard-corbel-primary .dashboard-study-column { display:contents; }
+  .corbel-shell .learning-home .dashboard-corbel-primary .currentLesson { order:-2; }
+  .corbel-shell .learning-home .dashboard-corbel .dashboard-metrics { order:-1;grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .corbel-shell .learning-home .dashboard-corbel .dashboard-metric { min-height:108px; padding:12px;gap:5px; }
+  .corbel-shell .learning-home .dashboard-corbel .dashboard-metric:last-child { grid-column:auto; }
+  .corbel-shell .learning-home .dashboard-corbel .dashboard-metric .metric-value { font-size:1.5rem; }
+  .corbel-shell .learning-home .dashboard-corbel .dashboard-metric .metric-label { font-size:.75rem; }
+  .corbel-shell .learning-home .dashboard-corbel .dashboard-metric .metric-caption { font-size:.71rem; }
+  .corbel-shell .learning-home .dashboard-corbel-primary .planPreview { order:0; }
+  .corbel-shell .learning-home .dashboard-corbel-primary .corbel-gauge-card { order:1; }
+  .corbel-shell .learning-home .dashboard-corbel .dashboard-roadmap { order:2; }
+  .corbel-shell .learning-home .dashboard-corbel .dashboard-lower-grid { order:3; }
+}
+@container(min-width:330px) and (max-width:420px){
+  .corbel-shell .learning-home .dashboard-corbel .dashboard-metrics:has(.dashboard-metric:nth-child(4)) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@container(max-width:329px){
+  .corbel-shell .learning-home .dashboard-corbel .dashboard-metrics { grid-template-columns:minmax(0,1fr); }
+}
+.corbel-shell .learning-home .dashboard-corbel .dashboard-lesson-link > span:nth-child(2) { text-align:start; }
+
+/* Match the selected Studio Cobalt concept while keeping status colors semantic. */
+:root[data-theme="dark"] .corbel-shell .learning-home .dashboard-corbel .currentLesson { background: var(--blueprint-bg); }
+:root[data-theme="dark"] .corbel-shell .learning-home .dashboard-corbel .currentLesson::before { background: linear-gradient(90deg,var(--blueprint-bg),transparent); }
+.corbel-shell .learning-home .dashboard-corbel :is(.dashboard-lesson-list,.dashboard-skills-list) .track:not([data-complete="true"]) > div { background:var(--chart-accent); }

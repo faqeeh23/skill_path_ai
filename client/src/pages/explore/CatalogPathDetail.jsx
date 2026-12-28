@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { faArrowDown, faArrowLeft, faDiagramProject, faListCheck } from "@fortawesome/free-solid-svg-icons";
-import { Empty, Icon, Notice } from "../../components/ui/SharedUi";
+import { Confirm, Empty, Icon, Notice } from "../../components/ui/SharedUi";
 import PathTechnologyMarks from "../../components/ui/PathTechnologyMarks";
 import { activateStudentPath, getCatalogPath, pathActivationError } from "../../features/services/catalogService";
 import PathActivationFeedback from "../../features/student/components/PathActivationFeedback";
@@ -57,15 +57,14 @@ export default function CatalogPathDetail({ dashboard, firstPath = false }) {
       </div>
       {(path.coverage || canChoose) && <div className="path-detail-action-area">
         {path.coverage && <PathAvailability coverage={path.coverage} />}
-        {dashboard || firstPath ? <div className="path-detail-actions">
-          <JoinPath key={path.slug} slug={path.slug} firstPath={firstPath} />
-          {firstPath
-            ? <p className="path-detail-enrollment-note">Confirm this path to open your student dashboard.</p>
-            : <p className="path-detail-enrollment-note">If you already have an active path, choosing a different one pauses it and saves your progress.</p>}
+        {firstPath ? <JoinPath key={path.slug} slug={path.slug} title={path.title} />
+        : dashboard ? <div className="path-detail-actions">
+          <Link className="btn btn-primary" to="/dashboard/path">Open my learning path</Link>
+          <p className="path-detail-enrollment-note">You can preview other curricula. Your chosen path stays the same.</p>
         </div> : canChoose && (
           <div className="path-detail-actions">
             <Link className="btn btn-primary" to={`/dashboard/explore/${path.slug}`}>
-              {user ? "Choose this path" : "Sign in to choose this path"}
+              {user ? "View in dashboard" : "Sign in to choose this path"}
             </Link>
           </div>
         )}
@@ -101,13 +100,14 @@ function PathAvailability({ coverage }) {
     <div className="path-detail-placement">
       <span>Placement assessment coverage</span>
       <span className="path-detail-readiness" data-ready={hasPlacement}>{hasPlacement ? "Ready" : "Pending"}</span>
-      {!hasPlacement && <p>Full placement assessment coverage for this path is still pending. You can choose the path now.</p>}
+      {!hasPlacement && <p>Full placement assessment coverage for this path is still pending.</p>}
     </div>
   </section>;
 }
 
-function JoinPath({ slug, firstPath }) {
+export function JoinPath({ slug, title }) {
   const navigate = useNavigate();
+  const [confirming, setConfirming] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
 
@@ -116,19 +116,24 @@ function JoinPath({ slug, firstPath }) {
     setError(null);
     try {
       await activateStudentPath(slug);
-      navigate(firstPath ? "/dashboard" : "/dashboard/onboarding", { replace: firstPath });
+      navigate("/dashboard", { replace: true });
     } catch (failure) {
       setError(pathActivationError(failure));
     } finally {
       setSaving(false);
+      setConfirming(false);
     }
   }
 
-  return <>
-    <button type="button" className="btn btn-primary" onClick={join} disabled={saving}>
-      {saving ? "Saving…" : "Choose this path"}
-    </button>
-    <PathActivationFeedback error={error} className="path-detail-join-error"
-      billingPath={firstPath ? "/manage-plan" : undefined} />
-  </>;
+  return <div className="path-detail-actions">
+    <p className="path-detail-enrollment-note">Choose one learning path. You cannot switch after confirming.</p>
+    {!error?.selected && <button type="button" className="btn btn-primary" onClick={() => setConfirming(true)}>
+      Choose this path
+    </button>}
+    {confirming && <Confirm title={`Choose ${title}?`} label="Confirm path" busy={saving}
+      onCancel={() => setConfirming(false)} onConfirm={join}>
+      <p>You can’t switch paths after confirming. Your dashboard will show your next step, including a placement quiz if needed. Confirming won’t start a timer.</p>
+    </Confirm>}
+    <PathActivationFeedback error={error} className="path-detail-join-error" billingPath="/manage-plan" />
+  </div>;
 }

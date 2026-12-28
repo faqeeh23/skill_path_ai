@@ -25,6 +25,38 @@ class FeatureWorkspaceTest extends TestCase
         $this->actingAs(User::factory()->create())->getJson('/api/instructor/overview')->assertForbidden();
     }
 
+    public function test_admin_review_detects_concurrent_draft_changes_on_both_publish_routes(): void
+    {
+        $teacher = User::factory()->create(['role' => 'instructor']);
+        $admin = User::factory()->create(['role' => 'admin']);
+        $skill = Skill::create(['name' => 'HTML', 'slug' => 'html']);
+        $lesson = Lesson::create(['title' => 'Tables', 'skill_id' => $skill->id, 'instructor_id' => $teacher->id,
+            'status' => 'draft', 'processing_status' => 'ready', 'video_url' => 'https://example.test/lesson.mp4', 'transcript' => 'Original']);
+        $url = '/api/admin/lessons/'.$lesson->id;
+        $version = $this->actingAs($admin)->getJson($url)->assertOk()->json('review_version');
+        $this->assertNotEmpty($version);
+        $lesson->update(['transcript' => 'Revised during review']);
+        $this->patchJson($url.'/publish', ['review_version' => $version])->assertConflict();
+        $this->putJson($url, ['title' => 'Tables', 'skill_id' => $skill->id, 'instructor_id' => $teacher->id,
+            'status' => 'published', 'review_version' => $version])->assertConflict();
+        $this->assertSame('draft', $lesson->refresh()->status);
+        $current = $this->getJson($url)->json('review_version');
+        $this->patchJson($url.'/publish', ['review_version' => $current])->assertOk()->assertJsonPath('status', 'published');
+    }
+
+    public function test_shared_quiz_editor_preserves_instructor_ownership(): void
+    {
+        $owner = User::factory()->create(['role' => 'instructor']);
+        $other = User::factory()->create(['role' => 'instructor']);
+        $skill = Skill::create(['name' => 'HTML', 'slug' => 'html']);
+        $id = $this->actingAs($owner)->postJson('/api/instructor/quizzes', [
+            'title' => 'Private draft', 'skill_id' => $skill->id, 'passing_score' => 70, 'questions' => [], 'status' => 'draft',
+        ])->assertCreated()->assertJsonPath('created_by', $owner->id)->json('id');
+        $this->actingAs($other)->putJson("/api/instructor/quizzes/{$id}", ['status' => 'archived'])->assertNotFound();
+        $this->actingAs($owner)->putJson("/api/instructor/quizzes/{$id}", ['status' => 'archived'])
+            ->assertOk()->assertJsonPath('status', 'archived');
+    }
+
     public function test_project_idea_uses_the_signed_in_students_enrollment(): void
     {
         $student = User::factory()->create();

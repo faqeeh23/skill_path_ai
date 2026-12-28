@@ -24,6 +24,8 @@ export async function activateStudentPath(slug) {
 
 export function pathActivationError(failure) {
   switch (failure.response?.data?.reason) {
+    case "path_already_selected":
+      return { message: "You already chose a learning path. You cannot switch to another path.", selected: true };
     case "trial_available":
       return { message: "Activate your free trial to continue with this path.", requiresAccess: true };
     case "subscription_required":

@@ -1,5 +1,3 @@
-import { AnimatePresence, motion, useIsPresent } from "motion/react";
-import useReducedMotion from "../../../hooks/useReducedMotion";
 import { ProgressTrack } from "../../../components/ui/WorkspacePrimitives";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
@@ -8,6 +6,7 @@ import { Confirm, Icon, Notice } from "../../../components/ui/SharedUi";
 import api from "../../services/api";
 import { getCsrfCookie } from "../../services/authService";
 import AssessmentResults from "./AssessmentResults";
+import { resumeQuestion } from "../resumeQuestion";
 
 function focusQuestion(target) {
   target?.focus({ preventScroll: true });
@@ -19,31 +18,57 @@ function QuestionText({ text }) {
     index % 2 ? <code key={index} dir="ltr">{part.slice(1, -1)}</code> : part,
   );
 }
-// An outgoing question stays mounted for its exit animation. Keep it out of
-// the tab order and prevent late answer changes as the next question opens.
-function QuestionSlide({ children }) {
-  const present = useIsPresent();
-  const reduced = useReducedMotion();
+
+export function AnswerReview({ questions, answers, unanswered, disabled, openQuestion }) {
   return (
-    <motion.div inert={!present}
-      initial={reduced ? false : { opacity: 0, x: 18 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={reduced ? undefined : { opacity: 0, x: -15 }}
-      transition={{ duration: reduced ? 0 : 0.18 }}>
-      {children}
-    </motion.div>
+    <div className="assessment-review">
+      <h2 ref={focusQuestion} tabIndex={-1} id="assessment-question-heading">Review your answers</h2>
+      {unanswered.length ? (
+        <p>{unanswered.length} {unanswered.length === 1 ? "question is" : "questions are"} unanswered.
+          {" "}<button type="button" className="btn btn-outline" disabled={disabled} onClick={() => openQuestion(unanswered[0])}>
+            Go to first unanswered
+          </button>
+        </p>
+      ) : <p>You’ve answered every question. You can still change your answers before submitting.</p>}
+      <ol>
+        {questions.map((item, position) => {
+          const selected = item.options.find((option) => option.id === answers[item.id]);
+          return (
+            <li key={item.id}>
+              <div>
+                <strong dir="auto">{position + 1}. <QuestionText text={item.text} /></strong>
+                <p dir="auto">{selected ? <QuestionText text={selected.text} /> : <strong>Unanswered</strong>}</p>
+              </div>
+              <button type="button" className="btn btn-outline" disabled={disabled}
+                aria-label={`${selected ? "Change answer to" : "Answer"} question ${position + 1}`}
+                onClick={() => openQuestion(position)}>
+                {selected ? "Change" : "Answer"}
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
   );
 }
 
 export default function AssessmentAttempt({ initial, onBack }) {
   const [answers, setAnswers] = useState(initial.draft_answers ?? {});
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(() => {
+    let saved;
+    try { saved = localStorage.getItem(`skillpath:attempt:${initial.id}:question`); }
+    catch { /* Storage is optional. */ }
+    return resumeQuestion(initial, saved);
+  });
   const [now, setNow] = useState(Date.now);
   const [confirm, setConfirm] = useState(false);
   const [reviewing, setReviewing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [leaving, setLeaving] = useState(false);
-  const [saveState, setSaveState] = useState("Saved answers loaded");
+  const [saveState, setSaveState] = useState(
+    Object.values(initial.draft_answers ?? {}).some((answer) => answer != null)
+      ? "Saved answers loaded" : "Answers save automatically",
+  );
   const [error, setError] = useState("");
   const [result, setResult] = useState(initial.result);
   const writes = useRef(Promise.resolve());
@@ -65,6 +90,13 @@ export default function AssessmentAttempt({ initial, onBack }) {
   const answered = initial.questions.length - unanswered.length;
   const isLast = index === initial.questions.length - 1;
   const waiting = busy || leaving;
+  useEffect(() => {
+    const key = `skillpath:attempt:${initial.id}:question`;
+    try {
+      if (result || initial.submitted_at) localStorage.removeItem(key);
+      else if (question) localStorage.setItem(key, String(question.id));
+    } catch { /* Saved answers still determine the next question. */ }
+  }, [initial.id, initial.submitted_at, question, result]);
   useEffect(() => {
     if (result || initial.submitted_at) return;
     const timer = setInterval(() => setNow(Date.now()), 1000);
@@ -154,28 +186,24 @@ export default function AssessmentAttempt({ initial, onBack }) {
       setBusy(false);
     }
   }
-  if (result) return <AssessmentResults result={result} onBack={onBack} purpose={initial.purpose} />;
+  if (result) return <AssessmentResults result={result} onBack={onBack} attempt={initial} />;
   if (initial.submitted_at)
     return (
       <section className="learning-section">
-        <h2>Historical attempt submitted</h2>
-        <p>
-          The original stored result is unavailable. No score has been invented.
-          Your current skill evidence is available separately.
-        </p>
-        <Link to="/dashboard/skills">View recorded evidence</Link>
+        <h2>Quiz submitted</h2>
+        <p>The score for this older quiz is unavailable. You can still view your current skill levels.</p>
+        <Link to="/dashboard/skills">View skills</Link>
         <button className="btn btn-outline" onClick={onBack}>
-          Return to assessments
+          Back to quizzes
         </button>
       </section>
     );
   return (
     <div className="learner-workspace assessment-attempt">
       <header className="assessment-attempt-heading">
-        <p>{initial.purpose === "placement" ? "Placement assessment" : "Skill checkpoint"}</p>
+        <p>{initial.purpose === "placement" ? "Placement quiz" : "Skill quiz"}</p>
         <h1>{initial.title}</h1>
       </header>
-      <Notice error>{error}</Notice>
       <div className="assessment-attempt-layout">
         <section className="assessment-question" aria-labelledby="assessment-question-heading">
           <div className="assessment-question-status">
@@ -184,17 +212,10 @@ export default function AssessmentAttempt({ initial, onBack }) {
               {saveState === "All changes saved" && <Icon icon={faCheck} />} {saveState}
             </span>
           </div>
-          <ProgressTrack label="Question position" value={reviewing ? initial.questions.length : index + 1} max={initial.questions.length} />
-          <AnimatePresence mode="wait">
-            <QuestionSlide key={reviewing ? "review" : index}>
-          {reviewing ? <div className="assessment-review">
-            <h2 ref={focusQuestion} tabIndex={-1} id="assessment-question-heading">Review your answers</h2>
-            <p>{unanswered.length ? `${unanswered.length} ${unanswered.length === 1 ? "question is" : "questions are"} unanswered. You can return to them before you submit.` : "You’ve answered every question. You can revisit any answer before submitting."}</p>
-            {unanswered.length > 0 && <ul>
-              {unanswered.map((position) => <li key={position}><button type="button" className="btn btn-outline" disabled={waiting} onClick={() => openQuestion(position)}>Question {position + 1}</button></li>)}
-            </ul>}
-          </div> : <>
-            <h2 ref={focusQuestion} tabIndex={-1} id="assessment-question-heading" dir="auto">
+          {!reviewing && <ProgressTrack label="Question position" value={index + 1} max={initial.questions.length} />}
+          {reviewing ? <AnswerReview questions={initial.questions} answers={answers} unanswered={unanswered}
+            disabled={waiting || remaining === 0} openQuestion={openQuestion} /> : <>
+            <h2 key={question?.id} ref={focusQuestion} tabIndex={-1} id="assessment-question-heading" dir="auto">
               {question && <QuestionText text={question.text} />}
             </h2>
           <fieldset className="assessment-options" disabled={waiting || remaining === 0}>
@@ -216,8 +237,7 @@ export default function AssessmentAttempt({ initial, onBack }) {
             ))}
           </fieldset>
           </>}
-            </QuestionSlide>
-          </AnimatePresence>
+          <Notice error>{error}</Notice>
           {saveState === "Answers not saved" && remaining > 0 && (
             <button type="button" className="btn btn-outline" disabled={waiting} onClick={() => persist(answers)}>
               Retry saving
@@ -237,7 +257,7 @@ export default function AssessmentAttempt({ initial, onBack }) {
               disabled={waiting || remaining === 0}
               onClick={() => reviewing ? setConfirm(true) : isLast ? setReviewing(true) : openQuestion(index + 1)}
             >
-              {reviewing ? "Submit assessment" : isLast ? "Review answers" : <>Next question <Icon icon={faArrowRight} /></>}
+              {reviewing ? "Submit quiz" : isLast ? "Review answers" : <>{answers[question?.id] == null ? "Skip for now" : "Next question"} <Icon icon={faArrowRight} /></>}
             </button>
           </div>
         </section>
@@ -253,7 +273,7 @@ export default function AssessmentAttempt({ initial, onBack }) {
             {String(remaining % 60).padStart(2, "0")}
           </p>
           {remaining === 0 && (
-            <p role="status">Retrieving the saved-answer result…</p>
+            <p role="status">Time’s up. Loading your result…</p>
           )}
           </div>
           <div className="assessment-navigator">
@@ -276,16 +296,16 @@ export default function AssessmentAttempt({ initial, onBack }) {
               </button>
             ))}
           </nav>
-          <button type="button" className="btn btn-outline" disabled={waiting} onClick={leave}>
-            {leaving ? "Saving before leaving…" : "Leave and resume later"}
+          <button type="button" className="btn btn-outline" disabled={waiting} onClick={leave} aria-describedby="quiz-leave-note">
+            {leaving ? "Saving before leaving…" : "Save and exit quiz"}
           </button>
-          <p className="assessment-timer-note">The timer keeps running if you leave. When time ends, your latest saved answers are submitted and the attempt counts toward your limit.</p>
+          <p className="assessment-timer-note" id="quiz-leave-note">The timer keeps running if you leave. When time ends, your saved answers are submitted and this attempt counts toward your limit.</p>
           </div>
         </aside>
       </div>
-      {confirm && (
+      {confirm && remaining > 0 && (
         <Confirm
-          title="Submit your assessment?"
+          title="Submit your quiz?"
           label="Submit answers"
           busy={busy}
           onConfirm={submit}
@@ -294,7 +314,7 @@ export default function AssessmentAttempt({ initial, onBack }) {
           {busy && <div className="assessment-submitting" role="status">
             <span className="orb" aria-hidden="true" /> Submitting your answers…
           </div>}
-          <p>{unanswered.length ? "Unanswered questions count as incorrect. " : "All questions are answered. "}You can’t change your answers after submitting.</p>
+          <p>You answered {answered} of {initial.questions.length} questions. {unanswered.length > 0 && "Unanswered questions count as incorrect. "}You can’t change your answers after submitting.</p>
         </Confirm>
       )}
     </div>

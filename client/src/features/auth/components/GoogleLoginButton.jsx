@@ -11,7 +11,7 @@ const callbackMessages = {
     unverified_google_email: "Verify your email with Google before signing in to SkillPath.",
 };
 
-export default function GoogleLoginButton({ intent }) {
+export default function GoogleLoginButton({ intent, returnTo }) {
     const [params] = useSearchParams();
     const [error, setError] =useState("");
     const googleError = params.get("google_error");
@@ -20,7 +20,7 @@ export default function GoogleLoginButton({ intent }) {
     function handleGoogleLogin() {
         try {
             setError("")
-            loginWithGoogle(intent)
+            loginWithGoogle(intent, returnTo)
         }catch (err) {
             setError(err.message)
         }

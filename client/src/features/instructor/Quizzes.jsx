@@ -195,7 +195,7 @@ export default function InstructorQuizzes() {
     <>
       <Header title="Assessments" action={!editing && <div className="sp-actions">
         <button type="button" className="btn btn-outline" aria-expanded={generating} aria-controls="instructor-assessment-generation" onClick={toggleGeneration}>
-          {generating ? "Close generator" : "Generate draft"}
+          {generating ? "Close generator" : "Generate questions"}
         </button>
         <Link className="btn btn-primary" to={editLink()} onClick={() => setNotice(null)}>Write assessment</Link>
       </div>}>
@@ -212,7 +212,7 @@ export default function InstructorQuizzes() {
             key={selectedSkill}
             skillsUrl="/api/instructor/quizzes/generation-skills"
             initialSkill={selectedSkill}
-            emptyMessage={<p>Go to <Link to="/instructor/lessons?filter=ready">Lessons</Link> and publish a lesson with a ready transcript.</p>}
+            emptyMessage={<p>Go to <Link to="/instructor/lessons?filter=ready">Lessons</Link> and save a lesson with a transcript for admin approval.</p>}
             onQueued={resource.refresh}
           />}
         </div>

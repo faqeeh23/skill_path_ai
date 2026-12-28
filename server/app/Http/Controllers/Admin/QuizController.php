@@ -47,8 +47,13 @@ class QuizController extends Controller
                 ->select('quiz_answers.submission_id', 'quiz_questions.points')])
             ->latest('started_at')->orderByDesc('id')->paginate(20)
             ->through(function ($submission) use ($possiblePoints) {
-                $submission->score_percent = $submission->submitted_at && $possiblePoints > 0
-                    ? round(100 * $submission->answers->sum('points') / $possiblePoints, 1) : null;
+                // A personalized placement can omit questions for previously measured skills.
+                $score = $submission->score_result['score'] ?? null;
+                if ($score === null && $possiblePoints > 0) {
+                    $score = $submission->answers->sum('points') / $possiblePoints;
+                }
+                $submission->score_percent = $submission->submitted_at && $score !== null
+                    ? round(100 * $score, 1) : null;
                 $submission->unsetRelation('answers');
 
                 return $submission;
@@ -62,6 +67,8 @@ class QuizController extends Controller
 
     public function update(Request $request, Quiz $quiz)
     {
+        abort_unless($request->user()->role === 'admin' || $quiz->created_by === $request->user()->id, 404);
+
         return $this->save($request, $quiz);
     }
 

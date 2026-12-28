@@ -29,6 +29,26 @@ class GoogleSignInTest extends TestCase
         $this->assertDatabaseCount('users', 1);
     }
 
+    public function test_students_return_to_their_quiz_after_google_sign_in(): void
+    {
+        config(['app.frontend_url' => 'http://localhost:5173']);
+        $this->mockGoogleProfile('student@example.com');
+        Socialite::shouldReceive('redirect')->andReturn(redirect()->away('https://accounts.example.test'));
+        $page = '/dashboard/assessment?attempt=42';
+        $this->get('/auth/google?'.http_build_query(['return_to' => $page]))->assertRedirect();
+        $this->get('/auth/google/callback?code=test')->assertRedirect('http://localhost:5173'.$page);
+        $this->assertDatabaseCount('quiz_submissions', 0);
+    }
+
+    public function test_google_ignores_a_return_link_outside_the_student_workspace(): void
+    {
+        config(['app.frontend_url' => 'http://localhost:5173']);
+        $this->mockGoogleProfile('student@example.com');
+        Socialite::shouldReceive('redirect')->andReturn(redirect()->away('https://accounts.example.test'));
+        $this->get('/auth/google?return_to=//example.test')->assertRedirect();
+        $this->get('/auth/google/callback?code=test')->assertRedirect('http://localhost:5173/dashboard');
+    }
+
     public function test_a_matching_password_account_is_not_automatically_linked(): void
     {
         config(['app.frontend_url' => 'http://localhost:5173']);

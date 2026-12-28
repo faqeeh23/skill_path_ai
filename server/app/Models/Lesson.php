@@ -42,11 +42,42 @@ class Lesson extends Model
         });
     }
 
+    public function scopeForLearnerLevel(Builder $query, ?float $mastery): Builder
+    {
+        $levels = match (true) {
+            $mastery === null || $mastery < 0.4 => ['beginner', 'intermediate', 'advanced'],
+            $mastery < 0.7 => ['intermediate', 'beginner', 'advanced'],
+            default => ['advanced', 'intermediate', 'beginner'],
+        };
+
+        return $query->where('status', 'published')->where('processing_status', 'ready')
+            ->orderByRaw("CASE WHEN COALESCE(video_public_id, '') <> '' OR COALESCE(video_url, '') <> '' THEN 0 ELSE 1 END")
+            ->orderByRaw('CASE difficulty_level WHEN ? THEN 0 WHEN ? THEN 1 WHEN ? THEN 2 ELSE 3 END', $levels)
+            ->orderBy('id');
+    }
+
     public function scopeReadyForQuizGeneration(Builder $query): Builder
     {
         return $query->where('status', 'published')
             ->where('processing_status', 'ready')
             ->whereNotNull('transcript');
+    }
+
+    public function reviewVersion(): string
+    {
+        // Exclude signed playback URLs and relationship counts, which can change between reads.
+        $fields = [...$this->getFillable(), 'content_version', 'pending_content_version'];
+        $values = array_map(fn ($key) => $this->getAttribute($key), $fields);
+
+        return hash('sha256', json_encode($values, JSON_THROW_ON_ERROR));
+    }
+
+    public function loadEditorDetails(): self
+    {
+        $this->setAttribute('review_version', $this->reviewVersion());
+
+        return $this->load('skill:id,name,icon_url', 'instructor:id,name')
+            ->loadCount('pathItems', 'guidedPaths', 'generatedQuizzes')->loadExists('tutorMessages')->append('video_playback_url');
     }
 
     public function nextContentVersion(): int

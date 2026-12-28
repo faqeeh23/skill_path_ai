@@ -10,7 +10,7 @@ import CareerPaths from "./CareerPaths";
 import { motion } from "motion/react";
 import useReducedMotion from "../hooks/useReducedMotion";
 import { gsap } from "gsap";
-import { Map, Mouse, Sparkles, ChevronDown, Plus } from "lucide-react";
+import { Map, Mouse, Sparkles, ChevronDown, Plus, Compass, ListChecks, PlayCircle, FolderKanban, ArrowRight, CheckCircle2 } from "lucide-react";
 import { Scene } from "./Scene";
 import { Button } from "../components/ui/WorkspacePrimitives";
 import Tech from "../components/ui/SceneTechnology";
@@ -44,6 +44,25 @@ function destination(user) {
   return user.email_verified_at ? "/dashboard/onboarding" : "/verify-email";
 }
 
+function LearningJourney() {
+  const steps = [
+    { icon: Compass, title: "Choose your direction", text: "Explore career paths and pick the role you want to work toward.", link: "/paths", label: "Explore paths" },
+    { icon: ListChecks, title: "Find your level", text: "Take a placement assessment so your plan reflects what you already know.", link: "#features", label: "Try an example" },
+    { icon: PlayCircle, title: "Learn at your pace", text: "Watch assigned lessons, ask questions, and keep track of your progress.", link: "#tutor", label: "See learning support" },
+    { icon: FolderKanban, title: "Put skills to work", text: "Complete checkpoints and submit a project idea for instructor review.", link: "/pricing", label: "View learning plans" },
+  ];
+  return <section className="home-learning-band" aria-labelledby="how-it-works">
+    <div className="wrap contentSection home-journey">
+      <div className="home-section-heading"><div><h2 id="how-it-works" tabIndex={-1}>A clearer way to learn.</h2><p>Your path is built around your goal and evidence of your skills, not a fixed playlist.</p></div></div>
+      <ol className="home-journey-grid">
+        {steps.map(({icon:StepIcon,title,text,link,label},index)=><li key={title}><div className="home-journey-icon"><StepIcon size={23}/><span>0{index+1}</span></div><h3>{title}</h3><p>{text}</p>{link.startsWith("#")?<a className="home-journey-link" href={link}>{label} <ArrowRight size={15}/></a>:<Link className="home-journey-link" to={link}>{label} <ArrowRight size={15}/></Link>}</li>)}
+      </ol>
+    </div>
+  </section>;
+}
+
+function RouteLabel() { return <b><Map size={17} aria-hidden="true"/> Your suggested roadmap</b>; }
+
 function Walkthrough({ paused }) {
   const [result, setResult] = useState(-1)
   const ref = useRef(null)
@@ -65,18 +84,18 @@ function Walkthrough({ paused }) {
     return () => ctx.revert()
   }, [paused])
   return (
-    <section id="features" className="band">
+    <section id="features" className="home-demo-section">
       <div className="wrap contentSection">
-        <div className="sectionIntro">
-          <h2 id="how-it-works" tabIndex={-1}>Your results shape the next lesson.</h2>
+        <div className="home-section-heading sectionIntro"><div>
+          <h2>See personalized learning in action.</h2>
           <p>
-            Try a sample placement question. Your answer decides where you start.
-          </p>
+            Try a sample placement question. Your answer changes the suggested next lesson.
+          </p></div><span className="home-demo-label">Interactive example</span>
         </div>
-        <div className="duo" ref={ref}>
-          <article className="surface stack">
+        <div className="duo home-assessment-demo" ref={ref}>
+          <article className="surface stack home-demo-question">
             <div className="between">
-              <b>JavaScript placement</b>
+              <div><small>Sample assessment</small><b>JavaScript placement</b></div>
               <Tech name="JavaScript" />
             </div>
             <pre><code>{"const scores = [2, 4];\nconsole.log(scores.map(n => n * 2));"}</code></pre>
@@ -94,7 +113,8 @@ function Walkthrough({ paused }) {
               ))}
             </div>
           </article>
-          <div className="stack">
+          <div className="stack home-demo-roadmap">
+            <div className="home-demo-roadmap-head"><RouteLabel/><small>Illustrative plan</small></div>
             <div className="stops">
               <div className="tracer" />
               {['Git', 'HTML', 'CSS', 'JavaScript', 'React'].map((s, i) => (
@@ -120,7 +140,7 @@ function Walkthrough({ paused }) {
                 </div>
               ))}
             </div>
-            <div aria-live="polite" className="stack">
+            <div aria-live="polite" className="stack home-demo-outcome">
               <h3>
                 {result === -1
                   ? 'Find your starting point'
@@ -154,24 +174,26 @@ const examples = [
 function PracticeExample() {
   const [selected, setSelected] = useState(0);
   const example = examples[selected];
-  return <section className="wrap duo contentSection" id="tutor">
-    <div className="stack"><h2>Ask about the code in front of you.</h2>
-        <p>Choose a quiz topic to see how a missed question leads to a specific practice task.</p>
+  return <section className="home-support-section" id="tutor"><div className="wrap duo contentSection home-support-grid">
+    <div className="stack home-support-copy"><h2>Support when you get stuck.</h2>
+        <p>Learn with an AI tutor that references lesson videos, and use assessment feedback to practise the concepts you missed.</p>
+        <ul className="home-support-list"><li><CheckCircle2 size={18}/> Ask questions while watching a lesson</li><li><CheckCircle2 size={18}/> Jump back to referenced video moments</li><li><CheckCircle2 size={18}/> Practise skills below your target</li></ul>
+        <p className="home-support-demo-label">Try a sample quiz topic:</p>
         <div className="actions" role="group" aria-label="Example quiz topic">
           {examples.map(({ topic }, i) => <button type="button" className="option compact" key={topic} aria-pressed={i === selected} onClick={() => setSelected(i)}>{topic}</button>)}</div>
       </div>
-      <div className="surface stack elevated" aria-live="polite"><div className="row"><span className="orb" aria-hidden="true" /> <b>Practice example</b></div><small>Quiz result</small>
+      <div className="surface stack home-practice-card" aria-live="polite"><div className="home-practice-head"><span className="home-practice-icon"><Sparkles size={21}/></span><div><b>Personalized feedback</b><small>Illustrative practice example</small></div></div><small>Quiz result</small>
         <h3>{example.result}</h3><p>{example.question}</p>
         <div className="practice-connector"><Icon icon={faArrowDown} /></div>
-        <small>Recommended practice</small><h3><Icon icon={faBookOpen} /> {example.lesson}</h3><p>{example.why}</p>
+        <div className="home-practice-recommendation"><small>Recommended practice</small><h3><Icon icon={faBookOpen} /> {example.lesson}</h3><p>{example.why}</p></div>
       </div>
-  </section>;
+  </div></section>;
 }
 function Invitation({ user }) {
   const plans = useResource("/api/plans");
   const staff = user && user.role !== "student";
   const trial = !staff && plans.data?.enabled && plans.data.trial_days > 0;
-  return <section className="final stack"><div className="stack">
+  return <section className="final home-final"><div className="stack">
     <h2>{staff ? "Return to your workspace." : trial ? `Explore for ${plans.data.trial_days} days.` : "Start your learning path."}</h2>
     <p>{staff ? "Open your teaching or administration tools." : trial ? "Verify your email, then choose your plan. The free trial requires no card." : "Choose a career goal and find your starting point."}</p>
     {trial && <small><Icon icon={faCheck} /> {plans.data.trial_lessons} lesson previews · {plans.data.trial_tutor_limit} tutor questions per day</small>}
@@ -205,7 +227,7 @@ export default function Home() {
               AI-powered learning
             </div>
             <h1>
-              {['Learn to code.', 'Build a', 'real app.'].map(
+              {['Learn to code. ', 'Build a real app.'].map(
                 (line, i) => (
                   <motion.span
                     initial={paused ? false : { opacity: 0, y: 22 }}
@@ -244,13 +266,14 @@ export default function Home() {
           <ChevronDown size={15} />
         </button>
       </div>
-      <TechnologyRibbon />
-      <CareerPaths catalog={catalog} paused={paused} />
+      <CareerPaths catalog={catalog} />
+      <TechnologyRibbon catalog={catalog} />
+      <LearningJourney />
       <Walkthrough paused={paused} />
       <PracticeExample />
       <section className="wrap questions contentSection" id="faq">
-        <h2>Common questions</h2>
-        <div>{answers.map(([question, answer]) => <details key={question}>
+        <div className="home-faq-heading"><h2>Frequently asked questions</h2><p>Everything you need to know before choosing a learning path.</p><Link className="home-section-link" to="/pricing">Plans and access <ArrowRight size={17}/></Link></div>
+        <div className="home-faq-items">{answers.map(([question, answer]) => <details key={question}>
           <summary>{question}<Plus /></summary><p>{answer}</p>
         </details>)}</div>
       </section>

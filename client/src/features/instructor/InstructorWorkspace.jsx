@@ -13,7 +13,7 @@ const InstructorRecords = lazy(() => import("./Records"));
 
 const tasks = [
   { key: "failed", label: "Video processing failed", action: "Review failures", to: "/instructor/resources?filter=failed" },
-  { key: "ready_to_publish", label: "Lessons ready to publish", action: "Review transcripts", to: "/instructor/lessons?filter=ready" },
+  { key: "ready_to_publish", label: "Lessons ready for admin review", action: "Review transcripts", to: "/instructor/lessons?filter=ready" },
   { key: "pending_reviews", label: "Project ideas awaiting review", action: "Review ideas", to: "/instructor/projects?filter=proposed" },
   { key: "draft_quizzes", label: "Assessment drafts", action: "Review assessments", to: "/instructor/quizzes?filter=draft" },
 ];
@@ -34,6 +34,11 @@ function Overview() {
       <ResourceState resource={resource}>
         {data && (
           <>
+            <div className="instructor-metrics" aria-label="Lesson counts">
+              <Link to="/instructor/lessons"><span>All lessons</span><strong>{data.lessons}</strong></Link>
+              <Link to="/instructor/lessons?filter=published"><span>Published</span><strong>{data.published}</strong></Link>
+              <Link to="/instructor/resources?filter=processing"><span>Processing videos</span><strong>{data.processing}</strong></Link>
+            </div>
             <WorkspaceSummary label="Course studio"
               title={pending.length ? pending[0].label : "Your lesson library"}
               description={pending.length ? data[pending[0].key] + " awaiting your attention." : "Create a lesson or review your published material."}
@@ -43,11 +48,6 @@ function Overview() {
                 ["Unpublished", data.lessons - data.published],
               ]} />
             </WorkspaceSummary>
-            <div className="instructor-metrics" aria-label="Lesson counts">
-              <Link to="/instructor/lessons"><span>All lessons</span><strong>{data.lessons}</strong></Link>
-              <Link to="/instructor/lessons?filter=published"><span>Published</span><strong>{data.published}</strong></Link>
-              <Link to="/instructor/resources?filter=processing"><span>Processing videos</span><strong>{data.processing}</strong></Link>
-            </div>
             <div className="instructor-overview">
               <section className="instructor-list" aria-labelledby="instructor-tasks">
                 <div className="instructor-list-heading">

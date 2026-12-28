@@ -26,6 +26,31 @@ class AdminDashboardTest extends TestCase
         $this->mock(CloudinaryService::class);
     }
 
+    public function test_only_admins_can_create_instructors_with_unique_email_and_confirmed_password(): void
+    {
+        $payload = [
+            'name' => 'Teaching account', 'email' => 'teacher@example.test',
+            'password' => 'Example-Testing-42', 'password_confirmation' => 'Example-Testing-42',
+            'role' => 'admin',
+        ];
+        $endpoint = '/api/admin/instructors';
+        $this->postJson($endpoint, $payload)->assertUnauthorized();
+        foreach (['student', 'instructor'] as $role) {
+            $this->actingAs(User::factory()->create(['role' => $role]))->postJson($endpoint, $payload)->assertForbidden();
+        }
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $this->postJson($endpoint, array_replace($payload, ['password_confirmation' => 'wrong']))
+            ->assertUnprocessable()->assertJsonValidationErrors('password');
+        $created = $this->postJson($endpoint, $payload)->assertCreated()
+            ->assertJsonPath('role', 'instructor')->assertJsonPath('email', $payload['email'])
+            ->assertJsonMissingPath('password')->assertJsonMissingPath('password_hash');
+        $account = User::findOrFail($created->json('id'));
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check($payload['password'], $account->getAuthPassword()));
+        $this->postJson($endpoint, $payload)->assertUnprocessable()->assertJsonValidationErrors('email');
+        $this->getJson('/api/admin/users?role=instructor&search=teacher@example.test')->assertOk()
+            ->assertJsonPath('data.0.id', $account->id);
+    }
+
     public function test_admin_endpoints_require_an_active_verified_administrator(): void
     {
         $routes = ['users', 'career-goals', 'icons', 'skills', 'paths', 'lessons', 'quizzes', 'enrollments', 'projects', 'statistics'];

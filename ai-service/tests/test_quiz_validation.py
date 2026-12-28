@@ -48,6 +48,17 @@ class QuizValidationTests(unittest.TestCase):
         self.assertEqual([1, 2], [question["points"] for question in draft["questions"]])
 
     @patch("app.services.llm_service.LLMService")
+    def test_checkpoint_honors_custom_question_counts_across_batches(self, service):
+        service.return_value.generate.side_effect = generated_questions
+        fields = dict(skill_id=12, skill_name="HTML", lesson_context="Use a button for actions and a link for navigation. " * 2)
+        for count in (1, 7, 11, 40):
+            draft = generate(GenerateRequest(**fields, question_count=count))
+            self.assertEqual(count, len(draft["questions"]))
+        for invalid in (0, 41, 1.5, True):
+            with self.assertRaises(ValidationError):
+                GenerateRequest(**fields, question_count=invalid)
+
+    @patch("app.services.llm_service.LLMService")
     def test_checkpoint_contains_twenty_grounded_question_slots(self, service):
         service.return_value.generate.side_effect = generated_questions
         context = "Use a button for actions and a link for navigation. " * 2

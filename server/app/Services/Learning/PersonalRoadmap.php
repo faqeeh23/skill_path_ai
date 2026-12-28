@@ -12,7 +12,9 @@ class PersonalRoadmap
         $skills = $enrollment->path->skills()->whereDoesntHave('children')->with('prerequisites:id,name')
             ->orderByPivot('sequence')->orderBy('skills.id')->get();
         $evidence = $enrollment->user->skills()->pluck('mastery_score', 'skills.id');
-        $items = app(LearningWork::class)->items($enrollment)->groupBy('lesson.skill_id');
+        $items = app(LearningWork::class)->items($enrollment)
+            ->filter(fn ($item) => $item->lesson->status === 'published' && $item->lesson->processing_status === 'ready')
+            ->groupBy('lesson.skill_id');
 
         return $skills->map(function ($skill) use ($evidence, $items, $enrollment) {
             $mastery = $evidence->has($skill->id) ? (float) $evidence[$skill->id] : null;

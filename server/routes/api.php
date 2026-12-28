@@ -114,14 +114,6 @@ Route::middleware(['auth:sanctum', 'can:active-account', 'verified'])->group(fun
         });
 
     // Instructor Routes
-    Route::prefix('instructor')
-        ->middleware('can:access-instructor')
-        ->group(function () {
-
-            // Future instructor routes
-
-        });
-
     // Admin Routes
     Route::prefix('admin')
         ->middleware('can:access-admin')
@@ -199,9 +191,9 @@ Route::middleware(['auth:sanctum', 'can:active-account', 'verified'])->group(fun
         Route::get('/quizzes', 'quizzes');
         Route::get('/quizzes/generation-skills', 'quizGenerationSkills');
         Route::get('/quizzes/{quiz}', 'quiz');
-        Route::post('/quizzes', 'saveQuiz');
-        Route::put('/quizzes/{quiz}', 'saveQuiz');
-        Route::post('/skills/{skill}/quizzes/generate', 'generate')->middleware('throttle:3,1');
+        Route::post('/quizzes', [QuizController::class, 'store']);
+        Route::put('/quizzes/{quiz}', [QuizController::class, 'update']);
+        Route::post('/skills/{skill}/quizzes/generate', GenerateQuizController::class)->middleware('throttle:3,1');
         Route::get('/students', 'students');
         Route::get('/projects', 'projects');
         Route::put('/projects/{project}', 'review');

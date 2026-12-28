@@ -21,14 +21,14 @@ const draft = {
   video_public_id: null,
 };
 
-const lessonFields = Object.keys(draft).concat("video_url", "duration_seconds");
+const lessonFields = Object.keys(draft).concat("video_url", "duration_seconds", "review_version");
 const lessonFilters = [
-  ["", "All lessons"], ["ready", "Ready to publish"], ["draft", "Drafts"],
+  ["", "All lessons"], ["ready", "Ready for admin review"], ["draft", "Drafts"],
   ["published", "Published"], ["archived", "Archived"],
 ];
 const videoFilters = [
   ["", "All videos"], ["processing", "Processing"], ["failed", "Failed"],
-  ["uploaded", "Waiting to process"], ["ready", "Ready to publish"],
+  ["uploaded", "Waiting to process"], ["ready", "Ready for admin review"],
 ];
 
 function failureMessage(failure, fallback) {
@@ -38,7 +38,7 @@ function failureMessage(failure, fallback) {
 
 function LessonEditor({ lesson, onClose, onSaved }) {
   const skills = useResource("/api/instructor/skills");
-  const [editing, setEditing] = useState(lesson);
+  const [editing, setEditing] = useState(() => ({ ...lesson, status: lesson.status === "archived" ? "archived" : "draft" }));
   const [uploadPending, setUploadPending] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -46,8 +46,6 @@ function LessonEditor({ lesson, onClose, onSaved }) {
   const replacingVideo = editing.video_public_id !== lesson.video_public_id;
   const processing = Boolean(lesson.pending_content_version) && !replacingVideo;
   const processingFailed = processing && lesson.processing_status === "failed";
-  const hasVideo = Boolean(editing.video_public_id || editing.video_url);
-  const canPublish = hasVideo && !processing && !replacingVideo && Boolean(editing.transcript?.trim());
   const published = lesson.status === "published";
 
   useEffect(() => {
@@ -63,13 +61,12 @@ function LessonEditor({ lesson, onClose, onSaved }) {
     if (busy || uploadPending || skills.loading) return;
     setError("");
     setBusy(true);
-    const status = event.nativeEvent.submitter?.value || (published && !replacingVideo ? "published" : editing.status);
     const payload = Object.fromEntries(lessonFields.filter((field) => editing[field] !== undefined).map((field) => [field, editing[field]]));
     try {
       await getCsrfCookie();
       const { data } = await (lesson.id
-        ? api.put(`/api/instructor/lessons/${lesson.id}`, { ...payload, status })
-        : api.post("/api/instructor/lessons", { ...payload, status }));
+        ? api.put(`/api/instructor/lessons/${lesson.id}`, payload)
+        : api.post("/api/instructor/lessons", payload));
       onSaved(data);
     } catch (failure) {
       setError(failureMessage(failure, "Unable to save the lesson. Try again."));
@@ -145,18 +142,16 @@ function LessonEditor({ lesson, onClose, onSaved }) {
             {processingFailed ? <p>Video processing failed. <Link to="/instructor/resources?filter=failed">Review and retry</Link>.</p>
               : processing ? <p>Processing is running in the background. <Link to="/instructor/resources?filter=processing">Track progress</Link>.</p>
               : replacingVideo || !lesson.id ? <p>Attach a video and save the draft to start processing. You can continue working while it runs.</p>
-                : canPublish && !published ? <p>Review the transcript, then publish the lesson to make it available to learners.</p>
-                  : !published && <p>Add a video and a transcript before publishing.</p>}
-            {lesson.id && <label>Lesson visibility<select value={editing.status} onChange={(e) => change("status", e.target.value)}>
-              <option value="draft">Draft</option>
-              {published && !replacingVideo && <option value="published">Published</option>}
+                : <p>Review the transcript and save your draft. An admin checks the video and transcript before publishing.</p>}
+            {published && <Notice>Saving removes this lesson from student view until an admin approves it again. Learner progress is preserved.</Notice>}
+            {lesson.id && <label>Save as<select value={editing.status} onChange={(e) => change("status", e.target.value)}>
+              <option value="draft">Draft for review</option>
               <option value="archived" disabled={replacingVideo}>Archived</option>
             </select></label>}
             <div className="sp-actions">
-              <button className={canPublish && !published && editing.status !== "archived" ? "btn btn-outline" : "btn btn-primary"} value={editing.status} disabled={busy || uploadPending || skills.loading}>
-                {busy ? "Saving…" : editing.status === "draft" ? "Save draft" : "Save changes"}
+              <button className="btn btn-primary" disabled={busy || uploadPending || skills.loading}>
+                {busy ? "Saving." : editing.status === "archived" ? "Save as archived" : "Save draft"}
               </button>
-              {canPublish && !published && editing.status !== "archived" && <button className="btn btn-primary" value="published" disabled={busy || uploadPending || skills.loading}>Publish lesson</button>}
             </div>
             {error && <Notice error>{error}</Notice>}
           </aside>
@@ -199,7 +194,9 @@ export default function InstructorLessons({ resourcesOnly = false }) {
   function saved(lesson) {
     close();
     setNotice({
-      message: lesson.status === "published" ? "Lesson published." : lesson.processing_status === "transcribing" ? "Draft saved. Video processing has started." : "Lesson saved.",
+      message: lesson.status === "archived" ? "Lesson archived."
+        : lesson.processing_status === "transcribing" ? "Draft saved. Video processing has started."
+          : lesson.processing_status === "ready" ? "Draft saved for admin review." : "Draft saved.",
       lesson,
     });
   }
@@ -236,10 +233,9 @@ export default function InstructorLessons({ resourcesOnly = false }) {
       <Header title={resourcesOnly ? "Video processing" : "Lessons"} action={
         <Link className={resourcesOnly ? "btn btn-outline" : "btn btn-primary"} to="/instructor/lessons?new=1">New lesson</Link>
       }>
-        {resourcesOnly ? "Track transcripts and retry videos that need attention." : "Create lessons, review transcripts, and publish when ready."}
+        {resourcesOnly ? "Track transcripts and retry videos that need attention." : "Create lessons and save drafts for admin review."}
       </Header>
       {notice && <Notice error={notice.error}>{notice.message}</Notice>}
-      {notice?.lesson?.status === "published" && <Link className="instructor-followup" to={`/instructor/quizzes?generate=1&skill=${notice.lesson.skill_id}`}>Generate an assessment for this skill</Link>}
       {notice?.lesson?.processing_status === "transcribing" && <Link className="instructor-followup" to="/instructor/resources?filter=processing">Track video processing</Link>}
       <InstructorFilters list={list} searchLabel="Search lesson titles" options={resourcesOnly ? videoFilters : lessonFilters} refresh={resourcesOnly ? resource.refresh : undefined} />
       <ResourceState resource={resource}>
@@ -262,7 +258,7 @@ export default function InstructorLessons({ resourcesOnly = false }) {
                   {(processingActive || failed) && <LessonProcessingState lesson={row} showVersion={false} />}
                 </div>
                 <div className="instructor-meta instructor-record-status">
-                  <StatusPill value={ready ? "ready" : row.status} label={ready ? "Ready to publish" : undefined} />
+                  <StatusPill value={ready ? "ready" : row.status} label={ready ? "Ready for admin review" : undefined} />
                   {(resourcesOnly || processingActive || failed) && !ready && <StatusPill value={row.processing_status} label={processingActive ? "Processing" : undefined} />}
                 </div>
                 <div className="instructor-row-actions">
@@ -283,7 +279,7 @@ export default function InstructorLessons({ resourcesOnly = false }) {
         <InstructorPagination data={resource.data} page={list.page} setPage={list.setPage} />
       </ResourceState>
       {processing && <Confirm title={`Process ${processing.title}?`} label="Start processing" busy={busy} onConfirm={process} onCancel={() => setProcessing(null)}>
-        <p>Video processing runs in the background. The lesson will be a draft until you review its transcript and publish it.</p>
+        <p>Video processing runs in the background. The lesson will be a draft until an admin reviews and publishes it.</p>
         {notice?.error && <Notice error>{notice.message}</Notice>}
       </Confirm>}
     </>

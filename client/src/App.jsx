@@ -11,6 +11,7 @@ import LoadingScreen from "./components/ui/LoadingScreen";
 import "./styles/WorkspaceUi.css";
 import "./styles/Shell.css";
 import "./styles/Interface.css";
+import "./styles/CorbelDesign.css";
 
 const Home = lazy(() => import("./pages/Home"));
 const Workspace = lazy(() => import("./layouts/Workspace"));

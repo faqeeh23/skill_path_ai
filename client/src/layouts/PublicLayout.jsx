@@ -8,7 +8,7 @@ import Footer from "../components/layaout/Footer"
 export default function PublicLayout() {
     const { pathname } = useLocation()
     return (
-        <div className="app-shell" data-home={pathname === "/"}>
+        <div className="app-shell corbel-site" data-home={pathname === "/"}>
             <a className="skip-link" href="#main-content">Skip to content</a>
             <Navbar/>
             <main className="app-main" id="main-content" tabIndex={-1}>

@@ -84,10 +84,10 @@ export default function ExplorePaths({ basePath = "/paths", firstPath = false })
           <FontAwesomeIcon icon={faCompass} className="eyebrow-icon" />
           Discover your next skill
         </span>
-        <h1>{firstPath ? "Choose your first career path" : "Explore learning paths"}</h1>
+        <h1>{firstPath ? "Choose your career path" : "Explore learning paths"}</h1>
         <p>
           {firstPath
-            ? "Pick the career you want to work toward, then review and confirm one path to open your dashboard."
+            ? "Compare the skills in each path. Your choice is final. After you confirm, your dashboard will show any placement quiz you need before lessons begin."
             : "Find a learning journey that aligns with your goals, interests, and future."}
         </p>
       </section>

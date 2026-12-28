@@ -4,14 +4,14 @@
   box-sizing: border-box;
   min-block-size: clamp(14rem, 42vh, 28rem);
   padding: 1.5rem;
-  color: var(--text-muted, #506077);
+  color: var(--text-muted, #525B70);
   font: .875rem/1.5 var(--font-body, "Segoe UI", system-ui, sans-serif);
   text-align: center;
 }
 
 .site-loading--full {
   min-block-size: 100dvh;
-  background: var(--bg, #F5F7FC);
+  background: var(--bg, #F5F7FE);
 }
 
 body:has(#site-boot-loader) {
@@ -26,7 +26,7 @@ body:has(#site-boot-loader) {
 }
 
 .site-loading-brand {
-  color: var(--text, #072D59);
+  color: var(--text, #222735);
   font-size: clamp(1.6rem, 6vw, 2.1rem);
   font-weight: 750;
   letter-spacing: -.035em;
@@ -37,7 +37,7 @@ body:has(#site-boot-loader) {
   width: 100%;
   height: .25rem;
   margin-top: .4rem;
-  background: var(--border, #E2E8F0);
+  background: var(--border, #D2DAEB);
   overflow: hidden;
 }
 
@@ -45,7 +45,7 @@ body:has(#site-boot-loader) {
   display: block;
   width: 38%;
   height: 100%;
-  background: var(--color-accent, #072D59);
+  background: var(--color-accent, #222735);
   content: "";
   animation: site-loading-slide 1.35s ease-in-out infinite alternate;
 }
@@ -61,11 +61,11 @@ body:has(.site-loading-no-script) #site-boot-loader {
 }
 
 :root[data-theme="dark"] #site-boot-loader {
-  --bg: #0B1426;
+  --bg: #151821;
   --text: #ffffff;
-  --text-muted: #B8C7DB;
-  --border: #263B55;
-  --color-accent: #ffd34d;
+  --text-muted: #BEC5D6;
+  --border: #414655;
+  --color-accent: #647BFF;
 }
 
 @keyframes site-loading-slide {

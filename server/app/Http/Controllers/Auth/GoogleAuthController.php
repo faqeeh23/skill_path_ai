@@ -23,14 +23,25 @@ class GoogleAuthController extends Controller
     {
         $path = $request->query('path');
         $goal = $request->query('goal');
+        $returnTo = $request->query('return_to');
         if (is_string($path) && preg_match('/\A[a-z0-9][a-z0-9_-]{0,159}\z/i', $path)
             && is_string($goal) && preg_match('/\A[1-9][0-9]{0,15}\z/', $goal)) {
             $request->session()->put('google_path_intent', ['path' => $path, 'goal' => $goal]);
+        } elseif (is_string($returnTo) && $this->isStudentPage($returnTo)) {
+            $request->session()->put('google_path_intent', ['return_to' => $returnTo]);
         } else {
             $request->session()->forget('google_path_intent');
         }
 
         return Socialite::driver('google')->redirect();
+    }
+
+    private function isStudentPage(string $page): bool
+    {
+        return preg_match('~\A/dashboard/lessons/[1-9]\d*(?:\?resume=1)?(?:#lesson-tutor)?\z~', $page)
+            || preg_match('~\A/dashboard/assessment(?:\?(?:attempt|quiz|skill)=[1-9]\d*)?\z~', $page)
+            || preg_match('~\A/dashboard/path(?:\?(?:enrollment|skill)=[1-9]\d*(?:&skill=[1-9]\d*)?)?\z~', $page)
+            || preg_match('~\A/dashboard/explore/[a-z0-9_-]+\z~i', $page);
     }
 
     public function callback(Request $request): RedirectResponse
@@ -104,6 +115,10 @@ class GoogleAuthController extends Controller
 
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
+
+        if ($user->role === 'student' && isset($intent['return_to'])) {
+            return redirect()->away($frontend.$intent['return_to']);
+        }
 
         $destination = match (true) {
             ! $user->hasVerifiedEmail() => '/verify-email',

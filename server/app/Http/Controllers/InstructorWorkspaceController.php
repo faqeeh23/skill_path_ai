@@ -2,9 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Admin\GenerateQuizController;
-use App\Http\Controllers\Admin\LessonController;
-use App\Http\Controllers\Admin\QuizController;
+use App\Http\Requests\SaveLessonRequest;
 use App\Models\Enrollment;
 use App\Models\Lesson;
 use App\Models\Path;
@@ -12,7 +10,7 @@ use App\Models\Project;
 use App\Models\Quiz;
 use App\Models\Skill;
 use App\Notifications\LearningUpdate;
-use App\Services\VideoVerificationService;
+use App\Services\Learning\LessonEditor;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -66,18 +64,14 @@ class InstructorWorkspaceController extends Controller
     {
         abort_unless($lesson->instructor_id === $r->user()->id, 404);
 
-        return app(LessonController::class)->show($lesson);
+        return $lesson->loadEditorDetails();
     }
 
-    public function saveLesson(Request $r, VideoVerificationService $verification, ?Lesson $lesson = null)
+    public function saveLesson(SaveLessonRequest $request, LessonEditor $editor, ?Lesson $lesson = null)
     {
-        if ($lesson?->exists) {
-            abort_unless($lesson->instructor_id === $r->user()->id, 404);
-        }
-        $r->merge(['instructor_id' => $r->user()->id]);
-        $controller = app(LessonController::class);
+        $record = $editor->save($request->user(), $lesson ?? new Lesson, $request->validated());
 
-        return $lesson?->exists ? $controller->update($r, $lesson, $verification) : $controller->store($r, $verification);
+        return response()->json($record->loadEditorDetails(), $record->wasRecentlyCreated ? 201 : 200);
     }
 
     public function quizzes(Request $r)
@@ -106,25 +100,6 @@ class InstructorWorkspaceController extends Controller
         abort_unless($quiz->created_by === $r->user()->id, 404);
 
         return $quiz->load('questions.options')->loadCount('submissions');
-    }
-
-    public function saveQuiz(Request $r, ?Quiz $quiz = null)
-    {
-        if ($quiz?->exists) {
-            abort_unless($quiz->created_by === $r->user()->id, 404);
-        }
-        $controller = app(QuizController::class);
-
-        return $quiz?->exists ? $controller->update($r, $quiz) : $controller->store($r);
-    }
-
-    public function generate(Request $r, Skill $skill)
-    {
-        $lessons = $skill->lessons()->where('instructor_id', $r->user()->id);
-        abort_unless($lessons->exists(), 403, 'You can generate assessments for skills you teach.');
-        abort_unless($lessons->where('status', 'published')->exists(), 409, 'Publish one of your lessons for this skill before generating an assessment.');
-
-        return app(GenerateQuizController::class)->__invoke($r, $skill);
     }
 
     private function taughtPathIds(Request $r)

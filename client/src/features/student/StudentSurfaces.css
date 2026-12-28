@@ -1,0 +1,113 @@
+.student-workspace {
+  --student-panel-radius: 14px;
+  --student-control-radius: 8px;
+}
+
+.student-workspace .appBar .continueLearning {
+  flex: none;
+  gap: 8px;
+  padding: 0 14px;
+  background: var(--yellow);
+  color: var(--brand-on-accent);
+  font-size: .85rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .continueLearning svg { transition: transform .18s ease-out; }
+  .continueLearning:enabled:hover svg { transform: translateX(2px); }
+}
+@media (min-width: 760px) and (max-width: 950px), (max-width: 550px) {
+  .student-workspace .appBar .continueLearning { width: 44px; padding: 0; }
+  .continueLearning span { display: none; }
+}
+@media (max-width: 369px) {
+  .student-workspace .appBar { gap: 4px; padding-inline: 2%; }
+}
+
+.student-workspace :where(
+  .dashPanel, .currentLesson, .learner-panel, .learner-roadmap, .learner-next-step,
+  .learner-evidence-totals, .sp-panel, .learning-next, .path-detail-action-area,
+  .filters-bar, .path-roadmap-index,
+  .assessment-question, .assessment-attempt-sidebar, .assessment-results,
+  .lesson-player, .lesson-tutor, .student-account-identity, .workspaceDialog
+) {
+  border-radius: var(--student-panel-radius);
+}
+
+.student-workspace :where(.sp-list-row, .learning-next, .path-detail-intro, .student-account) {
+  overflow-wrap: anywhere;
+}
+.student-workspace .sp-list-row h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+.student-workspace .sp-list-row[data-unread="true"] {
+  border-inline-start: 3px solid var(--yellow);
+  padding-inline-start: 14px;
+}
+.student-workspace .btn {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.student-workspace :where(
+  .btn, .appBar .icon, .studentSearch, .rail nav a, .rail .account, .sp-icon-button,
+  .moreMenu a, .moreMenu button, .sp-notice, .billing-access-banner, .pathItem,
+  .assessment-option, .assessment-question-nav button, .skillNode, .skillBadge,
+  .board, .zoom, .learner-view-switch, .pathSummary .option, .progressToggle,
+  .lesson-tutor-message-inner, .lesson-tutor-citation, .lesson-tutor-compose,
+  .tutor-mark, .tutor-latest, .tutor-code, .lesson-tutor-message p code,
+  .lesson-tutor-prompts button, .student-account-steps li,
+  input:not([type=radio], [type=checkbox], [type=range]), select, textarea
+) {
+  border-radius: var(--student-control-radius);
+}
+
+.student-workspace :where(.learner-view-switch button) {
+  border-radius: 6px;
+}
+.student-workspace :where(.learner-project-record .learner-instructor-feedback) {
+  border-radius: 0 0 var(--student-panel-radius) 0;
+}
+@media (max-width: 720px) {
+  .student-workspace :where(.learner-project-record .learner-instructor-feedback) {
+    border-radius: 0 0 var(--student-panel-radius) var(--student-panel-radius);
+  }
+}
+
+.student-workspace :where(.streakTag, .learner-state, .learning-status, .track) {
+  border-radius: 99px;
+}
+
+.student-workspace :where(.avatar, .student-account-avatar, .lesson-tutor-pending i) {
+  border-radius: 50%;
+}
+.student-workspace .continueLabel::before {
+  border-radius: 50%;
+}
+
+.student-workspace :where(.lesson-player video, .lesson-player-empty, .assessment-clock) {
+  border-radius: var(--student-panel-radius) var(--student-panel-radius) 0 0;
+}
+
+@media (max-width: 800px) {
+  .student-workspace {
+    --student-panel-radius: 11px;
+  }
+  .student-workspace :where(.assessment-clock, .assessment-navigator) {
+    border-radius: var(--student-panel-radius);
+  }
+}
+
+
+.student-workspace .dashboard-metric { border-radius: var(--student-panel-radius); }
+.student-workspace .metric-icon { border-radius: var(--student-control-radius); }
+.student-workspace :where(.learning-home .miniSkills a) { border-radius: var(--student-control-radius); }
+.student-workspace :where(.learning-home .currentLesson) { border-radius: var(--student-panel-radius); }
+.student-workspace :where(.dashboard-orbit, .orbit-node, .dashboard-segments span, .dashboard-unassessed-track, .dashboard-code-toolbar i) { border-radius: 999px; }
+.student-workspace :where(.dashboard-orbit-mark, .dashboard-code-art, .dashboard-milestone-icon) { border-radius: var(--student-panel-radius); }
+.student-workspace :where(.dashboard-play-tile, .dashboard-next-badge, .dashboard-code-grid i) { border-radius: var(--student-control-radius); }

@@ -22,7 +22,7 @@
   display: inline-flex; min-height: 44px; width: 44px; align-items: center;
   justify-content: center;
 }
-:where(.appBar,.workspaceDialog) .icon:hover, .appBar .sp-icon-button:hover { background: var(--raised); }
+:where(.appBar,.workspaceDialog) .icon:hover, .appBar .sp-icon-button:hover { color: var(--accent); }
 /* Shell.jsx cascade from app.css, then the student.css rail and breakpoints. */
 body:has(dialog:modal) {
   overflow: hidden;
@@ -346,8 +346,8 @@ body:has(dialog:modal) {
   margin-top: 3px;
 }
 .studentShell .avatar {
-  background: linear-gradient(142deg, #fff4d8, var(--yellow));
-  color: var(--navy-blue);
+  background: linear-gradient(142deg, #E8EBFF, var(--yellow));
+  color: var(--brand-on-accent);
   font: 700 1.05rem var(--font-display);
   width: 35px;
   height: 35px;

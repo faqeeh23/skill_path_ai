@@ -4,8 +4,6 @@ import TechnologyMark from "../../../components/ui/TechnologyMark";
 import { Notice } from "../../../components/ui/SharedUi";
 import { ResourceState } from "../../learning/components/FeatureUi";
 import { useResource } from "../../learning/hooks/useResource";
-import { getCsrfCookie } from "../../services/authService";
-import api from "../../services/api";
 import { AdminStatus } from "./AdminData";
 import "./SkillAssessmentCards.css";
 
@@ -32,17 +30,11 @@ export default function SkillAssessmentCards() {
   const [group, setGroup] = useState("");
   const [readyOnly, setReadyOnly] = useState(false);
   const [page, setPage] = useState(1);
-  const [submitting, setSubmitting] = useState(null);
-  const [notice, setNotice] = useState(null);
-  const [acceptedRequest, setAcceptedRequest] = useState(null);
   const skills = catalog.data?.skills ?? [];
   const groups = [...new Set(skills.map((skill) => skill.group).filter(Boolean))].sort();
   const bySkill = new Map();
   for (const request of requests.data ?? []) {
     if (!bySkill.has(request.skill_id)) bySkill.set(request.skill_id, request);
-  }
-  if (acceptedRequest && bySkill.get(acceptedRequest.skill_id)?.id !== acceptedRequest.id) {
-    bySkill.set(acceptedRequest.skill_id, acceptedRequest);
   }
   const pending = [...bySkill.values()].some(queued);
   const refresh = useEffectEvent(() => {
@@ -66,38 +58,18 @@ export default function SkillAssessmentCards() {
   const currentPage = Math.min(page, pages);
   const shown = matches.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
-  async function generate(skill) {
-    setSubmitting(skill.id);
-    setNotice(null);
-    try {
-      await getCsrfCookie();
-      const { data } = await api.post(`/api/admin/skills/${skill.id}/quizzes/generate`);
-      setAcceptedRequest({ id: data.request_id, skill_id: skill.id, status: data.status });
-      setNotice({ message: data.message });
-      requests.refresh();
-      catalog.refresh();
-    } catch (failure) {
-      setNotice({ error: true, message: failure.response?.data?.message ?? "Unable to queue this assessment. Try again." });
-      requests.refresh();
-      catalog.refresh();
-    } finally {
-      setSubmitting(null);
-    }
-  }
-
   return (
     <ResourceState resource={catalog}>
       {catalog.data && <section aria-labelledby="skill-assessment-heading" className="skill-assessment-workspace">
         <header className="skill-assessment-heading">
           <div>
             <h2 id="skill-assessment-heading">Assessments by skill</h2>
-            <p>Generate a 20-question checkpoint from published lessons. Review the draft and answer key before publishing.</p>
+            <p>Choose a skill and question count. Review the draft and answer key before publishing.</p>
           </div>
           <button type="button" className="btn btn-outline" onClick={() => { requests.refresh(); catalog.refresh(); }}>Refresh status</button>
         </header>
         {!catalog.data.ai_configured && <Notice error>AI generation is unavailable. Configure the AI service to generate drafts.</Notice>}
         {requests.error && <Notice error>{requests.error}</Notice>}
-        {notice && <Notice error={notice.error}>{notice.message}</Notice>}
         <div className="sp-toolbar skill-assessment-filters">
           <label>Find a skill<input type="search" placeholder="Search by skill or group" value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} /></label>
           <label>Skill group<select value={group} onChange={(event) => { setGroup(event.target.value); setPage(1); }}>
@@ -132,9 +104,9 @@ export default function SkillAssessmentCards() {
                 </Link> : !queued(request) && !skill.has_context && <Link className="btn btn-outline" to={`/admin/content?skill_id=${skill.id}`}>
                   {skill.lessons_count > 0 ? "Open lessons" : "Manage lessons"}
                 </Link>}
-                {canGenerate && <button type="button" className="btn btn-primary" disabled={submitting !== null || requests.loading} onClick={() => generate(skill)}>
-                  {submitting === skill.id ? "Queuing…" : request?.status === "failed" ? "Retry generation" : skill.published_id ? "Generate new draft" : "Generate draft"}
-                </button>}
+                {canGenerate && <Link className="btn btn-primary" to={`?view=generate&skill=${skill.id}`}>
+                  {request?.status === "failed" ? "Retry generation" : "Generate questions"}
+                </Link>}
                 {skill.draft_id && skill.published_id && <Link to={assessmentLink(skill.published_id)}>View published</Link>}
               </div>
             </li>;

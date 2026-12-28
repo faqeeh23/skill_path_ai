@@ -7,6 +7,7 @@ use App\Models\Quiz;
 use App\Models\QuizSubmission;
 use App\Services\Assessment\QuizSubmissionService;
 use App\Services\Learning\LearnerJourney;
+use App\Services\Learning\PersonalizedPathService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -15,17 +16,18 @@ class AssessmentController extends Controller
     public function showAttempt(Request $request, QuizSubmission $attempt, QuizSubmissionService $service)
     {
         abort_unless($attempt->enrollment->user_id === $request->user()->id, 404);
-        if (! $attempt->submitted_at && $service->deadline($attempt)->isPast()) {
+        if (! $attempt->submitted_at && $attempt->expired()) {
             $service->finalizeExpired($attempt);
             $attempt->refresh();
         }
         $snapshot = $attempt->question_snapshot ?? [];
         $quiz = $attempt->quiz;
-        $deadline = $service->deadline($attempt, $quiz);
+        $deadline = $attempt->deadline();
 
         return [
             'id' => $attempt->id,
             'quiz_id' => $attempt->quiz_id,
+            'enrollment_id' => $attempt->enrollment_id,
             'title' => $quiz->title,
             'purpose' => $quiz->path_id ? 'placement' : 'checkpoint',
             'started_at' => $attempt->started_at,
@@ -50,7 +52,7 @@ class AssessmentController extends Controller
             $attempt = QuizSubmission::lockForUpdate()->findOrFail($attempt->id);
             abort_if($attempt->submitted_at, 409, 'This attempt was already submitted.');
             abort_unless($attempt->enrollment->status === 'active', 409, 'Resume this enrollment before editing answers.');
-            abort_if($attempt->started_at->copy()->addMinutes($attempt->quiz->time_limit_minutes ?? 10)->isPast(), 409, 'Assessment time expired.');
+            abort_if($attempt->expired(), 409, 'Assessment time expired.');
             abort_if((int) $attempt->draft_revision !== $data['revision'], 409, 'This attempt changed in another tab. Reload before continuing.');
             $snapshot = collect($attempt->question_snapshot ?? [])->keyBy('id');
             foreach ($data['answers'] as $id => $option) {
@@ -67,10 +69,13 @@ class AssessmentController extends Controller
         });
     }
 
-    public function index(Request $request, QuizSubmissionService $service)
+    public function index(Request $request, PersonalizedPathService $plans, LearnerJourney $journeys)
     {
         $enrollment = $request->user()->enrollments()->where('status', 'active')->first();
-        $journey = app(LearnerJourney::class)->for($enrollment);
+        if ($enrollment) {
+            $plans->refresh($enrollment);
+        }
+        $journey = $journeys->for($enrollment);
         $policy = [
             'placement' => 'Placement measures previously unassessed required skills. Saved answers are scored if time expires. Already measured skills are not retested.',
             'checkpoint' => 'Checkpoints can recommend extra practice when two or more answers for a skill are wrong. Placement never triggers that remediation.',
@@ -81,7 +86,12 @@ class AssessmentController extends Controller
         }
 
         $skills = $enrollment->path->skills()->pluck('skills.id');
-        $quizzes = Quiz::where('status', 'published')->where(fn ($q) => $q->where('path_id', $enrollment->path_id)->orWhereIn('skill_id', $skills))
+        $quizzes = Quiz::where('status', 'published')->where(function ($query) use ($skills, $journey) {
+            $query->whereIn('skill_id', $skills)->whereNull('path_id');
+            if ($journey['step'] === 'placement') {
+                $query->orWhere('id', $journey['quiz_id']);
+            }
+        })
             ->withCount(['questions', 'submissions as attempts_used' => fn ($attempts) => $attempts->where('enrollment_id', $enrollment->id)])
             ->get(['id', 'title', 'time_limit_minutes', 'max_attempts', 'path_id', 'skill_id']);
 
@@ -94,7 +104,7 @@ class AssessmentController extends Controller
                     'quiz_id' => $attempt->quiz_id,
                     'title' => $attempt->quiz->title,
                     'submitted_at' => $attempt->submitted_at,
-                    'resumable' => ! $attempt->submitted_at && ! $service->deadline($attempt, $attempt->quiz)->isPast(),
+                    'resumable' => $attempt->resumable(),
                 ]),
             'quizzes' => $quizzes->map(fn (Quiz $quiz) => [
                 'id' => $quiz->id,
@@ -113,7 +123,7 @@ class AssessmentController extends Controller
     {
         $enrollment = $request->user()->enrollments()->where('status', 'active')->firstOrFail();
         $attempt = $service->start($enrollment, $quiz);
-        $deadline = $service->deadline($attempt, $quiz);
+        $deadline = $attempt->deadline();
 
         return response()->json([
             'id' => $attempt->id,

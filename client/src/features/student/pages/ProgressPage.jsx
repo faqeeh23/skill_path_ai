@@ -9,7 +9,7 @@ export default function ProgressPage() {
   const enrollments = resource.data?.enrollments ?? [];
   return (
     <div className="learner-workspace learner-account-page">
-      <LearnerPageHeader title="Your learning history" description="Track assigned lessons across your learning paths.">
+      <LearnerPageHeader title="Your learning history" description="Track assigned lessons and review your saved progress.">
         <Link className="btn btn-outline" to="/dashboard/skills">View skill evidence</Link>
       </LearnerPageHeader>
       <ResourceState resource={resource}>

@@ -49,28 +49,28 @@ function Material({ state }) {
     <>
       <linearGradient id={'top' + state} x2=".3" y2="1">
         <stop
-          stopColor={active ? '#ffdf7c' : state === 0 ? '#315b88' : '#395679'}
+          stopColor={active ? '#AAB5FF' : state === 0 ? '#495678' : '#454F6D'}
         />
         <stop
           offset=".48"
-          stopColor={active ? '#bb8b15' : state === 0 ? '#123e6e' : '#213f61'}
+          stopColor={active ? '#647BFF' : state === 0 ? '#34405C' : '#383F59'}
         />
         <stop
           offset="1"
-          stopColor={active ? '#785203' : state === 0 ? '#072d59' : '#102842'}
+          stopColor={active ? '#3948B8' : state === 0 ? '#222735' : '#252B40'}
         />
       </linearGradient>
       <linearGradient id={'wall' + state}>
         {[
-          '#143b65',
+          '#35405C',
           glow,
-          '#11365d',
-          '#082749',
+          '#313A54',
+          '#222735',
           glow,
-          '#082a50',
-          '#051f3d',
+          '#252B40',
+          '#151821',
           glow,
-          '#102f51',
+          '#282D43',
         ].map((c, i) => (
           <stop
             key={i}
@@ -122,7 +122,7 @@ function Tile({ point, index, onSelect }) {
             <path
               d={slab}
               transform="translate(0 30)"
-              fill="#041e40"
+              fill="#151821"
               stroke={color}
               strokeOpacity=".4"
             />
@@ -156,7 +156,7 @@ function Tile({ point, index, onSelect }) {
             />
             <path
               d={side}
-              fill={active ? '#805b08' : mastered ? '#072d59' : '#183957'}
+              fill={active ? '#3948B8' : mastered ? '#222735' : '#303951'}
               opacity=".58"
             />
             <path
@@ -211,11 +211,11 @@ function Tile({ point, index, onSelect }) {
           </g>
           {mastered && (
             <g transform="translate(47 -25)">
-              <circle r="12" fill="var(--yellow)" stroke="#072d59" strokeWidth="2" />
+              <circle r="12" fill="var(--yellow)" stroke="#222735" strokeWidth="2" />
               <path
                 d="m-5 0 3 3.5 7-7"
                 fill="none"
-                stroke="#072d59"
+                stroke="#222735"
                 strokeWidth="2.8"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -230,7 +230,7 @@ function Tile({ point, index, onSelect }) {
                   y="-20"
                   width="142"
                   height="38"
-                  fill="#072d59"
+                  fill="#222735"
                   stroke="var(--yellow)"
                 />
                 <circle cx="-49" r="4.4" fill="var(--yellow)" />

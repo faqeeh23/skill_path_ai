@@ -21,6 +21,8 @@ class GenerateQuizJob implements ShouldQueue
 
     public const CHECKPOINT_QUESTIONS = 20;
 
+    public const MAX_CHECKPOINT_QUESTIONS = 40;
+
     public const MAX_PLACEMENT_QUESTIONS = 40;
 
     public int $timeout = 310;
@@ -88,7 +90,7 @@ class GenerateQuizJob implements ShouldQueue
             }
             $sourceLessonId = $skill->quizSourceLessons->first()->id;
             $skillIds = [$skill->id];
-            $count = self::CHECKPOINT_QUESTIONS;
+            $count = (int) (QuizGenerationRequest::whereKey($this->generationKey)->value('question_count') ?? self::CHECKPOINT_QUESTIONS);
             $data = $client->post('/internal/v1/quizzes/generate', [
                 'skill_id' => $skill->id, 'skill_name' => $skill->name, 'lesson_context' => $context, 'question_count' => $count,
             ])->throw()->json();

@@ -409,8 +409,8 @@ progress::-moz-progress-bar {
 }
 
 /* Original images retain their embedded colors. These inks also cover offline glyphs. */
-.tech-react { color: #61DAFB; background: #0B1426; }
-.tech-javascript { color: #F7DF1E; background: #171427; }
+.tech-react { color: #61DAFB; }
+.tech-javascript { color: #F7DF1E; }
 .tech-node { color: #5FA04E; }
 .tech-angular { color: #DD0031; }
 .tech-python { color: #3776AB; }
@@ -427,8 +427,6 @@ progress::-moz-progress-bar {
 .tech-csharp, .tech-dotnet { color: #512BD4; }
 .tech-sqlserver { color: #CC2927; }
 .tech-linux, .tech-github, .tech-express { color: #181717; }
-:where([data-theme="dark"], .skillNode.current) .sp-tech-mark:where(
-  .tech-angular, .tech-python, .tech-html, .tech-css, .tech-php, .tech-figma,
-  .tech-express, .tech-github, .tech-linux, .tech-django, .tech-mysql, .tech-csharp,
-  .tech-dotnet, .tech-typescript, .tech-sqlserver, .tech-postgresql, .tech-mongodb
-) { background: #FFFFFF; }
+:is([data-theme="dark"], .skillNode.current) .sp-tech-mark:is(.tech-express, .tech-github, .tech-linux, .tech-django) {
+  color: white;
+}

@@ -40,7 +40,7 @@ function SkillRow({ skill, state }) {
       </td>
       <td><div className="learner-skill-links">
         <Link to={`/dashboard/path?skill=${skill.id}`}>Roadmap</Link>
-        <Link to={`/dashboard/assessment?skill=${skill.id}`}>Assessments</Link>
+        <Link to={`/dashboard/assessment?skill=${skill.id}`}>View quizzes</Link>
       </div>
       {skill.updated_at && <small>Updated {new Date(skill.updated_at).toLocaleDateString(undefined, { dateStyle: "medium" })}</small>}
       </td>

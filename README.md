@@ -9,7 +9,7 @@ SkillPath AI helps learners decide what to study next. A learner chooses a caree
 
 ## How it works
 
-1. **Choose a path.** Search the catalog, compare technologies and inspect the modules and prerequisites for a career goal.
+1. **Choose one path.** Compare technologies, modules and prerequisites before confirming. Students can still browse the catalog after enrolling, but cannot switch paths.
 2. **Check your starting point.** Placement questions identify skills you already know and areas that need practice.
 3. **Learn with context.** Watch a lesson, ask the AI tutor a question and follow a citation back to the relevant part of the video.
 4. **Track progress.** Review quiz results, revisit skills that need work and submit project proposals for instructor feedback.

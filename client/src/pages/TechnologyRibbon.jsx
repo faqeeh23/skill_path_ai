@@ -1,25 +1,24 @@
+import { Link } from "react-router";
 import TechnologyMark from "../components/ui/TechnologyMark";
 import { technologyIcon } from "../components/ui/technologyIcons";
+import { ArrowRight } from "lucide-react";
 
-const technologies = [
-  "javascript", "typescript", "python", "php", "csharp",
-  "react", "angular", "node", "laravel", "dotnet",
-].map(technologyIcon);
-
-export default function TechnologyRibbon() {
-  return (
-    <section className="technology-ribbon" aria-labelledby="technology-ribbon-title">
-      <div className="study-width technology-ribbon-inner">
-        <h2 id="technology-ribbon-title">Languages &amp; frameworks</h2>
-        <ul>
-          {technologies.map(({ key, name }) => (
-            <li key={key}>
-              <TechnologyMark technology={key} size="md" />
-              <span>{name}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
+export default function TechnologyRibbon({ catalog }) {
+  const technologies = new Map();
+  for (const path of catalog?.paths ?? []) {
+    for (const key of [...(path.technology_keys ?? []), ...(path.skill_tree ?? path.skills ?? []).filter(skill=>skill.parent_id == null).map(skill=>skill.catalog_key ?? skill.slug ?? skill.name)]) {
+      const brand = technologyIcon(key);
+      if (brand.key !== "code" && !technologies.has(brand.key)) technologies.set(brand.key,brand);
+    }
+  }
+  if (!technologies.size) return null;
+  return <section className="wrap home-technology-section contentSection" aria-labelledby="technology-ribbon-title">
+    <div className="home-section-heading">
+      <div><h2 id="technology-ribbon-title">Discover by technology</h2><p>Explore the languages and frameworks in our published learning paths.</p></div>
+      <Link className="home-section-link" to="/paths">Browse catalog <ArrowRight size={17}/></Link>
+    </div>
+    <ul className="home-technology-grid">
+      {[...technologies.values()].slice(0,12).map(({key,name})=><li key={key}><Link to={"/paths?q="+encodeURIComponent(name)}><TechnologyMark technology={key} size="md"/><span>{name}</span><ArrowRight size={15} aria-hidden="true"/></Link></li>)}
+    </ul>
+  </section>;
 }

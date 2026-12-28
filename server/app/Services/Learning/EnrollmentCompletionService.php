@@ -6,13 +6,14 @@ use App\Models\Enrollment;
 
 class EnrollmentCompletionService
 {
-    public function for(Enrollment $enrollment): array
+    public function __construct(private readonly LearningWork $work) {}
+
+    public function for(Enrollment $enrollment, ?array $plan = null): array
     {
-        $requirements = $enrollment->path->skills()->wherePivot('is_required', true)
-            ->whereDoesntHave('children')->get();
-        $mastery = $enrollment->user->skills()->pluck('mastery_score', 'skills.id')->all();
-        $gaps = app(MasteryService::class)->gaps($requirements, $mastery);
-        $pending = app(LearningWork::class)->items($enrollment)->whereNull('completed_at');
+        $plan ??= $this->work->plan($enrollment);
+        $requirements = $plan['requirements'];
+        $gaps = $plan['gaps'];
+        $pending = $plan['items']->whereNull('completed_at');
         $pendingRequired = $pending->where('is_required_work', true);
         $pendingRemedial = $pending->where('source', 'remedial');
         $projectApproved = $enrollment->project?->status === 'approved';

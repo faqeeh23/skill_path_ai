@@ -29,6 +29,8 @@ export function Notice({ children, error = false, tone = "success" }) {
         text: children,
         icon: error ? "error" : tone,
         toast: true,
+        showCloseButton: true,
+        closeButtonAriaLabel: "Dismiss notification",
         position: "top-end",
         timer: 4500,
         timerProgressBar: true,

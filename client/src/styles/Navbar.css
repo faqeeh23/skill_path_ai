@@ -15,7 +15,7 @@
 }
 .sn-header[data-scrolled=true] {
   top: 10px;
-  box-shadow: 0 8px 28px #072d5917;
+  box-shadow: 0 8px 28px #22273517;
   padding-block: 9px;
 }
 .sn-bar {
@@ -368,7 +368,7 @@
   padding: 10px 20px;
 }
 .sn-start-link::after { display: none; }
-.sn-header .sn-icon-button:hover { background: var(--raised); }
+  .sn-header .sn-icon-button:hover { color: var(--accent); }
 @media (max-width: 1180px) { .sn-links { gap: 22px; } .sn-actions { gap: 5px; } }
 @media (max-width: 1080px) {
   .sp-nav-dialog.sn-drawer {

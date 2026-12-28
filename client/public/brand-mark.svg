@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>SkillPath AI</title>
-  <rect x="2" y="2" width="60" height="60" rx="15" fill="#072D59" stroke="#FFD34D" stroke-width="2"/>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="#222735" stroke="#647BFF" stroke-width="2"/>
   <path d="m23 26-9 8 9 8m18-16 9 8-9 8" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M28 46V34h8V20" fill="none" stroke="#FFD34D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="36" cy="18" r="4" fill="#FFD34D"/>
+  <path d="M28 46V34h8V20" fill="none" stroke="#647BFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="36" cy="18" r="4" fill="#647BFF"/>
 </svg>

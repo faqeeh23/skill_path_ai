@@ -54,6 +54,22 @@ class Enrollment extends Model
         return $this->hasMany(QuizSubmission::class);
     }
 
+    public function pendingPlacement(): ?QuizSubmission
+    {
+        return $this->quizSubmissions()->whereNull('submitted_at')
+            ->whereNotNull('started_at')->whereNotNull('question_snapshot')
+            ->whereHas('quiz', fn ($query) => $query->where('path_id', $this->path_id))
+            ->with('quiz')->latest('id')->first();
+    }
+
+    public function completedPlacementId(): ?int
+    {
+        return $this->quizSubmissions()
+            ->whereNotNull('submitted_at')
+            ->whereHas('quiz', fn ($quiz) => $quiz->where('path_id', $this->path_id))
+            ->latest('submitted_at')->latest('id')->value('id');
+    }
+
     public function project(): HasOne
     {
         return $this->hasOne(Project::class);

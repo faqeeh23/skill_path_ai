@@ -45,6 +45,10 @@
 .overviewGrid > * {
   min-width: 0;
 }
+@media (min-width: 1001px) {
+  .overviewGrid > .timePanel { grid-column: 2; grid-row: 1 / span 2; }
+  .overviewGrid > .skillStrip { grid-column: 1; grid-row: 2; }
+}
 .dashPanel,
 .currentLesson {
   border: 1px solid color-mix(in srgb, var(--line) 83%, transparent);
@@ -64,11 +68,28 @@
 .hub .dashPanel p {
   font-size: 0.9rem;
 }
-.pathLink svg {
-  transition: translate 0.23s;
+.placement-guide ol {
+  display: grid;
+  padding: 0;
+  margin: 1rem 0 0;
+  list-style: none;
 }
-.pathLink:hover svg {
-  translate: 3px 0;
+.placement-guide li {
+  display: flex;
+  gap: .75rem;
+  align-items: start;
+  padding-block: .85rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.placement-guide li + li { border-top: 1px solid var(--border); }
+.placement-guide li svg { flex: none; width: 20px; color: var(--text-muted); }
+.placement-guide li:first-child svg { color: var(--success); }
+.placement-guide [aria-current] svg { color: var(--accent); }
+.placement-guide small { display: block; color: var(--text-muted); font-weight: 400; margin-top: .2rem; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .pathLink svg { transition: transform 160ms var(--ease-out); }
+  .pathLink:hover svg { transform: translateX(3px); }
 }
 .currentLesson {
   position: relative;
@@ -180,10 +201,7 @@
   box-shadow: 0 3px 18px color-mix(in srgb, var(--navy-blue) 16.1%, transparent);
   text-shadow: none;
 }
-.lessonDetails .btn:hover {
-  background: var(--btn-hover);
-  translate: 0 -2px;
-}
+.lessonDetails .btn:hover { background: var(--btn-hover); }
 .ask {
   font-weight: 560;
   min-height: 42px;
@@ -210,6 +228,7 @@
   flex: 1;
   position: relative;
   display: grid;
+  grid-template-rows: 48px auto 1fr;
   justify-items: center;
   align-items: start;
   min-width: 0;
@@ -232,51 +251,31 @@
   top: 23px;
 }
 .miniSkills a.activeSkill:not(:first-child):before {
-  background: linear-gradient(90deg, var(--yellow), #fff4d8, var(--yellow), var(--yellow));
+  background: linear-gradient(90deg, var(--yellow), #E8EBFF, var(--yellow), var(--yellow));
   background-size: 210% 100%;
-  animation: skillFlow 2.5s linear infinite;
-}
-@keyframes skillFlow {
-  to {
-    background-position: -210%;
-  }
 }
 .skillBadge {
   position: relative;
+  overflow: hidden;
   display: grid;
   place-items: center;
   width: 48px;
   height: 48px;
-  background: var(--raised);
-  border: 1px solid var(--line);
-  transition:
-    transform 0.25s,
-    box-shadow 0.25s;
+  transition: transform 0.25s;
 }
+.skillBadge .sp-tech-mark { width: 100%; height: 100%; }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .miniSkills a:hover .skillBadge {
+  .miniSkills a:is(:hover, :focus-visible) .skillBadge {
     transform: translateY(-4px);
-    box-shadow: 0 6px 16px #0002;
   }
 }
 .miniSkills .activeSkill {
   color: var(--accent);
   font-weight: 620;
 }
-.activeSkill .skillBadge {
-  background: color-mix(in srgb, var(--frame), var(--accent) 18%);
-  border-color: var(--accent);
-  box-shadow:
-    0 0 0 4px color-mix(in srgb, var(--yellow) 12.9%, transparent),
-    0 0 21px color-mix(in srgb, var(--yellow) 21.2%, transparent);
-  animation: lessonGlow 3s ease-in-out infinite;
-}
-@keyframes lessonGlow {
-  50% {
-    box-shadow:
-      0 0 0 6px color-mix(in srgb, var(--yellow) 9.0%, transparent),
-      0 0 21px color-mix(in srgb, var(--yellow) 33.3%, transparent);
-  }
+.activeSkill .skillBadge + span {
+  text-decoration: underline 3px var(--yellow);
+  text-underline-offset: 4px;
 }
 @media (max-width: 1250px) {
   .overviewGrid {
@@ -297,6 +296,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .currentLesson,
+  .placement-guide,
   .skillStrip,
   .nextList {
     grid-column: span 2;
@@ -368,29 +368,30 @@
     font-size: 0.8rem;
     padding: 10px 14px;
   }
-  .skillStrip {
-    order: 2;
-  }
+  .skillStrip { order: 4; }
   .timePanel {
     order: 3;
   }
-  .planPreview {
-    order: 4;
-  }
+  .planPreview { order: 2; }
   .nextList {
     order: 5;
   }
   .miniSkills {
-    margin: 19px 0;
-    gap: 6px;
-    flex-wrap: wrap;
-    justify-content: center;
+    display: grid;
+    margin: 8px 0 0;
   }
-  .miniSkills a {
-    flex: 1 1 20%;
-    gap: 6px;
-    padding: 6px 0;
+  .hub .dashPanel .miniSkills a {
+    grid-template-columns: 48px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: 2px 14px;
+    padding: 12px 0;
+    text-align: start;
+    justify-items: start;
+    align-items: center;
+    font-size: .9rem;
   }
+  .miniSkills a + a { border-top: 1px solid var(--line); }
+  .miniSkills .skillBadge { grid-row: 1 / span 2; }
   .miniSkills a:not(:first-child):before {
     display: none;
   }
@@ -464,11 +465,25 @@
 .hub .dashPanel a:not(.btn) { color: var(--accent); }
 .hub .miniSkills small { font-size: .78rem; font-weight: 450; color: var(--muted); }
 .hub .miniSkills a { text-align: center; overflow-wrap: anywhere; }
-.hub .currentLesson .lessonDetails h2 { color: white; overflow-wrap: anywhere; }
+.hub .currentLesson .lessonDetails h2 { color: white; max-width: 100%; line-height: 1.14; }
 .hub .currentLesson .lessonDetails .ask { color: white; }
-.hub .currentLesson .lessonDetails .btn { border: 1px solid #ffffff99; }
+.hub .currentLesson .lessonDetails .btn {
+  background: var(--yellow);
+  color: var(--brand-on-accent);
+  min-height: 44px;
+}
+.hub .currentLesson .lessonDetails a:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+.hub .currentLesson .lessonDetails { overflow-wrap: anywhere; }
+.hub .currentLesson::before {
+  background: linear-gradient(90deg, var(--navy-blue), #222735cc 55%, #22273533);
+}
+@media (max-width: 680px) {
+  .hub .currentLesson::before { background: linear-gradient(90deg, var(--navy-blue), #222735aa); }
+}
+.hub .dashPanel .sp-technology-strip { max-block-size: 14rem; overflow-y: auto; margin-block: 8px; }
+.hub .sp-technology-item { min-width: 0; overflow-wrap: anywhere; }
 .hub .overviewGrid > .currentLesson:only-child { grid-column: 1 / -1; }
-.hub .hubTitle > div { min-width: 0; overflow-wrap: anywhere; }
+.hub .hubTitle > div { flex: 1 1 20rem; min-width: 0; overflow-wrap: anywhere; }
 .hub .pathLink { max-width: 100%; }
 .hub .learner-plain-list li { padding-inline: 0; }
 
@@ -542,5 +557,6 @@
 }
 @media (max-width:370px) { .ops .breakdown { grid-template-columns: 1fr; } .ops .breakdown h2 { grid-column: 1; } .dataRing { width: 125px; margin: auto; } }
 
-.hub .learner-meter-heading strong { animation: workspaceShow .36s ease; }
-.hub .planPreview .learner-plain-list { animation: workspaceShow .34s ease; }
+.student-workspace .currentLesson .lightTrace { animation: none; }
+.student-workspace .currentLesson .comet { display: none; }
+.student-workspace .currentLesson .summit { transition: none; transform: none; }

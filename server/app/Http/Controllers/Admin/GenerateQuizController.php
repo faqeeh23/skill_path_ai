@@ -21,7 +21,7 @@ class GenerateQuizController extends Controller
             $requests->limit(20);
         }
 
-        return $requests->get(['id', 'skill_id', 'status', 'quiz_id', 'error', 'updated_at']);
+        return $requests->get(['id', 'skill_id', 'question_count', 'status', 'quiz_id', 'error', 'updated_at']);
     }
 
     public function skills()
@@ -46,6 +46,12 @@ class GenerateQuizController extends Controller
 
     public function __invoke(Request $request, Skill $skill)
     {
+        if ($request->user()->role === 'instructor') {
+            $lessons = $skill->lessons()->where('instructor_id', $request->user()->id);
+            abort_unless($lessons->exists(), 403, 'You can generate assessments for skills you teach.');
+            abort_unless($lessons->where('status', 'published')->exists(), 409, 'An admin must publish one of your lessons for this skill before you can generate an assessment.');
+        }
+        $request->validate(['question_count' => ['sometimes', 'required', 'integer', 'min:1', 'max:'.GenerateQuizJob::MAX_CHECKPOINT_QUESTIONS]]);
         AssessableSkill::assertLeaf($skill->id);
         abort_unless(config('ai.token'), 503, 'AI service is not configured.');
         if ($request->user()->role === 'instructor') {
@@ -58,22 +64,27 @@ class GenerateQuizController extends Controller
             $user->newQuery()->lockForUpdate()->findOrFail($user->id);
             $requests = QuizGenerationRequest::where('user_id', $user->id)->where('skill_id', $skill->id);
             $pending = (clone $requests)->whereIn('status', ['queued', 'running'])->latest('created_at')->first();
-            if ($pending) {
-                return $pending;
-            }
-            $existing = $requests->latest('created_at')->latest('id')->first();
-            if ($existing?->status === 'completed' && Quiz::whereKey($existing->quiz_id)->where('status', 'draft')->exists()) {
+            $existing = $pending ?? $requests->latest('created_at')->latest('id')->first();
+            if ($pending || ($existing?->status === 'completed' && Quiz::whereKey($existing->quiz_id)->where('status', 'draft')->exists())) {
+                $count = (int) ($existing->question_count ?? GenerateQuizJob::CHECKPOINT_QUESTIONS);
+                abort_if($request->has('question_count') && $request->integer('question_count') !== $count, 409,
+                    "A request for {$count} questions already exists. Review that draft before generating another.");
+
                 return $existing;
             }
             $generation = $existing?->status === 'failed' ? $existing
                 : new QuizGenerationRequest(['id' => (string) Str::orderedUuid(), 'user_id' => $user->id, 'skill_id' => $skill->id]);
-            $generation->fill(['status' => 'queued', 'error' => null])->save();
+            $generation->fill([
+                'status' => 'queued', 'error' => null,
+                'question_count' => $request->integer('question_count', $generation->question_count ?? GenerateQuizJob::CHECKPOINT_QUESTIONS),
+            ])->save();
             GenerateQuizJob::dispatch($skill->id, $user->id, $generation->id)->afterCommit();
 
             return $generation;
         });
 
         return response()->json(['request_id' => $generation->id, 'status' => $generation->status,
+            'question_count' => $generation->question_count ?? GenerateQuizJob::CHECKPOINT_QUESTIONS,
             'message' => $generation->status === 'completed' ? 'A draft already exists for this request. Review it before publishing.' : 'Generation queued. You can return later to check its result.'], 202);
     }
 }

@@ -250,7 +250,6 @@
   place-items: center;
   width: 42px;
   height: 42px;
-  background: var(--surface2);
   color: var(--accent);
 }
 .placement-unavailable { margin-block-end: var(--placement-gap); padding: var(--placement-gap); }

@@ -8,7 +8,8 @@ import { Icon } from "../../components/ui/SharedUi";
 import api from "../services/api";
 import { Link } from "react-router";
 import { useResource } from "../learning/hooks/useResource";
-import SafeLessonText from "./SafeLessonText";
+import { ArrowDown, Sparkles } from "lucide-react";
+import SafeLessonText, { CopyText } from "./SafeLessonText";
 
 const starters = [
   "Summarize the key points.",
@@ -22,7 +23,7 @@ function timestampLabel(source) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
-function Message({ message, contentVersion, hasVideo, onSeek }) {
+export function Message({ message, contentVersion, hasVideo, onSeek }) {
   const fromLearner = message.role === "user";
   const sources =
     message.sources?.filter(
@@ -36,11 +37,14 @@ function Message({ message, contentVersion, hasVideo, onSeek }) {
       aria-label={fromLearner ? "You" : "Tutor"}
     >
       <div className="lesson-tutor-message-inner">
-        <strong>{fromLearner ? "You" : "Tutor"}</strong>
+        <div className="tutor-message-heading">
+          <strong>{fromLearner ? "You" : "AI tutor"}</strong>
+          {!fromLearner && <CopyText text={message.content} label="Copy answer" />}
+        </div>
         <SafeLessonText text={message.content} />
         {sources.length > 0 && (
           <div className="lesson-tutor-sources">
-            <span>Lesson sources</span>
+            <span>Video references</span>
             <ul>
               {sources.map((source, index) => {
                 const older =
@@ -54,18 +58,13 @@ function Message({ message, contentVersion, hasVideo, onSeek }) {
                 return (
                   <li key={source.source_id ?? index}>
                     {reason ? (
-                      <span>
-                        <span
-                          className="lesson-tutor-citation"
-                          data-unavailable="true"
-                          title={reason}
-                          aria-label={`${label}, ${reason}`}
-                        >
-                          {label} ({reason})
-                        </span>
-                        {!older && (
-                          <a href="#lesson-transcript">Read transcript</a>
-                        )}
+                      <span
+                        className="lesson-tutor-citation"
+                        data-unavailable="true"
+                        title={reason}
+                        aria-label={`${label}, ${reason}`}
+                      >
+                        {label} ({reason})
                       </span>
                     ) : (
                       <button
@@ -117,8 +116,11 @@ export default function TutorPanel({
   const [question, setQuestion] = useState("");
   const [delivery, setDelivery] = useState(null);
   const history = useRef(null);
+  const thread = useRef(null);
+  const newAnswer = useRef(false);
   const composer = useRef(null);
   const stickToBottom = useRef(true);
+  const [showLatest, setShowLatest] = useState(false);
   const activeRequest = useRef(null);
   const requestNumber = useRef(0);
   const busy = delivery?.status === "sending";
@@ -153,10 +155,26 @@ export default function TutorPanel({
 
   useEffect(() => () => activeRequest.current?.abort(), []);
 
+  useEffect(() => {
+    const viewport = history.current;
+    const observer = new ResizeObserver(() => {
+      if (stickToBottom.current) viewport.scrollTop = viewport.scrollHeight;
+    });
+    observer.observe(viewport);
+    return () => observer.disconnect();
+  }, []);
+
   useLayoutEffect(() => {
-    if (history.current && stickToBottom.current) {
-      history.current.scrollTop = history.current.scrollHeight;
+    const viewport = history.current;
+    if (viewport && stickToBottom.current) {
+      const reply = thread.current?.lastElementChild;
+      if (newAnswer.current && reply && reply.offsetHeight > viewport.clientHeight && viewport.clientHeight > 0) {
+        viewport.scrollTop += reply.getBoundingClientRect().top - viewport.getBoundingClientRect().top - 8;
+      } else {
+        viewport.scrollTop = viewport.scrollHeight;
+      }
     }
+    newAnswer.current = false;
   }, [messages, delivery, historyState]);
 
   async function send(text) {
@@ -165,6 +183,7 @@ export default function TutorPanel({
     activeRequest.current = controller;
     const id = `local-${++requestNumber.current}`;
     stickToBottom.current = true;
+    setShowLatest(false);
     setQuestion("");
     setDelivery({ id, question: text, status: "sending" });
 
@@ -176,6 +195,7 @@ export default function TutorPanel({
       );
       if (controller.signal.aborted) return;
       billing.refresh();
+      newAnswer.current = true;
       setMessages((previous) => [
         ...previous,
         { id, role: "user", content: text },
@@ -215,11 +235,19 @@ export default function TutorPanel({
       aria-labelledby="lesson-tutor-heading"
     >
       <header className="lesson-tutor-header">
-        <span className="orb" aria-hidden="true" />
+        <span className="tutor-mark"><Sparkles size={19} aria-hidden="true" /></span>
         <div>
-          <h2 id="lesson-tutor-heading">Lesson tutor</h2>
-          <p>Ask a question about this lesson.</p>
+          <h2 id="lesson-tutor-heading">AI lesson tutor</h2>
+          {billing.data && <p title={`Resets ${new Date(billing.data.usage.resets_at).toLocaleString()}`}>
+            {billing.data.usage.remaining} {billing.data.usage.remaining === 1 ? "question" : "questions"} left today
+          </p>}
         </div>
+        {showLatest && <button type="button" className="tutor-latest" onClick={() => {
+          stickToBottom.current = true;
+          history.current.scrollTop = history.current.scrollHeight;
+          history.current.focus({ preventScroll: true });
+          setShowLatest(false);
+        }}><ArrowDown size={15} aria-hidden="true" /> Latest</button>}
       </header>
       <div
         className="lesson-tutor-history"
@@ -230,6 +258,7 @@ export default function TutorPanel({
         onScroll={(event) => {
           const { scrollTop, scrollHeight, clientHeight } = event.currentTarget;
           stickToBottom.current = scrollHeight - scrollTop - clientHeight < 48;
+          setShowLatest(!stickToBottom.current);
         }}
       >
         {historyState === "loading" && (
@@ -261,7 +290,8 @@ export default function TutorPanel({
         )}
         {ready && !messages.length && !delivery && (
           <div className="lesson-tutor-empty">
-            <p>Start with a question or choose a prompt.</p>
+            <strong>What would you like to understand?</strong>
+            <p>Ask about this lesson or try a suggestion.</p>
             <div className="lesson-tutor-prompts">
               {starters.map((prompt) => (
                 <button
@@ -280,6 +310,7 @@ export default function TutorPanel({
         )}
         <div
           className="lesson-tutor-thread"
+          ref={thread}
           role="log"
           aria-label="Lesson messages"
         >
@@ -295,7 +326,7 @@ export default function TutorPanel({
         </div>
         {busy && (
           <p className="lesson-tutor-pending" role="status">
-            Preparing an answer…
+            <span aria-hidden="true"><i /><i /><i /></span> Preparing an answer…
           </p>
         )}
         {delivery?.status === "failed" && (
@@ -323,18 +354,6 @@ export default function TutorPanel({
           </div>
         )}
       </div>
-      {!ready && (
-        <p>
-          Check lesson access and your tutor allowance.{" "}
-          <Link to="/dashboard/billing">Usage and billing</Link>
-        </p>
-      )}
-      {billing.data && (
-        <p>
-          {billing.data.usage.remaining} tutor requests remain today. Resets{" "}
-          {new Date(billing.data.usage.resets_at).toLocaleString()}.
-        </p>
-      )}
       <form
         className="lesson-tutor-form"
         onSubmit={(event) => {
@@ -344,7 +363,13 @@ export default function TutorPanel({
           void send(question.trim());
         }}
       >
-        <label htmlFor="lesson-tutor-question">Your question</label>
+        {historyState === "loaded" && Boolean(contentVersion) && !ready && (
+          <p className="tutor-access">
+            Check lesson access and your tutor allowance.{" "}
+            <Link to="/dashboard/billing">Usage and billing</Link>
+          </p>
+        )}
+        <label className="sr-only" htmlFor="lesson-tutor-question">Your question</label>
         <div className="lesson-tutor-compose">
           <textarea
             id="lesson-tutor-question"

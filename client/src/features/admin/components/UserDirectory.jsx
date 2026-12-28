@@ -6,6 +6,7 @@ import { useAuth } from "../../../hooks/useAuth";
 import { listUsers } from "../services/userService";
 import { adminError, getAdmin } from "../services/adminService";
 import UserEditor from "./UserEditor";
+import InstructorSection from "./InstructorSection";
 import { AdminFeedback, AdminPagination, AdminResults, AdminSearch, AdminStatus } from "./AdminData";
 import AdminPanelHeading from "./AdminPanelHeading";
 import useAdminPanelFocus from "../hooks/useAdminPanelFocus";
@@ -107,6 +108,7 @@ export default function UserDirectory({ instructorsOnly = false, studentsOnly = 
       </Header>
 
       <div className="admin-data-view">
+      {instructorsOnly && <InstructorSection directory onCreated={clearFilters} />}
       <form className="sp-toolbar admin-record-toolbar admin-user-filters" onSubmit={applyFilters}>
         <AdminSearch value={draft.search} placeholder="Name or email…" onChange={(search) => setDraft({ ...draft, search })} />
         {!fixedRole && (

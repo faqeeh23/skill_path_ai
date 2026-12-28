@@ -1,6 +1,4 @@
-import { motion } from "motion/react";
-import useReducedMotion from "../../../hooks/useReducedMotion";
-import { X } from "lucide-react";
+import { ChevronDown, ListVideo } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "react-router";
 import {
@@ -15,6 +13,9 @@ import { ResourceState } from "../../learning/components/FeatureUi";
 import api from "../../services/api";
 import { getCsrfCookie } from "../../services/authService";
 import TutorPanel from "../../tutor/TutorPanel";
+import { learningStep, videoTime } from "../learningStep";
+import { lessonPlaylist } from "../lessonNavigation";
+import { LessonCourseOutline, LessonPager, LessonPanelSwitch } from "../components/LessonCoursePanel";
 import "./LessonPage.css";
 
 export default function LessonRoute() {
@@ -22,43 +23,68 @@ export default function LessonRoute() {
   return <LessonPage key={lessonId} lessonId={lessonId} />;
 }
 
+export function NextLessonAction({ journey, lessonId, skillQuizzes }) {
+  const step = journey?.href && learningStep(journey);
+  const repeat = step?.isLesson && String(journey.lesson_id) === String(lessonId);
+  return (
+    <div className="lesson-next-actions">
+      {!step || repeat ? (
+        <Link className="btn btn-outline" to="/dashboard/path">View roadmap</Link>
+      ) : (
+        <Link className="btn btn-primary" to={step.href}>
+          {step.isLesson ? `Next lesson · ${step.title}` : step.action}
+        </Link>
+      )}
+      {skillQuizzes && !step?.href.startsWith("/dashboard/assessment") && (
+        <Link className="btn btn-outline" to={skillQuizzes}>Quizzes for this skill</Link>
+      )}
+    </div>
+  );
+}
+
 function LessonPage({ lessonId }) {
   const url = `/api/student/lessons/${lessonId}`;
   const resource = useResource(url);
   const result = resource.data;
-  const reduced = useReducedMotion();
-  const { hash } = useLocation();
-  const tutor = useRef(null);
+  const locked = result?.access?.allowed === false;
+  const { hash, state, search } = useLocation();
+  const resumePlayback = new URLSearchParams(search).get("resume") === "1";
+  const planResource = useResource(result ? "/api/student/paths" : null);
+  const [panel, setPanel] = useState(() => hash === "#lesson-tutor" ? "tutor" : "curriculum");
+  const sidePanel = useRef(null);
+  function showTutor() {
+    setPanel("tutor");
+    requestAnimationFrame(() => {
+      sidePanel.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
+      document.getElementById("lesson-tutor-question")?.focus({ preventScroll: true });
+    });
+  }
   useEffect(() => {
-    const panel = tutor.current;
-    if (!panel || !result) return;
-    const mobile = matchMedia("(max-width: 970px)");
-    function sync() {
-      panel.close();
-      if (!mobile.matches) panel.open = true;
-      else if (hash === "#lesson-tutor") panel.showModal();
-      if (hash === "#lesson-tutor") document.getElementById("lesson-tutor-question")?.focus({ preventScroll: true });
-    }
-    sync();
-    mobile.addEventListener("change", sync);
-    return () => {
-      panel.close();
-      mobile.removeEventListener("change", sync);
-    };
-  }, [hash, result]);
+    if (hash !== "#lesson-tutor" || !result || locked) return;
+    const frame = requestAnimationFrame(() => {
+      setPanel("tutor");
+      requestAnimationFrame(() => {
+        sidePanel.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
+        document.getElementById("lesson-tutor-question")?.focus({ preventScroll: true });
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [hash, result, locked]);
   const [completed, setCompleted] = useState(false);
   const [completing, setCompleting] = useState(false);
   const [error, setError] = useState("");
+  const [unlockError, setUnlockError] = useState("");
   const [unlocking, setUnlocking] = useState(false);
   async function unlock() {
     setUnlocking(true);
-    setError("");
+    setUnlockError("");
     try {
       await getCsrfCookie();
       await api.post(`${url}/unlock`);
       resource.refresh();
+      planResource.refresh();
     } catch (failure) {
-      setError(
+      setUnlockError(
         failure.response?.data?.message ??
           "Unable to unlock. No extra allowance is consumed by retrying.",
       );
@@ -70,6 +96,7 @@ function LessonPage({ lessonId }) {
   const video = useRef(null);
   const progressQueue = useRef(Promise.resolve());
   const [saveState, setSaveState] = useState("");
+  const [savedPosition, setSavedPosition] = useState(null);
   const lastSaved = useRef(0);
   const position = useRef(0);
   useEffect(() => {
@@ -104,11 +131,16 @@ function LessonPage({ lessonId }) {
     };
   }, [url]);
   const isComplete = completed || Boolean(result?.completed_at);
+  const playlist = lessonPlaylist(planResource.data, lessonId, isComplete);
+  const activePanel = locked ? "curriculum" : panel;
+  const saved = savedPosition ?? result?.position_seconds ?? 0;
+  const next = useResource(isComplete ? "/api/student/journey" : null);
+  const retryCompletion = useRef(false);
 
   function saveProgress(markComplete = false) {
     if (markComplete) setCompleting(true);
     const position = Math.floor(
-      video.current?.currentTime ?? result.position_seconds ?? 0,
+      video.current?.currentTime ?? (result.playback_url ? position.current : result.position_seconds) ?? 0,
     );
 
     setSaveState("Saving progress…");
@@ -118,10 +150,16 @@ function LessonPage({ lessonId }) {
           position_seconds: position,
           completed: markComplete,
         });
-        if (markComplete) setCompleted(true);
+        if (markComplete) {
+          retryCompletion.current = false;
+          setCompleted(true);
+          planResource.refresh();
+        }
+        setSavedPosition(position);
         setSaveState("Progress saved");
         setError("");
       } catch {
+        if (markComplete) retryCompletion.current = true;
         setSaveState("Progress not saved");
         setError("Couldn’t save your progress. Try again.");
       } finally {
@@ -136,44 +174,64 @@ function LessonPage({ lessonId }) {
     player.currentTime = Number.isFinite(player.duration)
       ? Math.min(seconds, player.duration)
       : seconds;
-    if (window.matchMedia("(max-width: 970px)").matches) {
-      tutor.current?.close();
-      player.scrollIntoView({ block: "nearest" });
-      player.focus({ preventScroll: true });
-    }
+    player.scrollIntoView({ block: "nearest", behavior: "instant" });
+    player.focus({ preventScroll: true });
     player.play().catch(() => {});
+  }
+
+  function leaveVideo() {
+    const player = video.current;
+    if (!player || locked || completing) return;
+    position.current = player.currentTime;
+    if (!player.paused) player.pause();
+    else if (Math.floor(player.currentTime) !== saved) saveProgress();
   }
 
   return (
     <div className="lesson-room">
-      <Link className="lesson-room-back" to="/dashboard/path">
-        <Icon icon={faArrowLeft} /> Back to learning path
-      </Link>
+      <div className="lesson-room-toolbar">
+        <Link className="lesson-room-back" to="/dashboard/path" onClick={leaveVideo}><Icon icon={faArrowLeft} /> Learning path</Link>
+        {playlist.currentIndex >= 0 && <span className="lesson-current-count">Video {playlist.currentIndex + 1} of {playlist.items.length}</span>}
+        {result && <LessonPager playlist={playlist} leaving={leaveVideo} busy={completing}/>}
+      </div>
+      {state?.placementAttemptId && (
+        <p className="sp-notice success" role="status">
+          Placement completed{state.placementScore != null && ` · ${Math.round(state.placementScore * 100)}%`}. {state.expired && "Time ended and your saved answers were scored. "}
+          Your personalized plan is ready.{" "}
+          <Link to={`/dashboard/assessment?attempt=${state.placementAttemptId}`}>Review result</Link>
+        </p>
+      )}
       <ResourceState resource={resource}>
         {result && (
           <>
             <header className="lesson-room-heading">
               <div>
                 <h1 dir="auto">{result.lesson.title}</h1>
-                {result.lesson.description && (
-                  <p dir="auto">{result.lesson.description}</p>
-                )}
+                <div className="lesson-heading-meta">
+                  {result.lesson.duration_seconds > 0 && <span><Icon icon={faPlay} /> {videoTime(result.lesson.duration_seconds)} video</span>}
+                  {playlist.items[playlist.currentIndex]?.skill && <span>{playlist.items[playlist.currentIndex].skill}</span>}
+                  {isComplete && <span className="lesson-heading-complete"><Icon icon={faCircleCheck} /> Completed</span>}
+                </div>
               </div>
-              <button type="button"
-                className="btn btn-outline lesson-room-tutor-link" aria-haspopup="dialog"
-                onClick={() => tutor.current?.showModal()}
-              >
-                <Icon icon={faComments} /> Ask the tutor
-              </button>
+              <div className="lesson-heading-tools">
+                <button type="button" className="btn btn-outline" onClick={() => {
+                  setPanel("curriculum");
+                  sidePanel.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
+                }}><ListVideo size={17} aria-hidden="true" />Course content</button>
+                {!locked && <button type="button" className="btn btn-outline lesson-room-tutor-link" onClick={showTutor}><Icon icon={faComments} /> AI Tutor</button>}
+              </div>
             </header>
-            {result.access && !result.access.allowed && (
+            <div className="lesson-room-layout">
+            <div className="lesson-main-column">
+            {locked ? (
               <section className="learning-next">
-                <h2>Lesson access</h2>
+                <h2>{result.access.can_unlock ? "Unlock this video" : "This lesson is locked"}</h2>
                 <p>
                   {result.access.can_unlock
-                    ? `You have ${result.access.remaining} distinct lesson unlocks remaining across your account. Unlocking this lesson uses one; replaying it does not use another.`
-                    : "This lesson is locked by your current learning-access allowance. Your recorded history is preserved."}
+                    ? `You have ${result.access.remaining} trial unlocks left. This lesson uses one. You can replay it without using another.`
+                    : "Review your subscription to get access. Your progress is saved."}
                 </p>
+                <Notice error>{unlockError}</Notice>
                 {result.access.can_unlock ? (
                   <button
                     className="btn btn-accent"
@@ -187,9 +245,9 @@ function LessonPage({ lessonId }) {
                     Review access or upgrade
                   </Link>
                 )}
+                {isComplete && next.data && <NextLessonAction journey={next.data.journey} lessonId={lessonId} />}
               </section>
-            )}
-            <div className="lesson-room-layout">
+            ) : (
               <section
                 className="lesson-player"
                 aria-label="Lesson video and progress"
@@ -204,11 +262,8 @@ function LessonPage({ lessonId }) {
                     aria-label={`Lesson video for ${result.lesson.title}`}
                     onLoadedMetadata={(event) => {
                       const player = event.currentTarget;
-                      if (!player.currentTime && result.position_seconds > 0) {
-                        player.currentTime = Math.min(
-                          player.duration || Infinity,
-                          result.position_seconds,
-                        );
+                      if ((!isComplete || resumePlayback) && !player.currentTime && saved > 0 && saved < player.duration) {
+                        player.currentTime = saved;
                       }
                       setPlaybackError(false);
                     }}
@@ -225,7 +280,9 @@ function LessonPage({ lessonId }) {
                     onPause={(event) => {
                       if (!event.currentTarget.ended) saveProgress();
                     }}
-                    onEnded={() => saveProgress()}
+                    onEnded={() => {
+                      if (!isComplete && !completing) saveProgress(true);
+                    }}
                     onError={() => setPlaybackError(true)}
                   />
                 ) : (
@@ -250,6 +307,7 @@ function LessonPage({ lessonId }) {
                   </div>
                 )}
                 <div className="lesson-player-footer">
+                  <div className="lesson-playback-info">
                   <span
                     role="status"
                     className="lesson-player-status"
@@ -257,90 +315,74 @@ function LessonPage({ lessonId }) {
                   >
                     {isComplete ? (
                       <>
-                        <motion.span className={completed ? "completion-mark" : ""}
-                          initial={completed && !reduced ? { scale: .2 } : false}
-                          animate={{ scale: 1 }} transition={{ type: "spring" }}>
+                        <span className={completed ? "completion-mark" : ""}>
                           <Icon icon={faCircleCheck} />
-                        </motion.span> Lesson completed
+                        </span> Lesson completed
                       </>
                     ) : (
-                      "Lesson progress"
+                      result.playback_url && !playbackError ? "In progress" : "Lesson incomplete"
                     )}
                   </span>
+                  {result.playback_url && !playbackError && !isComplete && (
+                    <div className="lesson-save-detail">
+                      <span>{saveState || (saved > 0 ? "Saved position" : "Your progress saves automatically")}
+                        {saved > 0 && ` · ${videoTime(saved)}`}</span>
+                      {saved > 0 && <button type="button" onClick={() => {
+                        video.current.currentTime = 0;
+                        position.current = 0;
+                        saveProgress();
+                        video.current.focus();
+                      }}>Start over</button>}
+                    </div>
+                  )}
+                  </div>
                   {isComplete ? (
-                    <Link className="btn btn-outline" to="/dashboard/path">
-                      Continue learning
-                    </Link>
+                    next.loading ? <span role="status">Checking your plan…</span>
+                      : next.error ? <button className="btn btn-outline" onClick={next.refresh}>Retry loading your plan</button>
+                      : <NextLessonAction journey={next.data?.journey} lessonId={lessonId} skillQuizzes={result.skill_quizzes_href} />
                   ) : (
                     <button
                       type="button"
                       className="btn btn-primary"
-                      disabled={completing || result.access?.allowed === false}
+                      disabled={completing}
                       onClick={() => saveProgress(true)}
                     >
-                      {completing ? "Saving…" : "Mark lesson complete"}
+                      {completing ? "Saving..." : "Mark complete"}
                     </button>
                   )}
                 </div>
-                <p role="status">{saveState}</p>
                 {error && (
                   <div className="lesson-player-error">
                     <Notice error>{error}</Notice>
                     <button
                       className="btn btn-outline"
-                      onClick={() => saveProgress()}
+                      onClick={() => saveProgress(retryCompletion.current)}
                     >
                       Retry saving
                     </button>
                   </div>
                 )}
-                {result.access?.allowed !== false && (
-                  <Transcript lessonId={lessonId} />
-                )}
               </section>
-              <dialog ref={tutor} className="lesson-chat-panel" aria-label="Lesson tutor"
-                onClick={event => {
-                  if (event.target.closest('a[href="#lesson-transcript"]') && tutor.current.matches(":modal")) tutor.current.close();
-                }}>
-                <button className="close-tutor" type="button" onClick={() => tutor.current.close()}>
-                  <X size={18} />Close tutor
-                </button>
-              <TutorPanel
-                lessonId={lessonId}
-                contentVersion={result.lesson.content_version}
-                hasVideo={Boolean(result.playback_url) && !playbackError}
-                canAsk={result.access?.allowed !== false}
-                onSeek={seekToCitation}
-              />
-              </dialog>
+            )}
+              {result.lesson.description && <details className="lesson-description">
+                <summary>About this lesson &amp; source attribution <ChevronDown size={17} aria-hidden="true" /></summary>
+                <p dir="auto">{result.lesson.description}</p>
+              </details>}
+            </div>
+            <aside ref={sidePanel} className="lesson-side-panel" data-panel={activePanel} aria-label="Course content and AI tutor">
+              <LessonPanelSwitch panel={activePanel} locked={locked} onChange={setPanel}/>
+              <div id="lesson-course-panel" className="lesson-side-content" hidden={activePanel !== "curriculum"}>
+                <LessonCourseOutline playlist={playlist} lessonId={lessonId} resource={planResource} leaving={leaveVideo}/>
+              </div>
+              {!locked && <div id="lesson-tutor-panel" className="lesson-side-content" hidden={activePanel !== "tutor"}>
+                <TutorPanel lessonId={lessonId} contentVersion={result.lesson.content_version}
+                  hasVideo={Boolean(result.playback_url) && !playbackError} canAsk={!locked} onSeek={seekToCitation}/>
+              </div>}
+            </aside>
             </div>
           </>
         )}
       </ResourceState>
     </div>
-  );
-}
-
-function Transcript({ lessonId }) {
-  const [open, setOpen] = useState(false);
-  const resource = useResource(
-    open ? `/api/student/lessons/${lessonId}/transcript` : null,
-  );
-  return (
-    <details
-      className="learning-transcript"
-      id="lesson-transcript"
-      onToggle={(event) => setOpen(event.currentTarget.open)}
-    >
-      <summary>Read the lesson transcript</summary>
-      {open && (
-        <ResourceState resource={resource}>
-          <p>
-            {resource.data?.transcript ||
-              "A readable transcript is not available for this lesson version."}
-          </p>
-        </ResourceState>
-      )}
-    </details>
   );
 }

@@ -1,9 +1,9 @@
 import { Link } from "react-router";
 import { useResource } from "../learning/hooks/useResource";
-export default function BillingAccessBanner() {
+export default function BillingAccessBanner({ compact = false }) {
   const resource = useResource("/api/billing/subscription");
   const data = resource.data;
-  if (!data?.enabled) return null;
+  if (!data?.enabled || (compact && data.plan === "pro")) return null;
   return (
     <aside className="billing-access-banner" aria-label="Learning access">
       <p>

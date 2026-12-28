@@ -11,7 +11,8 @@ from app.api.internal import authorize
 router = APIRouter(prefix="/internal/v1", dependencies=[Depends(authorize)])
 
 CHECKPOINT_QUESTIONS = 20
-MAX_PLACEMENT_QUESTIONS = 40
+MAX_QUESTIONS = 40
+MAX_PLACEMENT_QUESTIONS = MAX_QUESTIONS
 QUESTIONS_PER_BATCH = 8
 
 class Option(BaseModel):
@@ -52,7 +53,7 @@ class GeneratedQuestion(BaseModel):
 class QuizDraft(BaseModel):
     model_config = ConfigDict(extra="forbid")
     title: str = Field(min_length=1, max_length=255)
-    questions: list[Question] = Field(min_length=1, max_length=MAX_PLACEMENT_QUESTIONS)
+    questions: list[Question] = Field(min_length=1, max_length=MAX_QUESTIONS)
     @model_validator(mode="after")
     def unique_questions(self):
         if len({q.text.strip().casefold() for q in self.questions}) != len(self.questions):
@@ -64,7 +65,7 @@ class GenerateRequest(BaseModel):
     skill_id: int = Field(gt=0)
     skill_name: str = Field(min_length=1, max_length=255)
     lesson_context: str = Field(min_length=50, max_length=16000)
-    question_count: int = Field(default=CHECKPOINT_QUESTIONS, ge=CHECKPOINT_QUESTIONS, le=CHECKPOINT_QUESTIONS)
+    question_count: int = Field(default=CHECKPOINT_QUESTIONS, ge=1, le=MAX_QUESTIONS, strict=True)
 
 class PlacementSkill(BaseModel):
     model_config = ConfigDict(extra="forbid")

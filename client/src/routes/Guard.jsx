@@ -32,7 +32,7 @@ export default function Guard({
     }
 
     if (requireVerified && !user.email_verified_at) {
-        return <Navigate to={withPathIntent("/verify-email", pathIntent(location.search))} replace />;
+        return <Navigate to={withPathIntent("/verify-email", pathIntent(location.search))} state={{ from: location }} replace />;
     }
 
     if (role && user.role !== role) {

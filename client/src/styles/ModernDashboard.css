@@ -1,0 +1,189 @@
+/* Dashboard design system: shared by student, instructor and admin.
+   The existing SkillPath theme variables remain the source of truth. */
+.studentShell {
+  --workspace-card-radius: var(--corbel-card-radius);
+  --workspace-control-radius: var(--corbel-control-radius);
+  --workspace-card-shadow: var(--corbel-surface-shadow);
+  --student-panel-radius: var(--workspace-card-radius);
+  --student-control-radius: var(--workspace-control-radius);
+}
+@media (min-width:1151px) {
+  .studentShell:not(.mini) { --rail: 248px; }
+}
+.studentShell .rail {
+  border-inline-end: 1px solid var(--border);
+  padding: 21px 14px 17px;
+}
+.studentShell .rail .brand { margin-block-end: 20px; }
+.studentShell .rail nav { gap: 3px; }
+.studentShell .rail nav a, .studentShell .railEnd :is(button,a) {
+  
+  min-width: 0;
+}
+.studentShell .rail nav a.active {
+  position: relative;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+.studentShell .rail nav a.active::before {
+  content: ""; position: absolute; inset-inline-start: 0; inset-block: 9px;
+  width: 3px;  background: var(--yellow);
+}
+.studentShell .rail nav a.active svg { stroke-width: 2.3; }
+.studentShell .railEnd .account {
+  border: 1px solid var(--border); padding: 10px; margin-top: 8px; background: var(--surface2);
+}
+.studentShell .appBar {
+  background: var(--surface); padding-inline: clamp(16px, 3vw, 36px);
+  min-height: 72px;
+}
+.studentShell .appBar .studentSearch {
+   min-height: 42px; background: var(--surface2);
+}
+.studentShell .appBody.sp-content { width: min(calc(100% - 64px), 1440px); padding-block: 30px 72px; }
+.studentShell .appBody :is(.hubTitle,.learner-page-heading,.sp-page-heading) {
+  padding-block-end: 17px; border-block-end: 1px solid var(--border);
+  margin-block-end: 22px;
+}
+.studentShell .appBody :is(.hubTitle,.learner-page-heading,.sp-page-heading) h1 {
+  color: var(--heading); letter-spacing: -.045em; text-wrap: balance;
+}
+.studentShell .appBody :is(.dashPanel,.currentLesson,.learner-panel,.learner-roadmap,.learner-next-step,.sp-panel,.admin-overview-panel,.instructor-list,.instructor-editor,.learner-evidence-totals) {
+  
+  box-shadow: var(--workspace-card-shadow);
+}
+.studentShell .appBody :is(.btn,a,button,summary,input,select,textarea):focus-visible {
+  outline: 2px solid var(--color-accent-text); outline-offset: 3px;
+}
+/* Modern course dashboard: compact summary, focused next action, readable progress. */
+.learning-home .hubTitle { align-items: end; }
+.learning-home .hubTitle .pathLink { margin-block-start: 8px; font-weight: 550; }
+.learning-home .streakTag { padding: 12px 15px;  min-height: 44px; }
+.learning-home .dashboard-metrics {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--student-gap);
+  margin: 0 0 var(--student-gap); padding: 0;
+}
+.learning-home .dashboard-metric {
+  position: relative; display: grid; grid-template-columns: 1fr auto; gap: 9px 16px;
+  min-width: 0; border: 1px solid var(--border); 
+  background: var(--surface); padding: clamp(16px,2vw,23px); box-shadow: var(--workspace-card-shadow);
+}
+.learning-home .dashboard-metric dt { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.learning-home .dashboard-metric .metric-label { align-self: center; color: var(--text-muted); font-size: .88rem; font-weight: 600; overflow-wrap: anywhere; }
+.learning-home .dashboard-metric .metric-icon { flex: none; width: 42px; height: 42px; display: grid; place-items: center; align-self: start; color: var(--color-accent-text); background: var(--surface2);  }
+.learning-home .dashboard-metric:nth-child(2) .metric-icon { background: var(--highlight-surface); color: var(--highlight-ink); }
+.learning-home .dashboard-metric dd { grid-column:1; margin:0; }
+.learning-home .dashboard-metric .metric-value { font: 700 clamp(1.6rem,3vw,2.25rem)/1.12 var(--font-display); color: var(--heading); font-variant-numeric: tabular-nums; }
+.learning-home .dashboard-metric .metric-caption { grid-column:1 / -1; color: var(--text-muted); font-size: .78rem; line-height: 1.6; }
+.learning-home .overviewGrid { grid-template-columns: minmax(0,1.65fr) minmax(0,1fr); align-items: stretch; }
+.learning-home .overviewGrid > :is(.currentLesson,.placement-guide,.skillStrip,.nextList,.timePanel,.planPreview) { grid-area: auto; min-width:0; }
+@media (min-width:1001px) {
+  .learning-home .overviewGrid > .currentLesson { grid-column: 1; grid-row:1; }
+  .learning-home .overviewGrid > .timePanel { grid-column:2; grid-row:1 / span 2; }
+  .learning-home .overviewGrid > .placement-guide { grid-column:2; }
+  .learning-home .overviewGrid > .skillStrip { grid-column:1; grid-row:2; }
+  .learning-home .overviewGrid > .planPreview { grid-column:1; }
+  .learning-home .overviewGrid > .nextList { grid-column:2; }
+  .learning-home .overviewGrid > .currentLesson:only-child { grid-column:1 / -1; }
+}
+.studentShell .hub .currentLesson {
+  min-height: clamp(250px,25vw,322px); 
+  background: var(--navy-blue); padding: clamp(22px,3vw,36px); border: 1px solid color-mix(in srgb,var(--yellow) 20%,var(--navy-blue));
+}
+.studentShell .hub .currentLesson .lessonDetails { max-width: min(100%, 540px); position:relative; z-index:1; }
+.studentShell .hub .currentLesson .lessonDetails h2 { font-size: clamp(1.65rem,3vw,2.6rem); line-height: 1.12; }
+.studentShell .hub .currentLesson .lessonDetails p { max-width: 52ch; line-height: 1.6; color: var(--blueprint-muted); }
+.studentShell .hub .currentLesson::before { background: linear-gradient(95deg,var(--navy-blue) 4%,color-mix(in srgb, var(--navy-blue) 92%, transparent) 48%,color-mix(in srgb, var(--navy-blue) 40%, transparent) 100%); }
+.studentShell .hub .currentLesson .summit { opacity: .64; }
+.learning-home .hubTitle + .sp-panel { margin-block-start: 12px; }
+.learning-home .dashPanel { padding: clamp(17px,2vw,25px); }
+.learning-home .dashPanel .learner-panel-heading { align-items: start; gap: 12px; }
+.learning-home .dashPanel .learner-panel-heading h2 { font-size: clamp(1.1rem,1.4vw,1.35rem); }
+.learning-home .dashPanel .learner-panel-heading > a { flex-shrink: 0; font-size: .8rem; text-underline-offset: 3px; }
+.learning-home .dashPanel .learner-panel-heading > a:hover { text-decoration: underline; }
+.learning-home .learner-progress .progressRing { margin-block: 20px; }
+.learning-home .learner-progress .learner-facts { padding-top: 12px; border-top:1px solid var(--border); }
+.learning-home .miniSkills {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr)); gap:10px; margin: 10px 0 0;
+}
+.learning-home .dashPanel .miniSkills a {
+  display: grid; grid-template-columns: 44px minmax(0,1fr); grid-template-rows: auto auto;
+  align-items:center; justify-items:start; gap: 3px 10px; padding: 10px;
+  border:1px solid var(--border);  font-size:.9rem; text-align:start;
+  background:var(--surface); min-height:70px;
+}
+.learning-home .miniSkills a::before { display:none; }
+.learning-home .miniSkills .skillBadge { grid-row:1 / span 2; width:44px; height:44px; }
+.learning-home .miniSkills a.activeSkill { border-color:var(--color-accent-text); background:var(--color-accent-soft); }
+.learning-home .activeSkill .skillBadge + span { text-decoration:none; font-weight:700; }
+.learning-home .miniSkills a small { color: var(--text-muted); font-size:.76rem; }
+.learning-home .learner-plain-list li { padding-block:13px; }
+.learning-home .learner-plain-list li a { min-width:0; overflow-wrap:anywhere; font-weight:600; }
+.learning-home .learner-plain-list li > span { flex-shrink:0; font-size:.78rem; font-variant-numeric:tabular-nums; }
+.learning-home .placement-guide li {  padding-inline:12px; margin:5px 0; }
+.learning-home .placement-guide li[aria-current] { border: 1px solid var(--border); background: var(--color-accent-soft); }
+.learning-home .placement-guide li + li { border-top:0; }
+.learning-home .placement-guide li[aria-current] svg { color:var(--color-accent-text); }
+/* Instructor and admin cards use the same spacing, not fabricated trend data. */
+.studentShell .admin-summary .admin-summary-metrics,
+.studentShell .instructor-metrics {
+  gap:var(--student-gap); border:0; background:transparent; margin-block-end:var(--student-gap);
+}
+.studentShell .admin-summary .admin-summary-metrics > div,
+.studentShell .instructor-metrics > a {
+  border:1px solid var(--border); background:var(--surface); 
+  padding:clamp(16px,2vw,24px); box-shadow:var(--workspace-card-shadow);
+}
+.studentShell .admin-summary .admin-summary-metrics dt svg {
+  padding:9px; box-sizing:content-box; width:18px; height:18px; 
+  color:var(--color-accent-text); background:var(--color-accent-soft); flex:none;
+}
+.studentShell .admin-summary .admin-summary-metrics dt { align-items:center; line-height:1.45; }
+.studentShell .admin-summary .admin-summary-metrics dd, .studentShell .instructor-metrics strong { color:var(--heading); }
+.studentShell .admin-summary .admin-summary-metrics .admin-summary-context { color:var(--text-muted); }
+.studentShell :is(.instructor-list,.admin-overview-panel) :is(.instructor-list-heading,header) {
+  background:var(--surface); border-bottom:1px solid var(--border);
+}
+.studentShell .ops .breakdown h2 { font-size:1.22rem; letter-spacing:-.02em; }
+.studentShell .ops .breakdown { align-content:center; }
+@media (max-width:1000px) {
+  .learning-home .overviewGrid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .learning-home .overviewGrid > :is(.currentLesson,.placement-guide,.skillStrip,.nextList) { grid-column:1/-1; }
+  .learning-home .overviewGrid > .timePanel { grid-column:1; }
+  .learning-home .overviewGrid > .planPreview { grid-column:2; }
+}
+@media (max-width:759px) {
+  .studentShell .appBody.sp-content { width:calc(100% - 28px); padding-block:20px 100px; }
+  .studentShell .rail { padding:6px 4px calc(5px + env(safe-area-inset-bottom)); border-inline-end:0; }
+  .studentShell .rail nav a.active::before { width:22px; height:3px; inset-block:0 auto; inset-inline:50% auto; transform:translateX(-50%); }
+  .studentShell .appBar { min-height:64px; padding-inline:12px; }
+  .studentShell .appBar .studentSearch { min-height:40px; }
+  .learning-home .dashboard-metrics { gap:8px; }
+  .learning-home .dashboard-metric { padding:12px; gap:5px; }
+  .learning-home .dashboard-metric .metric-label { font-size:.73rem; }
+  .learning-home .dashboard-metric .metric-icon { width:32px;height:32px; }
+  .learning-home .dashboard-metric .metric-icon svg { width:16px;height:16px; }
+  .learning-home .dashboard-metric .metric-value { font-size:1.35rem; }
+  .learning-home .dashboard-metric .metric-caption { font-size:.72rem; }
+}
+@media (max-width:680px) {
+  .learning-home .overviewGrid { display:flex; flex-direction:column; }
+  .learning-home .overviewGrid > :is(.currentLesson,.placement-guide,.skillStrip,.nextList,.timePanel,.planPreview) { order:0; }
+  .learning-home .dashboard-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .learning-home .dashboard-metric:last-child { grid-column:1/-1; }
+  .studentShell .hub .currentLesson { min-height: 236px; padding:22px; }
+  .studentShell .hub .currentLesson .lessonDetails { max-width:100%; }
+  .studentShell .hub .currentLesson .lessonDetails h2 { font-size:1.65rem; }
+  .studentShell .hub .currentLesson::before { background:linear-gradient(95deg,var(--navy-blue) 0%,color-mix(in srgb, var(--navy-blue) 79%, transparent) 100%); }
+}
+@media (max-width:360px) { .learning-home .dashboard-metrics { grid-template-columns: 1fr; } }
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .studentShell .rail nav a, .studentShell .appBar .studentSearch, .learning-home .miniSkills a, .studentShell .instructor-metrics > a { transition:background-color 150ms ease,color 150ms ease,border-color 150ms ease; }
+  .learning-home .miniSkills a:hover,.studentShell .instructor-metrics > a:hover { background:var(--color-accent-soft); border-color:var(--color-accent-text); }
+  .studentShell .currentLesson .btn svg { transition:transform 180ms var(--ease-out); }
+  .studentShell .currentLesson .btn:hover svg { transform:translateX(3px); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .studentShell .currentLesson .summit, .studentShell .currentLesson .lightTrace, .studentShell .currentLesson .comet, .studentShell .opsBox { animation:none !important; transition:none !important; }
+  .studentShell .currentLesson .btn:hover svg { transform:none; }
+}

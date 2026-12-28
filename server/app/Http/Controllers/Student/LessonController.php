@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
 use App\Models\Lesson;
+use App\Models\Quiz;
 use App\Services\Billing\EntitlementService;
 use App\Services\Learning\LessonAccess;
 use Illuminate\Http\Request;
@@ -16,8 +17,14 @@ class LessonController extends Controller
 
         $entitlements = app(EntitlementService::class);
         $state = $entitlements->lessonStatus($request->user(), $lesson);
+        $hasQuiz = $state['allowed'] && Quiz::where('status', 'published')
+            ->whereNull('path_id')->where('skill_id', $lesson->skill_id)
+            ->whereHas('questions')
+            ->whereHas('skill.paths', fn ($paths) => $paths->whereKey($item->enrollment->path_id))
+            ->exists();
 
         return ['access' => $state, 'lesson' => $lesson->only(['id', 'title', 'description', 'duration_seconds', 'content_version']),
+            'skill_quizzes_href' => $hasQuiz ? '/dashboard/assessment?skill='.$lesson->skill_id : null,
             'playback_url' => $state['allowed'] ? $lesson->video_playback_url : null,
             'position_seconds' => $item->last_position_seconds, 'completed_at' => $item->completed_at];
     }

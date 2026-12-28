@@ -12,13 +12,21 @@ use App\Services\Learning\CurriculumCoverageService;
 use App\Services\Learning\EnrollmentCompletionService;
 use App\Services\Learning\LearnerJourney;
 use App\Services\Learning\LearningWork;
-use App\Services\Learning\MasteryService;
 use App\Services\Learning\PersonalizedPathService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class StudentDashboardController extends Controller
 {
+    public function __construct(
+        private readonly PersonalizedPathService $plans,
+        private readonly LearningWork $work,
+        private readonly EnrollmentCompletionService $completion,
+        private readonly CurriculumCoverageService $coverage,
+        private readonly LearnerJourney $journeys,
+        private readonly EntitlementService $access,
+    ) {}
+
     public function __invoke(Request $request, SubscriptionService $subscriptions): JsonResponse
     {
         $student = $request->user();
@@ -38,15 +46,18 @@ class StudentDashboardController extends Controller
         if (! $enrollment) {
             return response()->json([
                 'path' => null,
-                'journey' => app(LearnerJourney::class)->for(null),
+                'journey' => $this->journeys->for(null),
             ]);
         }
 
-        app(PersonalizedPathService::class)->refresh($enrollment);
-        $items = app(LearningWork::class)->items($enrollment);
-
-        $requiredPending = $items->first(fn ($item) => $item->completed_at === null && $item->is_required_work);
-        $next = $requiredPending ?? $items->firstWhere('completed_at', null);
+        $this->plans->refresh($enrollment);
+        $plan = $this->work->plan($enrollment);
+        $plan['completion'] = $this->completion->for($enrollment, $plan);
+        $plan['coverage'] = $this->coverage->forPath($enrollment->path);
+        $items = $plan['items'];
+        $journey = $this->journeys->for($enrollment, $plan);
+        $queue = isset($journey['lesson_id']) ? $plan['queue'] : collect();
+        $next = $queue->first();
         $submissionIds = $enrollment->quizSubmissions()->whereNotNull('submitted_at')->select('quiz_id');
         $checkpoints = Quiz::where(fn ($query) => $query->where('path_id', $enrollment->path_id)->orWhereIn('skill_id', $enrollment->path->skills->pluck('id')))
             ->where(fn ($query) => $query->where('status', 'published')->orWhereIn('id', $submissionIds))
@@ -57,16 +68,17 @@ class StudentDashboardController extends Controller
         $path = $enrollment->path;
         $technologies = Skill::includingAncestors($path->skills)->whereNull('parent_id')
             ->sortBy('name')->values()->map(fn (Skill $skill) => $skill->only(['id', 'name', 'slug', 'icon_url', 'catalog_key']));
-        $requirements = $path->skills()->wherePivot('is_required', true)->whereDoesntHave('children')->get();
-        $mastery = $student->skills()->pluck('mastery_score', 'skills.id')->all();
-        $gaps = app(MasteryService::class)->gaps($requirements, $mastery);
+        $requirements = $plan['requirements'];
+        $gaps = $plan['gaps'];
         $minutes = (int) (($student->learning_preferences['minutes'] ?? 30));
         $daily = [];
         $used = 0;
-        foreach ($items->whereNull('completed_at')->where('is_required_work', true) as $item) {
-            $duration = $item->lesson->duration_seconds ? (int) ceil($item->lesson->duration_seconds / 60) : null;
+        foreach ($queue as $item) {
+            $seconds = $item->lesson->duration_seconds;
+            $duration = $seconds ? max(1, (int) ceil(($seconds - $item->last_position_seconds) / 60)) : null;
             if ($duration === null) {
-                continue;
+                $daily[] = ['id' => $item->lesson_id, 'title' => $item->lesson->title, 'minutes' => null];
+                break;
             }
             if ($daily !== [] && $used + $duration > $minutes) {
                 break;
@@ -87,7 +99,7 @@ class StudentDashboardController extends Controller
             ],
             'next_lesson' => $next ? [
                 ...$next->lesson->only(['id', 'title', 'description', 'duration_seconds', 'skill_id']),
-                'video_url' => app(EntitlementService::class)->lessonStatus($student, $next->lesson)['allowed'] ? $next->lesson->video_playback_url : null,
+                'video_url' => $this->access->lessonStatus($student, $next->lesson)['allowed'] ? $next->lesson->video_playback_url : null,
                 'resume_at' => $next->last_position_seconds,
                 'reason' => $next->reason,
                 'source' => $next->source,
@@ -99,15 +111,15 @@ class StudentDashboardController extends Controller
                 'next_id' => $checkpoints->firstWhere('submitted', false)?->id,
             ],
             'project' => $enrollment->project,
-            'journey' => app(LearnerJourney::class)->for($enrollment),
-            'completion' => app(EnrollmentCompletionService::class)->for($enrollment),
-            'coverage' => app(CurriculumCoverageService::class)->forPath($path),
+            'journey' => $journey,
+            'completion' => $plan['completion'],
+            'coverage' => $plan['coverage'],
             'gaps' => array_map(fn ($gap) => $gap + ['name' => $requirements->firstWhere('id', $gap['skill_id'])?->name], array_slice($gaps, 0, 5)),
             'daily_plan' => [
                 'target_minutes' => $minutes,
                 'planned_minutes' => $used,
                 'lessons' => $daily,
-                'purpose' => 'Your study-time preference helps preview remaining lessons with known durations. It does not change mastery, scoring, or which skills are required.',
+                'purpose' => 'Lessons follow your current plan. Only known remaining durations count toward the preview.',
             ],
         ]);
     }

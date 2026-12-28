@@ -78,6 +78,11 @@ const pairs = [
   ["--highlight-ink", "--highlight-surface"],
   ["--hero-progress", "--hero-bg"],
   ["--text-muted", "--surface2"],
+  ["--chart-accent", "--border", 3],
+  ["--chart-accent", "--surface2", 3],
+  ["--brand-on-accent", "--brand-accent"],
+  ["--brand-accent", "--blueprint-bg", 3],
+  ["--brand-accent", "--surface", 3],
   ["--btn-text", "--btn-pressed"],
   ["--blueprint-ink", "--blueprint-bg"],
   ["--blueprint-muted", "--blueprint-bg"],
@@ -134,16 +139,16 @@ for (const theme of ["light", "dark"]) {
   for (const name of Object.keys(palette)) resolve(name, palette);
   const dark = theme === "dark";
   const expected = {
-    "--navy-blue": "#072D59",
-    "--yellow": "#FFD34D",
-    "--bg": dark ? "#0B1426" : "#F5F7FC",
-    "--surface": dark ? "#14243D" : "#FFFFFF",
-    "--nav-bg": dark ? "#14243D" : "#FFFFFF",
-    "--secondary": dark ? "#B8C7DB" : "#64748B",
-    "--border": dark ? "#263B55" : "#E2E8F0",
-    "--heading": dark ? "#FFFFFF" : "#072D59",
-    "--btn-primary": dark ? "#FFD34D" : "#072D59",
-    "--btn-text": dark ? "#0B1426" : "#FFFFFF",
+    "--navy-blue": "#222735",
+    "--yellow": "#647BFF",
+    "--bg": dark ? "#151821" : "#F5F7FE",
+    "--surface": dark ? "#2D303D" : "#FFFFFF",
+    "--nav-bg": dark ? "#2D303D" : "#FFFFFF",
+    "--secondary": dark ? "#BEC5D6" : "#586176",
+    "--border": dark ? "#414655" : "#D2DAEB",
+    "--heading": dark ? "#FFFFFF" : "#222735",
+    "--btn-primary": dark ? "#647BFF" : "#222735",
+    "--btn-text": dark ? "#10131C" : "#FFFFFF",
   };
   for (const [name, value] of Object.entries(expected)) {
     assert.equal(resolve(name, palette).toUpperCase(), value, theme + " " + name);
@@ -188,7 +193,35 @@ const defined = new Set(
   ),
 );
 for (const { file, text } of styles) {
-  assert.doesNotMatch(text, /\bborder(?:-[a-z]+)*-radius\s*:(?!\s*0\s*[;}])/, file);
+  const rounded = /\bborder(?:-[a-z]+)*-radius\s*:(?!\s*0\s*[;}])/;
+  if (file === join(root, "features/student/StudentSurfaces.css")) {
+    for (const [, selector, body] of text.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      if (!rounded.test(body)) continue;
+      // Each exception must stay under the student shell, including selector lists.
+      const scoped = selector.trim().replace(/:not\([^()]*\)/g, "");
+      assert.match(scoped, /^\.student-workspace\s+(?::where\([^()]+\)|\.[\w-]+)(?:::(?:before|after))?$/, file);
+    }
+  } else if (file === join(root, "styles/CorbelWorkspace.css")) {
+    // The explicitly selected Corbel design permits rounded controls/cards for
+    // the authenticated workspace only. Public routes and other styles keep
+    // the original shape contract.
+    const css = text.replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      if (!rounded.test(body)) continue;
+      const scoped = selector.trim();
+      assert.match(scoped, /^\.corbel-shell(?:\.[\w-]+)*\s+(?::where\([^()]+\)|\.[\w-]+(?:\.[\w-]+)*)$/, file);
+    }
+  } else if (file === join(root, "styles/CorbelDesign.css")) {
+    // Corbel geometry now intentionally covers both route shells and named modal portals.
+    const css = text.replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      if (!rounded.test(body)) continue;
+      assert.match(selector.trim(), /^(?::is\(\.corbel-site,\.corbel-shell\)|\.corbel-site|\.corbel-shell|body\s+(?::is\(\.workspaceDialog|\.sp-nav-dialog\.sn-drawer))\s*/, file);
+      assert.match(body, /border(?:-[a-z]+)*-radius:\s*var\(--corbel-(?:card|control|large|pill)-radius\)/, file);
+    }
+  } else {
+    assert.doesNotMatch(text, rounded, file);
+  }
   verifyBrandColors(text, file, file === join(root, "index.css"));
   assert.doesNotMatch(text, /(?:\.sp-sidebar\b|\.sp-topbar\b|layer\(compatibility\))/, file);
   assert.doesNotMatch(text, /(?:\.technology-logo|\.sp-tech-mark)[^{]*\{[^}]*\bfilter\s*:/, file);

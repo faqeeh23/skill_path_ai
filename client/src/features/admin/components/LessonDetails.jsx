@@ -100,7 +100,7 @@ export default function LessonDetails({ record, onProcessed }) {
         setLesson(data);
         onProcessed({ keepOpen: true, message: "Lesson archived." });
       } else if (confirm === "publish") {
-        const { data } = await api.patch(lessonUrl + "/publish");
+        const { data } = await api.patch(lessonUrl + "/publish", { review_version: lesson.review_version });
         setLesson(data);
         onProcessed({ keepOpen: true, message: "Lesson approved and published." });
       } else if (confirm === "stop") {
@@ -148,7 +148,7 @@ export default function LessonDetails({ record, onProcessed }) {
   const linked = Boolean(assignments || lesson.guided_paths_count || lesson.generated_quizzes_count || lesson.tutor_messages_exists);
   const stopped = lesson.processing_stage === "cancelled";
   const canPublish = lesson.awaiting_approval
-    ?? (hasVideo && status === "ready" && !lesson.pending_content_version && lesson.status === "draft");
+    ?? (hasVideo && Boolean(lesson.transcript?.trim()) && status === "ready" && !lesson.pending_content_version && lesson.status === "draft");
   const actionsDisabled = busy || retryingPreview;
   const actionConfig = {
     process: { label: action, text: lesson.status === "published"

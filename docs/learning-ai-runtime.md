@@ -19,9 +19,30 @@ Keep MariaDB and the existing Ollama/Qdrant dependencies available. Use `ops/sta
 
 Port/service credentials retain the existing local configuration. Do not put internal AI credentials in Vite variables.
 
+## Lesson review
+
+Instructors save their own drafts. Saving edits to a published lesson as a draft temporarily removes it from student view. The learner keeps previous progress. An active administrator checks the video and transcript and publishes the ready lesson from the content workspace. An archived lesson must return to draft before publication.
+
+The editor returns a review_version for the stored content. The web editors send it on updates and approval. A stale review returns HTTP 409 so the reviewer can reopen the lesson. Older API clients that omit the version still require the same role and readiness checks.
+
+## Assessment and planning boundaries
+
+- SaveLessonRequest validates editor input. LessonPolicy controls publication and LessonEditor checks the locked lesson before saving or publishing.
+- PlacementPolicy decides when a plan may open. An enrollment has one active placement attempt across the path. An expired attempt is scored in a transaction that commits before the next attempt limit is evaluated.
+- WeightedScoringService calculates weighted scores and counts wrong answers from the question snapshot without Laravel or database access. RecordAssessmentEvidence applies skill changes in a batch and assigns checkpoint practice inside the submission transaction. Admin reports use the saved score for the questions the learner actually received.
+- LearningWork builds the ranked queue. Resume can return to eligible work already started even when a different practice lesson has higher priority. Explicit legacy assignments outside the current curriculum remain accessible.
+
 ## Educational policies
 
-Select career goal/path, assess previously unassessed required leaf outcomes, then generate learning only after relevant evidence exists. Measured zero is valid evidence and is not retested as unknown. Placement can span published assessments; each subsequent placement excludes outcomes already measured. Required learning respects prerequisite eligibility; eligible gaps rank by weighted priority with deterministic sequence ties, and lesson selection prefers evidence-appropriate difficulty.
+Admins and instructors can generate a skill checkpoint from published lesson transcripts using **Assessments → Generate questions**. Choose 1–40 questions. The default is 20. The queue stores the requested count and checks the returned draft against it before saving. A pending request or unreviewed draft cannot be silently replaced by a request for a different count. Review the questions and answer key before publishing.
+
+One submitted placement assessment completes placement for that enrollment, even when the quiz samples only part of the curriculum. A saved draft does not count. Learners who already have evidence for every required skill can skip placement. A measured zero remains valid evidence. Skills outside the quiz keep their unknown scores and can receive beginner lessons once prerequisites are met.
+
+The planner ranks eligible gaps by weighted priority and breaks ties by curriculum sequence. A new placement submission opens the next assigned lesson when available. Opening a saved result keeps the learner on the review screen. If no eligible lesson is ready, placement stays complete and the plan refreshes when the learner returns.
+
+The dashboard, daily preview and lesson continuation use the same live queue. Required prerequisites must meet their targets. Pending checkpoint practice comes first, followed by the most recently started unfinished work, then descending (target mastery − current mastery) × importance. Equal priorities follow curriculum sequence and skill ID. Completed work and mastered ordinary lessons stay available for review. New assignments prefer ready video media and the closest difficulty level. The daily preview counts remaining minutes and stops at a lesson with unknown duration.
+
+Video end and manual completion both save completion before requesting the next journey action. Watching a video does not change mastery. When no eligible lesson remains, a published checkpoint for the highest-priority eligible gap can provide new evidence.
 
 Mastery uses server-side weighted question snapshots. First evidence initializes mastery; subsequent evidence uses EMA alpha0.3. Two or more wrong checkpoint answers for a skill trigger same-skill remediation; placement does not. An alternative ready lesson is preferred, otherwise existing work reopens. Mastered ordinary work becomes optional by deriving requirement status, without deleting history or inventing a new source enum value.
 

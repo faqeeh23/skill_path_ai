@@ -7,6 +7,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { Header, Icon } from "../../../components/ui/SharedUi";
 import { AdminFeedback, AdminStatus } from "../components/AdminData";
+import InstructorSection from "../components/InstructorSection";
 import useAdminStatistics from "../hooks/useAdminStatistics";
 import "./Overview.css";
 
@@ -17,13 +18,14 @@ const periodDays = 30;
 const shortcuts = [
   { to: "curriculum/readiness", title: "Curriculum readiness", description: "Inspect missing content and assign reviewers", icon: faRoute },
   { to: "users", title: "Users", description: "Manage accounts and access", icon: faUsers },
-  { to: "instructors?add=1", title: "Add instructor", description: "Create a teaching account", icon: faChalkboardUser },
+  { to: "instructors", title: "Instructors", description: "Manage teaching accounts", icon: faChalkboardUser },
   { to: "curriculum", title: "Curriculum", description: "Manage paths, goals and skills", icon: faRoute },
   { to: "content", title: "Lessons", description: "Review and publish lessons", icon: faBookOpen },
   { to: "assessments", title: "Assessments", description: "Manage quizzes and submissions", icon: faClipboardCheck },
 ];
 
 const quickActions = [
+  { to: "instructors?add=1", label: "Add instructor", icon: faChalkboardUser },
   { to: "curriculum/paths?add=1", label: "Add learning path", icon: faRoute },
   { to: "content?add=1", label: "Add lesson", icon: faBookOpen },
   { to: "assessments?view=library&add=1", label: "Add assessment", icon: faClipboardCheck },
@@ -145,10 +147,12 @@ export default function Overview() {
         <QuickActions />
       </div>
     } />
+    <InstructorSection onCreated={retry} />
     {error ? <AdminFeedback title="Could not load platform statistics" error
       action={<button type="button" className="btn btn-outline" onClick={retry}>Try again</button>}>{error}</AdminFeedback>
       : !data ? <AdminFeedback title="Loading platform statistics…" loading />
         : <>
+          <MetricStrip data={data} />
           <WorkspaceSummary title={drafts ? drafts + (drafts === 1 ? " draft lesson" : " draft lessons") : "Lesson library"}
             label="Review queue" description="Review lesson content, check video processing and manage publishing."
             to={drafts ? "content?status=draft" : "content"} action={drafts ? "Review drafts" : "Manage lessons"}>
@@ -158,7 +162,6 @@ export default function Overview() {
               ["Archived", statuses.archived ?? 0, "content?status=archived"],
             ]} />
           </WorkspaceSummary>
-          <MetricStrip data={data} />
         </>}
 
     <div className="admin-summary-grid">

@@ -22,6 +22,27 @@
   font-size: 15px;
   line-height: 1.7;
 }
+.sp-alert.swal2-toast {
+  grid-template-columns: min-content minmax(0, 1fr) auto;
+}
+/* SweetAlert paints these masks inline with the popup's original color. */
+.sp-alert .swal2-success :is(.swal2-success-fix, .swal2-success-circular-line-left, .swal2-success-circular-line-right) {
+  background-color: transparent !important;
+}
+.sp-alert.swal2-toast .swal2-html-container {
+  overflow-wrap: anywhere;
+  margin-inline: 12px 6px;
+}
+.sp-alert.swal2-toast .swal2-close {
+  width: 44px;
+  height: 44px;
+  color: var(--text-muted);
+  font-size: 1.65rem;
+}
+.sp-alert.swal2-toast .swal2-close:hover {
+  background: transparent;
+  color: var(--text);
+}
 .sp-alert .swal2-confirm,
 .sp-alert .swal2-cancel {
   min-height: 44px;
@@ -46,5 +67,11 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .swal2-popup.sp-alert.swal2-show { animation: workspaceShow var(--dur-dialog) ease; }
-  .swal2-popup.sp-alert.swal2-toast { animation: workspaceShow .24s ease; }
+  .swal2-popup.sp-alert.swal2-toast.swal2-show { animation: workspaceShow .24s ease; }
+}
+/* SweetAlert waits for animationend when either duration is positive.
+   A finished entrance cannot emit that event again during dismissal. */
+.swal2-popup.sp-alert.swal2-toast:not(.swal2-show) {
+  animation-duration: 0s !important;
+  transition-duration: 0s !important;
 }

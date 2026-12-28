@@ -1,24 +1,19 @@
 import BrandLogo from "../../../components/ui/BrandLogo";
 import { useState } from "react";
-import { Link, Navigate, useLocation } from "react-router";
-import { pathIntent, withPathIntent } from "../pathIntent";
+import { Link, Navigate, parsePath, useLocation } from "react-router";
+import { afterSignIn, pathIntent, withPathIntent } from "../pathIntent";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
-    faRightToBracket,
     faRoute,
     faChartLine,
     faRobot,
     faArrowRight,
-    faCircleInfo,
     faCircleExclamation
-    
 } from "@fortawesome/free-solid-svg-icons";
 import AuthField from "../components/AuthField";
 import "../auth.css";
 import GoogleLoginButton from "../components/GoogleLoginButton";
 import { useAuth } from "../../../hooks/useAuth";
-
-const dashboardByRole = { admin: "/admin", instructor: "/instructor", student: "/dashboard" };
 
 export default function Login() {
     const { login, user, loading, refreshUser } = useAuth();
@@ -30,22 +25,20 @@ export default function Login() {
     const [form, setForm] = useState({ email: "", password: "" });
     const [errors, setErrors] = useState({});
     const [rememberMe, setRememberMe] = useState(false);
-    const [notice, setNotice] = useState("");
-
+    const retryPath = new URLSearchParams(location.search).get("return_to");
+    const from = location.state?.from ?? (retryPath ? parsePath(retryPath) : null);
+    const returningTo = afterSignIn("student", from, intent);
 
     function handleChange(event) {
         const { name, value } = event.target;
         setForm(prev => ({ ...prev, [name]: value }));
-        setErrors(prev => ({ ...prev, [name]: "" }));
-        setNotice("");
+        setErrors(prev => ({ ...prev, [name]: "", general: "" }));
     }
 
     async function handleSubmit(event) {
         event.preventDefault();
 
         if (isSubmitting || loading || user) return;
-
-        setNotice("");
 
         const nextErrors = {};
 
@@ -59,7 +52,11 @@ export default function Login() {
 
         setErrors(nextErrors);
 
-        if (Object.keys(nextErrors).length > 0) return;
+        const firstInvalid = Object.keys(nextErrors)[0];
+        if (firstInvalid) {
+            event.currentTarget.elements.namedItem(firstInvalid)?.focus();
+            return;
+        }
 
         setIsSubmitting(true);
 
@@ -128,46 +125,35 @@ export default function Login() {
     }
 
     if (user) {
-        const from = location.state?.from?.pathname;
-        const catalogPath = user.role === "student" && typeof from === "string" && /^\/dashboard\/explore\/[^/]+$/.test(from);
-        const home = catalogPath ? from : user.role === "student" && intent
-            ? withPathIntent("/dashboard/onboarding", intent)
-            : dashboardByRole[user.role] ?? "/";
-        const destination = user.email_verified_at ? home : withPathIntent("/verify-email", intent);
-        return <Navigate to={destination} replace />;
+        if (!user.email_verified_at) {
+            return <Navigate to={withPathIntent("/verify-email", intent)} state={{ from }} replace />;
+        }
+        return <Navigate to={afterSignIn(user.role, from, intent)} replace />;
     }
 
     return (
-        <section className="auth-page">
+        <section className="auth-page login-page">
             <div className="auth-panel">
                 <div className="auth-intro">
-                    <span className="eyebrow">
-                        <FontAwesomeIcon icon={faRightToBracket} className="eyebrow-icon" />
-                        WELCOME BACK
-                    </span>
-                    <h1>Keep moving toward your goals.</h1>
-                    <p>
-                        Pick up where you left off, track your progress,
-                        and continue building the skills that matter.
-                    </p>
+                    <p className="login-welcome">Pick up where you left off.</p>
                     <div className="auth-highlights">
                         <span>
                             <span className="highlight-badge">
                                 <FontAwesomeIcon icon={faRoute} />
                             </span>
-                            Continue your learning paths
+                            Resume your last lesson
                         </span>
                         <span>
                             <span className="highlight-badge">
                                 <FontAwesomeIcon icon={faChartLine} />
                             </span>
-                            Track your skill growth
+                            Check your skills with quizzes
                         </span>
                         <span>
                             <span className="highlight-badge">
                                 <FontAwesomeIcon icon={faRobot} />
                             </span>
-                            Learn with AI assistance
+                            Ask the AI tutor about a lesson
                         </span>
                     </div>
                 </div>
@@ -176,13 +162,11 @@ export default function Login() {
                     <div className="auth-brand" aria-label="SkillPath AI brand logo">
                         <BrandLogo className="auth-brand-logo" />
                     </div>
-                    <span className="auth-kicker">
-                        <FontAwesomeIcon icon={faRightToBracket} className="eyebrow-icon" />
-                        WELCOME BACK
-                    </span>
-                    <h2>Log in to your account</h2>
-                    <p>Enter your credentials to continue.</p>
-                    <GoogleLoginButton intent={intent} />
+                    <h1>Log in</h1>
+                    {returningTo.startsWith("/dashboard/lessons/") && <p>Log in to open your lesson.</p>}
+                    {returningTo.startsWith("/dashboard/assessment") && <p>Log in to return to your quizzes.</p>}
+                    <GoogleLoginButton intent={intent} returnTo={returningTo} />
+                    <div className="auth-divider">or use email</div>
                     <form onSubmit={handleSubmit} noValidate>
                         <AuthField
                             label="Email address"
@@ -247,18 +231,12 @@ export default function Login() {
                             />
                         </button>
 
-                        {notice && (
-                            <p className="auth-notice" role="status">
-                                <FontAwesomeIcon icon={faCircleInfo} className="notice-icon" aria-hidden="true" />
-                                <span>{notice}</span>
-                            </p>
-                        )}
                     </form>
 
                     <p className="auth-switch">
                         New to SkillPath AI?{" "}
                         <Link to={withPathIntent("/register", intent)}>
-                            <span>Start free trial</span>
+                            <span>Create an account</span>
                             <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
                         </Link>
                     </p>

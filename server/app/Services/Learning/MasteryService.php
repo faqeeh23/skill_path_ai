@@ -2,6 +2,7 @@
 
 namespace App\Services\Learning;
 
+use Illuminate\Support\Collection;
 use InvalidArgumentException;
 
 class MasteryService
@@ -29,8 +30,18 @@ class MasteryService
                     'priority' => $gap * (float) $skill->pivot->importance_score, 'assessed' => $known];
             }
         }
-        usort($gaps, fn ($a, $b) => ($b['priority'] <=> $a['priority']) ?: ($a['skill_id'] <=> $b['skill_id']));
+        // Stable sort retains curriculum sequence and skill ID for equal priorities.
+        usort($gaps, fn ($a, $b) => round($b['priority'], 8) <=> round($a['priority'], 8));
 
         return $gaps;
+    }
+
+    public function readySkills(Collection $requirements, array $gaps): array
+    {
+        $missing = array_fill_keys(array_column($gaps, 'skill_id'), true);
+
+        return $requirements->reject(fn ($skill) => $skill->prerequisites
+            ->contains(fn ($prerequisite) => isset($missing[$prerequisite->id])))
+            ->keyBy('id')->all();
     }
 }

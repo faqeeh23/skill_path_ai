@@ -22,7 +22,7 @@ class StudentDashboardTest extends TestCase
         $this->actingAs($instructor)->getJson('/api/student/dashboard')->assertForbidden();
     }
 
-    public function test_an_instructor_publication_reaches_students_already_enrolled_and_placed(): void
+    public function test_an_admin_approved_lesson_reaches_students_already_enrolled_and_placed(): void
     {
         config(['billing.enabled' => false]);
         $instructor = User::factory()->create(['role' => 'instructor']);
@@ -68,7 +68,12 @@ class StudentDashboardTest extends TestCase
 
         $this->actingAs($instructor)->putJson("/api/instructor/lessons/{$lesson->id}", [
             'title' => $lesson->title, 'skill_id' => $skill->id, 'status' => 'published',
-        ])->assertOk()->assertJsonPath('status', 'published');
+        ])->assertForbidden();
+        $this->assertSame('draft', $lesson->refresh()->status);
+        $this->patchJson("/api/admin/lessons/{$lesson->id}/publish")->assertForbidden();
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin)->patchJson("/api/admin/lessons/{$lesson->id}/publish")
+            ->assertOk()->assertJsonPath('status', 'published');
 
         $this->actingAs($dashboardStudent)->getJson('/api/student/dashboard')->assertOk()
             ->assertJsonPath('next_lesson.id', $lesson->id)
@@ -88,6 +93,35 @@ class StudentDashboardTest extends TestCase
         $this->actingAs($unplacedStudent)->getJson('/api/student/dashboard')->assertOk()
             ->assertJsonPath('next_lesson', null);
         $this->getJson($lessonEndpoint)->assertNotFound();
+    }
+
+    public function test_instructor_edits_require_fresh_review_and_drafts_stay_private_after_completion(): void
+    {
+        config(['ai.token' => null]);
+        $teacher = User::factory()->create(['role' => 'instructor']);
+        $admin = User::factory()->create(['role' => 'admin']);
+        $student = User::factory()->create();
+        $skill = Skill::create(['name' => 'HTML', 'slug' => 'html']);
+        $path = CareerGoal::create(['name' => 'Web', 'slug' => 'web'])->paths()->create(['title' => 'Web', 'slug' => 'web']);
+        $path->skills()->attach($skill->id, ['is_required' => true, 'importance_score' => 1, 'target_mastery' => 0.8]);
+        $enrollment = $student->enrollments()->create(['path_id' => $path->id, 'status' => 'active']);
+        $payload = ['title' => 'Landmarks', 'skill_id' => $skill->id, 'instructor_id' => $admin->id,
+            'video_url' => 'https://res.cloudinary.com/test/video/upload/demo.mp4', 'transcript' => 'Landmark tags'];
+        $this->actingAs($teacher)->postJson('/api/instructor/lessons', $payload + ['status' => 'published'])->assertForbidden();
+        $this->assertDatabaseCount('lessons', 0);
+        $id = $this->postJson('/api/instructor/lessons', $payload + ['status' => 'draft'])
+            ->assertCreated()->assertJsonPath('instructor_id', $teacher->id)->json('id');
+        $this->actingAs($admin)->patchJson("/api/admin/lessons/{$id}/publish")->assertOk();
+        $enrollment->pathItems()->create(['lesson_id' => $id, 'sequence' => 1, 'completed_at' => now()]);
+        $this->actingAs($teacher)->putJson("/api/instructor/lessons/{$id}", [
+            'title' => 'Unreviewed revision', 'skill_id' => $skill->id, 'status' => 'draft',
+        ])->assertOk()->assertJsonPath('status', 'draft');
+        $this->actingAs($student)->getJson("/api/student/lessons/{$id}")->assertNotFound();
+        $this->getJson('/api/student/paths')->assertOk()->assertDontSee('Unreviewed revision');
+        $this->getJson('/api/student/dashboard')->assertJsonPath('lessons.completed', 1);
+        $this->actingAs($admin)->patchJson("/api/admin/lessons/{$id}/publish")->assertOk();
+        $this->actingAs($student)->getJson("/api/student/lessons/{$id}")->assertOk()
+            ->assertJsonPath('lesson.title', 'Unreviewed revision');
     }
 
     public function test_catalog_selection_activates_a_single_enrollment_and_keeps_the_skill_hierarchy(): void
@@ -140,17 +174,26 @@ class StudentDashboardTest extends TestCase
             ->assertJsonPath('skills.0.target_mastery', '0.7500')
             ->assertJsonPath('skills.0.mastery_score', null);
 
-        $this->putJson("/api/student/paths/{$other->slug}")->assertNoContent();
-        $this->assertDatabaseHas('enrollments', ['id' => $enrollment->id, 'status' => 'paused']);
+        $this->putJson("/api/student/paths/{$other->slug}")->assertConflict()
+            ->assertJsonPath('reason', 'path_already_selected');
+        $this->assertDatabaseHas('enrollments', ['id' => $enrollment->id, 'status' => 'active']);
+        $this->assertDatabaseMissing('enrollments', ['user_id' => $student->id, 'path_id' => $other->id]);
         $this->putJson("/api/student/paths/{$path->slug}")->assertNoContent();
         $this->putJson("/api/student/paths/{$path->slug}")->assertNoContent();
         $this->getJson('/api/billing/subscription')
             ->assertOk()->assertJsonPath('requires_path_selection', false);
-        $this->assertSame(2, $student->enrollments()->count());
+        $this->assertSame(1, $student->enrollments()->count());
         $this->assertSame(1, $student->enrollments()->where('status', 'active')->count());
         $this->getJson('/api/student/paths')->assertOk()
             ->assertJsonPath('lessons.0.lesson.id', $lesson->id)
-            ->assertJsonPath('enrollments.1.completed_lessons_count', 1);
+            ->assertJsonPath('enrollments.0.completed_lessons_count', 1);
+
+        // Historical enrollments remain readable but cannot replace the selected path.
+        $history = $student->enrollments()->create(['path_id' => $other->id, 'status' => 'paused']);
+        $this->putJson("/api/student/paths/{$other->slug}")->assertConflict();
+        $this->assertSame('paused', $history->fresh()->status);
+        $this->getJson('/api/student/paths?enrollment_id='.$history->id)->assertOk()
+            ->assertJsonPath('focus_enrollment_id', $history->id);
 
         $path->update(['is_active' => false]);
         $this->putJson("/api/student/paths/{$path->slug}")->assertNotFound();

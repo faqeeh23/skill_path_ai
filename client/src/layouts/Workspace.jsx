@@ -4,27 +4,31 @@ import {
   LayoutDashboard, Route, BookOpen, FolderCode, ChartNoAxesColumn, PanelLeft,
   Search, ChevronRight, ChevronsUpDown, Ellipsis, House, Settings2, Bell,
   Layers, Compass, User, CreditCard, ClipboardCheck, Users, GraduationCap,
-  Presentation, FileVideo, LogOut, ListChecks, LibraryBig,
+  Presentation, FileVideo, LogOut, ListChecks, LibraryBig, Play, RotateCw,
 } from "lucide-react";
 import BrandLogo from "../components/ui/BrandLogo";
 import { Dialog, PageEntrance } from "../components/ui/WorkspacePrimitives";
 import LoadingScreen from "../components/ui/LoadingScreen";
 import { useAuth } from "../hooks/useAuth";
+import api from "../features/services/api";
 import { ThemeToggle } from "../components/ui/SharedUi";
 import BillingAccessBanner from "../features/subscription/BillingAccessBanner";
 import "../features/subscription/billing.css";
 import "../features/admin/admin.css";
 import "../features/admin/admin-interface.css";
 import "../features/instructor/InstructorWorkspace.css";
+import "../features/student/StudentSurfaces.css";
+import "../styles/ModernDashboard.css";
+import "../styles/CorbelWorkspace.css";
 
 const navigation = {
   student: [
     ["", "Overview"],
-    ["path", "My learning paths"],
-    ["explore", "Explore paths"],
+    ["path", "My learning path"],
+    ["assessment", "Quizzes"],
     ["skills", "Skill profile"],
     ["progress", "My progress"],
-    ["assessment", "Assessments"],
+    ["explore", "Explore paths"],
     ["projects", "Final project"],
     ["notifications", "Notifications"],
     ["profile", "My profile"],
@@ -90,6 +94,61 @@ function Logo() {
   </Link>;
 }
 
+function ContinueLearning() {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const request = useRef(null);
+  const [status, setStatus] = useState("idle");
+  const [unavailable, setUnavailable] = useState(null);
+  useEffect(() => () => request.current?.abort(), []);
+
+  async function resume() {
+    if (request.current) return;
+    const controller = new AbortController();
+    request.current = controller;
+    setStatus("loading");
+    try {
+      const { data } = await api.get("/api/student/journey", { signal: controller.signal });
+      if (controller.signal.aborted) return;
+      const { journey } = data;
+      if (journey.resume_href === null) {
+        setUnavailable(journey);
+        setStatus("idle");
+        return;
+      }
+      const destination = journey.resume_href ?? journey.href;
+      const player = document.querySelector(".lesson-player video");
+      if (destination.split("?")[0] === pathname && player) {
+        player.scrollIntoView({ block: "center" });
+        player.focus({ preventScroll: true });
+        if (player.paused && !player.ended) void player.play().catch(() => {});
+      } else {
+        navigate(destination);
+      }
+      setStatus("idle");
+    } catch {
+      if (!controller.signal.aborted) setStatus("error");
+    } finally {
+      request.current = null;
+    }
+  }
+
+  const label = status === "error" ? "Retry continue learning" : status === "loading" ? "Checking your plan…" : "Continue learning";
+  return (<>
+    <button type="button" className="btn continueLearning" onClick={resume}
+      disabled={status === "loading"} aria-busy={status === "loading"} aria-label={label} title={label}>
+      {status === "error" ? <RotateCw size={16} aria-hidden="true" /> : <Play size={16} fill="currentColor" aria-hidden="true" />}
+      <span>{label}</span>
+    </button>
+    {unavailable && <Dialog title="Nothing to resume yet" close={() => setUnavailable(null)}>
+      <p>{unavailable.detail}</p>
+      <Link className="btn btn-primary" to={unavailable.href} onClick={() => setUnavailable(null)}>
+        {unavailable.step === "missing_placement" ? "View quizzes" : unavailable.step === "missing_curriculum" ? "View roadmap" : "View skills"}
+      </Link>
+    </Dialog>}
+  </>);
+}
+
 export default function Workspace({ role = "student" }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -111,7 +170,7 @@ export default function Workspace({ role = "student" }) {
   const main = useRef(null);
   const [panel, setPanel] = useState("");
   const [mini, setMini] = useState(() => {
-    try { return localStorage.getItem("compactSidebar") === "true"; }
+    try { return localStorage.getItem("compactSidebar") !== "false"; }
     catch { return false; }
   });
   const close = () => setPanel("");
@@ -119,7 +178,7 @@ export default function Workspace({ role = "student" }) {
   const base = student ? "/dashboard" : "/" + role;
   const segment = location.pathname.startsWith("/lessons/") ? "lessons"
     : location.pathname.slice(base.length + 1).split("/")[0];
-  const focused = student && segment === "assessment" && new URLSearchParams(location.search).has("attempt");
+  const focused = student && segment === "assessment" && /^[1-9]\d*$/.test(new URLSearchParams(location.search).get("attempt"));
   const entries = navigation[role];
   const pages = entries.map(([slug, label]) => [base + (slug ? "/" + slug : ""), label, icons[slug]]);
   const core = pages.slice(0, 5);
@@ -169,14 +228,14 @@ export default function Workspace({ role = "student" }) {
         <Icon size={19} strokeWidth={1.8} />
         <span className="fullName">{label}</span>
         <span className="shortName">{({
-          "My learning paths": "Paths", "Explore paths": "Explore", "My progress": "Progress",
+          "My learning path": "Path", "Explore paths": "Explore", "My progress": "Progress",
           "Video processing": "Videos", "Project reviews": "Projects"
         })[label] ?? label}</span>
       </Link>
     ))
   }
   return (
-    <div className={'shell studentShell ' + role + '-workspace ' + (focused ? 'assessment-focus ' : '') + (mini ? 'mini' : '')}>
+    <div className={'shell studentShell corbel-shell ' + role + '-workspace ' + (focused ? 'assessment-focus ' : '') + (student && segment === 'lessons' ? 'lesson-focus ' : '') + (mini ? 'mini' : '')}>
       <a className="skip-link" href="#workspace-main">Skip to content</a>
       <aside className="rail">
         <Logo />
@@ -220,6 +279,24 @@ export default function Workspace({ role = "student" }) {
       </aside>
       <div className="mainColumn">
         <header className="appBar between">
+          <div className="corbel-brand-row">
+            <Logo />
+            <button type="button" className="icon corbel-toggle" aria-label="Toggle sidebar"
+              aria-expanded={!mini} onClick={toggleSidebar}><PanelLeft size={19} /></button>
+          </div>
+          <nav className="corbel-top-navigation" aria-label={workspace + " primary navigation"}>
+            {core.slice(0, 4).map(([url, label, Icon]) => (
+              <Link key={url} to={url} aria-current={active === url ? "page" : undefined}
+                aria-label={label} title={label} className={active === url ? "active" : ""} onClick={close}>
+                <Icon size={16} strokeWidth={1.8} aria-hidden="true" /><span>{({
+                  "My learning path": "Learning path", "Skill profile": "Skills", "Learner progress": "Progress",
+                  "Video processing": "Videos", "Project reviews": "Projects"
+                })[label] ?? label}</span>
+              </Link>
+            ))}
+            <button type="button" className={pages.slice(4).some(([url]) => url === active) ? "active" : ""}
+              onClick={() => setPanel('more')} aria-label="More workspace pages"><Ellipsis size={18} /><span>More</span></button>
+          </nav>
           <div className="appCrumb row">
             <button
               className="icon collapseMenu"
@@ -237,6 +314,7 @@ export default function Workspace({ role = "student" }) {
             <Logo />
           </div>
           <div className="row">
+            {student && !focused && <ContinueLearning key={location.key} />}
             <button
               className="studentSearch"
               aria-keyshortcuts="/"
@@ -249,7 +327,7 @@ export default function Workspace({ role = "student" }) {
             </button>
             <ThemeToggle />
             <button
-              className="mobileUser avatar"
+              className="mobileUser corbel-account avatar"
               aria-label="Account"
               onClick={() => setPanel('account')}
             >
@@ -258,7 +336,7 @@ export default function Workspace({ role = "student" }) {
           </div>
         </header>
         <main ref={main} id="workspace-main" className="appBody sp-content" tabIndex={-1}>
-          {student && segment !== "billing" && <BillingAccessBanner key={location.pathname} />}
+          {student && !focused && segment !== "billing" && <BillingAccessBanner key={location.pathname} compact={segment === "lessons"} />}
           <Suspense fallback={<LoadingScreen />}>
             <PageEntrance key={location.pathname}><Outlet /></PageEntrance>
           </Suspense>
@@ -279,7 +357,7 @@ export default function Workspace({ role = "student" }) {
         <Dialog title="My workspace" close={close}>
           <small>{workspace}</small>
           <div className="moreMenu">
-            {links([core[3], ...library, ...explore])}
+            {links([...core.slice(3), ...library, ...explore])}
             <button onClick={() => setPanel('account')}>
               <Settings2 size={19} />
               Account

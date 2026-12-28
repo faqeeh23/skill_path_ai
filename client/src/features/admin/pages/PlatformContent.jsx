@@ -45,7 +45,11 @@ export default function PlatformContent() {
     description="Manage skill lessons, upload videos, and publish lesson content."
     fields={fields} columns={["Lesson", "Skill", "Instructor", "Processing", "Status"]}
     canSubmit={(values) => !values.video_upload_pending}
-    toPayload={(data, values) => (values.video_public_id ? { ...data, video_public_id: values.video_public_id } : data)}
+    toPayload={(data, values) => ({
+      ...data,
+      review_version: values.review_version,
+      ...(values.video_public_id ? { video_public_id: values.video_public_id } : {}),
+    })}
     filters={{ status: status || undefined, instructor_id: instructorId || undefined, skill_id: skillId || undefined }}
     filterControls={(resetPage) => <><label>Status <select value={status} onChange={(event) => {
       const next = new URLSearchParams(params);

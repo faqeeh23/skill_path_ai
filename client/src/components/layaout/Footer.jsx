@@ -1,6 +1,5 @@
 ﻿import BrandLogo from "../ui/BrandLogo";
 import { Link } from "react-router";
-import { Plus } from "lucide-react";
 import "../../styles/Footer.css";
 
 const groups = [
@@ -38,10 +37,10 @@ export default function Footer() {
     <footer className="site-footer pf-footer">
       <div className="pf-inner">
         <div className="pf-main">
-          <Link className="pf-brand" to="/" aria-label="SkillPath AI home"><BrandLogo /></Link>
+          <div className="pf-brand-block"><Link className="pf-brand" to="/" aria-label="SkillPath AI home"><BrandLogo /></Link><p>Career-focused learning, shaped by your progress.</p></div>
           {groups.map((group) => (
-            <details key={group.title}>
-              <summary>{group.title}<Plus size={15} /></summary>
+            <section className="pf-link-group" key={group.title}>
+              <h3>{group.title}</h3>
               <ul>
                 {group.links.map(([label, to]) => (
                   <li key={label}>
@@ -49,7 +48,7 @@ export default function Footer() {
                   </li>
                 ))}
               </ul>
-            </details>
+            </section>
           ))}
         </div>
         <div className="pf-bottom">

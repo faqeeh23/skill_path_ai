@@ -4,13 +4,14 @@ import { Button, Reveal } from "./WorkspacePrimitives";
 import Summit from "./Summit";
 import "../../features/student/Overview.css";
 
-export default function OverviewFeature({ label, title, headingId, description, to, action, children }) {
+export default function OverviewFeature({ label, title, headingId, description, to, action, artwork, reason, children }) {
   return <Reveal className="currentLesson" aria-labelledby={headingId}>
-    <Summit />
+    {artwork ?? <Summit />}
     <div className="lessonDetails">
       <span className="continueLabel">{label}</span>
       <h2 id={headingId}>{title}</h2>
       <p>{description}</p>
+      {reason && <p className="dashboard-step-reason">{reason}</p>}
       <div className="actions">
         <Button to={to}>{action}<ArrowRight size={16} /></Button>
         {children}

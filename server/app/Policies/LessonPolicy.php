@@ -47,6 +47,11 @@ class LessonPolicy
             );
     }
 
+    public function publish(User $user): bool
+    {
+        return $user->role === 'admin' && $user->isActive();
+    }
+
     public function delete(User $user, Lesson $lesson): bool
     {
         return $user->role === 'admin';

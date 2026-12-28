@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -26,6 +27,21 @@ class QuizSubmission extends Model
             'score_result' => 'array',
             'submitted_at' => 'datetime',
         ];
+    }
+
+    public function deadline(): CarbonInterface
+    {
+        return $this->started_at->copy()->addMinutes($this->quiz->time_limit_minutes ?? 10);
+    }
+
+    public function expired(): bool
+    {
+        return now()->greaterThanOrEqualTo($this->deadline());
+    }
+
+    public function resumable(): bool
+    {
+        return ! $this->submitted_at && $this->started_at && ! empty($this->question_snapshot) && ! $this->expired();
     }
 
     public function enrollment(): BelongsTo

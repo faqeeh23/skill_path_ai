@@ -42,8 +42,8 @@ function RoadmapOutcome({ skill, active, expanded }) {
                 </li>
               ))}
             </ul>
-          ) : <p>{skill.state === "unassessed" ? "Placement evidence is needed before lessons can be assigned." : skill.state === "mastered" ? "No required lesson for this outcome." : "No ready lesson is assigned yet. Check prerequisites or available content."}</p>}
-          <Link to={`/dashboard/assessment?skill=${skill.id}`}>Assessment evidence</Link>
+          ) : <p>{skill.state === "mastered" ? "No required lesson for this outcome." : "No ready lesson is assigned yet. Check prerequisites or available content."}</p>}
+          {active && <Link to={`/dashboard/assessment?skill=${skill.id}`}>View quizzes for this skill</Link>}
         </div>
       </details>
     </li>
@@ -63,6 +63,7 @@ export default function LearningPaths() {
   const data = resource.data;
   const focus = data?.enrollments.find((item) => item.id === data.focus_enrollment_id);
   const outcomes = data?.roadmap ?? [];
+  const nextSkill = outcomes.find((skill) => skill.lessons.some((lesson) => lesson.id === data.journey?.lesson_id));
   const query = search.trim().toLowerCase();
   const visible = outcomes.filter((skill) => selectedSkill ? String(skill.id) === selectedSkill : `${skill.name} ${skill.stage}`.toLowerCase().includes(query));
   const stages = new Map();
@@ -87,7 +88,7 @@ export default function LearningPaths() {
 
   return (
     <div className="learner-workspace">
-      <LearnerPageHeader title="Your personal roadmap" description="Browse the outcomes in your path and see which lessons are available.">
+      <LearnerPageHeader title="My learning path" description="Open a skill to watch its lessons or find a quiz.">
         <Link className="btn btn-outline" to="/dashboard/explore">Explore paths</Link>
       </LearnerPageHeader>
       <ResourceState resource={resource}>
@@ -107,15 +108,9 @@ export default function LearningPaths() {
               </div>
               <h2>{focus.path.title}</h2>
             </div>
-            {data.enrollments.length > 1 && <label className="learner-field">Switch roadmap
-              <select value={focus.id} onChange={(event) => {
-                setSearch("");
-                setParams({ enrollment: event.target.value });
-              }}>
-                {data.enrollments.map((item) => <option key={item.id} value={item.id}>{item.path.title}{item.status === "active" ? " (active)" : ""}</option>)}
-              </select>
-            </label>}
-            {focus.status === "paused" && focus.path.is_active && (
+            {focus.status === "paused" && data.enrollments.some((item) => item.status === "active") &&
+              <Link className="btn btn-outline" to="/dashboard/path">Back to my learning path</Link>}
+            {focus.status === "paused" && focus.path.is_active && focus.id === data.enrollments[0].id && !data.enrollments.some((item) => item.status === "active") && (
               <button type="button" className="btn btn-primary" onClick={() => { setError(null); setSwitchTo(focus); }}>Resume this path</button>
             )}
           </div>
@@ -139,14 +134,14 @@ export default function LearningPaths() {
               renderSkill={skill => <RoadmapOutcome skill={skill} active={focus.status === "active"} expanded />} />
               : <div className="learner-stages" data-view={view}>
               {[...stages].map(([stage, skills], index) => (
-                <details key={stage} className="learner-stage" open={view === "list" && index === 0 || Boolean(query || selectedSkill)}>
+                <details key={stage} className="learner-stage" open={Boolean(query || selectedSkill) || (nextSkill ? stage === nextSkill.stage : index === 0)}>
                   <summary>
                     <Icon icon={faChevronRight} />
                     <strong>{stage}</strong>
                     <span>{skills.length} outcomes</span>
                   </summary>
                   <ul>
-                    {skills.map((skill) => <RoadmapOutcome key={skill.id} skill={skill} active={focus.status === "active"} expanded={Boolean(selectedSkill)} />)}
+                    {skills.map((skill) => <RoadmapOutcome key={skill.id} skill={skill} active={focus.status === "active"} expanded={Boolean(selectedSkill) || skill === nextSkill} />)}
                   </ul>
                 </details>
               ))}
@@ -157,7 +152,7 @@ export default function LearningPaths() {
       </ResourceState>
       {switchTo && (
         <Confirm title={`Resume ${switchTo.path.title}?`} label="Resume path" busy={busy} onConfirm={resume} onCancel={() => setSwitchTo(null)}>
-          <p>Your current path will pause. You can return to its evidence and completed lessons later.</p>
+          <p>Continue your selected learning path with your saved progress.</p>
           <PathActivationFeedback error={error} />
         </Confirm>
       )}

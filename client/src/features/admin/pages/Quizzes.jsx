@@ -6,6 +6,7 @@ import AdminTable from "../components/AdminTable";
 import { AdminStatus } from "../components/AdminData";
 import RecordManager from "../components/RecordManager";
 import SkillAssessmentCards from "../components/SkillAssessmentCards";
+import QuizGeneration from "../../learning/components/QuizGeneration";
 import { adminError, saveAdmin } from "../services/adminService";
 
 const fields = [
@@ -136,13 +137,21 @@ export default function Quizzes() {
   const [params] = useSearchParams();
   const edit = params.get("edit");
   const library = params.get("view") === "library" || Boolean(edit);
+  const generating = params.get("view") === "generate" && !edit;
   return <>
-    <Header title={<><Icon icon={faClipboardCheck} /> Assessments</>}>Create skill assessments and manage published assessments and learner attempts.</Header>
+    <Header title={<><Icon icon={faClipboardCheck} /> Assessments</>} action={
+      <Link className="btn btn-primary" to={generating ? "?view=skills" : "?view=generate"}>
+        {generating ? "Close generator" : "Generate questions"}
+      </Link>
+    }>Create skill assessments and manage published assessments and learner attempts.</Header>
     <nav className="assessment-workspace-tabs" aria-label="Assessment views">
-      <Link to="?view=skills" aria-current={!library ? "page" : undefined}>By skill</Link>
+      <Link to="?view=skills" aria-current={!library && !generating ? "page" : undefined}>By skill</Link>
       <Link to="?view=library" aria-current={library ? "page" : undefined}>Assessment library</Link>
       <Link to="/admin/placement-assessments">Placement assessments</Link>
     </nav>
-    {library ? <AssessmentLibrary key={edit ?? "library"} /> : <SkillAssessmentCards />}
+    {generating ? <QuizGeneration base="/api/admin" skillsUrl="/api/admin/quizzes/generation-skills"
+      initialSkill={params.get("skill") ?? ""}
+      emptyMessage={<p>No skills are ready. Publish a lesson with a transcript, or review existing drafts in the <Link to="?view=library">assessment library</Link>.</p>} />
+      : library ? <AssessmentLibrary key={edit ?? "library"} /> : <SkillAssessmentCards />}
   </>;
 }

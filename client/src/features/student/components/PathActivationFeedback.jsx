@@ -5,6 +5,7 @@ export default function PathActivationFeedback({ error, className, billingPath =
 
   return <>
     <p className={className} role="alert">{error.message}</p>
+    {error.selected && <Link to="/dashboard/path">Open my learning path</Link>}
     {error.requiresAccess && <Link to={billingPath}>Review learning access</Link>}
   </>;
 }

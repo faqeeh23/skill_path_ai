@@ -15,8 +15,9 @@ class RemediationService
         if ($alreadyRemedial) {
             return (clone $existing)->where('trigger_submission_id', $submissionId)->first();
         }
-        $alternative = Lesson::where('skill_id', $skillId)->where('status', 'published')->where('processing_status', 'ready')
-            ->whereNotIn('id', (clone $existing)->select('lesson_id'))->orderBy('id')->first();
+        $mastery = $enrollment->user->skills()->where('skills.id', $skillId)->value('mastery_score');
+        $alternative = Lesson::where('skill_id', $skillId)->forLearnerLevel($mastery)
+            ->whereNotIn('id', (clone $existing)->reorder()->select('lesson_id'))->first();
         if ($alternative) {
             return $enrollment->pathItems()->create([
                 'lesson_id' => $alternative->id,
@@ -32,6 +33,7 @@ class RemediationService
             return null;
         }
         $item->update([
+            'last_position_seconds' => $item->completed_at ? 0 : $item->last_position_seconds,
             'completed_at' => null,
             'source' => 'remedial',
             'reason' => 'Checkpoint evidence suggests more practice.',
