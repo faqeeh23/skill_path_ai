@@ -1,3 +1,4 @@
+import { useLanguage } from "../../../hooks/useLanguage.js";
 import { ProgressTrack } from "../../../components/ui/WorkspacePrimitives";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
@@ -20,16 +21,17 @@ function QuestionText({ text }) {
 }
 
 export function AnswerReview({ questions, answers, unanswered, disabled, openQuestion }) {
+  const { t } = useLanguage();
   return (
     <div className="assessment-review">
-      <h2 ref={focusQuestion} tabIndex={-1} id="assessment-question-heading">Review your answers</h2>
+      <h2 ref={focusQuestion} tabIndex={-1} id="assessment-question-heading">{t("Review your answers", "راجع إجاباتك")}</h2>
       {unanswered.length ? (
-        <p>{unanswered.length} {unanswered.length === 1 ? "question is" : "questions are"} unanswered.
+        <p>{unanswered.length} {unanswered.length === 1 ? t("question is", "سؤال") : t("questions are", "أسئلة")} {t("unanswered.", "دون إجابة.")}
           {" "}<button type="button" className="btn btn-outline" disabled={disabled} onClick={() => openQuestion(unanswered[0])}>
-            Go to first unanswered
+            {t("Go to first unanswered", "الانتقال إلى أول سؤال دون إجابة")}
           </button>
         </p>
-      ) : <p>You’ve answered every question. You can still change your answers before submitting.</p>}
+      ) : <p>{t("You’ve answered every question. You can still change your answers before submitting.", "أجبت عن كل الأسئلة. ما زال بإمكانك تعديل إجاباتك قبل التسليم.")}</p>}
       <ol>
         {questions.map((item, position) => {
           const selected = item.options.find((option) => option.id === answers[item.id]);
@@ -37,12 +39,12 @@ export function AnswerReview({ questions, answers, unanswered, disabled, openQue
             <li key={item.id}>
               <div>
                 <strong dir="auto">{position + 1}. <QuestionText text={item.text} /></strong>
-                <p dir="auto">{selected ? <QuestionText text={selected.text} /> : <strong>Unanswered</strong>}</p>
+                <p dir="auto">{selected ? <QuestionText text={selected.text} /> : <strong>{t("Unanswered", "دون إجابة")}</strong>}</p>
               </div>
               <button type="button" className="btn btn-outline" disabled={disabled}
-                aria-label={`${selected ? "Change answer to" : "Answer"} question ${position + 1}`}
+                aria-label={`${selected ? t("Change answer to", "تعديل إجابة") : t("Answer", "إجابة")} ${t("question", "السؤال")} ${position + 1}`}
                 onClick={() => openQuestion(position)}>
-                {selected ? "Change" : "Answer"}
+                {selected ? t("Change", "تعديل") : t("Answer", "إجابة")}
               </button>
             </li>
           );
@@ -53,6 +55,7 @@ export function AnswerReview({ questions, answers, unanswered, disabled, openQue
 }
 
 export default function AssessmentAttempt({ initial, onBack }) {
+  const { t } = useLanguage();
   const [answers, setAnswers] = useState(initial.draft_answers ?? {});
   const [index, setIndex] = useState(() => {
     let saved;
@@ -70,6 +73,7 @@ export default function AssessmentAttempt({ initial, onBack }) {
       ? "Saved answers loaded" : "Answers save automatically",
   );
   const [error, setError] = useState("");
+  const [conflict, setConflict] = useState(false);
   const [result, setResult] = useState(initial.result);
   const writes = useRef(Promise.resolve());
   const saveSequence = useRef(0);
@@ -89,7 +93,7 @@ export default function AssessmentAttempt({ initial, onBack }) {
   );
   const answered = initial.questions.length - unanswered.length;
   const isLast = index === initial.questions.length - 1;
-  const waiting = busy || leaving;
+  const waiting = busy || leaving || conflict;
   useEffect(() => {
     const key = `skillpath:attempt:${initial.id}:question`;
     try {
@@ -115,7 +119,7 @@ export default function AssessmentAttempt({ initial, onBack }) {
       } catch {
         if (!controller.signal.aborted)
           setError(
-            "Time ended. Reconnect or refresh to retrieve the server outcome. Your saved answers are retained.",
+            t("Time ended. Reconnect or refresh to retrieve the server outcome. Your saved answers are retained.", "انتهى الوقت. أعد الاتصال أو حدّث الصفحة لعرض النتيجة. إجاباتك المحفوظة ما زالت متاحة."),
           );
       }
     }
@@ -125,7 +129,7 @@ export default function AssessmentAttempt({ initial, onBack }) {
       controller.abort();
       clearInterval(poll);
     };
-  }, [remaining, result, initial.id, initial.submitted_at]);
+  }, [remaining, result, initial.id, initial.submitted_at, t]);
   function persist(next) {
     const sequence = ++saveSequence.current;
     setSaveState("Saving answers…");
@@ -144,7 +148,8 @@ export default function AssessmentAttempt({ initial, onBack }) {
       .catch((failure) => {
         if (sequence === saveSequence.current) {
           setSaveState("Answers not saved");
-          setError(failure.response?.data?.message ?? "Reconnect and retry saving before the deadline.");
+          if (failure.response?.status === 409) setConflict(true);
+          else setError(t("Reconnect and retry saving before the deadline.", "أعد الاتصال وحاول حفظ الإجابات قبل انتهاء الوقت."));
         }
         throw failure;
       });
@@ -160,7 +165,7 @@ export default function AssessmentAttempt({ initial, onBack }) {
       await writes.current;
       onBack();
     } catch {
-      setError("Your latest answers haven’t been saved. Retry saving before leaving.");
+      setError(t("Your latest answers haven’t been saved. Retry saving before leaving.", "لم تُحفظ آخر إجاباتك. أعد محاولة الحفظ قبل المغادرة."));
       setLeaving(false);
     }
   }
@@ -172,16 +177,16 @@ export default function AssessmentAttempt({ initial, onBack }) {
       await getCsrfCookie();
       const { data } = await api.post(
         `/api/student/assessment-attempts/${initial.id}/submit`,
-        { answers },
+        { answers, revision: revision.current },
       );
       setResult(data);
       setConfirm(false);
     } catch (failure) {
       setConfirm(false);
-      setError(
-        failure.response?.data?.message ??
-          "Unable to submit. Your answers remain here for retry.",
-      );
+      if (failure.response?.status === 409) setConflict(true);
+      else setError(failure.response?.status === 429
+        ? t("Too many requests. Wait a moment and submit again.", "طلبات كثيرة. انتظر قليلًا ثم أعد التسليم.")
+        : t("Unable to submit. Your answers remain here for retry.", "تعذّر التسليم. يمكنك إعادة المحاولة بإجاباتك الحالية."));
     } finally {
       setBusy(false);
     }
@@ -190,36 +195,42 @@ export default function AssessmentAttempt({ initial, onBack }) {
   if (initial.submitted_at)
     return (
       <section className="learning-section">
-        <h2>Quiz submitted</h2>
-        <p>The score for this older quiz is unavailable. You can still view your current skill levels.</p>
-        <Link to="/dashboard/skills">View skills</Link>
+        <h2>{t("Quiz submitted", "تم تسليم الاختبار")}</h2>
+        <p>{t("The score for this older quiz is unavailable. You can still view your current skill levels.", "درجة هذا الاختبار القديم غير متاحة. ما زال بإمكانك عرض مستويات مهاراتك الحالية.")}</p>
+        <Link to="/dashboard/skills">{t("View skills", "عرض المهارات")}</Link>
         <button className="btn btn-outline" onClick={onBack}>
-          Back to quizzes
+          {t("Back to quizzes", "العودة إلى الاختبارات")}
         </button>
       </section>
     );
   return (
     <div className="learner-workspace assessment-attempt">
       <header className="assessment-attempt-heading">
-        <p>{initial.purpose === "placement" ? "Placement quiz" : "Skill quiz"}</p>
+        <p>{initial.purpose === "placement" ? t("Placement quiz", "اختبار تحديد المستوى") : t("Skill quiz", "اختبار مهارة")}</p>
         <h1>{initial.title}</h1>
       </header>
       <div className="assessment-attempt-layout">
         <section className="assessment-question" aria-labelledby="assessment-question-heading">
           <div className="assessment-question-status">
-            <span>{reviewing ? "Before you submit" : `Question ${index + 1} of ${initial.questions.length}`}</span>
+            <span>{reviewing ? t("Before you submit", "قبل التسليم") : t(`Question ${index + 1} of ${initial.questions.length}`, `السؤال ${index + 1} من ${initial.questions.length}`)}</span>
             <span role="status" data-error={saveState === "Answers not saved"}>
-              {saveState === "All changes saved" && <Icon icon={faCheck} />} {saveState}
+              {saveState === "All changes saved" && <Icon icon={faCheck} />} {t(saveState, {
+                "Saved answers loaded": "حُمّلت الإجابات المحفوظة",
+                "Answers save automatically": "تُحفظ الإجابات تلقائيًا",
+                "Saving answers…": "جارٍ حفظ الإجابات…",
+                "All changes saved": "حُفظت جميع التغييرات",
+                "Answers not saved": "لم تُحفظ الإجابات",
+              }[saveState])}
             </span>
           </div>
-          {!reviewing && <ProgressTrack label="Question position" value={index + 1} max={initial.questions.length} />}
+          {!reviewing && <ProgressTrack label={t("Question position", "موضع السؤال")} value={index + 1} max={initial.questions.length} />}
           {reviewing ? <AnswerReview questions={initial.questions} answers={answers} unanswered={unanswered}
             disabled={waiting || remaining === 0} openQuestion={openQuestion} /> : <>
             <h2 key={question?.id} ref={focusQuestion} tabIndex={-1} id="assessment-question-heading" dir="auto">
               {question && <QuestionText text={question.text} />}
             </h2>
           <fieldset className="assessment-options" disabled={waiting || remaining === 0}>
-            <legend>Choose one answer</legend>
+            <legend>{t("Choose one answer", "اختر إجابة واحدة")}</legend>
             {question?.options.map((option) => (
               <label className="assessment-option" key={option.id}>
                 <input
@@ -238,9 +249,15 @@ export default function AssessmentAttempt({ initial, onBack }) {
           </fieldset>
           </>}
           <Notice error>{error}</Notice>
-          {saveState === "Answers not saved" && remaining > 0 && (
+          {conflict && <>
+            <Notice error>{t("This attempt changed. Reload to see the latest saved answers. Unsaved changes here will be lost.", "تغيّرت المحاولة. أعد التحميل لعرض آخر إجابات محفوظة. ستفقد التغييرات غير المحفوظة هنا.")}</Notice>
+            <button type="button" className="btn btn-outline" onClick={() => window.location.reload()}>
+              {t("Reload saved attempt", "إعادة تحميل المحاولة المحفوظة")}
+            </button>
+          </>}
+          {!conflict && saveState === "Answers not saved" && remaining > 0 && (
             <button type="button" className="btn btn-outline" disabled={waiting} onClick={() => persist(answers)}>
-              Retry saving
+              {t("Retry saving", "إعادة محاولة الحفظ")}
             </button>
           )}
           <div className="assessment-question-actions">
@@ -249,44 +266,44 @@ export default function AssessmentAttempt({ initial, onBack }) {
               disabled={waiting || (!reviewing && index === 0)}
               onClick={() => openQuestion(reviewing ? index : index - 1)}
             >
-              <Icon icon={faArrowLeft} /> {reviewing ? "Back to questions" : "Previous"}
+              <Icon icon={faArrowLeft} /> {reviewing ? t("Back to questions", "العودة إلى الأسئلة") : t("Previous", "السابق")}
             </button>
-            {!reviewing && !isLast && <button type="button" className="btn btn-ghost" disabled={waiting || remaining === 0} onClick={() => setReviewing(true)}>Review answers</button>}
+            {!reviewing && !isLast && <button type="button" className="btn btn-ghost" disabled={waiting || remaining === 0} onClick={() => setReviewing(true)}>{t("Review answers", "مراجعة الإجابات")}</button>}
             <button
               type="button" className="btn btn-primary"
               disabled={waiting || remaining === 0}
               onClick={() => reviewing ? setConfirm(true) : isLast ? setReviewing(true) : openQuestion(index + 1)}
             >
-              {reviewing ? "Submit quiz" : isLast ? "Review answers" : <>{answers[question?.id] == null ? "Skip for now" : "Next question"} <Icon icon={faArrowRight} /></>}
+              {reviewing ? t("Submit quiz", "تسليم الاختبار") : isLast ? t("Review answers", "مراجعة الإجابات") : <>{answers[question?.id] == null ? t("Skip for now", "تخطّ الآن") : t("Next question", "السؤال التالي")} <Icon icon={faArrowRight} /></>}
             </button>
           </div>
         </section>
-        <aside className="assessment-attempt-sidebar" aria-label="Attempt progress">
+        <aside className="assessment-attempt-sidebar" aria-label={t("Attempt progress", "تقدّم المحاولة")}>
           <div className="assessment-clock" data-low={remaining > 0 && remaining <= 60} data-ended={remaining === 0}>
-          <span><Icon icon={faClock} /> Time remaining</span>
+          <span><Icon icon={faClock} /> {t("Time remaining", "الوقت المتبقي")}</span>
           <p
-            className="assessment-countdown"
+            className="assessment-countdown" dir="ltr"
             role="timer"
-            aria-label="Time remaining"
+            aria-label={t("Time remaining", "الوقت المتبقي")}
           >
             {Math.floor(remaining / 60)}:
             {String(remaining % 60).padStart(2, "0")}
           </p>
           {remaining === 0 && (
-            <p role="status">Time’s up. Loading your result…</p>
+            <p role="status">{t("Time’s up. Loading your result…", "انتهى الوقت. جارٍ تحميل النتيجة…")}</p>
           )}
           </div>
           <div className="assessment-navigator">
-          <h2>Question progress</h2>
-          <p>{answered} of {initial.questions.length} answered</p>
-          <ProgressTrack label="Questions answered" value={answered} max={initial.questions.length || 1} />
-          <nav className="assessment-question-nav" aria-label="Jump to question">
+          <h2>{t("Question progress", "التقدّم في الأسئلة")}</h2>
+          <p>{answered} {t("of", "من")} {initial.questions.length} {t("answered", "تمت الإجابة عنها")}</p>
+          <ProgressTrack label={t("Questions answered", "الأسئلة المجاب عنها")} value={answered} max={initial.questions.length || 1} />
+          <nav className="assessment-question-nav" aria-label={t("Jump to question", "انتقل إلى السؤال")}>
             {initial.questions.map((q, i) => (
               <button
                 key={q.id}
                 type="button"
                 aria-current={!reviewing && i === index ? "step" : undefined}
-                aria-label={`Question ${i + 1}${answers[q.id] != null ? ", answered" : ", unanswered"}`}
+                aria-label={`${t("Question", "السؤال")} ${i + 1}${answers[q.id] != null ? t(", answered", "، تمت الإجابة") : t(", unanswered", "، دون إجابة")}`}
                 data-answered={answers[q.id] != null}
                 disabled={waiting}
                 onClick={() => openQuestion(i)}
@@ -297,24 +314,24 @@ export default function AssessmentAttempt({ initial, onBack }) {
             ))}
           </nav>
           <button type="button" className="btn btn-outline" disabled={waiting} onClick={leave} aria-describedby="quiz-leave-note">
-            {leaving ? "Saving before leaving…" : "Save and exit quiz"}
+            {leaving ? t("Saving before leaving…", "جارٍ الحفظ قبل المغادرة…") : t("Save and exit quiz", "حفظ الاختبار والخروج")}
           </button>
-          <p className="assessment-timer-note" id="quiz-leave-note">The timer keeps running if you leave. When time ends, your saved answers are submitted and this attempt counts toward your limit.</p>
+          <p className="assessment-timer-note" id="quiz-leave-note">{t("The timer keeps running if you leave. When time ends, your saved answers are submitted and this attempt counts toward your limit.", "يستمر المؤقت عند المغادرة. عند انتهاء الوقت تُسلّم إجاباتك المحفوظة وتُحسب هذه المحاولة ضمن الحد المتاح.")}</p>
           </div>
         </aside>
       </div>
       {confirm && remaining > 0 && (
         <Confirm
-          title="Submit your quiz?"
-          label="Submit answers"
+          title={t("Submit your quiz?", "هل تريد تسليم الاختبار؟")}
+          label={t("Submit answers", "تسليم الإجابات")}
           busy={busy}
           onConfirm={submit}
           onCancel={() => setConfirm(false)}
         >
           {busy && <div className="assessment-submitting" role="status">
-            <span className="orb" aria-hidden="true" /> Submitting your answers…
+            <span className="orb" aria-hidden="true" /> {t("Submitting your answers…", "جارٍ تسليم إجاباتك…")}
           </div>}
-          <p>You answered {answered} of {initial.questions.length} questions. {unanswered.length > 0 && "Unanswered questions count as incorrect. "}You can’t change your answers after submitting.</p>
+          <p>{t("You answered", "أجبت عن")} {answered} {t("of", "من")} {initial.questions.length} {t("questions.", "أسئلة.")} {unanswered.length > 0 && t("Unanswered questions count as incorrect.", "تُحسب الأسئلة دون إجابة ضمن الأخطاء.") + " "}{t("You can’t change your answers after submitting.", "لا يمكنك تغيير إجاباتك بعد التسليم.")}</p>
         </Confirm>
       )}
     </div>

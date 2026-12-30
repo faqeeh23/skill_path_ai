@@ -1,3 +1,4 @@
+import { useLanguage } from "../../../hooks/useLanguage";
 import { useState } from "react";
 import {Link} from "react-router"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -6,6 +7,7 @@ import { requestPasswordReset } from "../../services/authService";
 import "../auth-recovery.css";
 
 export default function ForgotPassword() {
+  const { t } = useLanguage();
     const [email, setEmail] = useState("")
     const [error, setError] = useState("")
     const [status, setStatus] = useState("idle")
@@ -28,7 +30,7 @@ export default function ForgotPassword() {
         try {
             setStatus("loading");
             const result = await requestPasswordReset(normalizedEmail);
-            setMessage(result.message);
+            setMessage(t(result.message, "إذا كان لديك حساب فستصلك رسالة لإعادة تعيين كلمة المرور."));
             setStatus("success");
         } catch (err) {
             setError(
@@ -46,21 +48,21 @@ export default function ForgotPassword() {
       <div className="recovery-card">
         <Link to="/login" className="recovery-back">
           <FontAwesomeIcon icon={faArrowLeft} />
-          Back to login
+          {t("Back to login", "العودة لتسجيل الدخول")}
         </Link>
 
         <div className="recovery-icon">
           <FontAwesomeIcon icon={status === "success" ? faCircleCheck : faLock} />
         </div>
 
-        <span className="eyebrow">ACCOUNT RECOVERY</span>
-        <h1>Forgot your password?</h1>
+        <span className="eyebrow">{t("ACCOUNT RECOVERY", "استرداد الحساب")}</span>
+        <h1>{t("Forgot your password?", "نسيت كلمة المرور؟")}</h1>
         <p className="recovery-description">
-          Enter your email address and we'll help you reset your password.
+          {t("Enter your email address and we'll help you reset your password.", "أدخل بريدك الإلكتروني لمساعدتك في إعادة تعيين كلمة المرور.")}
         </p>
 
         <form onSubmit={handleSubmit} noValidate>
-          <label htmlFor="recovery-email">Email address</label>
+          <label htmlFor="recovery-email">{t("Email address", "البريد الإلكتروني")}</label>
           <div className="recovery-input">
             <FontAwesomeIcon icon={faEnvelope} aria-hidden="true" />
             <input
@@ -86,7 +88,7 @@ export default function ForgotPassword() {
 
           <button className="recovery-submit" disabled={status === "loading"}>
             <FontAwesomeIcon icon={faPaperPlane} />
-            {status === "loading" ? "Processing..." : "Send reset link"}
+            {status === "loading" ? t("Processing...", "جارٍ الإرسال…") : t("Send reset link", "إرسال رابط إعادة التعيين")}
           </button>
         </form>
 
@@ -95,7 +97,7 @@ export default function ForgotPassword() {
         )}
 
         <p className="recovery-footer">
-          Remember your password? <Link to="/login">Log in</Link>
+          {t("Remember your password?", "تذكّرت كلمة المرور؟")} <Link to="/login">{t("Log in", "تسجيل الدخول")}</Link>
         </p>
       </div>
     </section>

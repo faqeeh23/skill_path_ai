@@ -1,6 +1,9 @@
+from contextlib import closing
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from app.api.internal import authorize
+from qdrant_client.http.exceptions import ApiException
 
 router = APIRouter(prefix="/internal/v1", dependencies=[Depends(authorize)])
 
@@ -30,7 +33,8 @@ def index(request: IndexRequest):
     from app.services.lesson_indexing_service import LessonIndexingService
     try:
         chunks = ChunkingService(chunk_size=750, overlap_segments=1).create_chunks([s.model_dump() for s in request.segments])
-        return LessonIndexingService(EmbeddingService(), VectorStoreService()).index_lesson(
-            request.lesson_id, request.skill_id, request.content_version, chunks)
-    except (ValueError, RuntimeError) as error:
+        with closing(VectorStoreService()) as store:
+            return LessonIndexingService(EmbeddingService(), store).index_lesson(
+                request.lesson_id, request.skill_id, request.content_version, chunks)
+    except (ValueError, RuntimeError, ApiException) as error:
         raise HTTPException(503, 'Lesson indexing failed; retry the versioned job.') from error

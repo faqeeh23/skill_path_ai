@@ -17,13 +17,20 @@ class AIServiceClient
             ->post('/internal/v1/tutor/answer', $payload);
         $response->throw();
         $result = $response->json();
-        abort_unless(is_array($result) && is_string($result['answer'] ?? null)
+        abort_unless(is_array($result) && is_string($result['answer'] ?? null) && filled($result['answer'])
             && in_array($result['status'] ?? '', ['answered', 'insufficient_context'], true), 502, 'Invalid AI response.');
         abort_unless(($result['lesson_id'] ?? null) === $payload['lesson_id']
             && ($result['content_version'] ?? null) === $payload['content_version'], 502, 'AI content version mismatch.');
-        foreach ($result['sources'] ?? [] as $source) {
-            abort_unless(($source['lesson_id'] ?? null) === $payload['lesson_id']
-                && ($source['content_version'] ?? null) === $payload['content_version'], 502, 'Invalid citation scope.');
+        $sources = $result['sources'] ?? null;
+        abort_unless(is_array($sources) && array_is_list($sources)
+            && (($result['status'] === 'answered') === ($sources !== [])), 502, 'Invalid AI citations.');
+        foreach ($sources as $source) {
+            abort_unless(is_array($source) && ($source['lesson_id'] ?? null) === $payload['lesson_id']
+                && ($source['content_version'] ?? null) === $payload['content_version']
+                && is_string($source['source_id'] ?? null) && filled($source['source_id'])
+                && is_numeric($source['start'] ?? null) && is_numeric($source['end'] ?? null)
+                && is_finite((float) $source['end']) && $source['start'] >= 0 && $source['end'] > $source['start'],
+                502, 'Invalid citation scope.');
         }
 
         return $result;

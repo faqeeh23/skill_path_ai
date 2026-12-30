@@ -16,12 +16,12 @@ MAX_PLACEMENT_QUESTIONS = MAX_QUESTIONS
 QUESTIONS_PER_BATCH = 8
 
 class Option(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     text: str = Field(min_length=1, max_length=2000)
     is_correct: bool
 
 class QuestionContent(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     text: str = Field(min_length=1, max_length=4000)
     explanation: str = Field(min_length=1, max_length=4000)
     points: int = Field(ge=1, le=10)
@@ -38,7 +38,7 @@ class Question(QuestionContent):
     skill_id: int = Field(gt=0)
 
 class GeneratedQuestion(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     text: str = Field(min_length=1, max_length=400)
     explanation: str = Field(min_length=1, max_length=500)
     correct_answer: str = Field(min_length=1, max_length=240)
@@ -51,7 +51,7 @@ class GeneratedQuestion(BaseModel):
         return Question(skill_id=skill_id, text=self.text, explanation=self.explanation, points=1, options=options)
 
 class QuizDraft(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     title: str = Field(min_length=1, max_length=255)
     questions: list[Question] = Field(min_length=1, max_length=MAX_QUESTIONS)
     @model_validator(mode="after")
@@ -68,17 +68,17 @@ class GenerateRequest(BaseModel):
     question_count: int = Field(default=CHECKPOINT_QUESTIONS, ge=1, le=MAX_QUESTIONS, strict=True)
 
 class PlacementSkill(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     skill_id: int = Field(gt=0)
     skill_name: str = Field(min_length=1, max_length=255)
     stage: str | None = Field(default=None, max_length=255)
     lesson_context: str = Field(max_length=1500)
 
 class PlacementRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     path_title: str = Field(min_length=1, max_length=255)
     skills: list[PlacementSkill] = Field(min_length=1, max_length=MAX_PLACEMENT_QUESTIONS)
-    question_count: int | None = Field(default=None, ge=1, le=MAX_PLACEMENT_QUESTIONS)
+    question_count: int | None = Field(default=None, ge=1, le=MAX_PLACEMENT_QUESTIONS, strict=True)
 
     @property
     def total_questions(self) -> int:

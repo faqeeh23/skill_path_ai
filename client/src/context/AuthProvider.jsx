@@ -1,3 +1,4 @@
+import api from "../features/services/api";
 import { useState, useEffect, useRef } from "react";
 import { AuthContext } from "./AuthContext";
 import * as authService from "../features/services/authService";
@@ -37,6 +38,41 @@ export function AuthProvider({ children }) {
             ignore = true;
         };
     }, []);
+
+    // An expired protected request may arrive while another tab renews the session.
+    // Recheck the cookie before clearing identity. Never replay a write.
+    useEffect(() => {
+        if (!user) return;
+        let current = true;
+        let pending;
+        function recheck() {
+            pending ??= authService.getSession()
+                .then((session) => {
+                    if (!current) return;
+                    if (session && session.id !== user.id) {
+                        // Clear the previous account's mounted resources before switching.
+                        window.location.reload();
+                        return;
+                    }
+                    setUser(session);
+                    setError(null);
+                })
+                .catch(() => {
+                    // A network failure is not evidence of logout.
+                })
+                .finally(() => { pending = null; });
+        }
+        const interceptor = api.interceptors.response.use(undefined, (failure) => {
+            if ([401, 419].includes(failure.response?.status) && failure.config?.url !== "/api/session") recheck();
+            return Promise.reject(failure);
+        });
+        window.addEventListener("focus", recheck);
+        return () => {
+            current = false;
+            api.interceptors.response.eject(interceptor);
+            window.removeEventListener("focus", recheck);
+        };
+    }, [user]);
 
     // Refresh authenticated user
     async function refreshUser() {

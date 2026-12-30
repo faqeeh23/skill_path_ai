@@ -1,3 +1,4 @@
+import { useLanguage } from "../../hooks/useLanguage";
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import { motion } from 'motion/react'
@@ -29,6 +30,7 @@ export function Button({ to, secondary, children, className = '', ...props }) {
   )
 }
 export function Dialog({ title, children, close, wide = false }) {
+  const { t } = useLanguage()
   const ref = useRef(null)
   useEffect(() => {
     const el = ref.current
@@ -49,7 +51,7 @@ export function Dialog({ title, children, close, wide = false }) {
       <div className="dialogInner stack">
         <div className="between">
           <h2>{title}</h2>
-          <button className="icon" aria-label="Close" onClick={close}>
+          <button className="icon" aria-label={t("Close", "إغلاق")} onClick={close}>
             <X />
           </button>
         </div>
@@ -81,7 +83,7 @@ export function Ring({ value, size = 94 }) {
           strokeWidth="7"
           initial={paused ? false : { pathLength: 0 }}
           animate={{ pathLength: value / 100 }}
-          transition={{ duration: paused ? 0 : 1 }}
+          transition={{ duration: paused ? 0 : 0.25 }}
         />
       </svg>
       <b>{value}%</b>
@@ -97,9 +99,9 @@ export function Reveal({ children, delay = 0, className = '', ...props }) {
       initial={paused ? false : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{
-        duration: 0.43,
+        duration: 0.22,
         delay: paused ? 0 : delay,
-        ease: [0.18, 0.75, 0.3, 1],
+        ease: [0.22, 1, 0.36, 1],
       }}
     >
       {children}
@@ -117,11 +119,12 @@ export function PageEntrance({ children }) {
 
 export function ProgressTrack({ value, max, label }) {
   const reduced = useReducedMotion()
+  const { language } = useLanguage()
   const ratio = max > 0 ? Math.min(1, Math.max(0, value / max)) : 0
   return <div className="track" data-complete={ratio === 1} role="progressbar" aria-label={label}
     aria-valuemin={0} aria-valuemax={max || 1} aria-valuenow={value}>
     <motion.div initial={reduced ? false : { scaleX: 0 }} animate={{ scaleX: ratio }}
       transition={reduced ? { duration: 0 } : undefined}
-      style={{ transformOrigin: "left", width: "100%" }} />
+      style={{ transformOrigin: language === "ar" ? "right" : "left", width: "100%" }} />
   </div>
 }

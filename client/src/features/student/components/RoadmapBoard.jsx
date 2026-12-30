@@ -1,3 +1,4 @@
+import { useLanguage } from "../../../hooks/useLanguage.js";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { motion, useMotionValue } from "motion/react";
 import useReducedMotion from "../../../hooks/useReducedMotion";
@@ -14,9 +15,10 @@ function subscribe(update) {
 }
 
 const pageSize = 8;
-const states = { mastered: "Target reached", below_target: "Below target", unassessed: "Not assessed" };
+
 
 export default function RoadmapBoard({ stages, renderSkill }) {
+  const { t } = useLanguage();
   const [page, setPage] = useState(0);
   const groups = [...stages].flatMap(([stage, skills]) =>
     Array.from({ length: Math.ceil(skills.length / pageSize) }, (_, i) => ({
@@ -27,7 +29,7 @@ export default function RoadmapBoard({ stages, renderSkill }) {
   const selected = Math.min(page, groups.length - 1);
   const group = groups[selected];
   return <div className="roadmapCanvas">
-    <label className="learner-field">Stage
+    <label className="learner-field">{t("Stage", "المرحلة")}
       <select value={selected} onChange={event => setPage(Number(event.target.value))}>
         {groups.map(({ label }, i) => <option key={i} value={i}>{label}</option>)}
       </select>
@@ -37,6 +39,8 @@ export default function RoadmapBoard({ stages, renderSkill }) {
 }
 
 function MapBoard({ outcomes, renderSkill }) {
+  const { t } = useLanguage();
+  const states = { mastered: t("Target reached", "تحقق الهدف"), below_target: t("Below target", "دون الهدف"), unassessed: t("Not assessed", "لم تُقيّم بعد") };
   const mobile = useSyncExternalStore(subscribe, () => matchMedia(mobileQuery).matches, () => false);
   const paused = useReducedMotion();
   const learned = outcomes.filter(skill => skill.state === "mastered");
@@ -136,7 +140,7 @@ function MapBoard({ outcomes, renderSkill }) {
             }}
           >
             <Layers size={17} />
-            {focused ? 'Show full roadmap' : 'Focus on remaining skills'}
+            {focused ? t("Show full roadmap", "عرض خريطة المسار كاملة") : t("Focus on remaining skills", "التركيز على المهارات المتبقية")}
           </button>
         </div>
       )}
@@ -144,24 +148,24 @@ function MapBoard({ outcomes, renderSkill }) {
         <div className="zoom">
           <button
             className="icon"
-            title="Zoom out"
-            aria-label="Zoom out"
+            title={t("Zoom out", "تصغير")}
+            aria-label={t("Zoom out", "تصغير")}
             disabled={zoom <= 0.65}
             onClick={() => setZoom(Math.max(0.65, zoom - 0.15))}
           >
             <Minus />
           </button>
           <button
-            title="Reset view"
-            aria-label="Reset view"
+            title={t("Reset view", "إعادة ضبط العرض")}
+            aria-label={t("Reset view", "إعادة ضبط العرض")}
             className="icon"
             onClick={reset}
           >
             <Maximize />
           </button>
           <button
-            title="Zoom in"
-            aria-label="Zoom in"
+            title={t("Zoom in", "تكبير")}
+            aria-label={t("Zoom in", "تكبير")}
             disabled={zoom >= 2}
             className="icon"
             onClick={() => setZoom(Math.min(2, zoom + 0.15))}

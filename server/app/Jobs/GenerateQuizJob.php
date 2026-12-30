@@ -14,6 +14,7 @@ use Illuminate\Queue\Middleware\WithoutOverlapping;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 
 class GenerateQuizJob implements ShouldQueue
 {
@@ -95,11 +96,20 @@ class GenerateQuizJob implements ShouldQueue
                 'skill_id' => $skill->id, 'skill_name' => $skill->name, 'lesson_context' => $context, 'question_count' => $count,
             ])->throw()->json();
         }
-        $data = Validator::make($data, ['title' => 'required|string|max:255', 'questions' => 'required|array|list|size:'.$count,
+        $data = Validator::make(is_array($data) ? $data : [], ['title' => 'required|string|max:255', 'questions' => 'required|array|list|size:'.$count,
             'questions.*.skill_id' => 'required|integer|in:'.implode(',', $skillIds), 'questions.*.text' => 'required|string|max:4000',
             'questions.*.explanation' => 'required|string|max:4000', 'questions.*.points' => 'required|integer|between:1,10',
-            'questions.*.options' => 'required|array|min:3|max:4', 'questions.*.options.*.text' => 'required|string|max:2000', 'questions.*.options.*.is_correct' => 'required|boolean'])->validate();
+            'questions.*.options' => 'required|array|list|min:3|max:4', 'questions.*.options.*.text' => 'required|string|max:2000', 'questions.*.options.*.is_correct' => 'required|boolean'])->validate();
+        $hasDuplicates = static fn (array $items) => collect($items)->pluck('text')
+            ->map(fn (string $value) => mb_convert_case(trim($value), MB_CASE_FOLD))
+            ->duplicatesStrict()->isNotEmpty();
+        if ($hasDuplicates($data['questions'])) {
+            throw ValidationException::withMessages(['questions' => 'The generated quiz contains duplicate questions.']);
+        }
         foreach ($data['questions'] as $question) {
+            if ($hasDuplicates($question['options'])) {
+                throw ValidationException::withMessages(['questions' => 'A generated question contains duplicate answers.']);
+            }
             if (collect($question['options'])->where('is_correct', true)->count() !== 1) {
                 throw new \RuntimeException('Invalid quiz answer key.');
             }

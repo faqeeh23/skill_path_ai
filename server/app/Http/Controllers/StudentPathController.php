@@ -7,6 +7,7 @@ use App\Models\Path;
 use App\Services\Learning\CurriculumCoverageService;
 use App\Services\Learning\EnrollmentCompletionService;
 use App\Services\Learning\LearnerJourney;
+use App\Services\Learning\LearningWork;
 use App\Services\Learning\PersonalizedPathService;
 use App\Services\Learning\PersonalRoadmap;
 use Illuminate\Http\Request;
@@ -34,21 +35,28 @@ class StudentPathController extends Controller
         if ($active && app(PersonalizedPathService::class)->refresh($active)) {
             $active->loadCount($lessonCounts);
         }
-        $items = $focus?->visiblePathItems()
-            ->whereHas('lesson', fn ($query) => $query->where('status', 'published')->where('processing_status', 'ready'))
-            ->with('lesson:id,title,description,duration_seconds,status,skill_id,difficulty_level')
-            ->get(['id', 'lesson_id', 'completed_at', 'reason', 'source', 'sequence']) ?? collect();
+        $plan = null;
+        $items = collect();
+        if ($focus) {
+            $plan = app(LearningWork::class)->plan($focus);
+            $plan['completion'] = app(EnrollmentCompletionService::class)->for($focus, $plan);
+            $plan['coverage'] = app(CurriculumCoverageService::class)->forPath($focus->path);
+            $items = $plan['items']->filter(fn ($item) => $item->lesson->readyForPlayback())
+                ->map(fn ($item) => $item->only(['id', 'lesson_id', 'completed_at', 'reason', 'source', 'sequence']) + [
+                    'lesson' => $item->lesson->only(['id', 'title', 'description', 'duration_seconds', 'status', 'skill_id', 'difficulty_level']),
+                ])->values();
+        }
         $contentUnavailable = $focus && $items->isEmpty();
 
         return [
             'enrollments' => $enrollments,
             'focus_enrollment_id' => $focus?->id,
             'content_unavailable' => $contentUnavailable,
-            'journey' => app(LearnerJourney::class)->for($active),
-            'completion' => $focus ? app(EnrollmentCompletionService::class)->for($focus) : null,
-            'coverage' => $focus ? app(CurriculumCoverageService::class)->forPath($focus->path) : null,
+            'journey' => app(LearnerJourney::class)->for($active, $focus === $active ? $plan : null),
+            'completion' => $plan['completion'] ?? null,
+            'coverage' => $plan['coverage'] ?? null,
             'lessons' => $items,
-            'roadmap' => $focus ? app(PersonalRoadmap::class)->for($focus) : [],
+            'roadmap' => $focus ? app(PersonalRoadmap::class)->for($focus, $plan) : [],
         ];
     }
 

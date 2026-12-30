@@ -32,6 +32,7 @@ class EducationalContractTest extends TestCase
             $skill = Skill::create(['name' => 'Outcome '.$i, 'slug' => 'outcome-'.$i]);
             $path->skills()->attach($skill->id, ['is_required' => true, 'sequence' => $i + 1, 'target_mastery' => 0.8, 'importance_score' => 1]);
             Lesson::create(['title' => 'Lesson '.$i, 'skill_id' => $skill->id, 'instructor_id' => $teacher->id,
+                'video_url' => "https://example.test/lesson-$i.mp4",
                 'status' => 'published', 'processing_status' => 'ready', 'difficulty_level' => 'beginner', 'transcript' => str_repeat('Teaching context. ', 10)]);
             $skills->push($skill);
         }
@@ -415,6 +416,7 @@ class EducationalContractTest extends TestCase
     public function test_ready_video_uses_nearest_level_before_creation_order(): void
     {
         [$student, $teacher, , $skills, $enrollment] = $this->curriculum();
+        $skills[0]->lessons()->update(['video_url' => null]);
         $student->skills()->attach($skills[0]->id, ['mastery_score' => 0.2]);
         foreach (['advanced', 'intermediate'] as $level) {
             $skills[0]->lessons()->create(['title' => $level, 'instructor_id' => $teacher->id,
@@ -432,6 +434,7 @@ class EducationalContractTest extends TestCase
         $student->skills()->attach([$skills[0]->id => ['mastery_score' => 0.2], $skills[1]->id => ['mastery_score' => 0.5]]);
         Lesson::where('skill_id', $skills[0]->id)->update(['difficulty_level' => 'advanced']);
         $matched = Lesson::create(['title' => 'Matching basics', 'skill_id' => $skills[0]->id, 'instructor_id' => $teacher->id,
+            'video_url' => 'https://example.test/basics.mp4',
             'difficulty_level' => 'beginner', 'status' => 'published', 'processing_status' => 'ready']);
         $planner = app(PersonalizedPathService::class);
         $planner->generate($enrollment);

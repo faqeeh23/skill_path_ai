@@ -5,40 +5,53 @@ namespace App\Services\Learning;
 use App\Models\Lesson;
 use App\Models\Path;
 use App\Models\QuizQuestion;
+use App\Models\Skill;
+use Illuminate\Database\Eloquent\Collection as ModelCollection;
 use Illuminate\Support\Collection;
 
 class CurriculumCoverageService
 {
     public function forPath(Path $path): array
     {
-        $required = $path->skills()->wherePivot('is_required', true)
-            ->with('children:id,parent_id')
-            ->orderByPivot('sequence')->orderBy('skills.id')->get();
+        return $this->forPaths(collect([$path]))[$path->id];
+    }
 
-        $parents = $required->filter(fn ($skill) => $skill->children->isNotEmpty())
-            ->values()->map(fn ($skill) => $skill->only(['id', 'name']));
-        $leaves = $required->filter(fn ($skill) => $skill->children->isEmpty())->values();
-        $leafIds = $leaves->pluck('id');
+    /** Batch page-wide evidence by skill, keeping placement evidence specific to each path. */
+    public function forPaths(Collection $paths): Collection
+    {
+        $models = new ModelCollection($paths->map(fn (Path $path) => clone $path)->all());
+        $models->loadMissing('skills:id,name');
+        $requirements = $models->mapWithKeys(fn (Path $path) => [
+            $path->id => $path->skills->where('pivot.is_required', true)
+                ->sortBy([['pivot.sequence', 'asc'], ['id', 'asc']]),
+        ]);
+        $ids = $requirements->collapse()->pluck('id')->unique();
+        $parents = Skill::whereIn('parent_id', $ids)->distinct()->pluck('parent_id')->flip();
 
-        $readyLessons = $leafIds->isEmpty() ? collect() : Lesson::query()
-            ->whereIn('skill_id', $leafIds)
-            ->where('status', 'published')
-            ->where('processing_status', 'ready')
+        $readyLessons = Lesson::query()
+            ->whereIn('skill_id', $ids)
+            ->readyForLearning()
             ->selectRaw('skill_id, COUNT(*) as total')
             ->groupBy('skill_id')
             ->pluck('total', 'skill_id');
 
-        $assessed = $leafIds->isEmpty() ? collect() : QuizQuestion::query()
-            ->whereIn('skill_id', $leafIds)
-            ->whereHas('quiz', fn ($quiz) => $quiz->where('status', 'published')->where('path_id', $path->id))
-            ->distinct()
-            ->pluck('skill_id');
+        $assessments = QuizQuestion::query()
+            ->join('quizzes', 'quizzes.id', '=', 'quiz_questions.quiz_id')
+            ->whereIn('quizzes.path_id', $requirements->keys())
+            ->where('quizzes.status', 'published')
+            ->distinct()->toBase()->get(['quizzes.path_id', 'quiz_questions.skill_id'])
+            ->groupBy('path_id');
 
-        $publishedReadyVideos = Lesson::query()
-            ->whereIn('skill_id', $required->pluck('id'))
-            ->where('status', 'published')
-            ->where('processing_status', 'ready')
-            ->count();
+        return $requirements->map(fn ($required, $pathId) => $this->coverage(
+            $pathId, $required, $parents, $readyLessons,
+            $assessments->get($pathId, collect())->pluck('skill_id')->flip()
+        ));
+    }
+
+    private function coverage(int $pathId, Collection $required, Collection $parentIds, Collection $readyLessons, Collection $assessed): array
+    {
+        [$parents, $leaves] = $required->partition(fn ($skill) => $parentIds->has($skill->id));
+        $publishedReadyVideos = $required->sum(fn ($skill) => (int) ($readyLessons[$skill->id] ?? 0));
 
         $outcomes = $leaves->map(function ($skill) use ($readyLessons, $assessed) {
             $lessons = (int) ($readyLessons[$skill->id] ?? 0);
@@ -48,7 +61,7 @@ class CurriculumCoverageService
                 'name' => $skill->name,
                 'sequence' => $skill->pivot->sequence,
                 'ready_lessons' => $lessons,
-                'has_assessment' => $assessed->contains($skill->id),
+                'has_assessment' => $assessed->has($skill->id),
                 'ready' => $lessons > 0,
             ];
         });
@@ -57,9 +70,9 @@ class CurriculumCoverageService
         $missingAssessments = $outcomes->where('has_assessment', false)->values();
 
         return [
-            'path_id' => $path->id,
+            'path_id' => $pathId,
             'required_leaf_count' => $leaves->count(),
-            'parent_assignments' => $parents,
+            'parent_assignments' => $parents->values()->map(fn ($skill) => $skill->only(['id', 'name'])),
             'ready_lesson_outcomes' => $outcomes->where('ready', true)->count(),
             'assessed_outcomes' => $outcomes->where('has_assessment', true)->count(),
             'published_ready_videos' => $publishedReadyVideos,
@@ -73,10 +86,12 @@ class CurriculumCoverageService
 
     public function summarize(Collection $paths): array
     {
+        $coverage = $this->forPaths($paths);
+
         return $paths->map(fn (Path $path) => [
             'id' => $path->id,
             'title' => $path->title,
             'slug' => $path->slug,
-        ] + $this->forPath($path))->values()->all();
+        ] + $coverage[$path->id])->values()->all();
     }
 }

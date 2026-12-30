@@ -20,6 +20,9 @@ class ProcessVideoController extends Controller
         DB::transaction(function () use ($lesson) {
             $lesson = Lesson::lockForUpdate()->findOrFail($lesson->id);
             Gate::authorize('update', $lesson);
+            if (request()->user()->role === 'instructor') {
+                $lesson->review_required = true;
+            }
             abort_if($lesson->pending_content_version && $lesson->processing_status !== 'failed', 409, 'Processing is already in progress.');
             $version = $lesson->processing_status === 'failed' && $lesson->pending_content_version ? $lesson->pending_content_version : $lesson->nextContentVersion();
             $lesson->forceFill(['pending_content_version' => $version, 'processing_stage' => 'queued', 'processing_error' => null, 'processing_status' => 'transcribing', 'status' => 'draft'])->save();

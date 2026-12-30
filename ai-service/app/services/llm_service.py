@@ -65,11 +65,16 @@ class LLMService:
 
             response.raise_for_status()
 
-            data = response.json()
-            if max_output_tokens is not None and data.get("done_reason") == "length":
-                raise RuntimeError("Ollama reached the response token limit before finishing.")
-
-            content = data["message"]["content"].strip()
+            try:
+                data = response.json()
+            except ValueError as error:
+                raise RuntimeError("Ollama returned malformed JSON.") from error
+            if not isinstance(data, dict) or data.get("done") is not True or data.get("done_reason") == "length":
+                raise RuntimeError("Ollama did not complete the response.")
+            message = data.get("message")
+            if not isinstance(message, dict) or not isinstance(message.get("content"), str):
+                raise RuntimeError("Ollama returned an invalid message.")
+            content = message["content"].strip()
 
             if not content:
                 raise RuntimeError("LLM returned an empty response.")
@@ -81,12 +86,12 @@ class LLMService:
                 "Ollama request timed out."
             ) from error
 
-        except httpx.ConnectError as error:
+        except httpx.RequestError as error:
             raise RuntimeError(
                 "Could not connect to Ollama."
             ) from error
 
         except httpx.HTTPStatusError as error:
             raise RuntimeError(
-                f"Ollama API error: {error.response.text}"
+                f"Ollama API error ({error.response.status_code})."
             ) from error

@@ -1,3 +1,5 @@
+import { useLanguage } from "../../hooks/useLanguage";
+import LanguageToggle from "../ui/LanguageToggle";
 import BrandLogo from "../ui/BrandLogo";
 import { useEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -27,7 +29,7 @@ import { useTheme } from "../../hooks/useTheme";
 import { useAuth } from "../../hooks/useAuth";
 import "../../styles/Navbar.css";
 
-const groups = [
+const englishGroups = [
   {
     id: "explore",
     title: "Explore",
@@ -103,6 +105,24 @@ const groups = [
     ],
   },
 ];
+const arabicItems = {
+  explore: [
+    ["الأهداف المهنية", "اكتشف المهارات اللازمة للوظيفة التي تطمح إليها."],
+    ["المسارات التعليمية", "تصفّح مسارات منظّمة في مجالات التقنية."],
+    ["تقييم المهارات", "حدّد من أين تبدأ وما تحتاج إلى مراجعته."],
+    ["المدرّس الذكي", "تعرّف إلى وسائل المساعدة أثناء التعلّم."],
+  ],
+  why: [
+    ["كيف تعمل المنصة؟", "اختر هدفًا وقيّم مهاراتك وابدأ التعلّم."],
+    ["التعلّم التكيّفي", "تعرّف إلى كيفية تكيّف الدروس مع احتياجاتك."],
+    ["متابعة المهارات", "راجع تقدّمك وخطوتك التالية."],
+  ],
+  resources: [
+    ["موارد التعلّم", "تصفّح المسارات المتاحة."],
+    ["الأسئلة الشائعة", "إجابات عن الأسئلة المتكررة."],
+    ["المساعدة", "إرشادات للبدء."],
+  ],
+};
 const answers = {
   faq: "How do I start? Choose a career goal on the home page or browse Learning Paths.\n\nCan I assess my skills? Sign in and use Skill Assessments in your dashboard.\n\nWhere is my progress? Your dashboard contains your paths, skill evidence and projects.",
   help: "Start with Explore → Learning Paths to choose a curriculum. Create an account or sign in to access your dashboard.\n\nContinue lessons, take assessments and review projects from your dashboard. You can change appearance with the theme button.\n\nFor account access, choose Sign in → Forgot password.",
@@ -111,11 +131,12 @@ const Icon = ({ icon, ...props }) => (
   <FontAwesomeIcon icon={icon} aria-hidden="true" {...props} />
 );
 function SearchForm({ id, onSubmit }) {
+  const { t } = useLanguage();
   return <form className="sn-search-form" onSubmit={onSubmit}>
-    <label htmlFor={id}>Search learning paths</label>
+    <label htmlFor={id}>{t("Search learning paths", "ابحث عن مسار تعليمي")}</label>
     <div className="sn-search-field">
-      <input id={id} name="q" type="search" maxLength={160} placeholder="Try React, Laravel or Python…" />
-      <button className="sn-cta" type="submit">Search</button>
+      <input id={id} name="q" type="search" maxLength={160} placeholder={t("Try React, Laravel or Python…", "جرّب React أو Laravel أو Python…")} />
+      <button className="sn-cta" type="submit">{t("Search", "بحث")}</button>
     </div>
   </form>;
 }
@@ -144,6 +165,13 @@ function ItemText({ item: [title, description, , icon] }) {
 }
 
 export default function Navbar() {
+  const { t } = useLanguage();
+  const groups = t(englishGroups, englishGroups.map((group, i) => ({
+    ...group, title: ["استكشف", "لماذا SkillPath AI؟", "الموارد"][i],
+    items: group.items.map(([, , href, icon], index) => [
+      ...arabicItems[group.id][index], href, icon,
+    ]),
+  })));
   const [scrolled, setScrolled] = useState(false);
   const [section, setSection] = useState("");
   const [surface, setSurface] = useState(null);
@@ -228,21 +256,21 @@ export default function Navbar() {
 
   function appearance() {
     return <button type="button" className="sn-icon-button"
-      aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`} onClick={toggle}>
+      aria-label={t(`Switch to ${theme === "light" ? "dark" : "light"} mode`, theme === "light" ? "استخدم المظهر الداكن" : "استخدم المظهر الفاتح")} onClick={toggle}>
       <Icon icon={theme === "light" ? faMoon : faSun} />
     </button>;
   }
 
   function accountLinks() {
-    return dashboard ? <Link className="sn-signin" to={dashboard} onClick={closeNavigation}>My dashboard</Link> :
-      <><Link className="sn-signin" to="/login" onClick={closeNavigation}>Sign in</Link>
-        <Link className="sn-direct sn-start-link" to="/register" onClick={closeNavigation}>Get started <Icon icon={faArrowRight} /></Link></>;
+    return dashboard ? <Link className="sn-signin" to={dashboard} onClick={closeNavigation}>{t("My dashboard", "لوحتي")}</Link> :
+      <><Link className="sn-signin" to="/login" onClick={closeNavigation}>{t("Sign in", "تسجيل الدخول")}</Link>
+        <Link className="sn-direct sn-start-link" to="/register" onClick={closeNavigation}>{t("Get started", "ابدأ الآن")} <Icon icon={faArrowRight} /></Link></>;
   }
 
   return (
     <header className="site-header sn-header" data-scrolled={scrolled}>
-      <nav className="sn-bar" aria-label="Main navigation">
-        <Link className="sn-brand" to="/" onClick={closeNavigation} aria-label="SkillPath AI home"><BrandLogo /></Link>
+      <nav className="sn-bar" aria-label={t("Main navigation", "التنقل الرئيسي")}>
+        <Link className="sn-brand" to="/" onClick={closeNavigation} aria-label={t("SkillPath AI home", "الصفحة الرئيسية لمنصة SkillPath AI")}><BrandLogo /></Link>
         <div className="sn-desktop">
           <div className="sn-links">
             {groups.map((group) => (
@@ -263,26 +291,28 @@ export default function Navbar() {
                 </Dropdown.Portal>
               </Dropdown.Root>
             ))}
-            <NavLink className="sn-direct" to="/pricing">Pricing</NavLink>
+            <NavLink className="sn-direct" to="/pricing">{t("Pricing", "الأسعار")}</NavLink>
           </div>
           <div className="sn-actions">
             <Modal open={surface === "search"} onOpenChange={(open) => setSurface(open ? "search" : null)}
-              title="What do you want to learn?" label="Close search"
-              trigger={<button className="sn-icon-button" aria-label="Search learning paths"><Icon icon={faMagnifyingGlass} /></button>}>
+              title={t("What do you want to learn?", "ماذا تريد أن تتعلّم؟")} label={t("Close search", "إغلاق البحث")}
+              trigger={<button className="sn-icon-button" aria-label={t("Search learning paths", "ابحث عن مسار تعليمي")}><Icon icon={faMagnifyingGlass} /></button>}>
               <SearchForm id="sn-query" onSubmit={search} />
             </Modal>
+            <LanguageToggle />
             {appearance()}
             {accountLinks()}
           </div>
         </div>
         <div className="sn-mobile-tools">
+          <LanguageToggle />
           {appearance()}
-          <Link to={dashboard ?? "/register"} className="sn-direct sn-start-link">{dashboard ? "Dashboard" : "Get started"}</Link>
+          <Link to={dashboard ?? "/register"} className="sn-direct sn-start-link">{dashboard ? t("Dashboard", "لوحتي") : t("Get started", "ابدأ الآن")}</Link>
           <Modal mode="drawer" open={surface === "mobile"} onOpenChange={(open) => { setSurface(open ? "mobile" : null); setMobileGroup(null); }}
-            title="Explore SkillPath AI" label="Close navigation"
-            trigger={<button ref={mobileTrigger} className="sn-icon-button" aria-label="Open navigation"><Icon icon={faBars} /></button>}>
+            title={t("Explore SkillPath AI", "استكشف SkillPath AI")} label={t("Close navigation", "إغلاق القائمة")}
+            trigger={<button ref={mobileTrigger} className="sn-icon-button" aria-label={t("Open navigation", "فتح القائمة")}><Icon icon={faBars} /></button>}>
             <SearchForm id="sn-mobile-query" onSubmit={search} />
-            <nav aria-label="Mobile navigation">
+            <nav aria-label={t("Mobile navigation", "التنقّل على الهاتف")}>
               {groups.map((group) => <section className="sn-mobile-group" key={group.id}>
                 <button type="button" className="sn-mobile-trigger" aria-expanded={mobileGroup === group.id} aria-controls={`mobile-${group.id}`}
                   onClick={() => setMobileGroup(mobileGroup === group.id ? null : group.id)}>
@@ -296,16 +326,16 @@ export default function Navbar() {
                   </button>)}
                 </div>
               </section>)}
-              <NavLink className="sn-mobile-pricing" to="/pricing" onClick={closeNavigation}>Pricing</NavLink>
+              <NavLink className="sn-mobile-pricing" to="/pricing" onClick={closeNavigation}>{t("Pricing", "الأسعار")}</NavLink>
             </nav>
             <div className="sn-mobile-auth">{accountLinks()}</div>
           </Modal>
         </div>
       </nav>
       <Modal open={surface === "help" || surface === "faq"} onOpenChange={() => setSurface(null)}
-        title={surface === "faq" ? "Frequently asked questions" : "Help with SkillPath AI"} label="Close help"
+        title={surface === "faq" ? t("Frequently asked questions", "الأسئلة الشائعة") : t("Help with SkillPath AI", "المساعدة")} label={t("Close help", "إغلاق المساعدة")}
         onCloseAutoFocus={(event) => { event.preventDefault(); helpReturn.current?.focus(); }}>
-        <p className="sn-help-text">{answers[surface]}</p>
+        <p className="sn-help-text">{t(answers[surface], surface === "faq" ? "اختر مسارًا من دليل المسارات. افتح الاختبارات لتقييم مهاراتك، وتابع تقدّمك ومشاريعك من لوحتك." : "أنشئ حسابًا أو سجّل الدخول لاختيار مسارك. لاستعادة حسابك اختر «نسيت كلمة المرور؟» في صفحة الدخول.")}</p>
       </Modal>
     </header>
   );

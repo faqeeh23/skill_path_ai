@@ -34,7 +34,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware('throttle:90,1')->group(function () {
+// Laravel numeric limits share a user/IP key unless a prefix is specified.
+// Keep one bucket per action, shared by its routes across roles and resources.
+Route::middleware('throttle:90,1,catalog')->group(function () {
     Route::get('/catalog/goals', [LearningCatalogController::class, 'goals']);
     Route::get('/catalog/paths', [LearningCatalogController::class, 'index']);
     Route::get('/catalog/paths/{slug}', [LearningCatalogController::class, 'show']);
@@ -73,7 +75,7 @@ Route::middleware(['auth:sanctum', 'can:active-account'])->group(function () {
 
         return response()->noContent();
 
-    })->middleware('throttle:10,1');
+    })->middleware('throttle:10,1,email-code');
 
 });
 
@@ -95,15 +97,15 @@ Route::middleware(['auth:sanctum', 'can:active-account', 'verified'])->group(fun
         ->group(function () {
 
             Route::get('/lessons/{lesson}', [App\Http\Controllers\Student\LessonController::class, 'show']);
-            Route::post('/lessons/{lesson}/unlock', [App\Http\Controllers\Student\LessonController::class, 'unlock'])->middleware('throttle:20,1');
+            Route::post('/lessons/{lesson}/unlock', [App\Http\Controllers\Student\LessonController::class, 'unlock'])->middleware('throttle:20,1,lesson-unlock');
             Route::put('/lessons/{lesson}/progress', [App\Http\Controllers\Student\LessonController::class, 'progress']);
             Route::get('/lessons/{lesson}/tutor/messages', [TutorController::class, 'index']);
-            Route::post('/lessons/{lesson}/tutor/messages', [TutorController::class, 'store'])->middleware('throttle:10,1');
+            Route::post('/lessons/{lesson}/tutor/messages', [TutorController::class, 'store'])->middleware('throttle:10,1,tutor-message');
             Route::get('/assessments', [AssessmentController::class, 'index']);
             Route::get('/assessment-attempts/{attempt}', [AssessmentController::class, 'showAttempt']);
-            Route::put('/assessment-attempts/{attempt}/draft', [AssessmentController::class, 'draft'])->middleware('throttle:90,1');
-            Route::post('/assessments/{quiz}/attempts', [AssessmentController::class, 'start'])->middleware('throttle:10,1');
-            Route::post('/assessment-attempts/{attempt}/submit', [AssessmentController::class, 'submit'])->middleware('throttle:10,1');
+            Route::put('/assessment-attempts/{attempt}/draft', [AssessmentController::class, 'draft'])->middleware('throttle:90,1,assessment-draft');
+            Route::post('/assessments/{quiz}/attempts', [AssessmentController::class, 'start'])->middleware('throttle:10,1,assessment-start');
+            Route::post('/assessment-attempts/{attempt}/submit', [AssessmentController::class, 'submit'])->middleware('throttle:10,1,assessment-submit');
             Route::get('/dashboard', StudentDashboardController::class);
             Route::get('/journey', LearnerJourneyController::class);
             Route::get('/lessons/{lesson}/transcript', [App\Http\Controllers\Student\LessonController::class, 'transcript']);
@@ -113,7 +115,6 @@ Route::middleware(['auth:sanctum', 'can:active-account', 'verified'])->group(fun
 
         });
 
-    // Instructor Routes
     // Admin Routes
     Route::prefix('admin')
         ->middleware('can:access-admin')
@@ -127,7 +128,7 @@ Route::middleware(['auth:sanctum', 'can:active-account', 'verified'])->group(fun
             Route::delete('/career-goals/{careerGoal}', [CareerGoalController::class, 'destroy']);
             Route::apiResource('skills', SkillController::class);
             Route::get('/skill-options', [SkillController::class, 'options']);
-            Route::post('/skills/{skill}/quizzes/generate', GenerateQuizController::class)->middleware('throttle:3,1');
+            Route::post('/skills/{skill}/quizzes/generate', GenerateQuizController::class)->middleware('throttle:3,1,quiz-generation');
             Route::get('/reviewer-options', [PathInstructorController::class, 'options']);
             Route::get('/paths/{path}/instructors', [PathInstructorController::class, 'index']);
             Route::put('/paths/{path}/instructors', [PathInstructorController::class, 'update']);
@@ -135,14 +136,15 @@ Route::middleware(['auth:sanctum', 'can:active-account', 'verified'])->group(fun
             Route::get('/quizzes/generation-skills', [GenerateQuizController::class, 'skills']);
             Route::get('/placement-assessments/paths', [PlacementAssessmentController::class, 'paths']);
             Route::get('/placement-assessments/paths/{path}', [PlacementAssessmentController::class, 'show']);
-            Route::post('/placement-assessments/paths/{path}/generate', [PlacementAssessmentController::class, 'generate'])->middleware('throttle:3,1');
+            Route::post('/placement-assessments/paths/{path}/generate', [PlacementAssessmentController::class, 'generate'])->middleware('throttle:3,1,quiz-generation');
             Route::get('/path-templates', [PathController::class, 'templates']);
             Route::apiResource('paths', PathController::class)->only(['index', 'show', 'store', 'update']);
-            Route::post('/lessons/{lesson}/index', LessonIndexController::class)->middleware('throttle:5,1');
-            Route::post('/lessons/{lesson}/process', ProcessVideoController::class)->middleware('throttle:5,1');
+            Route::post('/lessons/{lesson}/index', LessonIndexController::class)->middleware('throttle:5,1,lesson-index');
+            Route::post('/lessons/{lesson}/process', ProcessVideoController::class)->middleware('throttle:5,1,lesson-process');
             Route::delete('/lessons/{lesson}/process', [ProcessVideoController::class, 'cancel']);
             Route::patch('/lessons/{lesson}/archive', [LessonController::class, 'archive']);
             Route::patch('/lessons/{lesson}/publish', [LessonController::class, 'publish']);
+            Route::patch('/lessons/{lesson}/reject', [LessonController::class, 'reject']);
             Route::apiResource('lessons', LessonController::class)->only(['index', 'show', 'store', 'update', 'destroy']);
             Route::get('/quizzes/{quiz}/submissions', [QuizController::class, 'submissions']);
             Route::apiResource('quizzes', QuizController::class)->only(['index', 'show', 'store', 'update']);
@@ -154,19 +156,12 @@ Route::middleware(['auth:sanctum', 'can:active-account', 'verified'])->group(fun
             Route::get('/icons', [IconController::class, 'index']);
         });
 
-    // Temporary verification test
-    Route::get('/test-verified', function () {
-        return response()->json([
-            'message' => 'Your email is verified.',
-        ]);
-    });
-
     Route::post('/media/videos/signature', [VideoUploadController::class, 'signature'])
-        ->middleware('throttle:10,1');
+        ->middleware('throttle:10,1,video-signature');
     Route::post('/media/videos/verify', [VideoUploadController::class, 'verify'])
-        ->middleware('throttle:10,1');
+        ->middleware('throttle:10,1,video-verify');
     Route::get('/lessons/{lesson}/playback', [LessonPlaybackController::class, 'show'])
-        ->middleware('throttle:30,1');
+        ->middleware('throttle:30,1,lesson-playback');
 });
 
 Route::middleware(['auth:sanctum', 'can:active-account', 'verified'])->group(function () {
@@ -176,7 +171,7 @@ Route::middleware(['auth:sanctum', 'can:active-account', 'verified'])->group(fun
     Route::put('/notifications/read', [NotificationController::class, 'read']);
     Route::middleware('can:access-student')->prefix('student')->group(function () {
         Route::get('/project-proposals', [ProjectProposalController::class, 'index']);
-        Route::post('/project-proposals', [ProjectProposalController::class, 'store'])->middleware(['throttle:10,1', 'feature:project_proposal']);
+        Route::post('/project-proposals', [ProjectProposalController::class, 'store'])->middleware(['throttle:10,1,project-proposal', 'feature:project_proposal']);
     });
     Route::middleware('can:access-instructor')->prefix('instructor')->controller(InstructorWorkspaceController::class)->group(function () {
         Route::get('/quiz-generation-requests', [GenerateQuizController::class, 'requests']);
@@ -187,28 +182,29 @@ Route::middleware(['auth:sanctum', 'can:active-account', 'verified'])->group(fun
         Route::get('/lessons/{lesson}', 'lesson');
         Route::post('/lessons', 'saveLesson');
         Route::put('/lessons/{lesson}', 'saveLesson');
-        Route::post('/lessons/{lesson}/process', ProcessVideoController::class)->middleware('throttle:5,1');
+        Route::post('/lessons/{lesson}/submit', 'submitLesson');
+        Route::post('/lessons/{lesson}/process', ProcessVideoController::class)->middleware('throttle:5,1,lesson-process');
         Route::get('/quizzes', 'quizzes');
         Route::get('/quizzes/generation-skills', 'quizGenerationSkills');
         Route::get('/quizzes/{quiz}', 'quiz');
         Route::post('/quizzes', [QuizController::class, 'store']);
         Route::put('/quizzes/{quiz}', [QuizController::class, 'update']);
-        Route::post('/skills/{skill}/quizzes/generate', GenerateQuizController::class)->middleware('throttle:3,1');
+        Route::post('/skills/{skill}/quizzes/generate', GenerateQuizController::class)->middleware('throttle:3,1,quiz-generation');
         Route::get('/students', 'students');
         Route::get('/projects', 'projects');
         Route::put('/projects/{project}', 'review');
     });
 });
 
-Route::get('/plans', [BillingController::class, 'plans'])->middleware('throttle:60,1');
+Route::get('/plans', [BillingController::class, 'plans'])->middleware('throttle:60,1,plans');
 Route::middleware(['auth:sanctum', 'can:active-account', 'verified', 'can:access-student'])->prefix('billing')->group(function () {
     Route::get('/subscription', [BillingController::class, 'subscription']);
     Route::get('/entitlements', [BillingController::class, 'subscription']);
     Route::get('/usage', [BillingController::class, 'subscription']);
-    Route::post('/trial', [BillingController::class, 'trial'])->middleware('throttle:5,1');
-    Route::post('/checkout', [BillingController::class, 'checkout'])->middleware('throttle:10,1');
-    Route::post('/reconcile', [BillingController::class, 'reconcile'])->middleware('throttle:5,1');
-    Route::post('/portal', [BillingController::class, 'portal'])->middleware('throttle:10,1');
+    Route::post('/trial', [BillingController::class, 'trial'])->middleware('throttle:5,1,billing-trial');
+    Route::post('/checkout', [BillingController::class, 'checkout'])->middleware('throttle:10,1,billing-checkout');
+    Route::post('/reconcile', [BillingController::class, 'reconcile'])->middleware('throttle:5,1,billing-reconcile');
+    Route::post('/portal', [BillingController::class, 'portal'])->middleware('throttle:10,1,billing-portal');
     Route::get('/invoices', [BillingController::class, 'invoices']);
 });
 Route::middleware(['auth:sanctum', 'can:active-account', 'verified', 'can:access-admin'])->group(function () {

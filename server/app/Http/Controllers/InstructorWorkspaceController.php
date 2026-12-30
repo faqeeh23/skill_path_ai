@@ -23,7 +23,7 @@ class InstructorWorkspaceController extends Controller
 
         return ['lessons' => (clone $lessons)->count(), 'published' => (clone $lessons)->where('status', 'published')->count(),
             'processing' => (clone $lessons)->where('processing_status', 'transcribing')->count(), 'failed' => (clone $lessons)->where('processing_status', 'failed')->count(),
-            'ready_to_publish' => (clone $lessons)->where('status', 'draft')->where('processing_status', 'ready')->count(),
+            'ready_to_publish' => (clone $lessons)->where('status', 'draft')->where('processing_status', 'ready')->whereNull('review_submitted_at')->count(),
             'pending_reviews' => $this->projectQuery($r)->where('status', 'proposed')->count(),
             'draft_quizzes' => Quiz::where('created_by', $r->user()->id)->where('status', 'draft')->count()];
     }
@@ -41,16 +41,19 @@ class InstructorWorkspaceController extends Controller
 
     public function lessons(Request $r)
     {
-        $filters = $r->validate(['stage' => 'nullable|in:draft,published,processing,ready,failed,uploaded,archived', 'videos' => 'nullable|boolean']);
+        $filters = $r->validate(['stage' => 'nullable|in:draft,published,processing,ready,failed,uploaded,archived,pending,rejected', 'videos' => 'nullable|boolean']);
         $query = Lesson::where('instructor_id', $r->user()->id)->with('skill:id,name')
             ->select(['id', 'skill_id', 'title', 'status', 'processing_status', 'processing_stage', 'processing_error',
-                'transcription_progress', 'duration_seconds', 'video_public_id', 'video_url', 'content_version', 'pending_content_version'])
+                'transcription_progress', 'duration_seconds', 'video_public_id', 'video_url', 'content_version', 'pending_content_version', 'review_submitted_at'])
+            ->selectRaw('review_feedback IS NOT NULL AS changes_requested')
             ->whereLike('title', $this->searchPattern($r));
         if ($r->boolean('videos')) {
             $query->where(fn ($lesson) => $lesson->whereNotNull('video_public_id')->orWhereNotNull('video_url'));
         }
         match ($filters['stage'] ?? null) {
-            'ready' => $query->where('status', 'draft')->where('processing_status', 'ready'),
+            'pending' => $query->where('status', 'draft')->whereNotNull('review_submitted_at'),
+            'rejected' => $query->where('status', 'draft')->whereNotNull('review_feedback'),
+            'ready' => $query->where('status', 'draft')->where('processing_status', 'ready')->whereNull('review_submitted_at'),
             'processing' => $query->where('processing_status', 'transcribing'),
             'failed', 'uploaded' => $query->where('processing_status', $filters['stage']),
             'draft', 'published', 'archived' => $query->where('status', $filters['stage']),
@@ -72,6 +75,13 @@ class InstructorWorkspaceController extends Controller
         $record = $editor->save($request->user(), $lesson ?? new Lesson, $request->validated());
 
         return response()->json($record->loadEditorDetails(), $record->wasRecentlyCreated ? 201 : 200);
+    }
+
+    public function submitLesson(Request $request, Lesson $lesson, LessonEditor $editor)
+    {
+        $data = $request->validate(['review_version' => ['required', 'string', 'size:64']]);
+
+        return $editor->submit($request->user(), $lesson, $data['review_version'])->loadEditorDetails();
     }
 
     public function quizzes(Request $r)

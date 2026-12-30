@@ -45,7 +45,7 @@ class EmailVerificationService
 
                 if (($data['email'] ?? null) !== $user->email) {
                     throw ValidationException::withMessages([
-                        'code' => ['Invalid or expired verification code.'],
+                        'code' => [__('Invalid or expired verification code.')],
                     ]);
                 }
 

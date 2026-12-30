@@ -1,3 +1,4 @@
+import { useLanguage } from "../../hooks/useLanguage";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -13,6 +14,7 @@ import PathFilters from "../../pages/explore/PathFilters";
 import "../../styles/explorePaths.css";
 
 export default function ExplorePaths({ basePath = "/paths", firstPath = false }) {
+  const { t } = useLanguage();
   const [params, setParams] = useSearchParams();
   const search = params.get("q") ?? "";
   const category = params.get("category") || "All";
@@ -82,19 +84,19 @@ export default function ExplorePaths({ basePath = "/paths", firstPath = false })
       <section className="container explore-heading">
         <span className="eyebrow">
           <FontAwesomeIcon icon={faCompass} className="eyebrow-icon" />
-          Discover your next skill
+          {t("Discover your next skill", "اكتشف مهارتك التالية")}
         </span>
-        <h1>{firstPath ? "Choose your career path" : "Explore learning paths"}</h1>
+        <h1>{firstPath ? t("Choose your career path", "اختر مسارك المهني") : t("Explore learning paths", "استكشف المسارات التعليمية")}</h1>
         <p>
           {firstPath
-            ? "Compare the skills in each path. Your choice is final. After you confirm, your dashboard will show any placement quiz you need before lessons begin."
-            : "Find a learning journey that aligns with your goals, interests, and future."}
+            ? t("Compare the skills in each path. Your choice is final. After you confirm, your dashboard will show any placement quiz you need before lessons begin.", "قارن المهارات في كل مسار. اختيارك نهائي، وبعد التأكيد ستظهر في لوحتك اختبارات تحديد المستوى المطلوبة.")
+            : t("Find a learning journey that aligns with your goals, interests, and future.", "ابحث عن رحلة تعليمية تناسب أهدافك واهتماماتك وطموحك.")}
         </p>
       </section>
 
       <section
         className="container explore-content"
-        aria-label="Explore learning paths"
+        aria-label={t("Explore learning paths", "استكشف المسارات التعليمية")}
       >
         <PathFilters
           search={search}
@@ -106,35 +108,35 @@ export default function ExplorePaths({ basePath = "/paths", firstPath = false })
           <div className="explore-results-header">
             <h2>
               <FontAwesomeIcon icon={faRoute} className="results-header-icon" />
-              <span>Available paths</span>
+              <span>{t("Available paths", "المسارات المتاحة")}</span>
             </h2>
-            {total !== undefined && <span role="status">{total} {total === 1 ? "path" : "paths"} found</span>}
+            {total !== undefined && <span role="status">{t(`${total} ${total === 1 ? "path" : "paths"} found`, `عدد المسارات ${total}`)}</span>}
           </div>
 
-          {!current ? <p role="status">Loading learning paths…</p>
-            : current.error ? <div className="explore-empty"><p role="alert">Unable to load the learning catalog.</p>
-              <button className="btn btn-outline" onClick={() => setAttempt(attempt + 1)}>Try again</button></div>
+          {!current ? <p role="status">{t("Loading learning paths…", "جارٍ تحميل المسارات…")}</p>
+            : current.error ? <div className="explore-empty"><p role="alert">{t("Unable to load the learning catalog.", "تعذّر تحميل المسارات.")}</p>
+              <button className="btn btn-outline" onClick={() => setAttempt(attempt + 1)}>{t("Try again", "حاول مجددًا")}</button></div>
             : paths.length > 0 ? (
             <PathSelector paths={paths} basePath={basePath} />
           ) : (
             <div className="explore-empty">
               <FontAwesomeIcon icon={faBoxOpen} className="empty-icon" />
-              <h3>No paths found</h3>
-              <p>Try changing your search or filters.</p>
+              <h3>{t("No paths found", "لا توجد مسارات مطابقة")}</h3>
+              <p>{t("Try changing your search or filters.", "غيّر عبارة البحث أو خيارات التصفية.")}</p>
               <button
                 className="btn btn-primary"
                 type="button"
                 onClick={resetFilters}
               >
                 <FontAwesomeIcon icon={faRotateLeft} className="btn-icon" />
-                <span>Reset filters</span>
+                <span>{t("Reset filters", "إعادة ضبط التصفية")}</span>
               </button>
             </div>
           )}
           {current?.data?.last_page > 1 && <nav className="sp-actions" aria-label="Learning catalog pages">
-            <button className="btn btn-outline" disabled={page === 1} onClick={() => updateFilter("page", String(page - 1), "1")}>Previous</button>
+            <button className="btn btn-outline" disabled={page === 1} onClick={() => updateFilter("page", String(page - 1), "1")}>{t("Previous", "السابق")}</button>
             <span>Page {page} of {current.data.last_page}</span>
-            <button className="btn btn-outline" disabled={page >= current.data.last_page} onClick={() => updateFilter("page", String(page + 1), "1")}>Next</button>
+            <button className="btn btn-outline" disabled={page >= current.data.last_page} onClick={() => updateFilter("page", String(page + 1), "1")}>{t("Next", "التالي")}</button>
           </nav>}
         </PathFilters>
       </section>

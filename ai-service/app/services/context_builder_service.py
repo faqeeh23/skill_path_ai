@@ -114,6 +114,10 @@ class ContextBuilderService:
             "lesson_id": lesson_id,
             "content_version": content_version,
             "context": context_text,
+            "excerpts": [
+                {"source_id": source["source_id"], "timestamp": source["timestamp"], "text": chunk["text"].strip()}
+                for source, chunk in zip(sources, selected_chunks, strict=True)
+            ],
             "sources": sources,
             "context_chars": len(context_text),
             "selected_chunks": len(selected_chunks),

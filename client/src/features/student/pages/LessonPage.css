@@ -651,3 +651,16 @@ button.lesson-tutor-citation:hover,
   .lesson-side-panel[data-panel="curriculum"] { height:auto; max-height:none; }
   .lesson-side-panel[data-panel="curriculum"] .lesson-course-list { max-height:clamp(240px,50dvh,420px); }
 }
+
+.lesson-notes h2 { font-size: 1rem; margin-block: 12px 6px; }
+.lesson-notes summary { cursor: pointer; }
+@media (prefers-reduced-motion: no-preference) {
+  .lesson-description summary svg { transition: transform 160ms var(--ease-out); }
+}
+
+/* The fixed mobile rail must not cover the focused tutor composer. */
+@media (max-width: 759px) {
+  .lesson-side-panel[data-panel="tutor"], #lesson-tutor-question {
+    scroll-margin-block-end: calc(90px + env(safe-area-inset-bottom));
+  }
+}

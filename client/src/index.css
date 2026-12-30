@@ -282,9 +282,11 @@ textarea {
 :where(a, button) {
   transition: background-color var(--dur-control), border-color var(--dur-control),
     color var(--dur-control), translate var(--dur-control), box-shadow var(--dur-control),
-    transform var(--dur-control);
+    transform var(--dur-slide) var(--ease-out);
 }
-:where(button:enabled, .btn):active { transform: scale(.97); }
+@media (prefers-reduced-motion: no-preference) {
+  :where(button:enabled, .btn):active:not(:focus-visible, [aria-disabled=true], :disabled) { transform: scale(.97); }
+}
 @media (max-width: 1080px) { body { --wrap: 90%; } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto !important; }

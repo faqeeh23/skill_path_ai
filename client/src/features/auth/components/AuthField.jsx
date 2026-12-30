@@ -1,3 +1,4 @@
+import { useLanguage } from "../../../hooks/useLanguage";
 import { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -19,6 +20,7 @@ function getFieldIcon(name, type) {
 export default function AuthField({
     label, name, type = "text", value, onChange, error, autoComplete, placeholder, icon
 }) {
+  const { t } = useLanguage();
     const [visible, setVisible] = useState(false);
     const isPassword = type === "password";
     const inputType = isPassword && visible ? "text" : type;
@@ -35,6 +37,7 @@ export default function AuthField({
                 <input
                     id={name}
                     name={name}
+                    maxLength={name === "name" ? 100 : undefined}
                     type={inputType}
                     value={value}
                     onChange={onChange}
@@ -48,7 +51,7 @@ export default function AuthField({
                         type="button"
                         className="password-toggle"
                         onClick={() => setVisible(prev => !prev)}
-                        aria-label={visible ? "Hide password" : "Show password"}
+                        aria-label={visible ? t("Hide password", "إخفاء كلمة المرور") : t("Show password", "إظهار كلمة المرور")}
                         aria-pressed={visible}
                     >
                         <FontAwesomeIcon icon={visible ? faEyeSlash : faEye} />
@@ -56,7 +59,7 @@ export default function AuthField({
                 )}
             </div>
             {error && (
-                <span id={errorId} className="auth-error">
+                <span id={errorId} role="alert" className="auth-error">
                     <FontAwesomeIcon icon={faCircleExclamation} className="auth-error-icon" aria-hidden="true" />
                     <span>{error}</span>
                 </span>

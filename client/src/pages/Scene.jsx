@@ -1,3 +1,4 @@
+import { useLanguage } from "../hooks/useLanguage";
 import { useRef, useState, useEffect } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -100,7 +101,7 @@ function Tile({ point, index, onSelect }) {
       role="button"
       aria-haspopup="dialog"
       tabIndex={0}
-      aria-label={'Explore ' + name}
+      aria-label={'Explore ' + (name === 'MySQL' ? 'Databases (MySQL)' : name)}
       onKeyDown={(e) => {
         if (['Enter', ' '].includes(e.key)) {
           e.preventDefault()
@@ -253,6 +254,8 @@ function Tile({ point, index, onSelect }) {
   )
 }
 export function Scene({ paused, reduced, onPause, destination, cta }) {
+  const { t } = useLanguage()
+  const legend = t(['Mastered', 'Learning now', 'Upcoming'], ['أتقنتها', 'تتعلّمها الآن', 'لاحقًا'])
   const [pick, setPick] = useState(null)
   const el = useRef(null),
     stage = useRef(null)
@@ -412,7 +415,7 @@ export function Scene({ paused, reduced, onPause, destination, cta }) {
       </svg>
       <div className="sceneFooter">
         <div className="legend">
-          {['Mastered', 'Learning now', 'Upcoming'].map((label, i) => (
+          {legend.map((label, i) => (
             <span key={label}>
               <i style={{ background: tones[i], color: tones[i] }} />
               {label}
@@ -420,14 +423,14 @@ export function Scene({ paused, reduced, onPause, destination, cta }) {
           ))}
         </div>
         <button type="button" className="icon subtle" disabled={reduced}
-          aria-label={paused ? "Play animations" : "Pause animations"} onClick={onPause}>
+          aria-label={paused ? t("Play animations", "تشغيل الحركة") : t("Pause animations", "إيقاف الحركة")} onClick={onPause}>
           {paused ? <Play size={16} /> : <Pause size={16} />}
         </button>
       </div>
       {pick && (
         <Dialog title={pick[0]} close={() => setPick(null)}>
           <div className="row"><Tech name={pick[0]} size={36} />
-            <b>{['Mastered', 'Learning now', 'Upcoming'][pick[3]]} on the sample path</b>
+            <b>{legend[pick[3]]} {t("on the sample path", "في المسار التجريبي")}</b>
           </div>
           <div className="surface"><h3>{milestone.title}</h3><p>{milestone.detail}</p>
             {milestone.code && <pre>{milestone.code}</pre>}

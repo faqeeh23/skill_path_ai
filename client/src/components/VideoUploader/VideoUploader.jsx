@@ -1,3 +1,4 @@
+import { useLanguage } from "../../hooks/useLanguage";
 import { useState, useEffect } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -19,6 +20,7 @@ const ALLOWED_TYPES = [
 ];
 
 export default function VideoUploader({ disabled, onPendingChange, onUploadSuccess, uploadOnSelect = false }) {
+    const { t } = useLanguage();
     const [file, setFile] = useState(null);
     const [preview, setPreview] = useState(null);
     const [validationError, setValidationError] = useState(null);
@@ -47,12 +49,12 @@ export default function VideoUploader({ disabled, onPendingChange, onUploadSucce
         clearError();
 
         if (!ALLOWED_TYPES.includes(selectedFile.type) && (selectedFile.type || !/\.(mp4|webm|mov)$/i.test(selectedFile.name))) {
-            setValidationError("Unsupported video format.");
+            setValidationError("format");
             return;
         }
 
         if (selectedFile.size === 0 || selectedFile.size > MAX_SIZE) {
-            setValidationError("Select a video file up to 100 MB.");
+            setValidationError("size");
             return;
         }
 
@@ -92,9 +94,9 @@ export default function VideoUploader({ disabled, onPendingChange, onUploadSucce
             <label className="video-upload-zone">
                 <FontAwesomeIcon icon={faCloudArrowUp} />
 
-                <span className="video-upload-title">Select lesson video</span>
+                <span className="video-upload-title">{t("Select lesson video", "اختر فيديو الدرس")}</span>
 
-                <span className="video-upload-hint">MP4, WebM or MOV up to 100 MB</span>
+                <span className="video-upload-hint">{t("MP4, WebM or MOV up to 100 MB", "ملف MP4 أو WebM أو MOV بحجم يصل إلى 100 ميغابايت")}</span>
 
                 <input
                     type="file"
@@ -106,7 +108,7 @@ export default function VideoUploader({ disabled, onPendingChange, onUploadSucce
 
             {file && preview && (
                 <div className="video-preview">
-                    <video src={preview} controls preload="metadata" aria-label="Selected lesson video preview" />
+                    <video src={preview} controls preload="metadata" aria-label={t("Selected lesson video preview", "معاينة الفيديو المحدد")} />
 
                     <p>
                         <FontAwesomeIcon icon={faVideo} />
@@ -117,34 +119,36 @@ export default function VideoUploader({ disabled, onPendingChange, onUploadSucce
 
             {uploading && (
                 <div className="video-progress">
-                    <progress aria-label="Video upload progress" value={progress} max={100} />
+                    <progress aria-label={t("Video upload progress", "تقدّم رفع الفيديو")} value={progress} max={100} />
 
                     <span>{progress}%</span>
 
                     <button type="button" onClick={cancel}>
                         <FontAwesomeIcon icon={faXmark} />
-                        {" "}Cancel
+                        {" "}{t("Cancel", "إلغاء")}
                     </button>
                 </div>
             )}
 
             {(validationError || (file && error)) && (
                 <p className="video-error" role="alert">
-                    {validationError || error}
+                    {validationError === "format" ? t("Unsupported video format.", "صيغة الفيديو غير مدعومة.")
+                        : validationError === "size" ? t("Select a video file up to 100 MB.", "اختر ملف فيديو غير فارغ بحجم لا يتجاوز 100 ميغابايت.")
+                        : error}
                 </p>
             )}
 
             {uploaded && (
                 <p className="video-success" role="status">
                     <FontAwesomeIcon icon={faCircleCheck} />
-                    {" "}Video uploaded. Save the lesson to attach it.
+                    {" "}{t("Video uploaded. Save the lesson to attach it.", "اكتمل رفع الفيديو. احفظ الدرس لإرفاقه.")}
                 </p>
             )}
 
             {file && !uploaded && !uploading && <div className="sp-actions">
-                <button type="button" className="btn btn-primary" disabled={disabled} onClick={handleUpload}>Upload video</button>
-                <button type="button" className="btn btn-outline" disabled={disabled} onClick={clearSelection}>Clear selection</button>
-                <span className="video-upload-hint">Upload or clear the selected file to save the lesson.</span>
+                <button type="button" className="btn btn-primary" disabled={disabled} onClick={handleUpload}>{t("Upload video", "رفع الفيديو")}</button>
+                <button type="button" className="btn btn-outline" disabled={disabled} onClick={clearSelection}>{t("Clear selection", "إلغاء الاختيار")}</button>
+                <span className="video-upload-hint">{t("Upload or clear the selected file to save the lesson.", "ارفع الملف أو ألغِ اختياره لحفظ الدرس.")}</span>
             </div>}
         </div>
     );

@@ -34,6 +34,7 @@ class AssessmentController extends Controller
             'expires_at' => $deadline,
             'server_now' => now(),
             'time_limit_minutes' => $quiz->time_limit_minutes ?? 10,
+            'passing_score' => $quiz->passing_score,
             'max_attempts' => $quiz->max_attempts,
             'submitted_at' => $attempt->submitted_at,
             'result' => $attempt->submitted_at ? $attempt->score_result : null,
@@ -93,7 +94,7 @@ class AssessmentController extends Controller
             }
         })
             ->withCount(['questions', 'submissions as attempts_used' => fn ($attempts) => $attempts->where('enrollment_id', $enrollment->id)])
-            ->get(['id', 'title', 'time_limit_minutes', 'max_attempts', 'path_id', 'skill_id']);
+            ->get(['id', 'title', 'time_limit_minutes', 'max_attempts', 'passing_score', 'path_id', 'skill_id']);
 
         return [
             'journey' => $journey,
@@ -110,6 +111,7 @@ class AssessmentController extends Controller
                 'id' => $quiz->id,
                 'title' => $quiz->title,
                 'time_limit_minutes' => $quiz->time_limit_minutes,
+                'passing_score' => $quiz->passing_score,
                 'max_attempts' => $quiz->max_attempts,
                 'attempts_used' => $quiz->attempts_used,
                 'questions_count' => $quiz->questions_count,
@@ -131,6 +133,7 @@ class AssessmentController extends Controller
             'expires_at' => $deadline,
             'server_now' => now(),
             'time_limit_minutes' => $quiz->time_limit_minutes ?? 10,
+            'passing_score' => $quiz->passing_score,
             'max_attempts' => $quiz->max_attempts,
             'purpose' => $quiz->path_id ? 'placement' : 'checkpoint',
             'questions' => array_map(fn ($q) => [...$q, 'options' => array_map(fn ($o) => ['id' => $o['id'], 'text' => $o['text']], $q['options'])], $attempt->question_snapshot),
@@ -140,8 +143,8 @@ class AssessmentController extends Controller
     public function submit(Request $request, QuizSubmission $attempt, QuizSubmissionService $service)
     {
         abort_unless($attempt->enrollment->user_id === $request->user()->id, 404);
-        $data = $request->validate(['answers' => 'present|array', 'answers.*' => 'nullable|integer']);
+        $data = $request->validate(['answers' => 'present|array', 'answers.*' => 'nullable|integer', 'revision' => 'sometimes|integer|min:0']);
 
-        return $service->submit($attempt, $data['answers']);
+        return $service->submit($attempt, $data['answers'], revision: $data['revision'] ?? null);
     }
 }

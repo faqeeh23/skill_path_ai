@@ -68,8 +68,8 @@ class LearnerJourney
             return '/dashboard/lessons/'.$fallback->lesson_id;
         }
         // A manually completed lesson may still have unwatched video. Preserve completion.
-        $partial = $plan['items']->whereNotNull('completed_at')->filter(fn ($item) => $item->lesson->status === 'published'
-            && $item->lesson->processing_status === 'ready' && ! $item->optional_review && $item->last_position_seconds > 0
+        $partial = $plan['items']->whereNotNull('completed_at')->filter(fn ($item) => $item->lesson->readyForPlayback()
+            && ! $item->optional_review && $item->last_position_seconds > 0
             && $item->last_position_seconds < $item->lesson->duration_seconds)->sortByDesc('last_accessed_at')->first();
 
         return $partial ? '/dashboard/lessons/'.$partial->lesson_id.'?resume=1' : null;

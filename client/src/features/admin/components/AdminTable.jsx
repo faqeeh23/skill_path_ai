@@ -1,8 +1,10 @@
+import { useLanguage } from "../../../hooks/useLanguage";
 import { useEffect, useRef, useState } from "react";
 import { AdminFeedback, AdminPagination, AdminResults, AdminSearch } from "./AdminData";
 import { adminError, getAdmin } from "../services/adminService";
 
 export default function AdminTable({ resource, title, columns, filters, version = 0, renderRow, filterControls }) {
+  const { t } = useLanguage();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [state, setState] = useState(null);
@@ -23,7 +25,7 @@ export default function AdminTable({ resource, title, columns, filters, version 
         }
         setState({ request, data });
       } catch (error) {
-        if (!controller.signal.aborted) setState({ request, error: adminError(error, "Unable to load records.") });
+        if (!controller.signal.aborted) setState({ request, error });
       }
     }, 200);
     return () => {
@@ -59,19 +61,19 @@ export default function AdminTable({ resource, title, columns, filters, version 
         <AdminSearch value={search} onChange={changeSearch} />
         {filterControls?.(() => setPage(1))}
       </div>
-      {!result && <AdminFeedback title={`Loading ${title.toLowerCase()}…`} loading />}
-      {result?.error && <AdminFeedback title={`Couldn’t load ${title.toLowerCase()}`} error
-        action={<button type="button" className="btn btn-outline" onClick={() => setAttempt((value) => value + 1)}>Try again</button>}>
-        {result.error}
+      {!result && <AdminFeedback title={t(`Loading ${title.toLowerCase()}…`, `جارٍ تحميل ${title}…`)} loading />}
+      {result?.error && <AdminFeedback title={t(`Couldn’t load ${title.toLowerCase()}`, `تعذّر تحميل ${title}`)} error
+        action={<button type="button" className="btn btn-outline" onClick={() => setAttempt((value) => value + 1)}>{t("Try again", "حاول مجدداً")}</button>}>
+        {adminError(result.error, t("Unable to load records.", "تعذّر تحميل السجلات."))}
       </AdminFeedback>}
       {data && (data.data.length ? <>
-        <AdminResults focusRef={resultsRegion} title={title} summary={`${data.from}–${data.to} of ${data.total.toLocaleString()}`} columns={columns}>
+        <AdminResults focusRef={resultsRegion} title={title} summary={`${data.from}–${data.to} ${t("of", "من")} ${data.total.toLocaleString(t("en", "ar"))}`} columns={columns}>
           {data.data.map(renderRow)}
         </AdminResults>
         <AdminPagination title={title} data={data} onPageChange={changePage} />
-      </> : <AdminFeedback title={isFiltered ? "No matching records" : `No ${title.toLowerCase()} yet`}
-        action={search && <button type="button" className="btn btn-outline" onClick={() => changeSearch("")}>Clear search</button>}>
-        {isFiltered && "Try a different search or adjust the filters."}
+      </> : <AdminFeedback title={isFiltered ? t("No matching records", "لا توجد سجلات مطابقة") : t(`No ${title.toLowerCase()} yet`, `لا توجد سجلات في ${title} بعد`)}
+        action={search && <button type="button" className="btn btn-outline" onClick={() => changeSearch("")}>{t("Clear search", "مسح البحث")}</button>}>
+        {isFiltered && t("Try a different search or adjust the filters.", "جرّب بحثاً مختلفاً أو عدّل عوامل التصفية.")}
       </AdminFeedback>)}
     </div>
   );

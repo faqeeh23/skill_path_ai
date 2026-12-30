@@ -21,7 +21,7 @@ class OtpService
 
         if (RateLimiter::tooManyAttempts($resendKey, 1)
             || RateLimiter::tooManyAttempts($limitKey, self::MAX_SENDS_PER_HOUR)) {
-            abort(429, 'Please wait before requesting another code.');
+            abort(429, __('Please wait before requesting another code.'));
         }
 
         $code = (string) random_int(100000, 999999);
@@ -47,12 +47,12 @@ class OtpService
 
         if ($remainingSeconds <= 0 || ! isset($otp['data'])) {
             throw ValidationException::withMessages([
-                'code' => ['Invalid or expired verification code.'],
+                'code' => [__('Invalid or expired verification code.')],
             ]);
         }
 
         if ($otp['attempts'] >= self::MAX_ATTEMPTS) {
-            abort(429, 'Too many attempts. Request a new code.');
+            abort(429, __('Too many attempts. Request a new code.'));
         }
 
         if (! Hash::check($code, $otp['hash'])) {
@@ -60,7 +60,7 @@ class OtpService
             Cache::put($key, $otp, $remainingSeconds);
 
             throw ValidationException::withMessages([
-                'code' => ['Incorrect verification code.'],
+                'code' => [__('Incorrect verification code.')],
             ]);
         }
 

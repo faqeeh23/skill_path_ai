@@ -32,16 +32,6 @@ export default function PathSelector({ paths, basePath, paused = false }) {
     </div>
     <PathCard key={path.slug} path={path} basePath={basePath} aria-live="polite"
       data-tilt={!paused && !reduced}
-      onPointerMove={(event) => {
-        if (paused || reduced || event.pointerType !== "mouse") return;
-        const card = event.currentTarget;
-        const box = card.getBoundingClientRect();
-        const x = event.clientX - box.left;
-        const y = event.clientY - box.top;
-        card.style.setProperty("--spot", x + "px " + y + "px");
-        card.style.setProperty("--tilt", (x / box.width - 0.5) * 4 + "deg");
-      }}
-      onPointerLeave={(event) => event.currentTarget.style.removeProperty("--tilt")}
     />
   </div>;
 }

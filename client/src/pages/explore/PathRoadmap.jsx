@@ -1,5 +1,4 @@
-import { motion } from "motion/react";
-import useReducedMotion from "../../hooks/useReducedMotion";
+import { useLanguage } from "../../hooks/useLanguage";
 import { useState } from "react";
 import { faChevronDown, faDiagramProject, faListUl } from "@fortawesome/free-solid-svg-icons";
 import { Icon } from "../../components/ui/SharedUi";
@@ -12,9 +11,10 @@ function stageId(stage) {
 }
 
 export default function PathRoadmap({ modules, hasSequence }) {
+  const { t } = useLanguage();
   const [mode, setMode] = useState("map");
   const [expandedStages, setExpandedStages] = useState(() => new Set());
-  const groupLabel = hasSequence ? "Modules" : "Skill groups";
+  const groupLabel = hasSequence ? t("Modules", "الوحدات") : t("Skill groups", "مجموعات المهارات");
   const hasMoreSkills = modules.some(({ skills }) => skills.length > skillPreviewCount);
   const showMapHint = mode === "map" && hasMoreSkills;
 
@@ -40,12 +40,12 @@ export default function PathRoadmap({ modules, hasSequence }) {
     <section className="path-roadmap" aria-labelledby="path-roadmap">
       <header className="path-roadmap-header">
         <div>
-          <h2 id="path-roadmap" tabIndex={-1}>Learning roadmap</h2>
-          {showMapHint && <p>Select a {hasSequence ? "module number" : "node"} with a + to reveal more skills.</p>}
+          <h2 id="path-roadmap" tabIndex={-1}>{t("Learning roadmap", "خريطة التعلّم")}</h2>
+          {showMapHint && <p>{t(`Select a ${hasSequence ? "module number" : "node"} with a + to reveal more skills.`, "اضغط على علامة + لعرض المزيد من المهارات.")}</p>}
         </div>
-        <div className="path-roadmap-switch" role="group" aria-label="Roadmap view">
-          <button type="button" aria-pressed={mode === "map"} onClick={() => setMode("map")}><Icon icon={faDiagramProject} /> Map</button>
-          <button type="button" aria-pressed={mode === "list"} onClick={() => setMode("list")}><Icon icon={faListUl} /> List</button>
+        <div className="path-roadmap-switch" role="group" aria-label={t("Roadmap view", "طريقة عرض الخريطة")}>
+          <button type="button" aria-pressed={mode === "map"} onClick={() => setMode("map")}><Icon icon={faDiagramProject} /> {t("Map", "خريطة")}</button>
+          <button type="button" aria-pressed={mode === "list"} onClick={() => setMode("list")}><Icon icon={faListUl} /> {t("List", "قائمة")}</button>
         </div>
       </header>
 
@@ -63,20 +63,20 @@ export default function PathRoadmap({ modules, hasSequence }) {
             ))}
           </ol>
           <label className="path-roadmap-jump">
-            {hasSequence ? "Jump to a module" : "Jump to a skill group"}
+            {hasSequence ? t("Jump to a module", "انتقل إلى وحدة") : t("Jump to a skill group", "انتقل إلى مجموعة مهارات")}
             <select defaultValue="" onChange={(event) => {
               const id = event.currentTarget.value;
               if (id) goToStage(id);
               event.currentTarget.value = "";
             }}>
-              <option value="">Choose a topic</option>
+              <option value="">{t("Choose a topic", "اختر موضوعًا")}</option>
               {modules.map((stage) => <option key={stageId(stage)} value={stageId(stage)}>{stage.title}</option>)}
             </select>
           </label>
         </nav>}
 
         <div className={`path-roadmap-board path-roadmap-board--${mode}`}>
-          {hasSequence && mode === "map" && <span className="path-roadmap-terminal">Start</span>}
+          {hasSequence && mode === "map" && <span className="path-roadmap-terminal">{t("Start", "البداية")}</span>}
           <ol className="path-roadmap-stages" role="list">
             {modules.map((stage, index) => {
               const id = stageId(stage);
@@ -84,7 +84,7 @@ export default function PathRoadmap({ modules, hasSequence }) {
                 mode={mode} expanded={expandedStages.has(id)} onToggle={() => toggleStage(id)} />;
             })}
           </ol>
-          {hasSequence && mode === "map" && <span className="path-roadmap-terminal">End</span>}
+          {hasSequence && mode === "map" && <span className="path-roadmap-terminal">{t("End", "النهاية")}</span>}
         </div>
       </div>
     </section>
@@ -92,8 +92,9 @@ export default function PathRoadmap({ modules, hasSequence }) {
 }
 
 function RoadmapStage({ id, stage, number, mode, expanded, onToggle }) {
+  const { t } = useLanguage();
   const panelId = `${id}-skills`;
-  const skillCount = `${stage.skills.length} ${stage.skills.length === 1 ? "skill" : "skills"}`;
+  const skillCount = t(`${stage.skills.length} ${stage.skills.length === 1 ? "skill" : "skills"}`, `عدد المهارات ${stage.skills.length}`);
   const toggleProps = {
     type: "button",
     "aria-expanded": expanded,
@@ -135,11 +136,11 @@ function RoadmapStage({ id, stage, number, mode, expanded, onToggle }) {
           <StageIcons roots={stage.roots} />
           {stage.title}
         </h3>
-        <p>{remaining.length > 0 && !expanded ? `${preview.length} of ${skillCount} shown` : skillCount}</p>
+        <p>{remaining.length > 0 && !expanded ? t(`${preview.length} of ${skillCount} shown`, `نعرض ${preview.length} من أصل ${stage.skills.length}`) : skillCount}</p>
       </div>
       {remaining.length > 0 ? (
         <button className="path-roadmap-node" {...toggleProps}
-          aria-label={`${expanded ? "Show fewer skills" : "Show all skills"} for ${stage.title}`}>
+          aria-label={t(`${expanded ? "Show fewer skills" : "Show all skills"} for ${stage.title}`, `${expanded ? "عرض مهارات أقل" : "عرض جميع المهارات"} في ${stage.title}`)}>
           {number ?? "•"}<span className="path-roadmap-node-toggle" aria-hidden="true">{expanded ? "−" : "+"}</span>
         </button>
       ) : <span className="path-roadmap-node" aria-hidden="true">{number}</span>}
@@ -166,25 +167,23 @@ function StageIcons({ roots }) {
 }
 
 function SkillList({ skills }) {
-  const reduced = useReducedMotion();
+  const { t } = useLanguage();
   return <ul className="path-roadmap-skills" role="list">
-    {skills.map((skill, index) => (
-      <motion.li key={skill.id} initial={reduced ? false : { opacity: 0, scale: .85 }}
-        animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", delay: reduced ? 0 : .08 * Math.min(index, 7) }}>
+    {skills.map((skill) => (
+      <li key={skill.id}>
         <span>{skill.name}</span>
-        {skill.is_required === false && <span className="path-roadmap-optional">Optional</span>}
-      </motion.li>
+        {skill.is_required === false && <span className="path-roadmap-optional">{t("Optional", "اختيارية")}</span>}
+      </li>
     ))}
   </ul>;
 }
 
 function BranchLines({ count }) {
-  const reduced = useReducedMotion();
   return (
     <svg className="path-roadmap-branches" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
       {Array.from({ length: count }, (_, index) => {
         const end = (index + 0.5) * 100 / count;
-        return <motion.path key={index} initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: .65, delay: reduced ? 0 : index * .08 }} d={`M0 50 C 46 50, 55 ${end}, 100 ${end}`} vectorEffect="non-scaling-stroke" />;
+        return <path key={index} d={`M0 50 C 46 50, 55 ${end}, 100 ${end}`} vectorEffect="non-scaling-stroke" />;
       })}
     </svg>
   );

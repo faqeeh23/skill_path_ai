@@ -13,6 +13,25 @@ class EmailVerificationCodeTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_registration_respects_name_column_limits_and_rejects_duplicate_accounts(): void
+    {
+        Notification::fake();
+        $password = fake()->password(16, 18);
+        $fields = ['email' => 'registration@example.test', 'password' => $password, 'password_confirmation' => $password];
+        foreach (['A', str_repeat('ع', 101)] as $name) {
+            $this->postJson('/register', $fields + compact('name'))->assertUnprocessable()->assertJsonValidationErrors('name');
+        }
+        $this->assertDatabaseCount('users', 0);
+        $name = str_repeat('ع', 100);
+        $this->postJson('/register', $fields + compact('name'))->assertCreated();
+        $student = User::sole();
+        $this->assertSame($name, $student->name);
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check($password, $student->password_hash));
+        $this->postJson('/logout')->assertNoContent();
+        $this->postJson('/register', $fields + compact('name'))->assertUnprocessable()->assertJsonValidationErrors('email');
+        $this->assertDatabaseCount('users', 1);
+    }
+
     public function test_a_signed_in_user_can_request_and_verify_an_emailed_code(): void
     {
         Notification::fake();

@@ -1,3 +1,4 @@
+import { useLanguage } from "../../../hooks/useLanguage.js";
 import { useState } from "react";
 import { useAuth } from "../../../hooks/useAuth";
 import {
@@ -7,6 +8,7 @@ import {
 } from "../../services/authService";
 
 export function useChangeEmailForm() {
+    const { t } = useLanguage();
     const { user, refreshUser } = useAuth();
     const [step, setStep] = useState(1);
     const [resumeStep, setResumeStep] = useState(2);
@@ -33,7 +35,7 @@ export function useChangeEmailForm() {
                 setResumeStep(step);
                 setStep(1);
                 setPassword("");
-                setError("Please confirm your password again.");
+                setError(t("Please confirm your password again.", "يرجى تأكيد كلمة المرور مجددًا."));
                 return;
             }
 
@@ -42,7 +44,7 @@ export function useChangeEmailForm() {
                 data?.errors?.email?.[0] ||
                 data?.errors?.code?.[0] ||
                 data?.message ||
-                "Something went wrong. Please try again."
+                t("Something went wrong. Please try again.", "حدث خطأ. حاول مجددًا.")
             );
         } finally {
             setLoading(false);
@@ -66,7 +68,7 @@ export function useChangeEmailForm() {
             setEmail(newEmail);
             setCode("");
             setStep(3);
-            setMessage(result.message);
+            setMessage(t(result.message, "أرسلنا رمز التحقق إلى بريدك الجديد."));
         });
     }
 
@@ -90,8 +92,8 @@ export function useChangeEmailForm() {
             const refreshedUser = await refreshUser().catch(() => null);
             setMessage(
                 refreshedUser
-                    ? result.message
-                    : "Email updated. Refresh the page to see your new email."
+                    ? t(result.message, "تم تغيير البريد الإلكتروني.")
+                    : t("Email updated. Refresh the page to see your new email.", "تم تغيير البريد الإلكتروني. حدّث الصفحة لرؤية العنوان الجديد.")
             );
         });
     }

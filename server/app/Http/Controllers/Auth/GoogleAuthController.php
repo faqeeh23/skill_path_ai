@@ -94,7 +94,7 @@ class GoogleAuthController extends Controller
         if (! $user) {
             try {
                 $user = User::firstOrCreate(['google_id' => $googleId], [
-                    'name' => $profile->getName() ?: $email,
+                    'name' => Str::substr($profile->getName() ?: $email, 0, 100),
                     'email' => $email,
                     'password' => Str::random(64),
                 ]);

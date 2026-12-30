@@ -34,8 +34,6 @@ class User extends Authenticatable implements MustVerifyEmail
         'email',
         'password_hash',
         'password',
-        'tow_factor_secret',
-        'tow_factor_recovery_codes',
         'google_id',
     ];
 

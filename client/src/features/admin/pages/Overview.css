@@ -142,6 +142,54 @@
   padding-block: .5rem;
 }
 
+.admin-summary .admin-instructor-section > header {
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+}
+
+.admin-summary .admin-instructor-section h2 {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+}
+
+.admin-summary .admin-instructor-section h2 > svg {
+  margin: 0;
+}
+
+.admin-team-count {
+  padding: .2rem .625rem;
+  background: var(--highlight-surface);
+  color: var(--highlight-ink);
+  font-size: .875rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  border-radius: 1rem;
+}
+
+.admin-summary .admin-instructor-section > header .sp-actions {
+  margin: 0;
+  gap: .625rem;
+}
+
+.admin-summary .admin-instructor-section > header .btn {
+  font-size: .875rem;
+  gap: .5rem;
+}
+
+.admin-instructor-section:dir(rtl) header a svg {
+  transform: scaleX(-1);
+}
+
+@container (max-width: 40rem) {
+  .admin-summary .admin-instructor-section > header .sp-actions {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+  }
+}
+
 .admin-summary-enrollment-list {
   margin: 0;
   padding: 0 1.25rem;

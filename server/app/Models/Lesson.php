@@ -3,14 +3,42 @@
 namespace App\Models;
 
 use App\Services\CloudinaryService;
-use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Lesson extends Model
 {
+    protected $hidden = ['review_feedback'];
+
+    // Keep review fingerprints stable before and after the first database reload.
+    protected $attributes = [
+        'status' => 'draft',
+        'processing_status' => 'uploaded',
+        'review_required' => false,
+    ];
+
+    protected $casts = [
+        'review_required' => 'boolean',
+        'instructor_id' => 'integer',
+        'skill_id' => 'integer',
+        'duration_seconds' => 'integer',
+        'content_version' => 'integer',
+        'pending_content_version' => 'integer',
+    ];
+
+    protected static function booted(): void
+    {
+        static::saving(function (Lesson $lesson) {
+            // A submission is tied to a specific private draft, including its media.
+            if ($lesson->review_submitted_at && ($lesson->status !== 'draft' || $lesson->pending_content_version)) {
+                $lesson->review_submitted_at = null;
+            }
+        });
+    }
+
     protected $fillable = [
         'skill_id',
         'instructor_id',
@@ -36,10 +64,29 @@ class Lesson extends Model
 
             $url = $this->video_url;
 
+            if (str_starts_with($url ?? '', 'practice:')) {
+                return \Illuminate\Support\Facades\URL::temporarySignedRoute(
+                    'practice.video', now()->addMinutes(30), ['lesson' => $this->id]
+                );
+            }
+
             return $url && preg_match(CloudinaryService::LESSON_VIDEO_URL, $url)
                 ? app(CloudinaryService::class)->lessonVideoPlaybackUrl($url)
                 : $url;
         });
+    }
+
+    public function scopeReadyForLearning(Builder $query): Builder
+    {
+        return $query->where('status', 'published')->where('processing_status', 'ready')
+            ->where(fn ($media) => $media->whereRaw("TRIM(video_public_id) <> ''")
+                ->orWhereRaw("TRIM(video_url) <> ''"));
+    }
+
+    public function readyForPlayback(): bool
+    {
+        return $this->status === 'published' && $this->processing_status === 'ready'
+            && (filled($this->video_public_id) || filled($this->video_url));
     }
 
     public function scopeForLearnerLevel(Builder $query, ?float $mastery): Builder
@@ -50,8 +97,7 @@ class Lesson extends Model
             default => ['advanced', 'intermediate', 'beginner'],
         };
 
-        return $query->where('status', 'published')->where('processing_status', 'ready')
-            ->orderByRaw("CASE WHEN COALESCE(video_public_id, '') <> '' OR COALESCE(video_url, '') <> '' THEN 0 ELSE 1 END")
+        return $query->readyForLearning()
             ->orderByRaw('CASE difficulty_level WHEN ? THEN 0 WHEN ? THEN 1 WHEN ? THEN 2 ELSE 3 END', $levels)
             ->orderBy('id');
     }
@@ -66,7 +112,7 @@ class Lesson extends Model
     public function reviewVersion(): string
     {
         // Exclude signed playback URLs and relationship counts, which can change between reads.
-        $fields = [...$this->getFillable(), 'content_version', 'pending_content_version'];
+        $fields = [...$this->getFillable(), 'content_version', 'pending_content_version', 'review_submitted_at', 'review_feedback', 'review_required'];
         $values = array_map(fn ($key) => $this->getAttribute($key), $fields);
 
         return hash('sha256', json_encode($values, JSON_THROW_ON_ERROR));
@@ -76,7 +122,7 @@ class Lesson extends Model
     {
         $this->setAttribute('review_version', $this->reviewVersion());
 
-        return $this->load('skill:id,name,icon_url', 'instructor:id,name')
+        return $this->makeVisible('review_feedback')->load('skill:id,name,icon_url', 'instructor:id,name')
             ->loadCount('pathItems', 'guidedPaths', 'generatedQuizzes')->loadExists('tutorMessages')->append('video_playback_url');
     }
 

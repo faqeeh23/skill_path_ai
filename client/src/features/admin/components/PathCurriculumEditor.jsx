@@ -1,8 +1,9 @@
+import { useLanguage } from "../../../hooks/useLanguage";
 import { useState } from "react";
 
 const scores = [
-  ["importance_score", "Importance"],
-  ["target_mastery", "Target mastery"],
+  ["importance_score", "Importance", "الأهمية"],
+  ["target_mastery", "Target mastery", "الإتقان المستهدف"],
 ];
 const emptyChoices = [];
 const assignmentLimit = 300;
@@ -19,6 +20,7 @@ function groupStages(assigned) {
 }
 
 export default function PathCurriculumEditor({ assigned, choices = emptyChoices, onChange, disabled }) {
+  const { t } = useLanguage();
   const [search, setSearch] = useState("");
   const [selection, setSelection] = useState("");
   const names = new Map(choices.map(({ id, name }) => [String(id), name]));
@@ -28,7 +30,7 @@ export default function PathCurriculumEditor({ assigned, choices = emptyChoices,
     && (name.toLowerCase().includes(query) || parent?.name.toLowerCase().includes(query)));
   const groups = new Map();
   for (const skill of matches) {
-    const group = skill.parent?.name ?? "Other skills";
+    const group = skill.parent?.name ?? t("Other skills", "مهارات أخرى");
     if (!groups.has(group)) groups.set(group, []);
     groups.get(group).push(skill);
   }
@@ -51,34 +53,34 @@ export default function PathCurriculumEditor({ assigned, choices = emptyChoices,
 
   function renderSkills(skills) {
     return skills.map((skill) => {
-      const name = names.get(String(skill.id)) ?? skill.name ?? `Skill #${skill.id}`;
+      const name = names.get(String(skill.id)) ?? skill.name ?? `${t("Skill", "مهارة")} #${skill.id}`;
       return <div className="admin-assignments" key={skill.id}>
         <div>
           <strong>{name}</strong>
-          <label className="sp-check"><input type="checkbox" checked={skill.is_required ?? true} aria-label={`Require ${name}`}
-            onChange={(event) => updateSkill(skill.id, "is_required", event.target.checked)} /> Required</label>
+          <label className="sp-check"><input type="checkbox" checked={skill.is_required ?? true} aria-label={`${t("Required", "مطلوبة")} · ${name}`}
+            onChange={(event) => updateSkill(skill.id, "is_required", event.target.checked)} /> {t("Required", "مطلوبة")}</label>
         </div>
-        {scores.map(([field, label]) => <label key={field}>{label}
+        {scores.map(([field, label, arabic]) => <label key={field}>{t(label, arabic)}
           <input type="number" min="0" max="1" step="0.0001" required value={skill[field]}
-            aria-label={`${label} for ${name}`}
+            aria-label={t(`${label} for ${name}`, `${arabic} لمهارة ${name}`)}
             onChange={(event) => updateSkill(skill.id, field, event.target.value)} />
         </label>)}
-        <button type="button" className="btn btn-outline" aria-label={`Remove ${name}`}
-          onClick={() => onChange(assigned.filter(({ id }) => id !== skill.id))}>Remove</button>
+        <button type="button" className="btn btn-outline" aria-label={`${t("Remove", "إزالة")} ${name}`}
+          onClick={() => onChange(assigned.filter(({ id }) => id !== skill.id))}>{t("Remove", "إزالة")}</button>
       </div>;
     });
   }
 
   return <fieldset className="admin-editor-group" disabled={disabled}>
-    <legend>Assigned skills</legend>
-    <p role="status">{assigned.length} assigned · {requiredCount} required</p>
+    <legend>{t("Assigned skills", "المهارات المعيّنة")}</legend>
+    <p role="status">{assigned.length} {t("assigned", "معيّنة")} · {requiredCount} {t("required", "مطلوبة")}</p>
     <div className="admin-assignments">
-      <label>Find a skill <input type="search" value={search} onChange={(event) => {
+      <label>{t("Find a skill", "ابحث عن مهارة")} <input type="search" value={search} onChange={(event) => {
         setSearch(event.target.value);
         setSelection("");
       }} /></label>
-      <label>Skill <select value={selected ? selection : ""} onChange={(event) => setSelection(event.target.value)}>
-        <option value="">{matches.length ? "Choose skill" : "No matching skills"}</option>
+      <label>{t("Skill", "المهارة")} <select value={selected ? selection : ""} onChange={(event) => setSelection(event.target.value)}>
+        <option value="">{matches.length ? t("Choose skill", "اختر مهارة") : t("No matching skills", "لا توجد مهارات مطابقة")}</option>
         {[...groups].sort(([first], [second]) => first.localeCompare(second)).map(([group, skills]) => (
           <optgroup key={group} label={group}>
             {skills.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
@@ -86,14 +88,14 @@ export default function PathCurriculumEditor({ assigned, choices = emptyChoices,
         ))}
       </select></label>
       <button type="button" className="btn btn-outline" disabled={!selected || assigned.length >= assignmentLimit}
-        onClick={addSkill}>Assign skill</button>
+        onClick={addSkill}>{t("Assign skill", "تعيين مهارة")}</button>
     </div>
     {groupStages(assigned).map(({ title, skills }) => title
       ? <details className="admin-curriculum-stage" key={skills[0].id}>
-        <summary>{title} · {skills.length} {skills.length === 1 ? "skill" : "skills"}</summary>
+        <summary>{title} · {skills.length} {skills.length === 1 ? t("skill", "مهارة") : t("skills", "مهارات")}</summary>
         {renderSkills(skills)}
       </details>
       : <div key={skills[0].id}>{renderSkills(skills)}</div>)}
-    {!assigned.length && <p>Choose a template or add skills individually.</p>}
+    {!assigned.length && <p>{t("Choose a template or add skills individually.", "اختر قالبًا أو أضف المهارات واحدة تلو الأخرى.")}</p>}
   </fieldset>;
 }

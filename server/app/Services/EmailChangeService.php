@@ -26,13 +26,13 @@ class EmailChangeService
 
             if ($user->email === $newEmail) {
                 throw ValidationException::withMessages([
-                    'email' => ['This is your current email.'],
+                    'email' => [__('This is your current email.')],
                 ]);
             }
 
             if (User::where('email', $newEmail)->exists()) {
                 throw ValidationException::withMessages([
-                    'email' => ['This email is unavailable.'],
+                    'email' => [__('This email is unavailable.')],
                 ]);
             }
 
@@ -64,13 +64,13 @@ class EmailChangeService
 
                     if ($currentUser->email !== $data['current_email']) {
                         throw ValidationException::withMessages([
-                            'code' => ['Invalid verification request.'],
+                            'code' => [__('Invalid verification request.')],
                         ]);
                     }
 
                     if (User::where('email', $data['new_email'])->whereKeyNot($currentUser->id)->exists()) {
                         throw ValidationException::withMessages([
-                            'email' => ['This email is unavailable.'],
+                            'email' => [__('This email is unavailable.')],
                         ]);
                     }
 
@@ -86,7 +86,7 @@ class EmailChangeService
                 });
             } catch (UniqueConstraintViolationException) {
                 throw ValidationException::withMessages([
-                    'email' => ['This email is unavailable.'],
+                    'email' => [__('This email is unavailable.')],
                 ]);
             }
 

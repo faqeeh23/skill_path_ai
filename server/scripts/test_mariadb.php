@@ -22,12 +22,17 @@ try {
         $directory->nodeValue = base_path($directory->nodeValue);
     }
     foreach ($xml->getElementsByTagName('file') as $file) { $file->nodeValue = base_path($file->nodeValue); }
+    $testEnvironment = [];
     foreach ($xml->getElementsByTagName('env') as $env) {
         if ($env->getAttribute('name') === 'DB_CONNECTION') { $env->setAttribute('value', 'mysql'); }
         if ($env->getAttribute('name') === 'DB_DATABASE') { $env->setAttribute('value', $database); }
+        // Symfony inherits the bootstrapped application's environment, including
+        // billing and mail settings. Start the child with the PHPUnit values.
+        $testEnvironment[$env->getAttribute('name')] = $env->getAttribute('value');
     }
     $xml->save($xmlPath);
     $process = new Symfony\Component\Process\Process([PHP_BINARY, base_path('vendor/phpunit/phpunit/phpunit'), '--configuration', $xmlPath, '--no-progress', '--stop-on-error'], base_path(), [
+        ...$testEnvironment,
         'DB_DATABASE' => $database, 'DB_CONNECTION' => 'mysql', 'SKILLPATH_ISOLATED_MARIADB' => $database, 'APP_ENV' => 'testing', 'DB_URL' => false, 'DB_HOST' => $config['host'], 'DB_PORT' => (string) $config['port'],
         'DB_USERNAME' => $config['username'], 'DB_PASSWORD' => $config['password'],
     ]);

@@ -111,7 +111,12 @@ class StudentDashboardTest extends TestCase
         $this->assertDatabaseCount('lessons', 0);
         $id = $this->postJson('/api/instructor/lessons', $payload + ['status' => 'draft'])
             ->assertCreated()->assertJsonPath('instructor_id', $teacher->id)->json('id');
-        $this->actingAs($admin)->patchJson("/api/admin/lessons/{$id}/publish")->assertOk();
+        $submit = function () use ($teacher, $admin, $id) {
+            $version = $this->actingAs($teacher)->getJson("/api/instructor/lessons/{$id}")->assertOk()->json('review_version');
+            $pending = $this->postJson("/api/instructor/lessons/{$id}/submit", ['review_version' => $version])->assertOk();
+            $this->actingAs($admin)->patchJson("/api/admin/lessons/{$id}/publish", ['review_version' => $pending->json('review_version')])->assertOk();
+        };
+        $submit();
         $enrollment->pathItems()->create(['lesson_id' => $id, 'sequence' => 1, 'completed_at' => now()]);
         $this->actingAs($teacher)->putJson("/api/instructor/lessons/{$id}", [
             'title' => 'Unreviewed revision', 'skill_id' => $skill->id, 'status' => 'draft',
@@ -119,7 +124,8 @@ class StudentDashboardTest extends TestCase
         $this->actingAs($student)->getJson("/api/student/lessons/{$id}")->assertNotFound();
         $this->getJson('/api/student/paths')->assertOk()->assertDontSee('Unreviewed revision');
         $this->getJson('/api/student/dashboard')->assertJsonPath('lessons.completed', 1);
-        $this->actingAs($admin)->patchJson("/api/admin/lessons/{$id}/publish")->assertOk();
+        $this->actingAs($admin)->patchJson("/api/admin/lessons/{$id}/publish")->assertConflict();
+        $submit();
         $this->actingAs($student)->getJson("/api/student/lessons/{$id}")->assertOk()
             ->assertJsonPath('lesson.title', 'Unreviewed revision');
     }
@@ -160,6 +166,7 @@ class StudentDashboardTest extends TestCase
             'skill_id' => $child->id,
             'instructor_id' => User::factory()->create(['role' => 'instructor'])->id,
             'title' => 'Introduction to components',
+            'video_url' => 'https://example.test/components.mp4',
             'processing_status' => 'ready',
             'status' => 'published',
         ]);
@@ -217,6 +224,7 @@ class StudentDashboardTest extends TestCase
                 'skill_id' => $skill->id,
                 'instructor_id' => $instructor->id,
                 'title' => $title,
+                'video_url' => "https://example.test/$index.mp4",
                 'processing_status' => 'ready',
                 'status' => $title === 'Draft' ? 'draft' : 'published',
             ]);

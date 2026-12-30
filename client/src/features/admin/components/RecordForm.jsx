@@ -1,3 +1,4 @@
+import { useLanguage } from "../../../hooks/useLanguage";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Notice } from "../../../components/ui/SharedUi";
 import { AdminFeedback } from "./AdminData";
@@ -5,6 +6,7 @@ import AdminPanelHeading from "./AdminPanelHeading";
 import { adminError, getAdminOptions, saveAdmin } from "../services/adminService";
 
 export default function RecordForm({ resource, noun, record, fields, extra, toPayload, canSubmit, onCancel, onSaved }) {
+  const { t } = useLanguage();
   const [values, setValues] = useState(record);
   const [options, setOptions] = useState(null);
   const [error, setError] = useState("");
@@ -18,7 +20,7 @@ export default function RecordForm({ resource, noun, record, fields, extra, toPa
   const activeFields = useMemo(() => fields.filter(({ createOnly, editOnly }) =>
     isEditing ? !createOnly : !editOnly,
   ), [fields, isEditing]);
-  const saveDisabled = busy || !options || canSubmit?.(values) === false;
+  const saveDisabled = busy || !options || canSubmit?.(values, record) === false;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -28,9 +30,9 @@ export default function RecordForm({ resource, noun, record, fields, extra, toPa
       await getAdminOptions(lookup, controller.signal, filters),
     ]))
       .then((data) => { if (!controller.signal.aborted) setOptions(Object.fromEntries(data)); })
-      .catch((failure) => { if (!controller.signal.aborted) setError(adminError(failure, "Unable to load form choices.")); });
+      .catch((failure) => { if (!controller.signal.aborted) setError(adminError(failure, t("Unable to load form choices.", "تعذّر تحميل خيارات النموذج."))); });
     return () => controller.abort();
-  }, [activeFields, attempt]);
+  }, [activeFields, attempt, t]);
 
   useEffect(() => {
     if (!error) return;
@@ -67,7 +69,7 @@ export default function RecordForm({ resource, noun, record, fields, extra, toPa
       onSaved();
     } catch (failure) {
       setFieldErrors(failure.response?.data?.errors ?? {});
-      setError(adminError(failure, `Unable to save the ${noun}.`));
+      setError(adminError(failure, t(`Unable to save the ${noun}.`, `تعذّر حفظ ${noun}.`)));
     } finally {
       setBusy(false);
     }
@@ -83,8 +85,8 @@ export default function RecordForm({ resource, noun, record, fields, extra, toPa
   return (
     <form ref={formRef} className="sp-panel sp-form admin-editor" aria-labelledby={headingId}
       onInvalidCapture={revealInvalidField} onSubmit={submit}>
-      <AdminPanelHeading id={headingId} title={`${record.id ? "Edit" : "Add"} ${noun}`} />
-      {!options && !error && <AdminFeedback title="Loading form choices…" loading />}
+      <AdminPanelHeading id={headingId} title={`${record.id ? t("Edit", "تعديل") : t("Add", "إضافة")} ${noun}`} />
+      {!options && !error && <AdminFeedback title={t("Loading form choices…", "جارٍ تحميل خيارات النموذج…")} loading />}
       <div className="admin-field-grid">
       {activeFields.map(({ name, label, type = "text", initial, choices, resource: lookup, required, maxLength, minLength, autoComplete, min, readOnly, render, onChange }) => {
         if (render) return <div className="admin-field-wide" key={name}>{render(form)}</div>;
@@ -108,8 +110,8 @@ export default function RecordForm({ resource, noun, record, fields, extra, toPa
           <label key={name} className={type === "checkbox" ? "sp-check" : undefined}>
             {type === "checkbox" ? <><input name={name} {...accessible} type="checkbox" checked={Boolean(value)} disabled={locked} onChange={(event) => handleChange(event.target.checked)} /> {label}</> : <>{label}
               {type === "textarea" ? <textarea {...props} {...accessible} />
-                : choices || lookup ? <select {...props} {...accessible} disabled={locked || !options}><option value="">Select {label.toLowerCase()}</option>
-                  {available && value !== "" && !available.some(([id]) => String(id) === String(value)) && <option value={value}>Current selection (#{value})</option>}
+                : choices || lookup ? <select {...props} {...accessible} disabled={locked || !options}><option value="">{t("Select", "اختر")} {label.toLowerCase()}</option>
+                  {available && value !== "" && !available.some(([id]) => String(id) === String(value)) && <option value={value}>{t("Current selection", "الخيار الحالي")} (#{value})</option>}
                   {available?.map(([id, text]) => <option key={id} value={id}>{text}</option>)}
                 </select> : <input {...props} {...accessible} type={type} min={min} />}
             </>}
@@ -121,12 +123,12 @@ export default function RecordForm({ resource, noun, record, fields, extra, toPa
       {extra?.(form)}
       {error && <div ref={errorSummary} tabIndex={-1}><Notice error>{error}</Notice></div>}
       <div className="sp-actions admin-form-actions">
-        <button className="btn btn-primary" disabled={saveDisabled}>{busy ? "Saving…" : `Save ${noun}`}</button>
+        <button className="btn btn-primary" disabled={saveDisabled}>{busy ? t("Saving…", "جارٍ الحفظ…") : t(`Save ${noun}`, `حفظ ${noun}`)}</button>
         {!options && error && <button className="btn btn-outline" type="button" onClick={() => {
           setError("");
           setAttempt((value) => value + 1);
-        }}>Retry loading choices</button>}
-        <button className="btn btn-outline" type="button" disabled={busy} onClick={onCancel}>Cancel</button>
+        }}>{t("Retry loading choices", "إعادة تحميل الخيارات")}</button>}
+        <button className="btn btn-outline" type="button" disabled={busy} onClick={onCancel}>{t("Cancel", "إلغاء")}</button>
       </div>
     </form>
   );

@@ -1,3 +1,4 @@
+import { useLanguage } from "../../hooks/useLanguage";
 import { WorkspaceSummary, LessonDistribution } from "../../components/ui/OverviewFeature";
 import { lazy, Suspense } from "react";
 import { Link, useLocation } from "react-router";
@@ -11,48 +12,49 @@ const InstructorLessons = lazy(() => import("./Lessons"));
 const InstructorQuizzes = lazy(() => import("./Quizzes"));
 const InstructorRecords = lazy(() => import("./Records"));
 
-const tasks = [
-  { key: "failed", label: "Video processing failed", action: "Review failures", to: "/instructor/resources?filter=failed" },
-  { key: "ready_to_publish", label: "Lessons ready for admin review", action: "Review transcripts", to: "/instructor/lessons?filter=ready" },
-  { key: "pending_reviews", label: "Project ideas awaiting review", action: "Review ideas", to: "/instructor/projects?filter=proposed" },
-  { key: "draft_quizzes", label: "Assessment drafts", action: "Review assessments", to: "/instructor/quizzes?filter=draft" },
+const getTasks = (t) => [
+  { key: "failed", label: t("Video processing failed", "تعذّرت معالجة الفيديو"), action: t("Review failures", "مراجعة الأخطاء"), to: "/instructor/resources?filter=failed" },
+  { key: "ready_to_publish", label: t("Lessons ready for admin review", "دروس جاهزة لمراجعة الإدارة"), action: t("Review transcripts", "مراجعة النصوص"), to: "/instructor/lessons?filter=ready" },
+  { key: "pending_reviews", label: t("Project ideas awaiting review", "أفكار مشاريع بانتظار المراجعة"), action: t("Review ideas", "مراجعة الأفكار"), to: "/instructor/projects?filter=proposed" },
+  { key: "draft_quizzes", label: t("Assessment drafts", "مسودات التقييمات"), action: t("Review assessments", "مراجعة التقييمات"), to: "/instructor/quizzes?filter=draft" },
 ];
 
 function Overview() {
+  const { t } = useLanguage();
   const resource = useResource("/api/instructor/overview", 15000);
   const data = resource.data;
-  const pending = data ? tasks.filter(({ key }) => data[key] > 0) : [];
+  const pending = data ? getTasks(t).filter(({ key }) => data[key] > 0) : [];
   return (
     <>
-      <Header title="Teaching overview" action={
+      <Header title={t("Teaching overview", "نظرة عامة على التدريس")} action={
         <Link className="btn btn-ghost instructor-icon-action" to="/instructor/lessons?new=1">
-          <Icon icon={faPlus} /> New lesson
+          <Icon icon={faPlus} /> {t("New lesson", "درس جديد")}
         </Link>
       }>
-        See what needs your attention and pick up where you left off.
+        {t("See what needs your attention and pick up where you left off.", "راجع المهام التي تحتاج إلى متابعتك وتابع عملك من حيث توقفت.")}
       </Header>
       <ResourceState resource={resource}>
         {data && (
           <>
-            <div className="instructor-metrics" aria-label="Lesson counts">
-              <Link to="/instructor/lessons"><span>All lessons</span><strong>{data.lessons}</strong></Link>
-              <Link to="/instructor/lessons?filter=published"><span>Published</span><strong>{data.published}</strong></Link>
-              <Link to="/instructor/resources?filter=processing"><span>Processing videos</span><strong>{data.processing}</strong></Link>
+            <div className="instructor-metrics" aria-label={t("Lesson counts", "إحصاءات الدروس")}>
+              <Link to="/instructor/lessons"><span>{t("All lessons", "كل الدروس")}</span><strong>{data.lessons}</strong></Link>
+              <Link to="/instructor/lessons?filter=published"><span>{t("Published", "منشور")}</span><strong>{data.published}</strong></Link>
+              <Link to="/instructor/resources?filter=processing"><span>{t("Processing videos", "فيديوهات قيد المعالجة")}</span><strong>{data.processing}</strong></Link>
             </div>
-            <WorkspaceSummary label="Course studio"
-              title={pending.length ? pending[0].label : "Your lesson library"}
-              description={pending.length ? data[pending[0].key] + " awaiting your attention." : "Create a lesson or review your published material."}
-              to={pending[0]?.to ?? "/instructor/lessons?new=1"} action={pending[0]?.action ?? "New lesson"}>
+            <WorkspaceSummary label={t("Course studio", "استوديو الدورات")}
+              title={pending.length ? pending[0].label : t("Your lesson library", "مكتبة دروسك")}
+              description={pending.length ? data[pending[0].key] + t(" awaiting your attention.", " بانتظار متابعتك.") : t("Create a lesson or review your published material.", "أنشئ درساً أو راجع المحتوى المنشور.")}
+              to={pending[0]?.to ?? "/instructor/lessons?new=1"} action={pending[0]?.action ?? t("New lesson", "درس جديد")}>
               <LessonDistribution total={data.lessons} rows={[
-                ["Published", data.published, "/instructor/lessons?filter=published"],
-                ["Unpublished", data.lessons - data.published],
+                [t("Published", "منشور"), data.published, "/instructor/lessons?filter=published"],
+                [t("Unpublished", "غير منشور"), data.lessons - data.published],
               ]} />
             </WorkspaceSummary>
             <div className="instructor-overview">
               <section className="instructor-list" aria-labelledby="instructor-tasks">
                 <div className="instructor-list-heading">
-                  <h2 id="instructor-tasks">Needs attention</h2>
-                  {pending.length > 0 && <span>{pending.reduce((count, task) => count + data[task.key], 0)} items</span>}
+                  <h2 id="instructor-tasks">{t("Needs attention", "يحتاج إلى متابعة")}</h2>
+                  {pending.length > 0 && <span>{pending.reduce((count, task) => count + data[task.key], 0)} {t("items", "عنصر")}</span>}
                 </div>
                 {pending.map(({ key, label, action, to }) => (
                   <Link className="instructor-row instructor-task" to={to} key={key}>
@@ -63,16 +65,16 @@ function Overview() {
                 ))}
                 {pending.length === 0 && (
                   <div className="instructor-empty">
-                    <h3>{data.lessons ? "You’re caught up" : "Start with a lesson"}</h3>
-                    <p>{data.lessons ? "New items will appear here when they need your review." : "Save a lesson draft with a video to start preparing its transcript."}</p>
+                    <h3>{data.lessons ? t("You’re caught up", "أنجزت كل المهام") : t("Start with a lesson", "ابدأ بإنشاء درس")}</h3>
+                    <p>{data.lessons ? t("New items will appear here when they need your review.", "ستظهر هنا المهام الجديدة التي تتطلب مراجعتك.") : t("Save a lesson draft with a video to start preparing its transcript.", "احفظ مسودة درس تتضمن فيديو لبدء إعداد النص.")}</p>
                   </div>
                 )}
               </section>
               <section className="instructor-list" aria-labelledby="instructor-shortcuts">
-                <div className="instructor-list-heading"><h2 id="instructor-shortcuts">Quick links</h2></div>
-                <Link className="instructor-row instructor-shortcut" to="/instructor/quizzes?generate=1">Generate an assessment <Icon icon={faAngleRight} /></Link>
-                <Link className="instructor-row instructor-shortcut" to="/instructor/students">View learner progress <Icon icon={faAngleRight} /></Link>
-                <Link className="instructor-row instructor-shortcut" to="/instructor/paths">Browse learning paths <Icon icon={faAngleRight} /></Link>
+                <div className="instructor-list-heading"><h2 id="instructor-shortcuts">{t("Quick links", "روابط سريعة")}</h2></div>
+                <Link className="instructor-row instructor-shortcut" to="/instructor/quizzes?generate=1">{t("Generate an assessment", "إنشاء تقييم")} <Icon icon={faAngleRight} /></Link>
+                <Link className="instructor-row instructor-shortcut" to="/instructor/students">{t("View learner progress", "عرض تقدّم المتعلّمين")} <Icon icon={faAngleRight} /></Link>
+                <Link className="instructor-row instructor-shortcut" to="/instructor/paths">{t("Browse learning paths", "تصفّح مسارات التعلّم")} <Icon icon={faAngleRight} /></Link>
               </section>
             </div>
           </>

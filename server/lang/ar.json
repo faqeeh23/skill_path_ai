@@ -1,0 +1,15 @@
+{
+    "The given data was invalid.": "البيانات المدخلة غير صالحة.",
+    "(and :count more error)": "(وخطأ آخر)",
+    "(and :count more errors)": "(عدد الأخطاء الأخرى: :count)",
+    "The provided password does not match your current password.": "كلمة المرور التي أدخلتها لا تطابق كلمة المرور الحالية.",
+    "Please wait before requesting another code.": "انتظر قليلًا قبل طلب رمز آخر.",
+    "Invalid or expired verification code.": "رمز التحقق غير صالح أو انتهت صلاحيته.",
+    "Too many attempts. Request a new code.": "تجاوزت عدد المحاولات المسموح به. اطلب رمزًا جديدًا.",
+    "Incorrect verification code.": "رمز التحقق غير صحيح.",
+    "This is your current email.": "هذا بريدك الإلكتروني الحالي.",
+    "This email is unavailable.": "هذا البريد الإلكتروني غير متاح.",
+    "Invalid verification request.": "طلب التحقق غير صالح.",
+    "Verification code sent to your new email.": "أُرسل رمز التحقق إلى بريدك الإلكتروني الجديد.",
+    "Your email has been updated successfully.": "تم تحديث بريدك الإلكتروني بنجاح."
+}

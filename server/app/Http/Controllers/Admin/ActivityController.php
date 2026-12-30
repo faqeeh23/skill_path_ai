@@ -98,6 +98,7 @@ class ActivityController extends Controller
             'enrollments' => Enrollment::count(),
             'enrollments_by_status' => Enrollment::query()->selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status'),
             'lessons_by_status' => Lesson::query()->selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status'),
+            'pending_lesson_reviews' => Lesson::where('status', 'draft')->whereNotNull('review_submitted_at')->count(),
             'quizzes_by_status' => Quiz::query()->selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status'),
             'assessment_submissions' => QuizSubmission::whereNotNull('submitted_at')->count(),
             'project_submissions' => ProjectSubmission::count(),

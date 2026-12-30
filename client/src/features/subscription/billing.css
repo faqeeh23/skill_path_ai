@@ -19,6 +19,64 @@
   margin: 0;
   max-width: 70ch;
 }
+.studentShell .sp-content > .billing-access-banner.billing-pro {
+  background: var(--surface);
+  padding: 14px 18px;
+  margin-bottom: 1.25rem;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.billing-pro-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.billing-pro-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  height: 42px;
+  color: var(--success);
+  background: var(--success-bg);
+}
+.billing-pro-status p {
+  display: grid;
+  gap: 2px;
+  color: var(--text-muted);
+  font-size: .875rem;
+  line-height: 1.45;
+}
+.billing-pro-status strong {
+  color: var(--heading);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.billing-pro > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  color: var(--accent);
+  font-size: .875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.billing-pro > a:is(:hover, :focus-visible) {
+  background: var(--surface2);
+  border-color: currentColor;
+}
+.billing-pro > a:dir(rtl) svg {
+  transform: scaleX(-1);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .billing-pro > a svg { transition: translate 160ms ease-out; }
+  .billing-pro > a:hover svg { translate: 3px 0; }
+  .billing-pro > a:dir(rtl):hover svg { translate: -3px 0; }
+}
 .billing-workspace h2 {
   font-size: 1.25rem;
 }
@@ -36,8 +94,9 @@
   justify-self: start;
 }
 @media (max-width: 700px) {
-.billing-access-banner {
+  .billing-access-banner {
     align-items: start;
     flex-direction: column;
   }
+  .billing-pro > a { align-self: stretch; }
 }

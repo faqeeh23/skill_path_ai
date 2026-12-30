@@ -1,8 +1,10 @@
+import { useLanguage } from "../../../hooks/useLanguage.js";
 import { useState } from "react";
 import { useAuth } from "../../../hooks/useAuth";
 import { updateProfile } from "../../services/authService";
 
 export function useProfileForm() {
+    const { t } = useLanguage();
     const { user, refreshUser } = useAuth();
 
     const [editedName, setEditedName] = useState(null);
@@ -28,7 +30,7 @@ export function useProfileForm() {
         const trimmedName = name.trim();
 
         if (!trimmedName) {
-            setError("Enter your display name.");
+            setError(t("Enter your display name.", "أدخل اسمك المعروض."));
             return;
         }
 
@@ -42,13 +44,13 @@ export function useProfileForm() {
             await refreshUser();
 
             setEditedName(null);
-            setMessage(result.message);
+            setMessage(t(result.message, "تم تحديث ملفك الشخصي."));
 
         } catch (err) {
             setError(
                 err.response?.data?.errors?.name?.[0] ||
                 err.response?.data?.message ||
-                "Unable to update your profile."
+                t("Unable to update your profile.", "تعذّر تحديث ملفك الشخصي.")
             );
 
         } finally {

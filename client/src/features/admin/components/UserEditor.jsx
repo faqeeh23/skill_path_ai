@@ -1,3 +1,4 @@
+import { useLanguage } from "../../../hooks/useLanguage";
 import { useState } from "react";
 import { Confirm } from "../../../components/ui/SharedUi";
 import AdminPanelHeading from "./AdminPanelHeading";
@@ -5,6 +6,8 @@ import { adminError } from "../services/adminService";
 import { updateUser } from "../services/userService";
 
 export default function UserEditor({ user, isSelf, onSave, onCancel }) {
+  const { t } = useLanguage();
+  const roles = { student: t("Student", "طالب"), instructor: t("Instructor", "مدرّس"), admin: t("Admin", "مدير") };
   const [name, setName] = useState(user.name);
   const [role, setRole] = useState(user.role);
   const [active, setActive] = useState(user.is_active);
@@ -21,7 +24,7 @@ export default function UserEditor({ user, isSelf, onSave, onCancel }) {
       const updatedUser = await updateUser(user.id, changes);
       onSave(updatedUser);
     } catch (failure) {
-      setError(adminError(failure, "Unable to save account changes. Try again."));
+      setError(adminError(failure, t("Unable to save account changes. Try again.", "تعذّر حفظ تغييرات الحساب. حاول مجددًا.")));
     } finally {
       setSaving(false);
     }
@@ -47,35 +50,35 @@ export default function UserEditor({ user, isSelf, onSave, onCancel }) {
   return (
     <>
     <form className="sp-panel sp-form admin-editor" aria-labelledby="admin-user-editor-title" onSubmit={handleSubmit}>
-      <AdminPanelHeading id="admin-user-editor-title" title="Edit account">{user.email}</AdminPanelHeading>
+      <AdminPanelHeading id="admin-user-editor-title" title={t("Edit account", "تعديل الحساب")}><bdi>{user.email}</bdi></AdminPanelHeading>
       <label>
-        Display name
+        {t("Display name", "الاسم المعروض")}
         <input name="name" autoComplete="off" value={name} onChange={(event) => setName(event.target.value)} required maxLength={100} disabled={saving} />
       </label>
       <label>
-        Role
+        {t("Role", "الدور")}
         <select name="role" value={role} onChange={(event) => setRole(event.target.value)} disabled={saving || isSelf}>
-          <option value="student">Student</option>
-          <option value="instructor">Instructor</option>
-          <option value="admin">Admin</option>
+          <option value="student">{roles.student}</option>
+          <option value="instructor">{roles.instructor}</option>
+          <option value="admin">{roles.admin}</option>
         </select>
       </label>
       <label className="sp-check">
         <input name="is_active" type="checkbox" checked={active} onChange={(event) => setActive(event.target.checked)} disabled={saving || isSelf} />
-        Account active
+        {t("Account active", "الحساب نشط")}
       </label>
-      {isSelf && <p>Your role and account status can only be changed by another admin.</p>}
+      {isSelf && <p>{t("Your role and account status can only be changed by another admin.", "يستطيع مدير آخر فقط تغيير دورك وحالة حسابك.")}</p>}
       {error && !pendingChanges && <p className="sp-notice error" role="alert">{error}</p>}
       <div className="sp-actions admin-form-actions">
-        <button className="btn btn-primary" type="submit" disabled={saving}>{saving ? "Saving…" : "Save changes"}</button>
-        <button className="btn btn-outline" type="button" onClick={onCancel} disabled={saving}>Cancel</button>
+        <button className="btn btn-primary" type="submit" disabled={saving}>{saving ? t("Saving…", "جارٍ الحفظ…") : t("Save changes", "حفظ التغييرات")}</button>
+        <button className="btn btn-outline" type="button" onClick={onCancel} disabled={saving}>{t("Cancel", "إلغاء")}</button>
       </div>
     </form>
-    {pendingChanges && <Confirm title="Confirm account changes" label="Apply changes" busy={saving}
+    {pendingChanges && <Confirm title={t("Confirm account changes", "تأكيد تعديلات الحساب")} label={t("Apply changes", "تطبيق التغييرات")} busy={saving}
       onConfirm={() => save(pendingChanges)} onCancel={() => { setError(""); setPendingChanges(null); }}>
-      <p>{user.email}</p>
-      {"role" in pendingChanges && <p>New role · {pendingChanges.role}</p>}
-      {"is_active" in pendingChanges && <p>Account status · {pendingChanges.is_active ? "Active" : "Suspended"}</p>}
+      <p><bdi>{user.email}</bdi></p>
+      {"role" in pendingChanges && <p>{t("New role", "الدور الجديد")} · {roles[pendingChanges.role]}</p>}
+      {"is_active" in pendingChanges && <p>{t("Account status", "حالة الحساب")} · {pendingChanges.is_active ? t("Active", "نشط") : t("Suspended", "موقوف")}</p>}
       {error && <p className="sp-notice error" role="alert">{error}</p>}
     </Confirm>}
     </>

@@ -1,3 +1,4 @@
+import { useLanguage } from "../../hooks/useLanguage";
 import { useId, useState } from "react";
 import { motion } from "motion/react";
 import useReducedMotion from "../../hooks/useReducedMotion";
@@ -11,7 +12,7 @@ function PricingCard({ plan, animate }) {
       aria-labelledby={`price-${plan.id}`}
       initial={animate ? { opacity: 0, y: 12 } : false}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: animate ? 0.43 : 0, ease: [0.18, 0.75, 0.3, 1] }}
+      transition={{ duration: animate ? 0.22 : 0, ease: [0.22, 1, 0.36, 1] }}
     >
       <div className="price-plan-heading">
         <h2 id={`price-${plan.id}`}>{plan.name}</h2>
@@ -29,16 +30,17 @@ function PricingCard({ plan, animate }) {
 }
 
 export function PricingSection({ plans }) {
+  const { t } = useLanguage();
   const [selection, setSelection] = useState("all");
   const name = useId();
   const reduced = useReducedMotion();
-  const options = [{ id: "all", name: "Both plans" }, ...plans];
+  const options = [{ id: "all", name: t("Both plans", "الخطتان") }, ...plans];
   const visible = selection === "all" ? plans : plans.filter(({ id }) => id === selection);
 
   return (
-    <section className="price-showcase" id="compare-plans" aria-label="Compare plans">
+    <section className="price-showcase" id="compare-plans" aria-label={t("Compare plans", "مقارنة الخطط")}>
       <fieldset className="price-plan-switch">
-        <legend className="price-sr-only">Plans to display</legend>
+        <legend className="price-sr-only">{t("Plans to display", "الخطط المعروضة")}</legend>
         {options.map(({ id, name: label }) => (
           <label key={id}>
             <input className="price-sr-only" type="radio" name={name} checked={id === selection} onChange={() => setSelection(id)} />

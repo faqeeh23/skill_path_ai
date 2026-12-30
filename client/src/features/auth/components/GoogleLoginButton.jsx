@@ -1,3 +1,4 @@
+import { useLanguage } from "../../../hooks/useLanguage";
 import { useState } from "react";
 import { useSearchParams } from "react-router";
 import { loginWithGoogle } from "../../services/googleAuthService";
@@ -12,6 +13,7 @@ const callbackMessages = {
 };
 
 export default function GoogleLoginButton({ intent, returnTo }) {
+  const { t } = useLanguage();
     const [params] = useSearchParams();
     const [error, setError] =useState("");
     const googleError = params.get("google_error");
@@ -39,7 +41,7 @@ export default function GoogleLoginButton({ intent, returnTo }) {
                     <path fill="#FBBC05" d="M3.964 10.711a5.41 5.41 0 0 1 0-3.422V4.957H.957a9 9 0 0 0 0 8.086Z" />
                     <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.581-2.58C13.464.892 11.426 0 9 0A9 9 0 0 0 .957 4.957l3.007 2.332C4.672 5.162 6.656 3.58 9 3.58Z" />
                 </svg>
-                <span>Continue with Google</span>
+                <span>{t("Continue with Google", "المتابعة باستخدام Google")}</span>
             </button>
             {(error || callbackError) && (
                 <p className="google-login-notice" role="status">

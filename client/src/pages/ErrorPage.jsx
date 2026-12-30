@@ -1,47 +1,49 @@
+import { useLanguage } from "../hooks/useLanguage";
 import { Link } from "react-router";
 import { useAuth } from "../hooks/useAuth";
 import "./error-page.css";
 
-const errors = {
+const errors = (t) => ({
   401: {
-    title: "Sign in required",
-    description: "Sign in to access this part of SkillPath AI.",
+    title: t("Sign in required", "يلزم تسجيل الدخول"),
+    description: t("Sign in to access this part of SkillPath AI.", "سجّل الدخول للوصول إلى هذا القسم من SkillPath AI."),
   },
   403: {
-    title: "Access denied",
-    description: "Your account doesn’t have permission to open this page.",
+    title: t("Access denied", "الوصول مرفوض"),
+    description: t("Your account doesn’t have permission to open this page.", "لا يملك حسابك صلاحية فتح هذه الصفحة."),
   },
   404: {
-    title: "Page not found",
-    description: "This page may have moved. Check the address or return to a page you can access.",
+    title: t("Page not found", "الصفحة غير موجودة"),
+    description: t("This page may have moved. Check the address or return to a page you can access.", "تحقّق من العنوان أو ارجع إلى صفحة متاحة لك."),
   },
   session: {
-    title: "Couldn’t verify your session",
-    description: "Try loading this page again.",
+    title: t("Couldn’t verify your session", "تعذّر التحقق من جلستك"),
+    description: t("Try loading this page again.", "حاول تحميل هذه الصفحة مجددًا."),
   },
-};
+});
 
 const workspaceByRole = { student: "/dashboard", instructor: "/instructor", admin: "/admin" };
 
 export default function ErrorPage({ status = 404 }) {
   const { user } = useAuth();
-  const { title, description } = errors[status];
+  const { t } = useLanguage();
+  const { title, description } = errors(t)[status];
   const workspace = workspaceByRole[user?.role];
 
   return (
     <section className="app-error-page" aria-labelledby="app-error-title">
-      {status !== "session" && <p className="app-error-code">Error {status}</p>}
+      {status !== "session" && <p className="app-error-code">{t("Error", "خطأ")} {status}</p>}
       <h1 id="app-error-title">{title}</h1>
       <p className="app-error-description">{description}</p>
       <div className="app-error-actions">
         {status === "session" ? (
-          <button type="button" onClick={() => window.location.reload()}>Try again</button>
+          <button type="button" onClick={() => window.location.reload()}>{t("Try again", "حاول مجددًا")}</button>
         ) : status === 401 ? (
-          <Link to="/login">Sign in</Link>
+          <Link to="/login">{t("Sign in", "تسجيل الدخول")}</Link>
         ) : workspace ? (
-          <Link to={workspace}>Go to my dashboard</Link>
+          <Link to={workspace}>{t("Go to my dashboard", "العودة إلى لوحة التحكم")}</Link>
         ) : null}
-        <Link to="/" className="app-error-home">Back to home</Link>
+        <Link to="/" className="app-error-home">{t("Back to home", "العودة إلى الرئيسية")}</Link>
       </div>
     </section>
   );

@@ -32,6 +32,7 @@
       "expected_status": "answered",
       "expected_segment_ids": [29],
       "required_patterns": ["(?a:\\bcolspan\\b)", "(?a:\\browspan\\b)"],
+      "forbidden_patterns": ["(?:colspan|rowspan)\\s*=\\s*[\"'][^0-9]"],
       "fixture_matches": [20, 18],
       "fixture_neighbors": [21]
     },

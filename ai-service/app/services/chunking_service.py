@@ -48,12 +48,21 @@ class ChunkingService:
                     f"Invalid timestamps in segment {index}."
                 )
 
-            prepared_segments.append({
-                "id": index,
-                "start": start,
-                "end": end,
-                "text": text
-            })
+            # Manual transcript segments can exceed the entire tutor budget.
+            # Keep the supplied timestamps, since word-level timings are unknown.
+            while text:
+                stop = self.chunk_size
+                if len(text) > stop and not text[stop].isspace():
+                    boundary = text.rfind(" ", 0, stop)
+                    if boundary > 0:
+                        stop = boundary
+                prepared_segments.append({
+                    "id": index,
+                    "start": start,
+                    "end": end,
+                    "text": text[:stop].rstrip()
+                })
+                text = text[stop:].lstrip()
 
         chunks = []
         start_index = 0

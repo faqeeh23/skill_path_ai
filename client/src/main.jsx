@@ -1,3 +1,4 @@
+import LanguageProvider from "./context/LanguageProvider.jsx";
 import { MotionConfig } from "motion/react";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
@@ -11,7 +12,9 @@ createRoot(document.getElementById("root")).render(
   <StrictMode>
     <AuthProvider>
       <ThemeProvider>
-        <MotionConfig reducedMotion="user"><App /></MotionConfig>
+        <LanguageProvider>
+          <MotionConfig reducedMotion="user"><App /></MotionConfig>
+        </LanguageProvider>
       </ThemeProvider>
     </AuthProvider>
   </StrictMode>,

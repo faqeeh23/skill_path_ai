@@ -41,8 +41,9 @@ class LearningCatalogController extends Controller
             })
             ->orderBy('title')->orderBy('id')->paginate(12);
         $hierarchy = Skill::includingAncestors($paths->getCollection()->flatMap->skills);
+        $coverage = app(CurriculumCoverageService::class)->forPaths($paths->getCollection());
 
-        return $paths->through(fn (Path $path) => $this->present($path, $hierarchy));
+        return $paths->through(fn (Path $path) => $this->present($path, $hierarchy, $coverage[$path->id]));
     }
 
     public function show(Request $request, string $slug): array
@@ -63,8 +64,7 @@ class LearningCatalogController extends Controller
         if ($request->boolean('preview')) {
             $readyLessons = Lesson::query()
                 ->whereIn('skill_id', $path->skills->modelKeys())
-                ->where('status', 'published')
-                ->where('processing_status', 'ready');
+                ->readyForLearning();
 
             $result['published_video_seconds'] = (int) (clone $readyLessons)->sum('duration_seconds');
             $firstPerSkill = (clone $readyLessons)->selectRaw('MIN(id)')->groupBy('skill_id');
@@ -87,7 +87,7 @@ class LearningCatalogController extends Controller
             ->availableToLearners()->with('careerGoal:'.CareerGoal::SUMMARY_COLUMNS, 'skills:id,parent_id,name,slug,icon_url,catalog_key');
     }
 
-    private function present(Path $path, Collection $hierarchy): array
+    private function present(Path $path, Collection $hierarchy, ?array $coverage = null): array
     {
         $tree = $path->skills->keyBy('id');
         foreach ($path->skills as $skill) {
@@ -101,7 +101,7 @@ class LearningCatalogController extends Controller
 
         return [
             'slug' => $path->slug,
-            'coverage' => collect(app(CurriculumCoverageService::class)->forPath($path))->only(['required_leaf_count', 'ready_lesson_outcomes', 'curriculum_ready', 'placement_ready'])->all(),
+            'coverage' => collect($coverage ?? app(CurriculumCoverageService::class)->forPath($path))->only(['required_leaf_count', 'ready_lesson_outcomes', 'curriculum_ready', 'placement_ready'])->all(),
             'title' => $path->title,
             'description' => $path->description,
             'thumbnail_url' => $path->thumbnail_url,

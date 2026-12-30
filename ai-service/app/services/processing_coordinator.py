@@ -86,9 +86,13 @@ class ProcessingCoordinator:
             self.factory(self.root).run(request)
         except ProcessingCancelled:
             pass
-        except Exception:
-            logging.getLogger(__name__).exception('Processing failed for lesson %s version %s', request['lesson_id'], request['content_version'])
+        except Exception as error:
             state = self.read(directory)
+            # Model validation failures and transport exceptions may contain lesson text or signed URLs.
+            logging.getLogger(__name__).error(
+                'Processing failure for lesson %s version %s at %s (%s)',
+                request['lesson_id'], request['content_version'], state.get('stage', 'initialization'), type(error).__name__,
+            )
             atomic_json(directory/'state.json', {'status': 'failed', 'stage': state.get('stage', 'initialization'), 'message': 'Processing failed. Review the service log, then retry to resume saved stages.'})
         finally:
             lease.release()

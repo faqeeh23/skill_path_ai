@@ -1,3 +1,4 @@
+import { useLanguage } from "../../hooks/useLanguage";
 import TechnologyMark from "../../components/ui/TechnologyMark";
 import PathTechnologyMarks from "../../components/ui/PathTechnologyMarks";
 import { rootSkills } from "./pathPresentation";
@@ -6,6 +7,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowRight } from "@fortawesome/free-solid-svg-icons";
 
 export default function PathCard({ path, basePath = "/paths", ...panelProps }) {
+  const { t } = useLanguage();
   const technologies = rootSkills(path);
 
   return (
@@ -16,7 +18,7 @@ export default function PathCard({ path, basePath = "/paths", ...panelProps }) {
       </div>
       <h3>{path.title}</h3>
       <p className="path-description">{path.description}</p>
-      {technologies.length > 0 && <ul className="path-skills" aria-label="Technology skills">
+      {technologies.length > 0 && <ul className="path-skills" aria-label={t("Technology skills", "المهارات التقنية")}>
         {technologies.map((skill) => (
           <li key={skill.id}>
             <TechnologyMark technology={skill.catalog_key ?? skill.slug} name={skill.name} iconUrl={skill.icon_url} size="xs" />
@@ -27,9 +29,9 @@ export default function PathCard({ path, basePath = "/paths", ...panelProps }) {
       <Button
         to={`${basePath}/${path.slug}`}
         className="path-action"
-        aria-label={`View ${path.title} path`}
+        aria-label={`${t("View path", "عرض المسار")} · ${path.title}`}
       >
-        <span>View path</span>
+        <span>{t("View path", "عرض المسار")}</span>
         <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
       </Button>
     </article>

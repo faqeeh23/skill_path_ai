@@ -1,8 +1,10 @@
+import { useLanguage } from "../../../hooks/useLanguage.js";
 import { faPenToSquare } from "@fortawesome/free-solid-svg-icons";
 import { Icon, Notice } from "../../../components/ui/SharedUi";
 import { useProfileForm } from "../hooks/useProfileForm";
 
 export default function ProfileForm() {
+    const { t } = useLanguage();
 
     const {
         name,
@@ -18,9 +20,9 @@ export default function ProfileForm() {
             className="sp-panel sp-form student-account-panel"
             onSubmit={saveProfile}
         >
-            <h2><Icon icon={faPenToSquare} /> Edit your profile</h2>
+            <h2><Icon icon={faPenToSquare} /> {t("Edit your profile", "تعديل ملفك الشخصي")}</h2>
             <label>
-                Display name
+                {t("Display name", "الاسم المعروض")}
 
                 <input
                     value={name}
@@ -38,7 +40,7 @@ export default function ProfileForm() {
                 className="btn btn-primary"
                 disabled={loading}
             >
-                {loading ? "Saving..." : "Save profile"}
+                {loading ? t("Saving...", "جارٍ الحفظ…") : t("Save profile", "حفظ الملف الشخصي")}
             </button>
 
             {message && (

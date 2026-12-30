@@ -7,16 +7,16 @@ use App\Services\Billing\EntitlementService;
 
 class PersonalRoadmap
 {
-    public function for(Enrollment $enrollment): array
+    public function for(Enrollment $enrollment, array $plan): array
     {
         $skills = $enrollment->path->skills()->whereDoesntHave('children')->with('prerequisites:id,name')
             ->orderByPivot('sequence')->orderBy('skills.id')->get();
-        $evidence = $enrollment->user->skills()->pluck('mastery_score', 'skills.id');
-        $items = app(LearningWork::class)->items($enrollment)
-            ->filter(fn ($item) => $item->lesson->status === 'published' && $item->lesson->processing_status === 'ready')
-            ->groupBy('lesson.skill_id');
+        $evidence = collect($plan['mastery']);
+        $available = $plan['items']->filter(fn ($item) => $item->lesson->readyForPlayback());
+        $statuses = app(EntitlementService::class)->lessonStatuses($enrollment->user, $available->pluck('lesson_id')->all());
+        $items = $available->groupBy('lesson.skill_id');
 
-        return $skills->map(function ($skill) use ($evidence, $items, $enrollment) {
+        return $skills->map(function ($skill) use ($evidence, $items, $statuses) {
             $mastery = $evidence->has($skill->id) ? (float) $evidence[$skill->id] : null;
             $target = (float) $skill->pivot->target_mastery;
 
@@ -32,7 +32,7 @@ class PersonalRoadmap
                     'difficulty' => $item->lesson->difficulty_level, 'reason' => $item->reason,
                     'source' => $item->source, 'completed_at' => $item->completed_at,
                     'required' => $item->is_required_work,
-                    'access' => app(EntitlementService::class)->lessonStatus($enrollment->user, $item->lesson), 'optional_review' => $item->optional_review,
+                    'access' => $statuses[$item->lesson_id], 'optional_review' => $item->optional_review,
                 ])->values()->all(),
             ];
         })->all();

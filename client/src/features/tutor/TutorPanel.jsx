@@ -1,3 +1,4 @@
+import { useLanguage } from "../../hooks/useLanguage";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   faArrowUp,
@@ -11,7 +12,7 @@ import { useResource } from "../learning/hooks/useResource";
 import { ArrowDown, Sparkles } from "lucide-react";
 import SafeLessonText, { CopyText } from "./SafeLessonText";
 
-const starters = [
+const englishStarters = [
   "Summarize the key points.",
   "Explain a concept with an example.",
   "Give me a practice exercise.",
@@ -24,6 +25,7 @@ function timestampLabel(source) {
 }
 
 export function Message({ message, contentVersion, hasVideo, onSeek }) {
+  const { t } = useLanguage();
   const fromLearner = message.role === "user";
   const sources =
     message.sources?.filter(
@@ -34,26 +36,26 @@ export function Message({ message, contentVersion, hasVideo, onSeek }) {
     <article
       className="lesson-tutor-message"
       data-role={fromLearner ? "user" : "assistant"}
-      aria-label={fromLearner ? "You" : "Tutor"}
+      aria-label={fromLearner ? t("You", "أنت") : t("Tutor", "المدرّس")}
     >
       <div className="lesson-tutor-message-inner">
         <div className="tutor-message-heading">
-          <strong>{fromLearner ? "You" : "AI tutor"}</strong>
-          {!fromLearner && <CopyText text={message.content} label="Copy answer" />}
+          <strong>{fromLearner ? t("You", "أنت") : t("AI tutor", "المدرّس الذكي")}</strong>
+          {!fromLearner && <CopyText text={message.content} label={t("Copy answer", "نسخ الإجابة")} />}
         </div>
         <SafeLessonText text={message.content} />
         {sources.length > 0 && (
           <div className="lesson-tutor-sources">
-            <span>Video references</span>
+            <span>{t("Video references", "مواضع في الفيديو")}</span>
             <ul>
               {sources.map((source, index) => {
                 const older =
                   Number(source.content_version) !== Number(contentVersion);
                 const label = timestampLabel(source);
                 const reason = older
-                  ? "older lesson version"
+                  ? t("older lesson version", "إصدار سابق من الدرس")
                   : !hasVideo
-                    ? "video unavailable"
+                    ? t("video unavailable", "الفيديو غير متاح")
                     : "";
                 return (
                   <li key={source.source_id ?? index}>
@@ -62,7 +64,6 @@ export function Message({ message, contentVersion, hasVideo, onSeek }) {
                         className="lesson-tutor-citation"
                         data-unavailable="true"
                         title={reason}
-                        aria-label={`${label}, ${reason}`}
                       >
                         {label} ({reason})
                       </span>
@@ -70,7 +71,7 @@ export function Message({ message, contentVersion, hasVideo, onSeek }) {
                       <button
                         type="button"
                         className="lesson-tutor-citation"
-                        aria-label={`Play lesson from ${label}`}
+                        aria-label={t(`Play lesson from ${label}`, `تشغيل الدرس من ${label}`)}
                         onClick={() => onSeek(source.start)}
                       >
                         <Icon icon={faPlay} /> {label}
@@ -87,18 +88,18 @@ export function Message({ message, contentVersion, hasVideo, onSeek }) {
   );
 }
 
-function sendError(failure) {
+function sendError(failure, t) {
   const { status, data } = failure.response ?? {};
   if (status === 429) {
     return data?.message === "Daily tutor limit reached."
-      ? "You’ve reached today’s tutor limit. Come back tomorrow."
-      : "The tutor is handling another request or too many requests. Wait a moment and retry.";
+      ? t("You’ve reached today’s tutor limit. Come back tomorrow.", "استهلكت حصّة أسئلتك لهذا اليوم. عُد غدًا.")
+      : t("The tutor is handling another request or too many requests. Wait a moment and retry.", "المدرّس مشغول حاليًا. انتظر قليلًا ثم أعد المحاولة.");
   }
   if (status === 409)
-    return data?.message ?? "The lesson has changed. Reload it and try again.";
+    return t("The lesson has changed. Reload it and try again.", "تغيّر الدرس. أعد تحميله وحاول مجددًا.");
   if (status === 401 || status === 419)
-    return "Your session expired. Sign in again to continue.";
-  return "The tutor couldn’t answer right now. You can retry or edit your question.";
+    return t("Your session expired. Sign in again to continue.", "انتهت جلستك. سجّل الدخول للمتابعة.");
+  return t("The tutor couldn’t answer right now. You can retry or edit your question.", "تعذّر الرد الآن. يمكنك إعادة المحاولة أو تعديل السؤال.");
 }
 
 export default function TutorPanel({
@@ -108,6 +109,8 @@ export default function TutorPanel({
   onSeek,
   canAsk = true,
 }) {
+  const { t } = useLanguage();
+  const starters = t(englishStarters, ["لخّص النقاط الرئيسية.", "اشرح مفهومًا بمثال.", "اقترح تمرينًا عمليًا."]);
   const billing = useResource("/api/billing/usage", 30000);
   const url = `/api/student/lessons/${lessonId}/tutor/messages`;
   const [messages, setMessages] = useState([]);
@@ -213,7 +216,7 @@ export default function TutorPanel({
           id,
           question: text,
           status: "failed",
-          error: sendError(failure),
+          error: sendError(failure, t),
         });
       }
     } finally {
@@ -237,8 +240,8 @@ export default function TutorPanel({
       <header className="lesson-tutor-header">
         <span className="tutor-mark"><Sparkles size={19} aria-hidden="true" /></span>
         <div>
-          <h2 id="lesson-tutor-heading">AI lesson tutor</h2>
-          {billing.data && <p title={`Resets ${new Date(billing.data.usage.resets_at).toLocaleString()}`}>
+          <h2 id="lesson-tutor-heading">{t("AI lesson tutor", "مدرّس الدرس الذكي")}</h2>
+          {billing.data?.enabled && <p title={`Resets ${new Date(billing.data.usage.resets_at).toLocaleString()}`}>
             {billing.data.usage.remaining} {billing.data.usage.remaining === 1 ? "question" : "questions"} left today
           </p>}
         </div>
@@ -253,7 +256,7 @@ export default function TutorPanel({
         className="lesson-tutor-history"
         ref={history}
         role="region"
-        aria-label="Conversation history"
+        aria-label={t("Conversation history", "سجل المحادثة")}
         tabIndex={0}
         onScroll={(event) => {
           const { scrollTop, scrollHeight, clientHeight } = event.currentTarget;
@@ -263,12 +266,12 @@ export default function TutorPanel({
       >
         {historyState === "loading" && (
           <div className="lesson-tutor-empty" role="status">
-            Loading conversation…
+            {t("Loading conversation…", "جارٍ تحميل المحادثة…")}
           </div>
         )}
         {historyState === "failed" && (
           <div className="lesson-tutor-empty">
-            <p role="alert">Couldn’t load the conversation.</p>
+            <p role="alert">{t("Couldn’t load the conversation.", "تعذّر تحميل المحادثة.")}</p>
             <button
               type="button"
               className="btn btn-outline"
@@ -284,14 +287,14 @@ export default function TutorPanel({
         {historyState === "loaded" && !contentVersion && (
           <div className="lesson-tutor-empty">
             <p>
-              The tutor will be available when this lesson finishes processing.
+              {t("The tutor will be available when this lesson finishes processing.", "سيتاح المدرّس بعد اكتمال معالجة الدرس.")}
             </p>
           </div>
         )}
         {ready && !messages.length && !delivery && (
           <div className="lesson-tutor-empty">
-            <strong>What would you like to understand?</strong>
-            <p>Ask about this lesson or try a suggestion.</p>
+            <strong>{t("What would you like to understand?", "ما الذي تودّ فهمه؟")}</strong>
+            <p>{t("Ask about this lesson or try a suggestion.", "اسأل عن الدرس أو اختر سؤالًا مقترحًا.")}</p>
             <div className="lesson-tutor-prompts">
               {starters.map((prompt) => (
                 <button
@@ -312,7 +315,7 @@ export default function TutorPanel({
           className="lesson-tutor-thread"
           ref={thread}
           role="log"
-          aria-label="Lesson messages"
+          aria-label={t("Lesson messages", "رسائل الدرس")}
         >
           {visibleMessages.map((message) => (
             <Message
@@ -326,7 +329,7 @@ export default function TutorPanel({
         </div>
         {busy && (
           <p className="lesson-tutor-pending" role="status">
-            <span aria-hidden="true"><i /><i /><i /></span> Preparing an answer…
+            <span aria-hidden="true"><i /><i /><i /></span> {t("Preparing an answer…", "جارٍ إعداد الرد…")}
           </p>
         )}
         {delivery?.status === "failed" && (
@@ -341,14 +344,14 @@ export default function TutorPanel({
                   void send(delivery.question);
                 }}
               >
-                <Icon icon={faRotateRight} /> Retry
+                <Icon icon={faRotateRight} /> {t("Retry", "إعادة المحاولة")}
               </button>
               <button
                 type="button"
                 className="btn btn-outline"
                 onClick={editFailedQuestion}
               >
-                Edit question
+                {t("Edit question", "تعديل السؤال")}
               </button>
             </div>
           </div>
@@ -365,11 +368,11 @@ export default function TutorPanel({
       >
         {historyState === "loaded" && Boolean(contentVersion) && !ready && (
           <p className="tutor-access">
-            Check lesson access and your tutor allowance.{" "}
-            <Link to="/dashboard/billing">Usage and billing</Link>
+            {t("Check lesson access and your tutor allowance.", "تحقّق من صلاحية الوصول إلى الدرس وحصّة أسئلتك.")}{" "}
+            <Link to="/dashboard/billing">{t("Usage and billing", "الاستخدام والفواتير")}</Link>
           </p>
         )}
-        <label className="sr-only" htmlFor="lesson-tutor-question">Your question</label>
+        <label className="sr-only" htmlFor="lesson-tutor-question">{t("Your question", "سؤالك")}</label>
         <div className="lesson-tutor-compose">
           <textarea
             id="lesson-tutor-question"
@@ -391,19 +394,19 @@ export default function TutorPanel({
               if (canSend) event.currentTarget.form.requestSubmit();
               event.preventDefault();
             }}
-            placeholder="Ask about the video…"
+            placeholder={t("Ask about the video…", "اسأل عن الفيديو…")}
           />
           <button
             type="submit"
             className="btn btn-primary lesson-tutor-send"
             disabled={!canSend}
-            aria-label="Send question"
+            aria-label={t("Send question", "إرسال السؤال")}
           >
             <Icon icon={faArrowUp} />
           </button>
         </div>
         <div className="lesson-tutor-compose-meta">
-          <span>Enter to send · Shift + Enter for a new line</span>
+          <span>{t("Enter to send · Shift + Enter for a new line", "اضغط Enter للإرسال وShift + Enter لسطر جديد")}</span>
           {question.length >= 1800 && <span>{question.length}/2000</span>}
         </div>
       </form>

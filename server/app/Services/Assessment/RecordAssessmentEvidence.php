@@ -29,7 +29,9 @@ class RecordAssessmentEvidence
         $changes = $rows = [];
         foreach ($skills as $skillId => $value) {
             $previous = $previousScores[$skillId] ?? null;
-            $mastery = $this->mastery->update($previous === null ? null : (float) $previous, $value);
+            // user_skills.mastery_score is DECIMAL(5,4). Keep the receipt and
+            // prerequisite decisions in sync on MariaDB and SQLite.
+            $mastery = round($this->mastery->update($previous === null ? null : (float) $previous, $value), 4);
             $rows[] = ['user_id' => $userId, 'skill_id' => $skillId, 'mastery_score' => $mastery, 'updated_at' => now()];
             $target = $targets[$skillId] ?? null;
             $changes[] = [
@@ -39,7 +41,7 @@ class RecordAssessmentEvidence
                 'measured' => $value,
                 'mastery_after' => $mastery,
                 'target' => $target === null ? null : (float) $target,
-                'gap_after' => $target === null ? null : max(0, (float) $target - $mastery),
+                'gap_after' => $target === null ? null : max(0, round((float) $target - $mastery, 4)),
             ];
         }
 

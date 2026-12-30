@@ -1,24 +1,41 @@
+import { useLanguage } from "../../hooks/useLanguage";
 import { Link } from "react-router";
-import { useResource } from "../learning/hooks/useResource";
+import { useContext } from "react";
+import { ArrowRight, BadgeCheck } from "lucide-react";
+import { BillingContext } from "./BillingContext";
+
 export default function BillingAccessBanner({ compact = false }) {
-  const resource = useResource("/api/billing/subscription");
-  const data = resource.data;
+  const { t, language } = useLanguage();
+  const data = useContext(BillingContext);
   if (!data?.enabled || (compact && data.plan === "pro")) return null;
+  const isPro = data.plan === "pro";
+  const endDate = data.trial_ends_at && new Date(data.trial_ends_at).toLocaleDateString(language);
   return (
-    <aside className="billing-access-banner" aria-label="Learning access">
-      <p>
-        {data.plan === "free_trial"
-          ? `Trial ends ${new Date(data.trial_ends_at).toLocaleDateString()}. ${data.lesson_remaining} distinct lesson unlocks remain.`
-          : data.plan === "pro"
-            ? "SkillPath Pro — verified paid access."
+    <aside className={isPro ? "billing-access-banner billing-pro" : "billing-access-banner"}
+      aria-label={t("Learning access", "صلاحية التعلّم")}>
+      {isPro ? (
+        <div className="billing-pro-status">
+          <span className="billing-pro-icon"><BadgeCheck size={22} aria-hidden="true" /></span>
+          <p>
+            <strong><bdi dir="ltr">SkillPath Pro</bdi></strong>
+            {t("Paid subscription verified", "اشتراكك المدفوع فعّال")}
+          </p>
+        </div>
+      ) : (
+        <p>
+          {data.plan === "free_trial"
+            ? t(`Trial ends ${endDate}. ${data.lesson_remaining} distinct lesson unlocks remain.`,
+              `تنتهي التجربة في ${endDate}. عدد الدروس التي يمكنك فتحها قبل انتهائها ${data.lesson_remaining}.`)
             : data.plan === "trial_available"
-              ? "Your card-free trial is available. Activate it once when you are ready."
-              : "Your learning access has expired. Your history and account are preserved."}
-      </p>
+              ? t("Your card-free trial is available. Activate it once when you are ready.", "يمكنك تفعيل التجربة المجانية مرة واحدة دون بطاقة دفع عندما تكون مستعدًا.")
+              : t("Your learning access has expired. Your history and account are preserved.", "انتهت صلاحية التعلّم. ما زال حسابك وسجلّك محفوظين.")}
+        </p>
+      )}
       <Link to="/dashboard/billing">
         {["pro", "free_trial"].includes(data.plan)
-          ? "Usage and billing"
-          : "Review access"}
+          ? t("Usage and billing", "الاستخدام والفوترة")
+          : t("Review access", "مراجعة صلاحية التعلّم")}
+        {isPro && <ArrowRight size={16} aria-hidden="true" />}
       </Link>
     </aside>
   );

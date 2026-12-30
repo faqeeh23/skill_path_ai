@@ -1,3 +1,4 @@
+import { useLanguage } from "../../hooks/useLanguage";
 import * as Dialog from "@radix-ui/react-dialog";
 import { showMessage } from "../../lib/alerts";
 import { useEffect, useRef, useState } from "react";
@@ -71,6 +72,7 @@ export function Confirm({
   destructive = false,
   busy = false,
 }) {
+  const { t } = useLanguage();
   const [previousFocus] = useState(() => document.activeElement);
   const cancelButton = useRef(null);
   const submitting = useRef(false);
@@ -110,8 +112,8 @@ export function Confirm({
           <Dialog.Title>{title}</Dialog.Title>
           <div className="sp-confirm-body">{children}</div>
           <div className="sp-confirm-actions">
-            <button type="button" className="btn btn-outline" ref={cancelButton} onClick={dismiss} disabled={busy}>Cancel</button>
-            <button type="button" className={destructive ? "btn btn-destructive" : "btn btn-primary"} onClick={submit} disabled={busy}>{busy ? "Working…" : label}</button>
+            <button type="button" className="btn btn-outline" ref={cancelButton} onClick={dismiss} disabled={busy}>{t("Cancel", "إلغاء")}</button>
+            <button type="button" className={destructive ? "btn btn-destructive" : "btn btn-primary"} onClick={submit} disabled={busy}>{busy ? t("Working…", "جارٍ التنفيذ…") : label}</button>
           </div>
         </Dialog.Content>
       </Dialog.Portal>
@@ -120,12 +122,13 @@ export function Confirm({
 }
 
 export function ThemeToggle() {
+  const { t } = useLanguage();
   const { theme, toggle } = useTheme();
   return (
     <button
       className="sp-icon-button"
       type="button"
-      aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
+      aria-label={t(`Switch to ${theme === "light" ? "dark" : "light"} mode`, theme === "light" ? "استخدم المظهر الداكن" : "استخدم المظهر الفاتح")}
       onClick={toggle}
     >
       <Icon icon={theme === "light" ? faMoon : faSun} />

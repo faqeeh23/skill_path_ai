@@ -1,3 +1,4 @@
+import { useLanguage } from "../../../hooks/useLanguage";
 import { useEffect, useRef } from "react";
 import { Link } from "react-router";
 import { ChevronLeft, ChevronRight, CheckCircle2, LockKeyhole, PlayCircle, ListVideo, Sparkles } from "lucide-react";
@@ -5,15 +6,17 @@ import { lessonHref } from "../lessonNavigation";
 import { videoTime } from "../learningStep";
 
 export function LessonPager({ playlist, leaving, busy = false }) {
-  return <nav className="lesson-pager" aria-label="Lesson navigation">
-    {playlist.previous && !busy ? <Link className="btn btn-outline lesson-prev" to={lessonHref(playlist.previous)} onClick={leaving} title={playlist.previous.title}><ChevronLeft size={18} aria-hidden="true" />Previous</Link>
-      : <button className="btn btn-outline lesson-prev" type="button" disabled><ChevronLeft size={18} aria-hidden="true" />Previous</button>}
-    {playlist.next && !busy ? <Link className="btn btn-primary lesson-next" to={lessonHref(playlist.next)} onClick={leaving} title={playlist.next.title}>{playlist.next.access?.allowed === false && <LockKeyhole size={15} aria-hidden="true" />}Next video<ChevronRight size={18} aria-hidden="true" /></Link>
-      : <button className="btn btn-primary lesson-next" type="button" disabled>{busy ? "Saving progress" : "Next video"}<ChevronRight size={18} aria-hidden="true" /></button>}
+  const { t } = useLanguage();
+  return <nav className="lesson-pager" aria-label={t("Lesson navigation", "التنقل بين الدروس")}>
+    {playlist.previous && !busy ? <Link className="btn btn-outline lesson-prev" to={lessonHref(playlist.previous)} onClick={leaving} title={playlist.previous.title}><ChevronLeft size={18} aria-hidden="true" />{t("Previous", "السابق")}</Link>
+      : <button className="btn btn-outline lesson-prev" type="button" disabled><ChevronLeft size={18} aria-hidden="true" />{t("Previous", "السابق")}</button>}
+    {playlist.next && !busy ? <Link className="btn btn-primary lesson-next" to={lessonHref(playlist.next)} onClick={leaving} title={playlist.next.title}>{playlist.next.access?.allowed === false && <LockKeyhole size={15} aria-hidden="true" />}{t("Next video", "الفيديو التالي")}<ChevronRight size={18} aria-hidden="true" /></Link>
+      : <button className="btn btn-primary lesson-next" type="button" disabled>{busy ? t("Saving progress", "جارٍ حفظ التقدّم") : t("Next video", "الفيديو التالي")}<ChevronRight size={18} aria-hidden="true" /></button>}
   </nav>;
 }
 
 export function LessonCourseOutline({ playlist, lessonId, resource, leaving }) {
+  const { t } = useLanguage();
   const list = useRef(null);
   useEffect(() => {
     const current = list.current?.querySelector('[aria-current="page"]');
@@ -25,15 +28,15 @@ export function LessonCourseOutline({ playlist, lessonId, resource, leaving }) {
   }, [lessonId, resource.loading]);
   return <section className="lesson-course-content" aria-labelledby="lesson-course-title">
     <header className="lesson-course-heading">
-      <div><h2 id="lesson-course-title">Your learning plan</h2>{playlist.title && <p>{playlist.title}</p>}</div>
+      <div><h2 id="lesson-course-title">{t("Your learning plan", "خطتك التعليمية")}</h2>{playlist.title && <p>{playlist.title}</p>}</div>
       {playlist.items.length > 0 && <div className="lesson-course-progress">
         <span>{playlist.completed} / {playlist.items.length} videos completed</span>
-        <progress max={playlist.items.length} value={playlist.completed} aria-label="Assigned videos completed" />
+        <progress max={playlist.items.length} value={playlist.completed} aria-label={t("Assigned videos completed", "الفيديوهات المكتملة")} />
       </div>}
     </header>
-    {resource.loading && <p className="lesson-course-feedback" role="status">Loading your assigned videos...</p>}
-    {resource.error && <div className="lesson-course-feedback"><p role="alert">Couldn't load your learning plan.</p><button className="btn btn-outline" type="button" onClick={resource.refresh}>Retry</button></div>}
-    {!resource.loading && !resource.error && !playlist.items.length && <p className="lesson-course-feedback">No assigned videos to show. <Link to="/dashboard/path">View your roadmap</Link></p>}
+    {resource.loading && <p className="lesson-course-feedback" role="status">{t("Loading your assigned videos...", "جارٍ تحميل الفيديوهات…")}</p>}
+    {resource.error && <div className="lesson-course-feedback"><p role="alert">Couldn't load your learning plan.</p><button className="btn btn-outline" type="button" onClick={resource.refresh}>{t("Retry", "حاول مجددًا")}</button></div>}
+    {!resource.loading && !resource.error && !playlist.items.length && <p className="lesson-course-feedback">No assigned videos to show. <Link to="/dashboard/path">{t("View your roadmap", "اعرض خريطة تعلّمك")}</Link></p>}
     {playlist.items.length > 0 && <ol ref={list} className="lesson-course-list">
       {playlist.items.map((item, index) => {
         const current = String(item.id) === String(lessonId);
@@ -53,8 +56,9 @@ export function LessonCourseOutline({ playlist, lessonId, resource, leaving }) {
 }
 
 export function LessonPanelSwitch({ panel, onChange, locked }) {
-  return <div className="lesson-side-tabs" role="group" aria-label="Learning panel">
-    <button type="button" aria-pressed={panel === "curriculum"} aria-controls="lesson-course-panel" onClick={() => onChange("curriculum")}><ListVideo size={17} aria-hidden="true"/>Course content</button>
-    {!locked && <button type="button" aria-pressed={panel === "tutor"} aria-controls="lesson-tutor-panel" onClick={() => onChange("tutor")}><Sparkles size={17} aria-hidden="true"/>AI Tutor</button>}
+  const { t } = useLanguage();
+  return <div className="lesson-side-tabs" role="group" aria-label={t("Learning panel", "لوحة التعلّم")}>
+    <button type="button" aria-pressed={panel === "curriculum"} aria-controls="lesson-course-panel" onClick={() => onChange("curriculum")}><ListVideo size={17} aria-hidden="true"/>{t("Course content", "محتوى المساق")}</button>
+    {!locked && <button type="button" aria-pressed={panel === "tutor"} aria-controls="lesson-tutor-panel" onClick={() => onChange("tutor")}><Sparkles size={17} aria-hidden="true"/>{t("AI Tutor", "المدرّس الذكي")}</button>}
   </div>;
 }

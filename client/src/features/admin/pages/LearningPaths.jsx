@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useLanguage } from "../../../hooks/useLanguage";
+import { useEffect, useMemo, useState } from "react";
 import { faRoute } from "@fortawesome/free-solid-svg-icons";
 import { Link, useSearchParams } from "react-router";
 import PathTechnologyMarks from "../../../components/ui/PathTechnologyMarks";
@@ -7,9 +8,9 @@ import PathCurriculumEditor from "../components/PathCurriculumEditor";
 import RecordManager from "../components/RecordManager";
 import { AdminStatus } from "../components/AdminData";
 
-const fields = [
+const getFields = (t) => [
   {
-    name: "career_goal_id", label: "Career goal", resource: "career-goals", required: true,
+    name: "career_goal_id", label: t("Career goal", "الهدف المهني"), resource: "career-goals", required: true,
     onChange: changeCareerGoal,
     readOnly: ({ record }) => Boolean(record.id && record.template_slug),
   },
@@ -20,11 +21,11 @@ const fields = [
         templates={options?.templates} update={update} busy={busy} />
     ),
   },
-  { name: "title", label: "Title", required: true, maxLength: 255 },
-  { name: "description", label: "Description", type: "textarea", maxLength: 10000 },
-  { name: "thumbnail_url", label: "Cloudinary thumbnail URL", type: "url", maxLength: 255 },
-  { name: "project_guide_lesson_id", label: "Project guide lesson", resource: "lessons" },
-  { name: "is_active", label: "Active and available to learners", type: "checkbox", initial: true },
+  { name: "title", label: t("Title", "العنوان"), required: true, maxLength: 255 },
+  { name: "description", label: t("Description", "الوصف"), type: "textarea", maxLength: 10000 },
+  { name: "thumbnail_url", label: t("Cloudinary thumbnail URL", "رابط الصورة المصغّرة في Cloudinary"), type: "url", maxLength: 255 },
+  { name: "project_guide_lesson_id", label: t("Project guide lesson", "درس دليل المشروع"), resource: "lessons" },
+  { name: "is_active", label: t("Active and available to learners", "نشط ومتاح للمتعلّمين"), type: "checkbox", initial: true },
   { name: "assignments", resource: "skill-options", filters: { assignable: 1 }, type: "hidden" },
 ];
 
@@ -35,6 +36,7 @@ function changeCareerGoal(goalId, { record, values, update }) {
 }
 
 function PathTemplatePicker({ goalId, selectedId, templates, update, busy }) {
+  const { t } = useLanguage();
   const choices = templates?.filter(({ career_goal_id }) =>
     career_goal_id !== null && String(career_goal_id) === String(goalId),
   ) ?? [];
@@ -57,16 +59,18 @@ function PathTemplatePicker({ goalId, selectedId, templates, update, busy }) {
   }
 
   return <>
-    <label>Learning path template <select value={selectedId ?? ""} onChange={choose}
+    <label>{t("Learning path template", "قالب مسار التعلّم")} <select value={selectedId ?? ""} onChange={choose}
       disabled={busy || !goalId || !choices.some(({ available }) => available)}>
-      <option value="">Custom path</option>
+      <option value="">{t("Custom path", "مسار مخصّص")}</option>
       {choices.map(({ id, title, available }) => <option key={id} value={id} disabled={!available}>{title}</option>)}
     </select></label>
-    {unavailable && <p>The template catalog needs to be imported before templates can be selected.</p>}
+    {unavailable && <p>{t("The template catalog needs to be imported before templates can be selected.", "استورد مكتبة القوالب أولاً لتتمكن من اختيار قالب.")}</p>}
   </>;
 }
 
 export default function LearningPaths() {
+  const { t } = useLanguage();
+  const fields = useMemo(() => getFields(t), [t]);
   const [active, setActive] = useState("");
   const [goalOptions, setGoalOptions] = useState(null);
   const [params, setParams] = useSearchParams();
@@ -91,31 +95,31 @@ export default function LearningPaths() {
   const goals = goalOptions?.goals ?? [];
   const selectedGoal = goals.some(({ id }) => String(id) === goalId);
 
-  return <RecordManager resource="paths" title="Learning paths" noun="learning path" icon={faRoute}
+  return <RecordManager resource="paths" title={t("Learning paths", "مسارات التعلّم")} noun={t("learning path", "مسار تعلّم")} icon={faRoute}
     headingAs="h2" createDefaults={goalId ? { career_goal_id: goalId } : undefined}
-    description="Choose a career goal, then build the curriculum from a template or assign skills directly."
-    columns={["Path", "Career goal", "Skills", "Enrollments", "Status"]}
+    description={t("Choose a career goal, then build the curriculum from a template or assign skills directly.", "اختر هدفاً مهنياً ثم أنشئ المنهج من قالب أو أضف المهارات مباشرة.")}
+    columns={[t("Path", "المسار"), t("Career goal", "الهدف المهني"), t("Skills", "المهارات"), t("Enrollments", "الالتحاقات"), t("Status", "الحالة")]}
     fields={fields}
     filters={{ is_active: active || undefined, career_goal_id: goalId || undefined, skill_id: skillId || undefined }}
     filterControls={(resetPage) => <>
-      <label>Career goal <select value={goalId} disabled={!goalOptions || Boolean(goalOptions.error)}
+      <label>{t("Career goal", "الهدف المهني")} <select value={goalId} disabled={!goalOptions || Boolean(goalOptions.error)}
         onChange={(event) => {
           changeFilter("career_goal_id", event.target.value);
           resetPage();
         }}>
-        <option value="">All career goals</option>
-        {goalId && !selectedGoal && <option value={goalId}>Selected goal</option>}
+        <option value="">{t("All career goals", "كل الأهداف المهنية")}</option>
+        {goalId && !selectedGoal && <option value={goalId}>{t("Selected goal", "الهدف المحدّد")}</option>}
         {goals.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
       </select></label>
-      <label>Status <select value={active} onChange={(event) => {
+      <label>{t("Status", "الحالة")} <select value={active} onChange={(event) => {
         setActive(event.target.value);
         resetPage();
-      }}><option value="">All statuses</option><option value="1">Active</option><option value="0">Inactive</option></select></label>
-      {goalOptions?.error && <p role="status">Career goal options are unavailable.
+      }}><option value="">{t("All statuses", "كل الحالات")}</option><option value="1">{t("Active", "نشط")}</option><option value="0">{t("Inactive", "غير نشط")}</option></select></label>
+      {goalOptions?.error && <p role="status">{t("Career goal options are unavailable.", "خيارات الأهداف المهنية غير متاحة.")}
         {goalId && <> <button type="button" className="btn btn-outline"
-          onClick={() => { changeFilter("career_goal_id", ""); resetPage(); }}>Clear goal filter</button></>}
+          onClick={() => { changeFilter("career_goal_id", ""); resetPage(); }}>{t("Clear goal filter", "إزالة تصفية الهدف")}</button></>}
       </p>}
-      {skillId && <button type="button" className="btn btn-outline" onClick={() => { changeFilter("skill_id", ""); resetPage(); }}>Clear skill filter</button>}
+      {skillId && <button type="button" className="btn btn-outline" onClick={() => { changeFilter("skill_id", ""); resetPage(); }}>{t("Clear skill filter", "إزالة تصفية المهارة")}</button>}
     </>}
     prepare={(record) => ({
       ...record,
@@ -143,18 +147,19 @@ export default function LearningPaths() {
       <PathTechnologyMarks path={record} size="sm" />
       {record.thumbnail_url && /^https:\/\/res\.cloudinary\.com\//i.test(record.thumbnail_url)
         && <img className="admin-path-thumbnail" src={record.thumbnail_url} alt="" width="240" loading="lazy" />}
-      <p>{record.description || "No description."}</p>
-      <Link to="/admin/curriculum/readiness">Review required outcome coverage and responsible instructors</Link>
-      {record.career_goal && <p>Career goal · {record.career_goal.name}</p>}
-      <p>{record.enrollments_count} enrollments · {record.completed_curricula_count} with every assigned lesson completed</p>
-      <Link to={`/admin/enrollments?path_id=${record.id}`}>View enrollments</Link>
-      {record.project_guide_lesson && <p>Project guide · {record.project_guide_lesson.title}</p>}
+      <p>{record.description || t("No description.", "لا يوجد وصف.")}</p>
+      <Link to="/admin/curriculum/readiness">{t("Review required outcome coverage and responsible instructors", "مراجعة تغطية نواتج التعلّم المطلوبة والمدرّسين المسؤولين")}</Link>
+      {record.career_goal && <p>{t("Career goal ·", "الهدف المهني ·")} {record.career_goal.name}</p>}
+      <p>{t(`${record.enrollments_count} enrollments · ${record.completed_curricula_count} with every assigned lesson completed`,
+        `الالتحاقات ${record.enrollments_count} · أتمّ جميع الدروس المعيّنة ${record.completed_curricula_count}`)}</p>
+      <Link to={`/admin/enrollments?path_id=${record.id}`}>{t("View enrollments", "عرض الالتحاقات")}</Link>
+      {record.project_guide_lesson && <p>{t("Project guide ·", "دليل المشروع ·")} {record.project_guide_lesson.title}</p>}
       <details className="admin-curriculum-stage">
-        <summary>Assigned skills · {record.skills.length}</summary>
+        <summary>{t("Assigned skills ·", "المهارات المسندة ·")} {record.skills.length}</summary>
         <ul>{record.skills.map((skill) => <li key={skill.id}>{skill.name}
         {skill.pivot.stage && <> · {skill.pivot.stage}</>}
-        {skill.pivot.is_required === false && <> · Optional</>}
-        {" · Importance "}{skill.pivot.importance_score}{" · Target mastery "}{skill.pivot.target_mastery}</li>)}</ul>
+        {skill.pivot.is_required === false && <> · {t("Optional", "اختيارية")}</>}
+        {t(" · Importance ", " · الأهمية ")}{skill.pivot.importance_score}{t(" · Target mastery ", " · الإتقان المستهدف ")}{skill.pivot.target_mastery}</li>)}</ul>
       </details>
     </>}
   />;

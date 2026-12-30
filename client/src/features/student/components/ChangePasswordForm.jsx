@@ -1,8 +1,10 @@
+import { useLanguage } from "../../../hooks/useLanguage.js";
 import { faKey } from "@fortawesome/free-solid-svg-icons";
 import { Icon, Notice } from "../../../components/ui/SharedUi";
 import { useChangePasswordForm } from "../hooks/useChangePasswordForm";
 
 export default function ChangePasswordForm() {
+    const { t } = useLanguage();
 
     const {
         form,
@@ -18,10 +20,10 @@ export default function ChangePasswordForm() {
             className="sp-panel sp-form student-account-panel"
             onSubmit={savePassword}
         >
-            <h3><Icon icon={faKey} /> Change password</h3>
+            <h3><Icon icon={faKey} /> {t("Change password", "تغيير كلمة المرور")}</h3>
 
             <label>
-                Current password
+                {t("Current password", "كلمة المرور الحالية")}
 
                 <input
                     type="password"
@@ -35,7 +37,7 @@ export default function ChangePasswordForm() {
             </label>
 
             <label>
-                New password
+                {t("New password", "كلمة المرور الجديدة")}
 
                 <input
                     type="password"
@@ -50,7 +52,7 @@ export default function ChangePasswordForm() {
             </label>
 
             <label>
-                Confirm new password
+                {t("Confirm new password", "تأكيد كلمة المرور الجديدة")}
 
                 <input
                     type="password"
@@ -68,7 +70,7 @@ export default function ChangePasswordForm() {
                 className="btn btn-primary"
                 disabled={loading}
             >
-                {loading ? "Updating..." : "Change password"}
+                {loading ? t("Updating...", "جارٍ التحديث…") : t("Change password", "تغيير كلمة المرور")}
             </button>
 
             {message && <Notice>{message}</Notice>}

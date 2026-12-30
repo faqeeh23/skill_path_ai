@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
+import { useLanguage } from "../../../hooks/useLanguage";
 import api from "../../services/api";
 
-export function useResource(url, poll = 0) {
+export function useResource(url, poll = 0, refreshKey) {
+  const { t } = useLanguage();
   const [revision, setRevision] = useState(0);
   const [response, setResponse] = useState(null);
   useEffect(() => {
     if (!url) return;
+    let timer;
     const controller = new AbortController();
     api
       .get(url, { signal: controller.signal })
@@ -13,26 +16,32 @@ export function useResource(url, poll = 0) {
         if (!controller.signal.aborted) setResponse({ url, revision, data });
       })
       .catch((failure) => {
-        if (!controller.signal.aborted)
+        if (!controller.signal.aborted) {
+          const status = failure.response?.status;
           setResponse({
             url,
             revision,
-            error:
-              failure.response?.data?.message ??
-              "Unable to load this page. Check your connection and retry.",
+            failed: true,
+            message: status < 500 ? failure.response?.data?.message : null,
           });
+        }
+      })
+      .finally(() => {
+        if (poll && !controller.signal.aborted) {
+          timer = setTimeout(() => setRevision((v) => v + 1), poll);
+        }
       });
-    return () => controller.abort();
-  }, [url, revision]);
-  useEffect(() => {
-    if (!url || !poll) return;
-    const timer = setInterval(() => setRevision((v) => v + 1), poll);
-    return () => clearInterval(timer);
-  }, [url, poll]);
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
+  }, [url, revision, poll, refreshKey]);
   const current = response?.url === url ? response : null;
   return {
     data: current?.data,
-    error: current?.error,
+    error: current?.failed
+      ? current.message ?? t("Unable to load this page. Check your connection and retry.", "تعذّر تحميل الصفحة. تحقّق من اتصالك وأعد المحاولة.")
+      : undefined,
     loading: !current,
     refresh: () => setRevision((v) => v + 1),
   };

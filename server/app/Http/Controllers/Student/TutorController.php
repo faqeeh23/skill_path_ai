@@ -40,8 +40,7 @@ class TutorController extends Controller
         try {
             $usage = app(UsageLimitService::class);
             $reservation = $usage->reserve($user);
-            $history = TutorMessage::where('user_id', $user->id)->where('lesson_id', $lesson->id)
-                ->latest('id')->limit(6)->get()->reverse()->map(fn ($message) => ['role' => $message->role, 'content' => mb_substr($message->content, 0, 2000)])->values()->all();
+            $history = $this->currentExchanges($user->id, $lesson);
             try {
                 $result = $ai->answer(['question' => trim($data['question']), 'lesson_id' => $lesson->id,
                     'content_version' => (int) $lesson->content_version, 'lesson_title' => $lesson->title,
@@ -68,5 +67,29 @@ class TutorController extends Controller
             }
             $lock->release();
         }
+    }
+
+    private function currentExchanges(int $userId, Lesson $lesson): array
+    {
+        // History stays readable across replacements. Only a cited reply can
+        // tie the preceding question to the video currently being taught.
+        $messages = TutorMessage::where('user_id', $userId)->where('lesson_id', $lesson->id)
+            ->latest('id')->limit(6)->get(['role', 'content', 'sources'])->reverse()->values();
+        $history = [];
+        foreach ($messages as $index => $reply) {
+            $question = $messages->get($index - 1);
+            if ($question?->role !== 'user' || $reply->role !== 'assistant' || ! $reply->sources) {
+                continue;
+            }
+            if (! collect($reply->sources)->every(fn ($source) => ($source['lesson_id'] ?? null) === $lesson->id
+                && ($source['content_version'] ?? null) === $lesson->content_version)) {
+                continue;
+            }
+            foreach ([$question, $reply] as $message) {
+                $history[] = ['role' => $message->role, 'content' => mb_substr($message->content, 0, 2000)];
+            }
+        }
+
+        return $history;
     }
 }

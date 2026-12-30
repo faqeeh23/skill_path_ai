@@ -1,8 +1,10 @@
+import { useLanguage } from "../../hooks/useLanguage";
 import { useEffect, useState } from "react";
 import api from "../services/api";
 import { getCsrfCookie } from "../services/authService";
 import { isCheckoutPaid } from "./billingApi";
 export default function useBillingStatus(session, waiting) {
+  const { t } = useLanguage();
   const [revision, setRevision] = useState(0);
   const [response, setResponse] = useState(null);
   const url = `/api/billing/subscription${session ? `?session_id=${encodeURIComponent(session)}` : ""}`;
@@ -30,14 +32,12 @@ export default function useBillingStatus(session, waiting) {
         }
         if (controller.signal.aborted) return;
         if (pending && attempts < 20) timer = setTimeout(load, 2500);
-      } catch (failure) {
+      } catch {
         if (!controller.signal.aborted)
           setResponse((previous) => ({
             url,
             data: previous?.url === url ? previous.data : undefined,
-            error:
-              failure.response?.data?.message ??
-              "Unable to retrieve billing. Retry without making another payment.",
+            error: true,
           }));
       }
     }
@@ -50,7 +50,10 @@ export default function useBillingStatus(session, waiting) {
   const current = response?.url === url ? response : null;
   return {
     data: current?.data,
-    error: current?.error,
+    error: current?.error && t(
+      "Unable to retrieve billing. Retry without making another payment.",
+      "تعذّر تحميل بيانات الفوترة. أعد المحاولة دون إجراء دفعة جديدة.",
+    ),
     timedOut: current?.timedOut,
     loading: !current,
     refresh: () => setRevision((v) => v + 1),

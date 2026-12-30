@@ -1,4 +1,5 @@
-﻿import { useEffect, useRef, useState } from "react";
+import { useLanguage } from "../../hooks/useLanguage";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { Confirm, Header, Notice } from "../../components/ui/SharedUi";
 import { useResource } from "../learning/hooks/useResource";
@@ -9,7 +10,7 @@ import { useInstructorList } from "./useInstructorList";
 import api from "../services/api";
 import { getCsrfCookie } from "../services/authService";
 
-const filters = [["", "All statuses"], ["draft", "Draft"], ["published", "Published"], ["archived", "Archived"]];
+const filters = (t) => [["", t("All statuses", "كل الحالات")], ["draft", t("Draft", "مسودة")], ["published", t("Published", "منشور")], ["archived", t("Archived", "مؤرشف")]];
 const fresh = { title: "", skill_id: "", status: "draft", passing_score: 70, time_limit_minutes: 10, questions: [] };
 
 function newQuestion(skill) {
@@ -24,6 +25,7 @@ function newQuestion(skill) {
 }
 
 function AssessmentEditor({ assessment, onClose, onSaved }) {
+  const { t } = useLanguage();
   const [editing, setEditing] = useState(assessment);
   const [busy, setBusy] = useState(false);
   const [archive, setArchive] = useState(false);
@@ -68,7 +70,7 @@ function AssessmentEditor({ assessment, onClose, onSaved }) {
       await (editing.id ? api.put(`/api/instructor/quizzes/${editing.id}`, payload) : api.post("/api/instructor/quizzes", payload));
       onSaved(status);
     } catch (failure) {
-      setError(Object.values(failure.response?.data?.errors ?? {})[0]?.[0] ?? failure.response?.data?.message ?? "Unable to save the assessment.");
+      setError(Object.values(failure.response?.data?.errors ?? {})[0]?.[0] ?? failure.response?.data?.message ?? t("Unable to save the assessment.", "تعذّر حفظ التقييم."));
     } finally {
       setBusy(false);
     }
@@ -81,66 +83,66 @@ function AssessmentEditor({ assessment, onClose, onSaved }) {
         void save(event.nativeEvent.submitter?.value || "draft");
       }}>
         <div className="instructor-publish-heading">
-          <h2 ref={heading} tabIndex={-1}>{editing.id ? "Review assessment" : "Write an assessment"}</h2>
+          <h2 ref={heading} tabIndex={-1}>{editing.id ? t("Review assessment", "مراجعة التقييم") : t("Write an assessment", "إعداد تقييم")}</h2>
           <StatusPill value={editing.status} />
         </div>
-        {locked && <p>Questions are locked after publication, archiving, or the first learner attempt.</p>}
+        {locked && <p>{t("Questions are locked after publication, archiving, or the first learner attempt.", "تُقفل الأسئلة بعد النشر أو الأرشفة أو أول محاولة للمتعلّم.")}</p>}
         <fieldset className="instructor-quiz-fields sp-form" disabled={locked || busy}>
-          <label>Title<input required maxLength={255} value={editing.title} onChange={(event) => update("title", event.target.value)} /></label>
+          <label>{t("Title", "العنوان")}<input required maxLength={255} value={editing.title} onChange={(event) => update("title", event.target.value)} /></label>
           <div className="sp-form-grid">
-            {!editing.path_id && !locked && <label>Skill<select required value={editing.skill_id ?? ""} onChange={(event) => {
+            {!editing.path_id && !locked && <label>{t("Skill", "المهارة")}<select required value={editing.skill_id ?? ""} onChange={(event) => {
               const skill = event.target.value;
               setEditing((current) => ({ ...current, skill_id: skill, questions: current.questions.map((question) => ({ ...question, skill_id: skill })) }));
             }}>
-              <option value="">{skills.loading ? "Loading skills…" : "Choose a skill"}</option>
+              <option value="">{skills.loading ? t("Loading skills…", "جارٍ تحميل المهارات…") : t("Choose a skill", "اختر مهارة")}</option>
               {skills.data?.map((skill) => <option key={skill.id} value={skill.id}>{skill.name}</option>)}
             </select></label>}
-            <label>Time limit (minutes)<input type="number" min="1" max="1440" value={editing.time_limit_minutes ?? ""} onChange={(event) => update("time_limit_minutes", event.target.value)} /></label>
-            <label>Passing score (%)<input required type="number" min="0" max="100" value={editing.passing_score} onChange={(event) => update("passing_score", event.target.value)} /></label>
-            <label>Maximum attempts<input type="number" min="1" max="100" placeholder="Unlimited" value={editing.max_attempts ?? ""} onChange={(event) => update("max_attempts", event.target.value)} /></label>
+            <label>{t("Time limit (minutes)", "المهلة بالدقائق")}<input type="number" min="1" max="1440" value={editing.time_limit_minutes ?? ""} onChange={(event) => update("time_limit_minutes", event.target.value)} /></label>
+            <label>{t("Passing score (%)", "نسبة النجاح (%)")}<input required type="number" min="0" max="100" value={editing.passing_score} onChange={(event) => update("passing_score", event.target.value)} /></label>
+            <label>{t("Maximum attempts", "الحدّ الأقصى للمحاولات")}<input type="number" min="1" max="100" placeholder={t("Unlimited", "غير محدود")} value={editing.max_attempts ?? ""} onChange={(event) => update("max_attempts", event.target.value)} /></label>
           </div>
           {skills.error && <Notice error>{skills.error}</Notice>}
-          <h3>Questions <span>{editing.questions.length}</span></h3>
+          <h3>{t("Questions", "الأسئلة")} <span>{editing.questions.length}</span></h3>
           {editing.questions.map((question, index) => (
             <fieldset className="learning-question-editor" key={question.id ?? question.localId}>
-              <legend>Question {index + 1}</legend>
-              <label>Question text<textarea required rows={2} maxLength={4000} value={question.text} onChange={(event) => editQuestion(index, { text: event.target.value })} /></label>
-              <div className="instructor-answers" role="group" aria-label="Answer choices">
+              <legend>{t("Question", "السؤال")} {index + 1}</legend>
+              <label>{t("Question text", "نص السؤال")}<textarea dir="auto" required rows={2} maxLength={4000} value={question.text} onChange={(event) => editQuestion(index, { text: event.target.value })} /></label>
+              <div className="instructor-answers" role="group" aria-label={t("Answer choices", "خيارات الإجابة")}>
                 {question.options.map((option, optionIndex) => (
                   <div className="instructor-answer" key={optionIndex}>
                     <label className="sp-check">
                       <input type="radio" name={`correct-${index}`} checked={Boolean(option.is_correct)} onChange={() => editQuestion(index, {
                         options: question.options.map((item, i) => ({ ...item, is_correct: i === optionIndex })),
                       })} />
-                      Correct
+                      {t("Correct", "صحيحة")}
                     </label>
-                    <label>Answer {optionIndex + 1}<input required maxLength={2000} value={option.text} onChange={(event) => editQuestion(index, {
+                    <label>{t("Answer", "الإجابة")} {optionIndex + 1}<input required maxLength={2000} value={option.text} onChange={(event) => editQuestion(index, {
                       options: question.options.map((item, i) => i === optionIndex ? { ...item, text: event.target.value } : item),
                     })} /></label>
                   </div>
                 ))}
               </div>
               <div className="sp-form-grid">
-                <label>Explanation<textarea rows={2} maxLength={4000} value={question.explanation ?? ""} onChange={(event) => editQuestion(index, { explanation: event.target.value })} /></label>
-                <label>Points<input required type="number" min="1" max="1000" value={question.points} onChange={(event) => editQuestion(index, { points: event.target.value })} /></label>
+                <label>{t("Explanation", "التفسير")}<textarea rows={2} maxLength={4000} value={question.explanation ?? ""} onChange={(event) => editQuestion(index, { explanation: event.target.value })} /></label>
+                <label>{t("Points", "النقاط")}<input required type="number" min="1" max="1000" value={question.points} onChange={(event) => editQuestion(index, { points: event.target.value })} /></label>
               </div>
-              {!locked && <button type="button" className="btn btn-outline" onClick={() => update("questions", editing.questions.filter((_, i) => i !== index))}>Remove question</button>}
+              {!locked && <button type="button" className="btn btn-outline" onClick={() => update("questions", editing.questions.filter((_, i) => i !== index))}>{t("Remove question", "حذف السؤال")}</button>}
             </fieldset>
           ))}
-          {!locked && !editing.path_id && <button type="button" className="btn btn-outline" disabled={!editing.skill_id || editing.questions.length >= 100} onClick={() => update("questions", [...editing.questions, newQuestion(editing.skill_id)])}>Add question</button>}
-          {!locked && !editing.skill_id && !editing.path_id && <p>Choose a skill before adding questions.</p>}
+          {!locked && !editing.path_id && <button type="button" className="btn btn-outline" disabled={!editing.skill_id || editing.questions.length >= 100} onClick={() => update("questions", [...editing.questions, newQuestion(editing.skill_id)])}>{t("Add question", "إضافة سؤال")}</button>}
+          {!locked && !editing.skill_id && !editing.path_id && <p>{t("Choose a skill before adding questions.", "اختر مهارة قبل إضافة الأسئلة.")}</p>}
         </fieldset>
-        {editing.source === "ai" && !locked && <p>Review the questions and correct answers before publishing.</p>}
+        {editing.source === "ai" && !locked && <p>{t("Review the questions and correct answers before publishing.", "راجع الأسئلة والإجابات الصحيحة قبل النشر.")}</p>}
         {!archive && error && <Notice error>{error}</Notice>}
         <div className="sp-actions instructor-editor-footer">
-          {!locked && <button className="btn btn-outline" value="draft" disabled={busy}>{busy ? "Saving…" : "Save draft"}</button>}
-          {!locked && <button className="btn btn-primary" value="published" disabled={busy || editing.questions.length === 0}>Publish assessment</button>}
-          <button type="button" className="btn btn-outline" disabled={busy} onClick={onClose}>Back to assessments</button>
-          {editing.id && editing.status !== "archived" && <button type="button" className="btn btn-outline instructor-archive" disabled={busy} onClick={() => { setError(""); setArchive(true); }}>Archive</button>}
+          {!locked && <button className="btn btn-outline" value="draft" disabled={busy}>{busy ? t("Saving…", "جارٍ الحفظ…") : t("Save draft", "حفظ المسودة")}</button>}
+          {!locked && <button className="btn btn-primary" value="published" disabled={busy || editing.questions.length === 0}>{t("Publish assessment", "نشر التقييم")}</button>}
+          <button type="button" className="btn btn-outline" disabled={busy} onClick={onClose}>{t("Back to assessments", "العودة إلى التقييمات")}</button>
+          {editing.id && editing.status !== "archived" && <button type="button" className="btn btn-outline instructor-archive" disabled={busy} onClick={() => { setError(""); setArchive(true); }}>{t("Archive", "أرشفة")}</button>}
         </div>
       </form>
-      {archive && <Confirm title="Archive this assessment?" label="Archive assessment" busy={busy} onCancel={() => setArchive(false)} onConfirm={() => save("archived")}>
-        <p>Learners will no longer be able to start this assessment.</p>
+      {archive && <Confirm title={t("Archive this assessment?", "هل تريد أرشفة هذا التقييم؟")} label={t("Archive assessment", "أرشفة التقييم")} busy={busy} onCancel={() => setArchive(false)} onConfirm={() => save("archived")}>
+        <p>{t("Learners will no longer be able to start this assessment.", "لن يتمكن المتعلّمون من بدء هذا التقييم.")}</p>
         {error && <Notice error>{error}</Notice>}
       </Confirm>}
     </>
@@ -148,6 +150,7 @@ function AssessmentEditor({ assessment, onClose, onSaved }) {
 }
 
 export default function InstructorQuizzes() {
+  const { t } = useLanguage();
   const list = useInstructorList("quizzes");
   const [notice, setNotice] = useState(null);
   const editId = list.params.get("edit") ?? "";
@@ -188,18 +191,18 @@ export default function InstructorQuizzes() {
   function saved(status) {
     close();
     resource.refresh();
-    setNotice({ message: status === "published" ? "Assessment published." : status === "archived" ? "Assessment archived." : "Draft saved." });
+    setNotice({ message: status === "published" ? t("Assessment published.", "نُشر التقييم.") : status === "archived" ? t("Assessment archived.", "تمت أرشفة التقييم.") : t("Draft saved.", "حُفظت المسودة.") });
   }
 
   return (
     <>
-      <Header title="Assessments" action={!editing && <div className="sp-actions">
+      <Header title={t("Assessments", "التقييمات")} action={!editing && <div className="sp-actions">
         <button type="button" className="btn btn-outline" aria-expanded={generating} aria-controls="instructor-assessment-generation" onClick={toggleGeneration}>
-          {generating ? "Close generator" : "Generate questions"}
+          {generating ? t("Close generator", "إغلاق أداة التوليد") : t("Generate questions", "توليد الأسئلة")}
         </button>
-        <Link className="btn btn-primary" to={editLink()} onClick={() => setNotice(null)}>Write assessment</Link>
+        <Link className="btn btn-primary" to={editLink()} onClick={() => setNotice(null)}>{t("Write assessment", "إعداد تقييم")}</Link>
       </div>}>
-        Write questions, review generated drafts, and publish assessments.
+        {t("Write questions, review generated drafts, and publish assessments.", "اكتب الأسئلة وراجع المسودات المولّدة وانشر التقييمات.")}
       </Header>
       {notice && <Notice error={notice.error}>{notice.message}</Notice>}
       {editing ? (
@@ -212,32 +215,32 @@ export default function InstructorQuizzes() {
             key={selectedSkill}
             skillsUrl="/api/instructor/quizzes/generation-skills"
             initialSkill={selectedSkill}
-            emptyMessage={<p>Go to <Link to="/instructor/lessons?filter=ready">Lessons</Link> and save a lesson with a transcript for admin approval.</p>}
+            emptyMessage={<p>{t("Go to", "انتقل إلى")} <Link to="/instructor/lessons?filter=ready">{t("Lessons", "الدروس")}</Link> {t("and submit a lesson with a transcript for admin approval.", "وأرسل درساً بنصّه للحصول على موافقة الإدارة.")}</p>}
             onQueued={resource.refresh}
           />}
         </div>
-        <InstructorFilters list={list} searchLabel="Search assessment titles" options={filters} />
+        <InstructorFilters list={list} searchLabel={t("Search assessment titles", "البحث في عناوين التقييمات")} options={filters(t)} />
         <ResourceState resource={resource}>
-          <section className="instructor-list" aria-label="Your assessments">
-            <div className="instructor-list-heading"><h2>Your assessments</h2><span>{resource.data?.total ?? 0} results</span></div>
+          <section className="instructor-list" aria-label={t("Your assessments", "تقييماتك")}>
+            <div className="instructor-list-heading"><h2>{t("Your assessments", "تقييماتك")}</h2><span>{resource.data?.total ?? 0} {t("results", "نتيجة")}</span></div>
             {resource.data?.data.map((row) => (
               <article className="instructor-row instructor-record-row" key={row.id}>
                 <div>
                   <h3>{row.title}</h3>
                   <div className="instructor-meta">
-                    <span>{row.skill?.name ?? "Learning path"}</span><span>{row.questions_count} questions</span>
-                    {row.source === "ai" && <span>AI-generated</span>}
+                    <span>{row.skill?.name ?? t("Learning path", "مسار التعلّم")}</span><span>{row.questions_count} {t("questions", "سؤال")}</span>
+                    {row.source === "ai" && <span>{t("AI-generated", "مولّد بالذكاء الاصطناعي")}</span>}
                   </div>
                 </div>
                 <div className="instructor-meta"><StatusPill value={row.status} /></div>
                 <Link className="btn btn-outline" to={editLink(row)} onClick={() => setNotice(null)}>
-                  {row.status === "draft" ? "Review draft" : "View assessment"}
+                  {row.status === "draft" ? t("Review draft", "مراجعة المسودة") : t("View assessment", "عرض التقييم")}
                 </Link>
               </article>
             ))}
             {resource.data?.data.length === 0 && <div className="instructor-empty">
-              <h3>{list.search || list.filter ? "No matching assessments" : "No assessments yet"}</h3>
-              <p>{list.search || list.filter ? "Try another search or filter." : "Write an assessment or generate a draft from a published lesson."}</p>
+              <h3>{list.search || list.filter ? t("No matching assessments", "لا توجد تقييمات مطابقة") : t("No assessments yet", "لا توجد تقييمات بعد")}</h3>
+              <p>{list.search || list.filter ? t("Try another search or filter.", "جرّب بحثاً أو مرشحاً آخر.") : t("Write an assessment or generate a draft from a published lesson.", "أعدّ تقييماً أو ولّد مسودة من درس منشور.")}</p>
             </div>}
           </section>
           <InstructorPagination data={resource.data} page={list.page} setPage={list.setPage} />
@@ -248,9 +251,10 @@ export default function InstructorQuizzes() {
 }
 
 function LoadAssessmentEditor({ id, onClose, onSaved }) {
+  const { t } = useLanguage();
   const resource = useResource(`/api/instructor/quizzes/${id}`);
   return <>
-    {(resource.loading || resource.error) && <button type="button" className="btn btn-outline" onClick={onClose}>Back to assessments</button>}
+    {(resource.loading || resource.error) && <button type="button" className="btn btn-outline" onClick={onClose}>{t("Back to assessments", "العودة إلى التقييمات")}</button>}
     <ResourceState resource={resource}>
       {resource.data && <AssessmentEditor assessment={resource.data} onClose={onClose} onSaved={onSaved} />}
     </ResourceState>

@@ -25,7 +25,8 @@ class RemediationTest extends TestCase
         $first = Skill::create(['name' => 'HTML', 'slug' => 'html']);
         $second = Skill::create(['name' => 'React', 'slug' => 'react']);
         $path->skills()->attach([$first->id => ['is_required' => true, 'sequence' => 1, 'importance_score' => 0.1, 'target_mastery' => 0.8], $second->id => ['is_required' => true, 'sequence' => 2, 'importance_score' => 1, 'target_mastery' => 0.8]]);
-        $make = fn ($skill, $title) => Lesson::create(['title' => $title, 'skill_id' => $skill->id, 'instructor_id' => $instructor->id, 'status' => 'published', 'processing_status' => 'ready']);
+        $make = fn ($skill, $title) => Lesson::create(['title' => $title, 'skill_id' => $skill->id, 'instructor_id' => $instructor->id,
+            'status' => 'published', 'processing_status' => 'ready', 'video_url' => 'https://example.test/practice.mp4']);
         $base = $make($first, 'HTML basics');
         $started = $make($second, 'Components');
         $enrollment = $student->enrollments()->create(['path_id' => $path->id, 'status' => 'active']);

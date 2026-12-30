@@ -30,7 +30,7 @@ class EmbeddingService:
         except httpx.TimeoutException as error:
             raise RuntimeError("Ollama embedding request timed out.") from error
         except httpx.HTTPStatusError as error:
-            raise RuntimeError(f"Ollama embedding API error ({error.response.status_code}): {error.response.text}") from error
+            raise RuntimeError(f"Ollama embedding API error ({error.response.status_code}).") from error
         except httpx.RequestError as error:
             raise RuntimeError("Could not reach the Ollama embedding API.") from error
 

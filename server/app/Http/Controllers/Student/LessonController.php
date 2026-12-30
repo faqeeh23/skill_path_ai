@@ -42,7 +42,7 @@ class LessonController extends Controller
 
         app(EntitlementService::class)->ensureLesson($request->user(), $lesson);
 
-        return ['transcript' => $lesson->transcript, 'content_version' => $lesson->content_version];
+        return ['transcript' => $lesson->transcript, 'summary' => $lesson->summary, 'content_version' => $lesson->content_version];
     }
 
     public function progress(Request $request, Lesson $lesson, LessonAccess $access)

@@ -17,6 +17,7 @@ class ProcessingRequest(BaseModel):
     media_url: str = Field(min_length=1, max_length=4000)
     media_key: str = Field(min_length=1, max_length=1000)
     lesson_title: str = Field(min_length=1, max_length=255)
+    generate_summary: bool = True
     retry_failed: bool = False
 
 def pipeline(root):
@@ -25,10 +26,15 @@ def pipeline(root):
     from app.services.transcript_refinement_service import TranscriptRefinementService
     from app.services.transcript_validation_service import TranscriptValidationService
     from app.services.lesson_indexing_service import LessonIndexingService
+    from app.services.lesson_summary_service import LessonSummaryService
     from app.services.embedding_service import EmbeddingService
     from app.services.vector_store_service import VectorStoreService
     from app.pipelines.lesson_processing_pipeline import LessonProcessingPipeline
-    return LessonProcessingPipeline(root, DurableTranscriptionService(TranscriptionService()), TranscriptRefinementService(), TranscriptValidationService(), LessonIndexingService(EmbeddingService(), VectorStoreService()))
+    return LessonProcessingPipeline(
+        root, DurableTranscriptionService(TranscriptionService()), TranscriptRefinementService(),
+        TranscriptValidationService(), LessonIndexingService(EmbeddingService(), VectorStoreService()),
+        summarizer=LessonSummaryService(),
+    )
 
 @lru_cache(maxsize=1)
 def coordinator():

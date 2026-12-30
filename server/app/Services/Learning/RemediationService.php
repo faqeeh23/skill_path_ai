@@ -27,7 +27,7 @@ class RemediationService
                 'trigger_submission_id' => $submissionId,
             ]);
         }
-        $item = $existing->whereHas('lesson', fn ($q) => $q->where('status', 'published')->where('processing_status', 'ready'))
+        $item = $existing->whereHas('lesson', fn ($q) => $q->readyForLearning())
             ->orderBy('id')->first();
         if (! $item) {
             return null;

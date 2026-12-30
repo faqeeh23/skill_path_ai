@@ -1,7 +1,8 @@
+import { useLanguage } from "../../../hooks/useLanguage";
 import BrandLogo from "../../../components/ui/BrandLogo";
 import { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router";
-import { pathIntent, withPathIntent } from "../pathIntent";
+import { Link, Navigate, useLocation, useNavigate } from "react-router";
+import { afterSignIn, pathIntent, withPathIntent } from "../pathIntent";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faRocket,
@@ -23,34 +24,35 @@ const initialForm = {
   confirmPassword: "",
 };
 
-function validateRegistration(form) {
+function validateRegistration(form, t) {
   const errors = {};
 
   if (form.name.trim().length < 2) {
-    errors.name = "Name must be at least 2 characters.";
+    errors.name = t("Name must be at least 2 characters.", "أدخل اسمًا من حرفين على الأقل.");
   }
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-    errors.email = "Enter a valid email address.";
+    errors.email = t("Enter a valid email address.", "أدخل بريدًا إلكترونيًا صالحًا.");
   }
 
   if (form.password.length < 8) {
-    errors.password = "Password must be at least 8 characters.";
+    errors.password = t("Password must be at least 8 characters.", "أدخل كلمة مرور من ثمانية أحرف على الأقل.");
   }
   if (!form.confirmPassword) {
-    errors.confirmPassword = "Please confirm your password.";
+    errors.confirmPassword = t("Please confirm your password.", "أكّد كلمة المرور.");
   } else if (form.confirmPassword !== form.password) {
-    errors.confirmPassword = "Passwords do not match.";
+    errors.confirmPassword = t("Passwords do not match.", "كلمتا المرور غير متطابقتين.");
   }
   return errors;
 }
 
 export default function Register() {
+  const { t } = useLanguage();
   const [form, setForm] = useState(initialForm);
   const [errors, setErrors] = useState({});
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [notice, setNotice] = useState("");
-  const { register } = useAuth();
+  const { register, user, loading } = useAuth();
   const navigate = useNavigate();
   const intent = pathIntent(useLocation().search);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -65,20 +67,24 @@ export default function Register() {
   async function handleSubmit(event) {
     event.preventDefault();
 
-    if (isSubmitting) return;
+    if (isSubmitting || loading || user) return;
 
     setNotice("");
 
-    const nextErrors = validateRegistration(form);
+    const nextErrors = validateRegistration(form, t);
 
     if (!acceptedTerms) {
       nextErrors.terms =
-        "Please confirm that you understand the learning service information.";
+        t("Please confirm that you understand the learning service information.", "يرجى تأكيد فهم معلومات الخدمة التعليمية.");
     }
 
     setErrors(nextErrors);
 
-    if (Object.keys(nextErrors).length > 0) return;
+    const firstInvalid = Object.keys(nextErrors)[0];
+    if (firstInvalid) {
+      event.currentTarget.elements.namedItem(firstInvalid)?.focus();
+      return;
+    }
 
     setIsSubmitting(true);
 
@@ -104,7 +110,6 @@ export default function Register() {
       const status = error.response?.status;
       const data = error.response?.data;
 
-      console.error("Registration failed:", status);
 
       if (status === 422 && data?.errors) {
         const serverErrors = {};
@@ -119,17 +124,19 @@ export default function Register() {
         setErrors(serverErrors);
       } else if (status === 419) {
         setErrors({
-          general: "Your session has expired. Please try again.",
+          general: t("Your session has expired. Please try again.", "انتهت صلاحية الجلسة. حاول مرة أخرى."),
         });
       } else {
         setErrors({
-          general: "Unable to create your account. Please try again.",
+          general: t("Unable to create your account. Please try again.", "تعذّر إنشاء الحساب. حاول مرة أخرى."),
         });
       }
     } finally {
       setIsSubmitting(false);
     }
   }
+
+  if (user && !isSubmitting) return <Navigate to={user.email_verified_at ? afterSignIn(user.role, null, intent) : withPathIntent("/verify-email", intent)} replace />;
 
   return (
     <section className="auth-page register-page">
@@ -144,59 +151,57 @@ export default function Register() {
           </div>
           <span className="eyebrow">
             <FontAwesomeIcon icon={faRocket} className="eyebrow-icon" />
-            START YOUR JOURNEY
+            {t("START YOUR JOURNEY", "ابدأ رحلتك")}
           </span>
-          <h1>Build your future with SkillPath AI</h1>
+          <h1>{t("Build your future with SkillPath AI", "ابنِ مستقبلك مع SkillPath AI")}</h1>
           <p>
-            Discover your strengths, follow personalized paths, and learn with
-            intelligent guidance.
+            {t("Discover your strengths, follow personalized paths, and learn with intelligent guidance.", "اكتشف نقاط قوتك وتعلّم ضمن مسار يناسب احتياجاتك بمساعدة المدرّس الذكي.")}
           </p>
           <div className="auth-highlights">
             <span>
               <span className="highlight-badge">
                 <FontAwesomeIcon icon={faSliders} />
               </span>
-              Adaptive skill assessment
+              {t("Adaptive skill assessment", "تقييم تكيّفي للمهارات")}
             </span>
             <span>
               <span className="highlight-badge">
                 <FontAwesomeIcon icon={faRoute} />
               </span>
-              Personalized learning journeys
+              {t("Personalized learning journeys", "مسارات تعليمية مخصّصة")}
             </span>
             <span>
               <span className="highlight-badge">
                 <FontAwesomeIcon icon={faRobot} />
               </span>
-              Contextual AI tutor
+              {t("Contextual AI tutor", "مدرّس ذكي يفهم محتوى درسك")}
             </span>
           </div>
         </div>
         <div className="auth-form-card">
           <span className="auth-kicker">
             <FontAwesomeIcon icon={faRocket} className="eyebrow-icon" />
-            GET STARTED
+            {t("GET STARTED", "ابدأ الآن")}
           </span>
-          <h2>Create your account</h2>
+          <h2>{t("Create your account", "أنشئ حسابك")}</h2>
           <p>
-            Verify your email, then choose a card-free trial or SkillPath Pro
-            before opening your dashboard.
+            {t("Verify your email to continue setting up your learning path.", "أكّد بريدك الإلكتروني لمتابعة إعداد مسارك التعليمي.")}
           </p>
           {intent && <p>Your selected learning path will be ready to review after you sign up.</p>}
           <GoogleLoginButton intent={intent} />
           <form onSubmit={handleSubmit} noValidate className="register-form">
             <div className="register-form-grid">
               <AuthField
-                label="Full name"
+                label={t("Full name", "الاسم الكامل")}
                 name="name"
                 value={form.name}
                 onChange={handleChange}
                 error={errors.name}
                 autoComplete="name"
-                placeholder="Your full name"
+                placeholder={t("Your full name", "اسمك الكامل")}
               />
               <AuthField
-                label="Email address"
+                label={t("Email address", "البريد الإلكتروني")}
                 name="email"
                 type="email"
                 value={form.email}
@@ -206,48 +211,53 @@ export default function Register() {
                 placeholder="you@example.com"
               />
               <AuthField
-                label="Password"
+                label={t("Password", "كلمة المرور")}
                 name="password"
                 type="password"
                 value={form.password}
                 onChange={handleChange}
                 error={errors.password}
                 autoComplete="new-password"
-                placeholder="Minimum 8 characters"
+                placeholder={t("Minimum 8 characters", "ثمانية أحرف على الأقل")}
               />
               <AuthField
-                label="Confirm password"
+                label={t("Confirm password", "تأكيد كلمة المرور")}
                 name="confirmPassword"
                 type="password"
                 value={form.confirmPassword}
                 onChange={handleChange}
                 error={errors.confirmPassword}
                 autoComplete="new-password"
-                placeholder="Repeat your password"
+                placeholder={t("Repeat your password", "أعد إدخال كلمة المرور")}
               />
             </div>
 
             <label className="auth-checkbox register-checkbox">
               <input
                 type="checkbox"
+                name="terms"
+                aria-invalid={Boolean(errors.terms)}
+                aria-describedby={errors.terms ? "terms-error" : undefined}
                 checked={acceptedTerms}
-                onChange={(e) => setAcceptedTerms(e.target.checked)}
+                onChange={(e) => {
+                  setAcceptedTerms(e.target.checked);
+                  setErrors((prev) => ({ ...prev, terms: "" }));
+                }}
               />
               <span>
-                I understand that AI supports learning and idea approval is not
-                code evaluation. Read{" "}
+                {t("I understand that AI supports learning and idea approval is not code evaluation. Read", "أفهم أن الذكاء الاصطناعي يساعدني على التعلّم، وأن قبول الفكرة لا يعني تقييم الكود. اطّلع على")}{" "}
                 <Link to="/service-information" target="_blank" rel="noopener">
-                  service information
+                  {t("service information", "معلومات الخدمة")}
                 </Link>{" "}
-                and{" "}
+                {t("and", "و")}{" "}
                 <Link to="/privacy-information" target="_blank" rel="noopener">
-                  privacy information
+                  {t("privacy information", "معلومات الخصوصية")}
                 </Link>
                 .
               </span>
             </label>
             {errors.terms && (
-              <p className="auth-error">
+              <p className="auth-error" id="terms-error" role="alert">
                 <FontAwesomeIcon
                   icon={faCircleExclamation}
                   className="auth-error-icon"
@@ -270,9 +280,9 @@ export default function Register() {
             <button
               type="submit"
               className="auth-submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || loading || !!user}
             >
-              {isSubmitting ? "Creating your account…" : "Create my account"}
+              {isSubmitting ? t("Creating your account…", "جارٍ إنشاء الحساب…") : t("Create my account", "إنشاء حسابي")}
             </button>
 
             {notice && (
@@ -287,9 +297,9 @@ export default function Register() {
             )}
           </form>
           <p className="auth-switch">
-            Already have an account?{" "}
+            {t("Already have an account?", "لديك حساب؟")}{" "}
             <Link to={withPathIntent("/login", intent)}>
-              <span>Log in</span>
+              <span>{t("Log in", "تسجيل الدخول")}</span>
               <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
             </Link>
           </p>

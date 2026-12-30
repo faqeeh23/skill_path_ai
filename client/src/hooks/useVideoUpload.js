@@ -1,7 +1,9 @@
 import { useState, useRef, useEffect } from "react";
+import { useLanguage } from "./useLanguage";
 import { uploadVideo } from "../features/services/mediaService";
 
 export default function useVideoUpload() {
+    const { t } = useLanguage();
     const [progress, setProgress] = useState(0);
     const [uploading, setUploading] = useState(false);
     const [error, setError] = useState(null);
@@ -36,11 +38,7 @@ export default function useVideoUpload() {
                 return null;
             }
 
-            setError(
-                err.response?.data?.error?.message ||
-                err.response?.data?.message ||
-                "Video upload failed."
-            );
+            setError(err.response?.status === 422 ? "invalid" : "upload");
 
             return null;
         } finally {
@@ -58,7 +56,9 @@ export default function useVideoUpload() {
         cancel,
         progress,
         uploading,
-        error,
+        error: error === "invalid"
+            ? t("Video verification failed. Select a supported video and retry.", "تعذّر التحقق من الفيديو. اختر فيديو مدعومًا وأعد المحاولة.")
+            : error && t("Video upload failed. Check your connection and retry.", "تعذّر رفع الفيديو. تحقّق من اتصالك وأعد المحاولة."),
         clearError: () => setError(null),
     };
 }

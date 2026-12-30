@@ -1,3 +1,4 @@
+import { useLanguage } from "../../../hooks/useLanguage";
 import { WorkspaceSummary, LessonDistribution } from "../../../components/ui/OverviewFeature";
 import { Link } from "react-router";
 import * as Dropdown from "@radix-ui/react-dropdown-menu";
@@ -11,35 +12,34 @@ import InstructorSection from "../components/InstructorSection";
 import useAdminStatistics from "../hooks/useAdminStatistics";
 import "./Overview.css";
 
-const numberFormat = new Intl.NumberFormat();
-const dateFormat = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" });
 const periodDays = 30;
 
-const shortcuts = [
-  { to: "curriculum/readiness", title: "Curriculum readiness", description: "Inspect missing content and assign reviewers", icon: faRoute },
-  { to: "users", title: "Users", description: "Manage accounts and access", icon: faUsers },
-  { to: "instructors", title: "Instructors", description: "Manage teaching accounts", icon: faChalkboardUser },
-  { to: "curriculum", title: "Curriculum", description: "Manage paths, goals and skills", icon: faRoute },
-  { to: "content", title: "Lessons", description: "Review and publish lessons", icon: faBookOpen },
-  { to: "assessments", title: "Assessments", description: "Manage quizzes and submissions", icon: faClipboardCheck },
+const shortcuts = (t) => [
+  { to: "curriculum/readiness", title: t("Curriculum readiness", "جاهزية المناهج"), description: t("Inspect missing content and assign reviewers", "تحقق من المحتوى الناقص وعيّن المراجعين"), icon: faRoute },
+  { to: "users", title: t("Users", "المستخدمون"), description: t("Manage accounts and access", "إدارة الحسابات والصلاحيات"), icon: faUsers },
+  { to: "instructors", title: t("Instructors", "المدرّسون"), description: t("Manage teaching accounts", "إدارة حسابات المدرّسين"), icon: faChalkboardUser },
+  { to: "curriculum", title: t("Curriculum", "المنهج"), description: t("Manage paths, goals and skills", "إدارة المسارات والأهداف والمهارات"), icon: faRoute },
+  { to: "content", title: t("Lessons", "الدروس"), description: t("Review and publish lessons", "مراجعة الدروس ونشرها"), icon: faBookOpen },
+  { to: "assessments", title: t("Assessments", "التقييمات"), description: t("Manage quizzes and submissions", "إدارة الاختبارات والتسليمات"), icon: faClipboardCheck },
 ];
 
-const quickActions = [
-  { to: "instructors?add=1", label: "Add instructor", icon: faChalkboardUser },
-  { to: "curriculum/paths?add=1", label: "Add learning path", icon: faRoute },
-  { to: "content?add=1", label: "Add lesson", icon: faBookOpen },
-  { to: "assessments?view=library&add=1", label: "Add assessment", icon: faClipboardCheck },
+const quickActions = (t) => [
+  { to: "instructors?add=1", label: t("Add instructor", "إضافة مدرّس"), icon: faChalkboardUser },
+  { to: "curriculum/paths?add=1", label: t("Add learning path", "إضافة مسار تعلّم"), icon: faRoute },
+  { to: "content?add=1", label: t("Add lesson", "إضافة درس"), icon: faBookOpen },
+  { to: "assessments?view=library&add=1", label: t("Add assessment", "إضافة تقييم"), icon: faClipboardCheck },
 ];
 
 function QuickActions() {
+  const { t } = useLanguage();
   return (
     <Dropdown.Root modal={false}>
       <Dropdown.Trigger className="btn btn-primary admin-quick-trigger">
-        <Icon icon={faBolt} /> Quick actions <Icon icon={faChevronDown} />
+        <Icon icon={faBolt} /> {t("Quick actions", "إجراءات سريعة")} <Icon icon={faChevronDown} />
       </Dropdown.Trigger>
       <Dropdown.Portal>
         <Dropdown.Content className="admin-quick-menu" align="end" sideOffset={8} collisionPadding={12} loop>
-          {quickActions.map(({ to, label, icon }) => (
+          {quickActions(t).map(({ to, label, icon }) => (
             <Dropdown.Item asChild key={to}>
               <Link to={to}><Icon icon={icon} /> {label}</Link>
             </Dropdown.Item>
@@ -51,18 +51,20 @@ function QuickActions() {
 }
 
 function MetricStrip({ data }) {
+  const { t } = useLanguage();
+  const numberFormat = new Intl.NumberFormat(t("en", "ar"));
   const totals = (data.trends ?? []).reduce((counts, day) => ({
     registrations: counts.registrations + day.registrations,
     enrollments: counts.enrollments + day.enrollments,
   }), { registrations: 0, enrollments: 0 });
   const metrics = [
-    { label: "Registered users", value: data.users, icon: faUsers, detail: numberFormat.format(totals.registrations) + " registered in the last 30 days" },
-    { label: "Enrollments", value: data.enrollments, icon: faGraduationCap, detail: numberFormat.format(totals.enrollments) + " in the last 30 days" },
-    { label: "Active paths", value: data.active_paths, icon: faRoute, detail: "of " + numberFormat.format(data.paths) + " learning paths" },
-    { label: "Published lessons", value: data.lessons_by_status?.published ?? 0, icon: faBookOpen, detail: "of " + numberFormat.format(countStatuses(data.lessons_by_status)) + " lessons" },
+    { label: t("Registered users", "المستخدمون المسجّلون"), value: data.users, icon: faUsers, detail: numberFormat.format(totals.registrations) + t(" registered in the last 30 days", " سجّلوا خلال آخر ٣٠ يوماً") },
+    { label: t("Enrollments", "الالتحاقات"), value: data.enrollments, icon: faGraduationCap, detail: numberFormat.format(totals.enrollments) + t(" in the last 30 days", " خلال آخر ٣٠ يوماً") },
+    { label: t("Active paths", "المسارات النشطة"), value: data.active_paths, icon: faRoute, detail: t("of ", "من أصل ") + numberFormat.format(data.paths) + t(" learning paths", " مسار تعلّم") },
+    { label: t("Published lessons", "الدروس المنشورة"), value: data.lessons_by_status?.published ?? 0, icon: faBookOpen, detail: t("of ", "من أصل ") + numberFormat.format(countStatuses(data.lessons_by_status)) + t(" lessons", " درساً") },
   ];
 
-  return <dl className="admin-summary-metrics" aria-label="Platform totals">
+  return <dl className="admin-summary-metrics" aria-label={t("Platform totals", "إحصاءات المنصة")}>
     {metrics.map(({ label, value, icon, detail }) => (
       <div key={label}>
         <dt><Icon icon={icon} /> {label}</dt>
@@ -78,10 +80,12 @@ function countStatuses(statuses) {
 }
 
 function RecentEnrollments({ enrollments }) {
+  const { t } = useLanguage();
+  const dateFormat = new Intl.DateTimeFormat(t("en", "ar"), { month: "short", day: "numeric", year: "numeric" });
   return <section className="admin-overview-panel admin-summary-enrollments" aria-labelledby="overview-enrollments">
     <header>
-      <h2 id="overview-enrollments">Recent enrollments</h2>
-      <Link to="enrollments">All enrollments</Link>
+      <h2 id="overview-enrollments">{t("Recent enrollments", "أحدث الالتحاقات")}</h2>
+      <Link to="enrollments">{t("All enrollments", "كل الالتحاقات")}</Link>
     </header>
     {enrollments.length ? <ul className="admin-summary-enrollment-list">
       {enrollments.map((item) => {
@@ -93,8 +97,8 @@ function RecentEnrollments({ enrollments }) {
           <Link to={"enrollments?" + filters}>
             <span className="admin-summary-initials" aria-hidden="true">{initials || "?"}</span>
             <span className="admin-summary-person">
-              <strong>{item.user?.name ?? "Unknown learner"}</strong>
-              <span>{item.path?.title ?? "Unknown path"}</span>
+              <strong>{item.user?.name ?? t("Unknown learner", "متعلّم غير معروف")}</strong>
+              <span>{item.path?.title ?? t("Unknown path", "مسار غير معروف")}</span>
             </span>
             <span className="admin-summary-enrollment-meta">
               <AdminStatus value={item.status} />
@@ -103,15 +107,16 @@ function RecentEnrollments({ enrollments }) {
           </Link>
         </li>;
       })}
-    </ul> : <p className="admin-summary-empty">There are no enrollments yet.</p>}
+    </ul> : <p className="admin-summary-empty">{t("There are no enrollments yet.", "لا توجد التحاقات بعد.")}</p>}
   </section>;
 }
 
 function ManagementLinks() {
+  const { t } = useLanguage();
   return <section className="admin-overview-panel admin-summary-manage" aria-labelledby="overview-management">
-    <header><h2 id="overview-management">Manage platform</h2></header>
+    <header><h2 id="overview-management">{t("Manage platform", "إدارة المنصة")}</h2></header>
     <ul className="admin-shortcuts">
-      {shortcuts.map(({ to, title, description, icon }) => (
+      {shortcuts(t).map(({ to, title, description, icon }) => (
         <li key={to}>
           <Link to={to}>
             <Icon icon={icon} />
@@ -125,6 +130,8 @@ function ManagementLinks() {
 }
 
 function SummaryPanel({ id, title, rows }) {
+  const { language } = useLanguage();
+  const numberFormat = new Intl.NumberFormat(language);
   return <section className="admin-overview-panel" aria-labelledby={id}>
     <header><h2 id={id}>{title}</h2></header>
     <dl className="admin-activity">
@@ -136,30 +143,32 @@ function SummaryPanel({ id, title, rows }) {
 }
 
 export default function Overview() {
+  const { t } = useLanguage();
   const { data, error, retry } = useAdminStatistics(periodDays);
 
   const statuses = data?.lessons_by_status ?? {};
   const drafts = statuses.draft ?? 0;
+  const pending = data?.pending_lesson_reviews ?? 0;
   return <div className="admin-overview admin-summary">
-    <Header title="Platform overview" action={
+    <Header title={t("Platform overview", "نظرة عامة على المنصة")} action={
       <div className="admin-summary-actions">
-        <Link className="btn btn-outline" to="analytics"><Icon icon={faChartLine} /> View analytics</Link>
+        <Link className="btn btn-outline" to="analytics"><Icon icon={faChartLine} /> {t("View analytics", "عرض التحليلات")}</Link>
         <QuickActions />
       </div>
     } />
-    <InstructorSection onCreated={retry} />
-    {error ? <AdminFeedback title="Could not load platform statistics" error
-      action={<button type="button" className="btn btn-outline" onClick={retry}>Try again</button>}>{error}</AdminFeedback>
-      : !data ? <AdminFeedback title="Loading platform statistics…" loading />
+    <InstructorSection onCreated={retry} instructorCount={data?.users_by_role?.instructor} />
+    {error ? <AdminFeedback title={t("Could not load platform statistics", "تعذّر تحميل إحصاءات المنصة")} error
+      action={<button type="button" className="btn btn-outline" onClick={retry}>{t("Try again", "حاول مجدداً")}</button>}>{error}</AdminFeedback>
+      : !data ? <AdminFeedback title={t("Loading platform statistics…", "جارٍ تحميل إحصاءات المنصة…")} loading />
         : <>
           <MetricStrip data={data} />
-          <WorkspaceSummary title={drafts ? drafts + (drafts === 1 ? " draft lesson" : " draft lessons") : "Lesson library"}
-            label="Review queue" description="Review lesson content, check video processing and manage publishing."
-            to={drafts ? "content?status=draft" : "content"} action={drafts ? "Review drafts" : "Manage lessons"}>
+          <WorkspaceSummary title={pending ? t(`${pending} ${pending === 1 ? "lesson" : "lessons"} awaiting review`, `دروس بانتظار المراجعة (${pending})`) : t("Lesson library", "مكتبة الدروس")}
+            label={t("Review queue", "قائمة المراجعة")} description={t("Review lesson content, check video processing and manage publishing.", "راجع محتوى الدروس وتابع معالجة الفيديو وتولَّ إدارة النشر.")}
+            to={pending ? "content?status=pending" : "content"} action={pending ? t("Review submissions", "مراجعة الطلبات") : t("Manage lessons", "إدارة الدروس")}>
             <LessonDistribution total={countStatuses(statuses)} rows={[
-              ["Published", statuses.published ?? 0, "content?status=published"],
-              ["Draft", drafts, "content?status=draft"],
-              ["Archived", statuses.archived ?? 0, "content?status=archived"],
+              [t("Published", "منشور"), statuses.published ?? 0, "content?status=published"],
+              [t("Draft", "مسودة"), drafts, "content?status=draft"],
+              [t("Archived", "مؤرشف"), statuses.archived ?? 0, "content?status=archived"],
             ]} />
           </WorkspaceSummary>
         </>}
@@ -168,24 +177,24 @@ export default function Overview() {
       {data && <div className="admin-summary-primary">
         <RecentEnrollments enrollments={data.recent_enrollments ?? []} />
         <div className="admin-summary-breakdowns">
-          <SummaryPanel id="overview-curriculum" title="Curriculum" rows={[
-            ["Career goals", data.career_goals],
-            ["Skills", data.skills],
-            ["Published assessments", data.quizzes_by_status?.published ?? 0],
+          <SummaryPanel id="overview-curriculum" title={t("Curriculum", "المنهج")} rows={[
+            [t("Career goals", "الأهداف المهنية"), data.career_goals],
+            [t("Skills", "المهارات"), data.skills],
+            [t("Published assessments", "التقييمات المنشورة"), data.quizzes_by_status?.published ?? 0],
           ]} />
-          <SummaryPanel id="overview-submissions" title="Submissions" rows={[
-            ["Assessments", data.assessment_submissions],
-            ["Projects", data.project_submissions],
+          <SummaryPanel id="overview-submissions" title={t("Submissions", "التسليمات")} rows={[
+            [t("Assessments", "التقييمات"), data.assessment_submissions],
+            [t("Projects", "المشاريع"), data.project_submissions],
           ]} />
         </div>
       </div>}
       <div className="admin-summary-secondary">
         <ManagementLinks />
-        {data && <SummaryPanel id="overview-accounts" title="Accounts" rows={[
-          ["Students", data.users_by_role?.student ?? 0],
-          ["Instructors", data.users_by_role?.instructor ?? 0],
-          ["Active accounts", data.active_users],
-          ["Suspended accounts", data.suspended_users],
+        {data && <SummaryPanel id="overview-accounts" title={t("Accounts", "الحسابات")} rows={[
+          [t("Students", "الطلاب"), data.users_by_role?.student ?? 0],
+          [t("Instructors", "المدرّسون"), data.users_by_role?.instructor ?? 0],
+          [t("Active accounts", "الحسابات النشطة"), data.active_users],
+          [t("Suspended accounts", "الحسابات الموقوفة"), data.suspended_users],
         ]} />}
       </div>
     </div>

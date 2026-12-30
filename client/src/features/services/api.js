@@ -13,4 +13,10 @@ const api = axios.create({
     },
 });
 
+api.interceptors.request.use((config) => {
+    // Resolve on every request so switching languages keeps the current session.
+    config.headers.set("Accept-Language", globalThis.document?.documentElement?.lang === "ar" ? "ar" : "en");
+    return config;
+});
+
 export default api;

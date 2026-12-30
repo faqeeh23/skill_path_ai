@@ -56,7 +56,7 @@ class ProcessLessonVideoJob implements ShouldQueue
             if (in_array($state['status'] ?? '', ['not_started', 'interrupted'], true) || ($retryFailed && ($state['status'] ?? '') === 'failed')) {
                 $submission = $client->post('/internal/v1/processing/lessons', ['lesson_id' => $lesson->id, 'skill_id' => $lesson->skill_id,
                     'content_version' => $this->version, 'media_url' => $lesson->video_playback_url, 'media_key' => $lesson->video_public_id ?: $lesson->video_url,
-                    'lesson_title' => $lesson->title, 'retry_failed' => $retryFailed]);
+                    'lesson_title' => $lesson->title, 'generate_summary' => blank($lesson->summary), 'retry_failed' => $retryFailed]);
                 if ($submission->tooManyRequests()) {
                     Lesson::whereKey($lesson->id)->where('pending_content_version', $this->version)->update([
                         'processing_stage' => 'waiting_for_capacity', 'processing_error' => null, 'transcription_progress' => null,
@@ -71,13 +71,12 @@ class ProcessLessonVideoJob implements ShouldQueue
             Lesson::whereKey($lesson->id)->where('pending_content_version', $this->version)->update(['processing_stage' => 'retrying', 'processing_error' => 'The AI service is temporarily unavailable. Processing will retry automatically.']);
             throw $error;
         }
-        if (($state['status'] ?? '') === 'cancelled') {
+        if (! in_array($state['status'] ?? null, ['queued', 'processing', 'completed', 'failed'], true)) {
+            // A locally cancelled version has no pending activation. An unexpected
+            // cancellation or malformed upstream state must not poll forever.
+            $this->failed(new \RuntimeException('Unexpected processing state.'));
+
             return;
-        }
-        $stage = $state['stage'] ?? 'queued';
-        if (in_array($stage, ['queued', 'download', 'transcription', 'refinement', 'validation', 'chunks', 'index', 'ready'], true)) {
-            Lesson::whereKey($lesson->id)->where('pending_content_version', $this->version)->update(['processing_stage' => $stage, 'processing_error' => null,
-                'transcription_progress' => $stage === 'transcription' && is_numeric($state['progress_percent'] ?? null) ? max(0, min(100, (int) $state['progress_percent'])) : null]);
         }
         if (($state['status'] ?? '') === 'failed') {
             $this->failed(new \RuntimeException('Video processing failed.'));
@@ -85,19 +84,32 @@ class ProcessLessonVideoJob implements ShouldQueue
             return;
         }
         if (($state['status'] ?? '') !== 'completed') {
+            $stage = $state['stage'] ?? 'queued';
+            if (in_array($stage, ['queued', 'download', 'transcription', 'refinement', 'validation', 'summary', 'chunks', 'index'], true)) {
+                Lesson::whereKey($lesson->id)->where('pending_content_version', $this->version)->update(['processing_stage' => $stage, 'processing_error' => null,
+                    'transcription_progress' => $stage === 'transcription' && is_numeric($state['progress_percent'] ?? null) ? max(0, min(100, (int) $state['progress_percent'])) : null]);
+            }
             $this->release(20);
 
             return;
         }
-        if (($state['lesson_id'] ?? null) !== $lesson->id || ($state['content_version'] ?? null) !== $this->version || ($state['stored_count'] ?? 0) < 1 || ! is_string($state['transcript'] ?? null)) {
-            throw new \RuntimeException('Invalid processing result.');
+        if (($state['lesson_id'] ?? null) !== $lesson->id || ($state['content_version'] ?? null) !== $this->version
+            || ! is_int($state['stored_count'] ?? null) || $state['stored_count'] < 1
+            || ! is_string($state['transcript'] ?? null) || blank($state['transcript'])
+            || (isset($state['summary']) && (! is_string($state['summary']) || blank($state['summary']) || mb_strlen($state['summary']) > 10000))) {
+            $this->failed(new \RuntimeException('Invalid processing result.'));
+
+            return;
         }
         DB::transaction(function () use ($state) {
             $lesson = Lesson::lockForUpdate()->find($this->lessonId);
             if (! $lesson || (int) $lesson->pending_content_version !== $this->version) {
                 return;
             }
-            $lesson->forceFill(['content_version' => $this->version, 'pending_content_version' => null, 'transcript' => $state['transcript'], 'processing_stage' => 'ready', 'processing_error' => null, 'processing_status' => 'ready'])->save();
+            if (blank($lesson->summary) && isset($state['summary'])) {
+                $lesson->summary = trim($state['summary']);
+            }
+            $lesson->forceFill(['content_version' => $this->version, 'pending_content_version' => null, 'transcript' => $state['transcript'], 'processing_stage' => 'ready', 'processing_error' => null, 'processing_status' => 'ready', 'transcription_progress' => null])->save();
             $lesson->instructor->notify(new LearningUpdate('Lesson ready for review', $lesson->title.' has been transcribed and indexed. Review it before publishing.', '/instructor/lessons?edit='.$lesson->id));
         });
     }

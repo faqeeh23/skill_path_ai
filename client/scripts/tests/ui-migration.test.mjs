@@ -22,6 +22,45 @@ before(async () => {
 });
 after(async () => vite?.close());
 
+test("API requests use the current interface language without recreating the client", async () => {
+  const { default: api } = await load("features/services/api.js");
+  const previous = globalThis.document;
+  const adapter = async (config) => ({ status: 200, config, data: config.headers.get("Accept-Language") });
+  try {
+    globalThis.document = { documentElement: { lang: "ar" } };
+    assert.equal((await api.get("/api/session", { adapter })).data, "ar");
+    globalThis.document.documentElement.lang = "en";
+    assert.equal((await api.get("/api/session", { adapter })).data, "en");
+  } finally {
+    if (previous === undefined) delete globalThis.document;
+    else globalThis.document = previous;
+  }
+});
+
+test("language switch name includes the visible target and processing group is localized", async () => {
+  const { LanguageContext, translations } = await load("hooks/useLanguage.js");
+  const { default: Switch } = await load("components/ui/LanguageToggle.jsx");
+  const { default: Processing } = await load("features/learning/components/LessonProcessingState.jsx");
+  for (const language of ["ar", "en"]) {
+    const html = renderToStaticMarkup(h(LanguageContext.Provider, { value: { language, t: translations[language] } },
+      h(Switch), h(Processing, { lesson: { processing_stage: "transcription", transcription_progress: 37 } })));
+    assert.match(html, language === "ar" ? /aria-label="EN · English">EN/ : /aria-label="ع · العربية">ع/);
+    assert.match(html, /role="group" aria-label=/);
+    assert.match(html, language === "ar" ? /تحويل الصوت إلى نص 37%/ : /Speech transcription 37%/);
+  }
+});
+
+test("English and Arabic catalog maps label list view and optional outcomes", async () => {
+  const { LanguageContext, translations } = await load("hooks/useLanguage.js");
+  const { default: PathRoadmap } = await load("pages/explore/PathRoadmap.jsx");
+  const modules = [{ roots: [], title: "HTML", skills: [{ id: 1, name: "Forms", is_required: false }] }];
+  for (const language of ["ar", "en"]) {
+    const html = renderToStaticMarkup(h(LanguageContext.Provider, { value: { language, t: translations[language] } },
+      h(PathRoadmap, { modules, hasSequence: true })));
+    assert.match(html, language === "ar" ? /عرض الخريطة.*قائمة.*اختيارية/ : /Roadmap view.*List.*Optional/);
+  }
+});
+
 async function render(file, props = {}, url = "/", role = null, component = "default") {
   const module = await load(file + ".jsx");
   const routePath = url.split("?")[0].replace(/\/web$/, "/:pathId").replace(/lessons\/1$/, "lessons/:lessonId").replace("/billing/success", "/billing/:result");
@@ -131,6 +170,48 @@ test("placement renders a saved answer and both progress indicators", async () =
   assert.match(html, /type="radio"[^>]*checked/);
   assert.equal(html.match(/role="progressbar"/g)?.length, 2);
   assert.match(html, /1 of 1 answered/);
+});
+
+test("Arabic and English quiz results respect the saved threshold without rounding a failure up", async () => {
+  const { ResultSummary } = await load("features/student/components/AssessmentResults.jsx");
+  const { LanguageContext, translations } = await load("hooks/useLanguage.js");
+  const renderResult = (language, earned, passed) => renderToStaticMarkup(
+    h(LanguageContext.Provider, { value: { language, t: translations[language] } },
+      h(MemoryRouter, null, h(ResultSummary, {
+        attempt: { id: 1, purpose: "checkpoint", enrollment_id: 2 },
+        result: { earned, total: 1000, score: earned / 1000, passed, passing_score: 85 },
+        resource: { data: { enrollment_id: 2, journey: {
+          step: "learning", lesson_id: 9, lesson_title: "HTML", href: "/dashboard/lessons/9",
+        } } },
+      }))),
+  );
+  for (const language of ["en", "ar"]) {
+    const below = renderResult(language, 849, false);
+    assert.match(below, /84\.9%/);
+    assert.match(below, language === "ar" ? /أقل من درجة النجاح/ : /Below the passing score/);
+    const exact = renderResult(language, 850, true);
+    assert.match(exact, language === "ar" ? /ناجح/ : /Passed/);
+    assert.match(exact, language === "ar" ? /درجة النجاح 85%/ : /Passing score 85%/);
+    assert.match(exact, language === "ar" ? /الدرس التالي · HTML/ : /Next lesson · HTML/);
+    assert.match(exact, /href="\/dashboard\/lessons\/9"/);
+  }
+});
+
+test("Arabic student dashboard keeps the recommended lesson and resume time in either theme", async () => {
+  const { DashboardNextStep } = await load("features/student/StudentDashboard.jsx");
+  const { LanguageContext, translations } = await load("hooks/useLanguage.js");
+  const data = {
+    journey: { step: "learning", lesson_id: 42, href: "/dashboard/lessons/42" },
+    next_lesson: { id: 42, title: "React", duration_seconds: 180, resume_at: 61 },
+  };
+  for (const theme of ["light", "dark"]) {
+    const html = renderToStaticMarkup(h(LanguageContext.Provider, { value: { language: "ar", t: translations.ar } },
+      h(MemoryRouter, null, h(DashboardNextStep, { data, theme }))));
+    assert.match(html, /متابعة من 1:01/);
+    assert.match(html, /اسأل المعلّم الذكي/);
+    assert.match(html, /href="\/dashboard\/lessons\/42"/);
+    assert.doesNotMatch(html, /Resume at|Next lesson/);
+  }
 });
 
 test("quiz review shows the student's chosen answers and a way back to skipped questions", async () => {

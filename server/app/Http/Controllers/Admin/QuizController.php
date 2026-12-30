@@ -7,6 +7,7 @@ use App\Models\Path;
 use App\Models\Quiz;
 use App\Services\Learning\AssessableSkill;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class QuizController extends Controller
@@ -91,7 +92,8 @@ class QuizController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'path_id' => ['required_without:skill_id', 'nullable', 'prohibits:skill_id', 'integer', 'exists:paths,id'],
             'skill_id' => ['required_without:path_id', 'nullable', 'integer', 'exists:skills,id'],
-            'source_lesson_id' => ['nullable', 'integer', 'exists:lessons,id'],
+            'source_lesson_id' => ['nullable', 'integer', Rule::exists('lessons', 'id')
+                ->when($request->user()->role === 'instructor', fn ($rule) => $rule->where('instructor_id', $request->user()->id))],
             'passing_score' => ['required', 'integer', 'between:0,100'],
             'time_limit_minutes' => ['nullable', 'integer', 'between:1,1440'],
             'max_attempts' => ['nullable', 'integer', 'between:1,100'],

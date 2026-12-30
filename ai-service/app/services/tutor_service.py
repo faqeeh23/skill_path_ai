@@ -28,7 +28,8 @@ class TutorService:
         question: str,
         prepared_context: dict,
         lesson_title: str,
-        skill_name: str
+        skill_name: str,
+        history: list[dict] | None = None,
     ) -> dict:
 
         started_at = perf_counter()
@@ -46,14 +47,13 @@ class TutorService:
                 "metrics": {"llm_seconds": 0, "total_seconds": round(perf_counter() - started_at, 3)},
             }
 
+        insufficient = ("لم أجد محتوى كافياً للإجابة عن هذا السؤال."
+                        if any("\u0600" <= char <= "\u06ff" for char in question)
+                        else "Insufficient lesson context.")
         if not prepared_context["has_context"]:
 
             return {
-                "answer": (
-                    "لم أجد محتوى كافياً للإجابة "
-                    "عن هذا السؤال. "
-                    "Insufficient lesson context."
-                ),
+                "answer": insufficient,
                 "status": "insufficient_context",
                 "sources": [],
                 "metrics": {
@@ -66,9 +66,10 @@ class TutorService:
 
         prompt_data = self.prompt_service.build(
             question=question,
-            context=prepared_context["context"],
+            context=prepared_context.get("excerpts") or prepared_context["context"],
             lesson_title=lesson_title,
-            skill_name=skill_name
+            skill_name=skill_name,
+            history=history,
         )
 
         llm_started = perf_counter()
@@ -87,6 +88,10 @@ class TutorService:
             raw_response=raw_response,
             available_sources=prepared_context["sources"]
         )
+        if result["status"] == "insufficient_context":
+            # An abstention has no supporting citations. Do not present unsupported
+            # model commentary as a lesson answer.
+            result["answer"] = insufficient
 
         return {
             **result,

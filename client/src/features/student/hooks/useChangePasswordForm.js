@@ -1,3 +1,4 @@
+import { useLanguage } from "../../../hooks/useLanguage.js";
 import { useState } from "react";
 import { updatePassword } from "../../services/authService";
 
@@ -8,6 +9,7 @@ const initialForm = {
 };
 
 export function useChangePasswordForm() {
+    const { t } = useLanguage();
 
     const [form, setForm] = useState(initialForm);
     const [loading, setLoading] = useState(false);
@@ -35,7 +37,7 @@ export function useChangePasswordForm() {
         setMessage("");
 
         if (form.password !== form.password_confirmation) {
-            setError("Passwords do not match.");
+            setError(t("Passwords do not match.", "كلمتا المرور غير متطابقتين."));
             return;
         }
 
@@ -44,7 +46,7 @@ export function useChangePasswordForm() {
 
             const result = await updatePassword(form);
 
-            setMessage(result.message);
+            setMessage(t(result.message, "تم تغيير كلمة المرور."));
             setForm(initialForm);
 
         } catch (err) {
@@ -52,7 +54,7 @@ export function useChangePasswordForm() {
                 err.response?.data?.errors?.current_password?.[0] ||
                 err.response?.data?.errors?.password?.[0] ||
                 err.response?.data?.message ||
-                "Unable to update your password."
+                t("Unable to update your password.", "تعذّر تغيير كلمة المرور.")
             );
 
         } finally {

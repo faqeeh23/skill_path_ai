@@ -1,6 +1,15 @@
+import { useLanguage } from "../../../hooks/useLanguage";
 import { useId } from "react";
 import { faArrowLeft, faArrowRight, faCircleExclamation, faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
 import { Icon } from "../../../components/ui/SharedUi";
+
+const arabicStatuses = {
+  active: "نشط", inactive: "غير نشط", approved: "معتمد", completed: "مكتمل", passed: "ناجح",
+  published: "منشور", ready: "جاهز", verified: "موثّق", "in progress": "قيد التنفيذ",
+  needs_changes: "مطلوب تعديل", paused: "متوقف مؤقتاً", draft: "مسودة", pending: "قيد الانتظار",
+  processing: "قيد المعالجة", unverified: "غير موثّق", failed: "فشل", rejected: "مرفوض",
+  suspended: "موقوف", archived: "مؤرشف", uploaded: "مرفوع", transcribing: "قيد التفريغ",
+};
 
 const tones = {
   active: "success", approved: "success", completed: "success", passed: "success",
@@ -11,8 +20,10 @@ const tones = {
 };
 
 export function AdminStatus({ value, label }) {
+  const { t } = useLanguage();
   if (!value && !label) return "—";
-  const text = label ?? value.replaceAll("_", " ").replace(/^./, (first) => first.toUpperCase());
+  const english = value?.replaceAll("_", " ").replace(/^./, (first) => first.toUpperCase());
+  const text = label ?? t(english, arabicStatuses[value]);
   return <span className="admin-status" data-tone={tones[value] ?? "neutral"}>{text}</span>;
 }
 
@@ -30,11 +41,12 @@ export function AdminFeedback({ title, children, action, error = false, loading 
   );
 }
 
-export function AdminSearch({ value, onChange, placeholder = "Search records…" }) {
+export function AdminSearch({ value, onChange, placeholder }) {
+  const { t } = useLanguage();
   return <label className="admin-search">
-    <span>Search</span>
+    <span>{t("Search", "بحث")}</span>
     <span><Icon icon={faMagnifyingGlass} />
-      <input type="search" name="search" value={value} maxLength={100} placeholder={placeholder}
+      <input type="search" name="search" value={value} maxLength={100} placeholder={placeholder ?? t("Search records…", "البحث في السجلات…")}
         onChange={(event) => onChange(event.target.value)} />
     </span>
   </label>;
@@ -54,14 +66,15 @@ export function AdminResults({ title, summary, columns, children, focusRef }) {
 }
 
 export function AdminPagination({ title, data, onPageChange }) {
+  const { t } = useLanguage();
   if (data.last_page <= 1) return null;
   return (
-    <nav className="admin-pagination" aria-label={`${title} pagination`}>
+    <nav className="admin-pagination" aria-label={t(`${title} pagination`, `صفحات ${title}`)}>
       <button type="button" className="btn btn-outline" disabled={data.current_page <= 1}
-        onClick={() => onPageChange(data.current_page - 1)}><Icon icon={faArrowLeft} /> Previous</button>
-      <span>Page {data.current_page} of {data.last_page}</span>
+        onClick={() => onPageChange(data.current_page - 1)}><Icon icon={faArrowLeft} /> {t("Previous", "السابق")}</button>
+      <span>{t("Page", "الصفحة")} {data.current_page} {t("of", "من")} {data.last_page}</span>
       <button type="button" className="btn btn-outline" disabled={data.current_page >= data.last_page}
-        onClick={() => onPageChange(data.current_page + 1)}>Next <Icon icon={faArrowRight} /></button>
+        onClick={() => onPageChange(data.current_page + 1)}>{t("Next", "التالي")} <Icon icon={faArrowRight} /></button>
     </nav>
   );
 }

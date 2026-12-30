@@ -44,7 +44,7 @@ class IndexLessonJob implements ShouldQueue
         $result = Http::baseUrl(config('ai.url'))->withToken(config('ai.token'))->acceptJson()->connectTimeout(5)->timeout(300)
             ->post('/internal/v1/lessons/index', ['lesson_id' => $lesson->id, 'skill_id' => $lesson->skill_id,
                 'content_version' => $this->version, 'segments' => $this->segments])->throw()->json();
-        if (($result['status'] ?? '') !== 'indexed' || ($result['stored_count'] ?? 0) < 1
+        if (($result['status'] ?? '') !== 'indexed' || ! is_int($result['stored_count'] ?? null) || $result['stored_count'] < 1
             || ($result['lesson_id'] ?? null) !== $lesson->id || ($result['content_version'] ?? null) !== $this->version) {
             throw new \RuntimeException('Index verification failed.');
         }

@@ -1,3 +1,4 @@
+import { useLanguage } from "../../hooks/useLanguage";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import CareerGoalLabel from "../../components/ui/CareerGoalLabel";
 import {
@@ -31,6 +32,7 @@ export default function PathFilters({
   onCategoryChange,
   children,
 }) {
+  const { t } = useLanguage();
   return (
     <>
       <div className="filters-bar" role="search">
@@ -41,7 +43,7 @@ export default function PathFilters({
             aria-hidden="true"
           />
           <label className="filter-search-label" htmlFor="path-search">
-            Search learning paths
+            {t("Search learning paths", "ابحث عن مسار تعليمي")}
           </label>
           <input
             id="path-search"
@@ -51,11 +53,11 @@ export default function PathFilters({
             maxLength={160}
             autoComplete="off"
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="e.g. React, SQL, or design…"
+            placeholder={t("e.g. React, SQL, or design…", "مثل React أو SQL أو التصميم…")}
           />
         </div>
 
-        <div className="filter-chips" role="group" aria-label="Career goal">
+        <div className="filter-chips" role="group" aria-label={t("Career goal", "الهدف المهني")}>
           {categories.map((goal) => (
             <button
               key={goal.id}
@@ -64,7 +66,7 @@ export default function PathFilters({
               className={`filter-chip ${category === goal.name ? "is-active" : ""}`}
               onClick={() => onCategoryChange(goal.name)}
             >
-              <CareerGoalLabel goal={goal} fallback={
+              <CareerGoalLabel goal={goal.id === "all" ? { ...goal, name: t("All", "الكل") } : goal} fallback={
                 <FontAwesomeIcon icon={getCategoryIcon(goal.name)} className="chip-icon" aria-hidden="true" />
               } />
             </button>

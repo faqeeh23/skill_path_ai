@@ -1,0 +1,894 @@
+{
+  "git-basics": {
+    "code": "git diff --staged",
+    "ar": "يعرض التغييرات التي ستدخل في الالتزام القادم. عدّل الملف بعد إضافته وقارن الناتج مع git diff."
+  },
+  "git-branches": {
+    "code": "git switch -c checkout-ui",
+    "ar": "ينشئ فرعاً وينتقل إليه مع إبقاء الفرع الأصلي في موضعه. تحقق من النجمة في قائمة الفروع."
+  },
+  "git-remotes": {
+    "code": "git fetch origin",
+    "ar": "يحدّث مراجع المستودع البعيد دون دمجها في فرع العمل. قارن سجل الفرعين قبل الدمج."
+  },
+  "git-recovery": {
+    "code": "git revert HEAD",
+    "ar": "ينشئ التزاماً يعكس آخر تغيير عادي مع حفظ التاريخ المشترك. افحص آخر سطرين في السجل."
+  },
+  "html-document": {
+    "code": "<!doctype html>",
+    "ar": "يطلب وضع المعايير في المتصفح. ضعه قبل عنصر الصفحة وافحص قيمة document.compatMode."
+  },
+  "html-semantics": {
+    "code": "<main><article>News</article></main>",
+    "ar": "يميّز المحتوى الأساسي ويضع الخبر في وحدة مستقلة. افحص معالم الصفحة بقارئ الشاشة."
+  },
+  "html-media": {
+    "code": "<img src=\"a.jpg\" srcset=\"a.jpg 1x, b.jpg 2x\" alt=\"Lake\">",
+    "ar": "يتيح اختيار نسخة أعلى كثافة للصورة. غيّر كثافة الشاشة وراقب الملف المطلوب."
+  },
+  "html-forms": {
+    "code": "<input name=\"age\" type=\"number\" min=\"18\" required>",
+    "ar": "يفرض قيمة رقمية لا تقل عن ١٨ في المتصفح. جرّب الإرسال بقيمة ١٧ ثم ١٨."
+  },
+  "css-cascade": {
+    "code": ".card > p { color: navy; }",
+    "ar": "يستهدف الفقرات المباشرة فقط. ضع فقرة أخرى داخل حاوية في البطاقة وقارن اللونين."
+  },
+  "css-box-model": {
+    "code": "* { box-sizing: border-box; }",
+    "ar": "يضم الحشو والإطار إلى العرض المحدد. أضف حشواً لعنصر عرضه مئة بكسل وقِس عرضه الخارجي."
+  },
+  "css-flexbox": {
+    "code": ".row { display:flex; justify-content:space-between; }",
+    "ar": "يوزّع الفراغ بين العناصر على المحور الرئيسي. كبّر الحاوية وراقب موضع أول وآخر عنصر."
+  },
+  "css-grid": {
+    "code": ".grid { display:grid; grid-template-columns:2fr 1fr; }",
+    "ar": "يقسم المساحة المتاحة بنسبة اثنين إلى واحد عندما تسمح أحجام المحتوى. جرّب عمودين فارغين."
+  },
+  "css-responsive": {
+    "code": "@media (max-width:600px) { .nav { display:none; } }",
+    "ar": "يخفي القائمة حتى عرض ٦٠٠ بكسل شاملاً. اختبر العرض عند ٦٠٠ ثم ٦٠١ ووفّر تنقلاً بديلاً."
+  },
+  "css-variables": {
+    "code": ".badge { color:var(--accent, teal); }",
+    "ar": "يستخدم اللون الاحتياطي عند غياب المتغير. عرّف المتغير على العنصر الأب وراقب الوراثة."
+  },
+  "css-transitions": {
+    "code": ".tile { transition: opacity 200ms ease; }",
+    "ar": "يدرج تغير الشفافية خلال خُمس ثانية. غيّر الشفافية عند التركيز وقارن الانتقال بالقيمة الفورية."
+  },
+  "js-values": {
+    "code": "const count = 0 ?? 5;",
+    "ar": "يحافظ على الصفر لأن البديل يعمل فقط مع القيم الفارغة من نوع null أو undefined. جرّب null."
+  },
+  "js-control-flow": {
+    "code": "for (let i=1; i<=3; i++) console.log(i);",
+    "ar": "يطبع الأعداد من واحد حتى ثلاثة. احذف علامة المساواة ولاحظ الحد الأخير."
+  },
+  "js-functions": {
+    "code": "const add = x => y => x + y;",
+    "ar": "تحتفظ الدالة الداخلية بالقيمة الأولى. استدعِ add(2)(5) وتحقق من الناتج سبعة."
+  },
+  "js-collections": {
+    "code": "[{n:2},{n:4}].map(row => row.n * 2)",
+    "ar": "ينتج مصفوفة جديدة تضم ٤ و٨. افحص الكائنات الأصلية للتأكد من ثبات قيمها."
+  },
+  "js-modules": {
+    "code": "export const tax = 0.14;",
+    "ar": "يعرّف تصديراً مسمى. استورده بين قوسين معقوفين في ملف ثان واحسب الضريبة على مئة."
+  },
+  "js-errors": {
+    "code": "try { JSON.parse('{'); } catch (e) { console.log(e.name); }",
+    "ar": "يلتقط خطأ الصياغة عند قراءة نص ناقص. جرّب كائناً فارغاً صالحاً وقارن مسار التنفيذ."
+  },
+  "js-async": {
+    "code": "const [a,b] = await Promise.all([loadA(), loadB()]);",
+    "ar": "ينتظر مهمتين مع الحفاظ على ترتيب النتائج. أخّر المهمة الأولى ثم اختبر رفض إحداهما."
+  },
+  "js-classes": {
+    "code": "class Cart { total() { return 0; } }",
+    "ar": "تتشارك النسخ دالة موجودة على النموذج الأولي. قارن مرجع الدالة في نسختين جديدتين."
+  },
+  "ts-basics": {
+    "code": "const prices: number[] = [10, 20];",
+    "ar": "يقيّد عناصر المصفوفة بالأرقام. أضف نصاً وشاهد الخطأ وقت الفحص."
+  },
+  "ts-types": {
+    "code": "type State = 'idle' | 'busy';",
+    "ar": "يحصر الحالة في قيمتين نصيتين. حاول إسناد قيمة ثالثة لمتغير من هذا النوع."
+  },
+  "ts-narrowing": {
+    "code": "if (typeof value === 'string') value.trim();",
+    "ar": "يضيّق النوع داخل الشرط إلى نص. اختبر متغيراً يقبل نصاً أو رقماً."
+  },
+  "ts-generics": {
+    "code": "function first<T>(xs: T[]): T | undefined { return xs[0]; }",
+    "ar": "يربط نوع النتيجة بنوع العنصر مع احتمال غيابه. جرّب قائمة أرقام وقائمة فارغة."
+  },
+  "ts-tooling": {
+    "code": "{ \"compilerOptions\": { \"strict\": true } }",
+    "ar": "يفعّل مجموعة الفحوص الصارمة. جرّب تمرير قيمة قد تكون فارغة لدالة تشترط نصاً."
+  },
+  "http-urls": {
+    "code": "new URL('https://shop.test:8443/a?q=1').origin",
+    "ar": "يعيد البروتوكول والمضيف والمنفذ دون المسار. غيّر الاستعلام وحده وقارن الأصل."
+  },
+  "http-requests": {
+    "code": "HTTP/1.1 201 Created",
+    "ar": "يدل على إنشاء مورد بنجاح. افحص ترويسة موقع المورد بعد إنشاء طلب شراء."
+  },
+  "http-json": {
+    "code": "{\"items\":[{\"id\":7}],\"next\":null}",
+    "ar": "يمثل قائمة بعنصر واحد ومؤشراً فارغاً. حلّل النص واقرأ معرّف العنصر الأول."
+  },
+  "http-state": {
+    "code": "Set-Cookie: sid=opaque; HttpOnly; Secure; SameSite=Lax",
+    "ar": "يحد من قراءة الملف عبر السكربت ويربط إرساله باتصال آمن. افحص خصائصه في أدوات المتصفح."
+  },
+  "http-cache": {
+    "code": "Cache-Control: private, max-age=60",
+    "ar": "يسمح بالتخزين في ذاكرة خاصة لمدة دقيقة قبل انتهاء النضارة. راقب الطلبات المتكررة."
+  },
+  "browser-dom": {
+    "code": "button.addEventListener('click', () => panel.hidden = true);",
+    "ar": "يربط الضغط بإخفاء اللوحة. نفّذ الضغط بلوحة المفاتيح ثم بالفأرة."
+  },
+  "browser-devtools": {
+    "code": "console.table([{route:'/cart', ms:82}]);",
+    "ar": "يعرض حقول القياس كأعمدة في وحدة التحكم. أضف صفاً ثانياً وقارن الأزمنة."
+  },
+  "browser-forms": {
+    "code": "form.reportValidity();",
+    "ar": "يشغّل فحوص النموذج ويعرض رسائل الحقول غير الصالحة. اترك حقلاً مطلوباً فارغاً وافحص القيمة المنطقية."
+  },
+  "browser-fetch": {
+    "code": "const res = await fetch('/api/books'); if (!res.ok) throw Error(String(res.status));",
+    "ar": "يفحص حالة الاستجابة صراحة لأن خطأ ٤٠٤ لا يرفض الوعد وحده. جرّب عنواناً مفقوداً."
+  },
+  "browser-storage": {
+    "code": "sessionStorage.setItem('tab', 'notes');",
+    "ar": "يحفظ تفضيلاً نصياً لجلسة التبويب. أعد تحميل الصفحة واقرأ المفتاح مرة أخرى."
+  },
+  "a11y-keyboard": {
+    "code": "<button type=\"button\">Open menu</button>",
+    "ar": "يوفر تحكماً أصلياً يقبل التركيز والتفعيل. انتقل بمفتاح الجدولة وجرّب المسافة."
+  },
+  "a11y-forms": {
+    "code": "<label for=\"city\">City</label><input id=\"city\">",
+    "ar": "يربط التسمية بالحقل عبر المعرّف. اضغط على التسمية وتحقق من انتقال التركيز."
+  },
+  "a11y-audit": {
+    "code": "await expect(page.getByRole('heading',{name:'Cart'})).toBeVisible();",
+    "ar": "يتحقق من ظهور عنوان بدوره واسمه المتاح. استبدله بنص عادي وتأكد من فشل الاختبار."
+  },
+  "browser-performance": {
+    "code": "performance.getEntriesByType('navigation')[0].domInteractive",
+    "ar": "يقيس زمن وصول المستند للحالة التفاعلية بالمللي ثانية من بداية التنقل. قارن عدة تحميلات."
+  },
+  "browser-optimization": {
+    "code": "<img loading=\"lazy\" width=\"320\" height=\"180\" src=\"lake.webp\" alt=\"Lake\">",
+    "ar": "يؤجل صورة بعيدة عن الجزء المرئي ويحجز مساحتها. راقب الشبكة أثناء التمرير."
+  },
+  "sql-modeling": {
+    "code": "CREATE TABLE books (id INT PRIMARY KEY, title VARCHAR(80));",
+    "ar": "يفرض مفتاحاً فريداً غير فارغ لكل كتاب. حاول إضافة كتابين بالمعرّف نفسه في قاعدة تدريب."
+  },
+  "sql-select": {
+    "code": "SELECT title FROM books WHERE price < 50 ORDER BY price;",
+    "ar": "يعرض العناوين الأرخص من خمسين بترتيب السعر. اختبر كتاباً سعره خمسون تماماً."
+  },
+  "sql-data-changes": {
+    "code": "UPDATE books SET stock = stock - 1 WHERE id = 7 AND stock > 0;",
+    "ar": "يخصم وحدة فقط عند توافر مخزون. اختبر صفاً مخزونه صفر وافحص عدد الصفوف المتأثرة."
+  },
+  "sql-joins": {
+    "code": "SELECT a.name,b.title FROM authors a LEFT JOIN books b ON b.author_id=a.id;",
+    "ar": "يحتفظ بالمؤلف حتى لو لم يكتب كتاباً. أضف مؤلفاً بلا كتب ولاحظ العنوان الفارغ."
+  },
+  "sql-aggregates": {
+    "code": "SELECT city, COUNT(*) FROM orders GROUP BY city HAVING COUNT(*) > 2;",
+    "ar": "يرشح المجموعات بعد العد. اختبر مدينتين فيهما طلبان وثلاثة طلبات."
+  },
+  "sql-normalization": {
+    "code": "authors(id, name) + books(id, author_id, title)",
+    "ar": "يفصل بيانات المؤلف عن الكتب لمنع تكرار الاسم. غيّر الاسم مرة واحدة واعرض كل الكتب بالربط."
+  },
+  "sql-transactions": {
+    "code": "START TRANSACTION; UPDATE stock SET qty=8 WHERE id=1; ROLLBACK;",
+    "ar": "يتراجع عن التعديل داخل معاملة على جدول يدعمها. افحص الكمية قبل التنفيذ وبعده."
+  },
+  "sql-indexes": {
+    "code": "EXPLAIN SELECT * FROM orders WHERE user_id=9;",
+    "ar": "يعرض خطة الوصول للصفوف. قارن الخطة قبل إضافة فهرس على المستخدم وبعده."
+  },
+  "sql-window-functions": {
+    "code": "SELECT id, RANK() OVER (ORDER BY score DESC) FROM results;",
+    "ar": "يرتّب النتائج مع إبقاء كل صف. جرّب درجتين متساويتين ولاحظ الفجوة في الترتيب التالي."
+  },
+  "api-resources": {
+    "code": "GET /api/books/42",
+    "ar": "يطلب تمثيل كتاب محدد دون تعديل حالته. قارن النتيجة بطلب مجموعة الكتب."
+  },
+  "api-validation": {
+    "code": "422 {\"errors\":{\"email\":[\"Invalid format\"]}}",
+    "ar": "يعيد خطأ تحقق مرتبطاً بحقل معين. اعرض الرسالة بجوار البريد ثم أعد الطلب بقيمة صحيحة."
+  },
+  "api-listing": {
+    "code": "GET /books?category=web&page=2&limit=10",
+    "ar": "يطلب الصفحة الثانية ضمن فئة واحدة. ثبّت الترتيب وقارن المعرّفات مع الصفحة الأولى."
+  },
+  "api-openapi": {
+    "code": "{\"openapi\":\"3.0.3\",\"info\":{\"title\":\"Books\",\"version\":\"1\"},\"paths\":{}}",
+    "ar": "يصف عقداً أولياً لخدمة الكتب. أضف مسار قراءة واستجابة نجاح ثم افحص المستند."
+  },
+  "api-idempotency": {
+    "code": "Idempotency-Key: order-834-attempt-a",
+    "ar": "يعرّف العملية المنطقية عند تكرار الطلب في خدمة تدعم المفتاح. افحص عدد الطلبات المحفوظة بعد إعادة الإرسال."
+  },
+  "api-compatibility": {
+    "code": "GET /api/v2/products",
+    "ar": "يحدد نسخة العقد داخل المسار. اختبر استمرار عمل عميل النسخة الأولى بعد تغيير شكل المنتج."
+  },
+  "security-authn-authz": {
+    "code": "401 Unauthorized / 403 Forbidden",
+    "ar": "فرّق بين غياب بيانات اعتماد صالحة ورفض الصلاحية لمستخدم معروف. اختبر زائراً ثم عضواً بلا إذن."
+  },
+  "security-access-control": {
+    "code": "if (!policy.canEdit(user, post)) return res.sendStatus(403);",
+    "ar": "يفرض قرار التعديل على الخادم قبل الحفظ. اختبر المالك ثم مستخدماً آخر."
+  },
+  "security-input-output": {
+    "code": "const qty = Number(input); if (!Number.isInteger(qty) || qty < 1) throw Error();",
+    "ar": "يتحقق من أن الكمية عدد صحيح موجب بعد التحويل. جرّب الصفر والكسر والقيمة اثنين."
+  },
+  "security-passwords": {
+    "code": "await passwordHasher.verify(storedHash, submittedPassword)",
+    "ar": "يفحص كلمة المرور عبر مكتبة تحقق مخصصة. اختبر كلمة صحيحة وأخرى خاطئة دون تسجيلهما."
+  },
+  "security-cors-csrf": {
+    "code": "Access-Control-Allow-Origin: https://app.example.org",
+    "ar": "يحدد أصلاً مسموحاً له بقراءة الاستجابة عبر المتصفح. اختبر أصلاً مختلفاً وافصل حماية طلبات التعديل عن ذلك."
+  },
+  "security-secrets": {
+    "code": "const token = process.env.SERVICE_TOKEN;",
+    "ar": "يقرأ سراً من بيئة التشغيل. اختبر غياب الإعداد وأوقف التشغيل برسالة لا تعرض قيمته."
+  },
+  "security-rate-limits": {
+    "code": "429 Too Many Requests / Retry-After: 30",
+    "ar": "يشير لتجاوز الحد ويقترح الانتظار ثلاثين ثانية. اختبر تأجيل المحاولة بساعة وهمية."
+  },
+  "frontend-safe-rendering": {
+    "code": "output.textContent = userComment;",
+    "ar": "يعرض التعليق كنص. أدخل وسماً للتنسيق وتأكد أن رموزه تظهر حرفياً."
+  },
+  "frontend-auth-boundaries": {
+    "code": "fetch('/me', { credentials: 'include' })",
+    "ar": "يطلب إرسال بيانات الاعتماد المسموح بها وفق سياسات المتصفح. افحص حالة الجلسة قبل الدخول وبعده."
+  },
+  "delivery-ci": {
+    "code": "npm ci && npm test",
+    "ar": "يثبت الاعتمادات وفق ملف القفل ثم يشغل الاختبارات عند النجاح. راقب خروج المهمة عند فشل اختبار."
+  },
+  "delivery-containers": {
+    "code": "docker run --rm alpine:3.21 echo hello",
+    "ar": "يشغّل أمراً داخل حاوية مؤقتة ويحذف الحاوية عند انتهائها. افحص بقاء الصورة محلياً."
+  },
+  "delivery-compose": {
+    "code": "docker compose up -d web",
+    "ar": "يبدأ خدمة الويب وتبعياتها في الخلفية. افحص الحالة وسجلات بدء الخدمة."
+  },
+  "delivery-observability": {
+    "code": "logger.info({ requestId, elapsedMs }, 'order.saved');",
+    "ar": "يسجل زمناً ومعرّف تتبع في حقول مستقلة. رشّح السجلات بطلب واحد لتتبع مراحله."
+  },
+  "delivery-cache": {
+    "code": "SET product:7 \"keyboard\" EX 60",
+    "ar": "يحفظ قيمة تنتهي بعد دقيقة. افحص الوقت المتبقي ثم اختبر القراءة بعد الانتهاء."
+  },
+  "fullstack-api-client": {
+    "code": "const { data } = await api.get('/orders', { params:{ page:2 } });",
+    "ar": "يربط عميل أكسيوس بصفحة طلبات. افحص الاستعلام ثم مرّر البيانات إلى القائمة."
+  },
+  "fullstack-validation": {
+    "code": "if (response.status === 422) setErrors((await response.json()).errors);",
+    "ar": "ينقل أخطاء التحقق القادمة من الخادم إلى النموذج. جرّب بريداً مستخدماً مسبقاً."
+  },
+  "fullstack-auth": {
+    "code": "if (response.status === 401) navigate('/login');",
+    "ar": "يعيد المستخدم إلى الدخول عند فقدان الجلسة. اختبر انتهاء الجلسة أثناء فتح لوحة التحكم."
+  },
+  "fullstack-e2e": {
+    "code": "await page.getByText('Save',{exact:true}).click(); await expect(page.getByText('Saved')).toBeVisible(); await page.reload();",
+    "ar": "يختبر الحفظ عبر واجهة حقيقية. انتظر تأكيد الحفظ قبل إعادة التحميل ثم تحقق من بقاء القيمة."
+  },
+  "fullstack-deploy": {
+    "code": "GET /health/ready",
+    "ar": "يفحص جاهزية الإصدار لتلقي الطلبات عند توفير نقطة الفحص. راقب الاستجابة أثناء بدء الخدمة."
+  },
+  "react-jsx": {
+    "code": "function Badge() { return <strong>New</strong>; }",
+    "ar": "يعيد مكوّناً قابلاً لإعادة الاستخدام. اعرض نسختين داخل بطاقة منتج."
+  },
+  "react-props": {
+    "code": "function Panel({children}) { return <aside>{children}</aside>; }",
+    "ar": "يمرر محتوى متداخلاً إلى حاوية. ضع عنواناً ثم نموذجاً داخل نسختين مختلفتين."
+  },
+  "react-rendering": {
+    "code": "items.map(x => <li key={x.id}>{x.name}</li>)",
+    "ar": "يربط كل عنصر بمفتاح مستقر. غيّر ترتيب العناصر وتابع هوية الصفوف."
+  },
+  "react-events": {
+    "code": "<button onClick={() => save(id)}>Save</button>",
+    "ar": "يؤجل الاستدعاء إلى لحظة الضغط. افحص عدد الاستدعاءات عند العرض ثم بعد ضغطة."
+  },
+  "react-use-state": {
+    "code": "const [n,setN] = useState(0); const increment = () => setN(v => v + 1);",
+    "ar": "يحسب التحديث من الحالة السابقة. ضع الاستدعاء الثاني داخل معالج الضغط وكرره مرتين لملاحظة الزيادة."
+  },
+  "react-use-reducer": {
+    "code": "const [state,dispatch] = useReducer(reducer, initial);",
+    "ar": "يفصل منطق الانتقال عن الواجهة. أرسل إجراء إضافة واختبر المخفض بمدخل ثابت."
+  },
+  "react-use-effect": {
+    "code": "useEffect(() => { const id=setInterval(tick,1000); return () => clearInterval(id); },[tick]);",
+    "ar": "ينظف المؤقت عند إزالة المكوّن أو تبدل الدالة. راقب توقف العد بعد الإزالة."
+  },
+  "react-use-ref": {
+    "code": "const field = useRef(null);",
+    "ar": "يحتفظ بمرجع بين مرات العرض. اربطه بحقل ثم انقل التركيز إليه عند الضغط."
+  },
+  "react-custom-hooks": {
+    "code": "function useOnline() { return useContext(NetworkContext); }",
+    "ar": "يغلّف قراءة حالة الشبكة في خطاف مخصص. جرّبه داخل مزودين بقيم مختلفة."
+  },
+  "react-controlled-forms": {
+    "code": "<input value={name} onChange={e => setName(e.target.value)} />",
+    "ar": "يجعل الحالة مصدر قيمة الحقل. أضف زراً يصفر الاسم وراقب الحقل."
+  },
+  "react-state-design": {
+    "code": "<Picker value={city} onChange={setCity} />",
+    "ar": "ينقل إدارة الاختيار إلى الأب. اعرض المدينة في مكوّن شقيق وتحقق من تزامنهما."
+  },
+  "react-context": {
+    "code": "const theme = useContext(ThemeContext);",
+    "ar": "يقرأ قيمة أقرب مزود للسمة. غيّر القيمة في فرع واحد وقارن بقية الصفحة."
+  },
+  "react-types": {
+    "code": "type Props = { onSave: (id:number) => void };",
+    "ar": "يحدد عقد دالة يستقبلها المكوّن. جرّب استدعاءها بمعرّف نصي وشاهد خطأ النوع."
+  },
+  "react-router": {
+    "code": "<Route path=\"/books/:id\" element={<Book />} />",
+    "ar": "يطابق عنوان كتاب بمعرّف متغير. افتح كتابين واقرأ المعامل داخل المكوّن."
+  },
+  "react-server-state": {
+    "code": "useQuery({queryKey:['book',id], queryFn:() => getBook(id)})",
+    "ar": "يفصل البيانات المخزنة لكل كتاب بمفتاح مستقل. بدّل المعرّف وافحص مفاتيح الذاكرة."
+  },
+  "react-error-boundaries": {
+    "code": "static getDerivedStateFromError() { return {failed:true}; }",
+    "ar": "يحدّث حالة حد الأخطاء الصنفي لعرض بديل. اختبر خطأ أثناء عرض مكوّن ابن."
+  },
+  "react-vite": {
+    "code": "npm create vite@latest shop -- --template react",
+    "ar": "ينشئ مشروعاً بقالب ريأكت. ثبّت الاعتمادات وشغّل خادم التطوير من مجلد المشروع."
+  },
+  "react-component-tests": {
+    "code": "expect(screen.getByRole('button',{name:'Pay'})).toBeDisabled();",
+    "ar": "يتحقق من تعطيل الدفع. قارن السلة الفارغة بالسلة بعد إضافة عنصر."
+  },
+  "react-redux": {
+    "code": "const store = configureStore({reducer:{cart:cartReducer}});",
+    "ar": "يربط مخفض السلة بجزء محدد من المتجر. أرسل إجراء واقرأ الحالة الجديدة."
+  },
+  "react-memoization": {
+    "code": "const total = useMemo(() => sum(items), [items]);",
+    "ar": "يتيح إعادة استخدام نتيجة الحساب ما دام مرجع القائمة ثابتاً. قِس التكلفة قبل التحسين وبعده."
+  },
+  "angular-project": {
+    "code": "ng generate component order-list",
+    "ar": "يولّد ملفات مكوّن قائمة الطلبات. افحص اسم المحدد واستخدمه في القالب الأب."
+  },
+  "angular-components": {
+    "code": "@Component({standalone:true, imports:[DatePipe], template:'{{today | date}}'})",
+    "ar": "يستورد أداة تنسيق التاريخ مباشرة للمكوّن. عرّف تاريخ اليوم وبدّل صيغة العرض."
+  },
+  "angular-bindings": {
+    "code": "<button [disabled]=\"busy\" (click)=\"save()\">Save</button>",
+    "ar": "يربط خاصية التعطيل بالحالة وحدث الضغط بالدالة. جرّب تغيير حالة الانشغال."
+  },
+  "angular-input-output": {
+    "code": "saved = output<number>();",
+    "ar": "يعرّف حدثاً يرسل رقماً للأب. أرسل معرّف الطلب بعد الحفظ والتقطه في القالب الأب."
+  },
+  "angular-di": {
+    "code": "private api = inject(OrdersService);",
+    "ar": "يطلب الخدمة من حاوية الاعتمادات عند تهيئة الحقل. استبدل المزود بنسخة اختبارية."
+  },
+  "angular-signals": {
+    "code": "count = signal(0); double = computed(() => this.count()*2);",
+    "ar": "يشتق قيمة مضاعفة من إشارة. اضبط العدد على ثلاثة وتحقق من ظهور ستة."
+  },
+  "angular-rxjs": {
+    "code": "search$.pipe(debounceTime(300), distinctUntilChanged())",
+    "ar": "ينتظر توقف الكتابة ثم يمنع تتابع القيم المتطابقة. جرّب كتابة سريعة ثم تكرار النص."
+  },
+  "angular-state": {
+    "code": "private items = signal<Book[]>([]); books = this.items.asReadonly();",
+    "ar": "يعرض إشارة للقراءة مع حصر تحديثها في الخدمة. أضف كتاباً من الخدمة وراقب مكوّنين."
+  },
+  "angular-forms": {
+    "code": "email = new FormControl('', [Validators.required, Validators.email]);",
+    "ar": "يجمع شرط وجود البريد وصحة صيغته. افحص الأخطاء عند الفراغ وعند إدخال نص ناقص."
+  },
+  "angular-router": {
+    "code": "{ path: 'orders/:id', component: OrderPage }",
+    "ar": "يربط مقطعاً متغيراً بصفحة الطلب. اقرأ المعرّف من المسار النشط."
+  },
+  "angular-router-guards": {
+    "code": "{ path:'reports', canActivate:[guard], loadComponent:() => import('./reports').then(m=>m.Reports) }",
+    "ar": "يجمع فحص الانتقال والتحميل عند الحاجة. اختبر الزيارة المباشرة مع تطبيق الصلاحيات في الخادم أيضاً."
+  },
+  "angular-http": {
+    "code": "this.http.get<Book[]>('/api/books').subscribe(rows => this.books=rows);",
+    "ar": "يشترك في طلب قراءة ويربط النتيجة بالقائمة. اختبر استجابة فارغة وحالة خطأ."
+  },
+  "angular-testing": {
+    "code": "const fixture = TestBed.createComponent(Cart); fixture.detectChanges();",
+    "ar": "ينشئ بيئة عرض اختبارية ويحدّث القالب. افحص النص بعد تغيير عدد العناصر."
+  },
+  "angular-production-build": {
+    "code": "ng build --configuration production",
+    "ar": "يبني ملفات النشر بإعداد الإنتاج. افحص أحجام الحزم الناتجة وقارنها بميزانية المشروع."
+  },
+  "angular-ssr": {
+    "code": "providers: [provideClientHydration()]",
+    "ar": "يساعد العميل على إعادة استخدام عناصر الصفحة المولّدة على الخادم. افحص تطابق المحتوى قبل التفاعل وبعده."
+  },
+  "frontend-e2e": {
+    "code": "await page.goto('/cart'); await expect(page.locator('h1')).toHaveText('Cart');",
+    "ar": "يفتح السلة ويتحقق من عنوانها في متصفح. جرّب تغيير العنوان وتأكد من اكتشاف الاختبار له."
+  },
+  "frontend-ci-preview": {
+    "code": "npm run build && npm run preview",
+    "ar": "يعرض ناتج البناء محلياً عند توفر سكربت المعاينة. اختبر مسارات الأصول قبل النشر."
+  },
+  "frontend-regression": {
+    "code": "npx playwright test --project=firefox",
+    "ar": "يشغّل المجموعة على مشروع فايرفوكس المعرّف في الإعدادات. قارن النتائج بمحرك آخر."
+  },
+  "php-basics": {
+    "code": "$total = 3 * 19.5; echo $total;",
+    "ar": "يحسب تكلفة ثلاث وحدات ويطبع ٥٨٫٥. غيّر الكمية وتوقع الناتج."
+  },
+  "php-collections": {
+    "code": "$names = array_column($rows, 'name');",
+    "ar": "يستخرج عمود الأسماء من الصفوف. جرّب صفاً لا يحتوي على المفتاح."
+  },
+  "php-functions": {
+    "code": "function double(int $n): int { return $n * 2; }",
+    "ar": "يصرح بنوع المدخل والناتج. استدع الدالة بعدد سالب وتحقق من ضعفه."
+  },
+  "php-oop": {
+    "code": "class Book { public function __construct(public string $title) {} }",
+    "ar": "يعرّف خاصية ويهيئها من وسيط البناء. أنشئ كتابين بعنوانين مختلفين."
+  },
+  "php-namespaces": {
+    "code": "composer dump-autoload",
+    "ar": "يعيد بناء خرائط التحميل التلقائي. راجع تطابق مساحة الاسم مع مسار الملف."
+  },
+  "php-exceptions": {
+    "code": "try { loadOrder(); } catch (RuntimeException $e) { report($e); }",
+    "ar": "يلتقط استثناء تشغيل محدداً ويمرره للتسجيل في لارافيل. اختبر مسار الفشل."
+  },
+  "php-pdo": {
+    "code": "$q = $pdo->prepare('SELECT title FROM books WHERE id=?'); $q->execute([7]);",
+    "ar": "يربط قيمة منفصلة عن نص الاستعلام. نفذ العبارة نفسها بمعرّفين مختلفين."
+  },
+  "php-password-hashing": {
+    "code": "$hash = password_hash($password, PASSWORD_DEFAULT);",
+    "ar": "ينتج بصمة بكلفة وملح تديرهما المكتبة. استخدم دالة التحقق لفحص المدخل."
+  },
+  "mysql-schema": {
+    "code": "CREATE TABLE visits (id BIGINT AUTO_INCREMENT PRIMARY KEY) ENGINE=InnoDB;",
+    "ar": "يولّد مفتاحاً رقمياً تلقائياً للزيارات. أضف صفين واقرأ المعرّفات."
+  },
+  "mysql-querying": {
+    "code": "SELECT DATE(created_at), SUM(total) FROM orders GROUP BY DATE(created_at);",
+    "ar": "يحسب المبيعات لكل يوم. ضع طلبين في اليوم نفسه وآخر في اليوم التالي."
+  },
+  "mysql-backups": {
+    "code": "mysqldump --single-transaction shop > shop.sql",
+    "ar": "ينشئ نسخة منطقية متسقة لجداول إنودبي أثناء ثبات المخطط. اختبر الاستعادة في قاعدة منفصلة."
+  },
+  "laravel-bootstrap": {
+    "code": "php artisan route:list --path=api",
+    "ar": "يعرض مسارات الواجهة البرمجية المسجلة. تحقق من طريقة الطلب واسم المتحكم."
+  },
+  "laravel-container": {
+    "code": "$this->app->bind(Clock::class, SystemClock::class);",
+    "ar": "يربط العقد بتنفيذ داخل مزود الخدمة. اطلب العقد من الحاوية وافحص النوع."
+  },
+  "laravel-routing": {
+    "code": "Route::get('/books/{book}', [BookController::class, 'show']);",
+    "ar": "يوجه قراءة كتاب إلى دالة العرض. جرّب معرّفاً غائباً مع ربط النموذج الضمني."
+  },
+  "laravel-middleware": {
+    "code": "Route::middleware('auth')->get('/profile', ProfileController::class);",
+    "ar": "يشترط جلسة دخول قبل تشغيل المتحكم. قارن زائراً بمستخدم مسجل."
+  },
+  "laravel-validation": {
+    "code": "public function rules(): array { return ['qty'=>'required|integer|min:1']; }",
+    "ar": "يفرض كمية صحيحة موجبة في طلب النموذج. جرّب قيمة كسرية وافحص الأخطاء."
+  },
+  "laravel-migrations": {
+    "code": "Book::factory()->count(5)->create();",
+    "ar": "يحفظ خمسة نماذج من المصنع في قاعدة الاختبار. قارن العدد قبل التنفيذ وبعده."
+  },
+  "laravel-models": {
+    "code": "protected $fillable = ['title', 'price'];",
+    "ar": "يحدد الحقول المسموحة للإسناد الجماعي. اختبر تمرير حقل إضافي في نموذج تجريبي."
+  },
+  "laravel-relationships": {
+    "code": "return $this->hasMany(Book::class);",
+    "ar": "يصف علاقة مؤلف بكتب متعددة. أضف كتابين مرتبطين واقرأ عدد النتائج."
+  },
+  "laravel-querying": {
+    "code": "Book::query()->where('stock','>',0)->orderBy('title')->get();",
+    "ar": "يجلب الكتب المتاحة مرتبة بالعنوان. أضف كتاباً نفد مخزونه وتحقق من استبعاده."
+  },
+  "laravel-resources": {
+    "code": "return BookResource::collection($books);",
+    "ar": "يطبق مورد التحويل على كل كتاب. افحص أن الاستجابة تعرض الحقول المصرح بها فقط."
+  },
+  "laravel-policies": {
+    "code": "Gate::authorize('update', $book);",
+    "ar": "يفحص سياسة التعديل قبل المتابعة. قارن مؤلف الكتاب بحساب آخر."
+  },
+  "laravel-sanctum": {
+    "code": "Route::middleware('auth:sanctum')->get('/me', MeController::class);",
+    "ar": "يحمي نقطة بيانات الحساب بحارس سانكتوم. قارن طلباً موثقاً بطلب مجهول."
+  },
+  "laravel-feature-tests": {
+    "code": "$this->getJson('/api/books')->assertOk()->assertJsonCount(3,'data');",
+    "ar": "يفحص النجاح وعدد عناصر الاستجابة. جهز ثلاثة كتب في قاعدة اختبار فارغة."
+  },
+  "laravel-storage": {
+    "code": "$path = $request->file('avatar')->store('avatars');",
+    "ar": "يحفظ الملف المرفوع على القرص الافتراضي بعد التحقق. افحص وجود المسار على قرص وهمي."
+  },
+  "laravel-jobs": {
+    "code": "SendReceipt::dispatch($order)->afterCommit();",
+    "ar": "يؤجل إرسال المهمة حتى تثبيت المعاملة. اختبر التراجع وتحقق من عدم إرسال الإيصال."
+  },
+  "laravel-events": {
+    "code": "Schedule::command('reports:daily')->dailyAt('08:00');",
+    "ar": "يحدد موعداً يومياً للمهمة عند تشغيل المجدول. راجع المنطقة الزمنية وقائمة المواعيد."
+  },
+  "laravel-operations": {
+    "code": "php artisan config:cache",
+    "ar": "يجمع إعدادات النشر في ملف واحد. افحص قيمة إعداد بعد إعادة بناء الذاكرة."
+  },
+  "laravel-blade": {
+    "code": "@foreach ($books as $book) <li>{{ $book->title }}</li> @endforeach",
+    "ar": "يعرض العناوين مع ترميز النص في القالب. جرّب عنواناً يحتوي على أقواس زاوية."
+  },
+  "csharp-basics": {
+    "code": "decimal price = 12.50m; Console.WriteLine(price * 2);",
+    "ar": "يستخدم عدداً عشرياً لحساب ثمن وحدتين. جرّب إضافة جزء من مئة."
+  },
+  "csharp-methods": {
+    "code": "static int Area(int w, int h = 2) => w * h;",
+    "ar": "يوفر ارتفاعاً افتراضياً. قارن استدعاء الدالة بعرض ثلاثة مع تمرير ارتفاع صريح."
+  },
+  "csharp-oop": {
+    "code": "public record Point(int X, int Y);",
+    "ar": "ينشئ نوعاً يدعم المقارنة بالقيمة. قارن نقطتين مستقلتين لهما الإحداثيات نفسها."
+  },
+  "csharp-collections": {
+    "code": "var ids = new HashSet<int> { 3, 3, 8 };",
+    "ar": "يحتفظ بمعرّفات فريدة. افحص عدد العناصر بعد تكرار الرقم ثلاثة."
+  },
+  "csharp-linq": {
+    "code": "var names = books.Where(b => b.Stock > 0).Select(b => b.Title).ToList();",
+    "ar": "يرشح الكتب ثم يستخرج عناوينها. اختبر كتاباً برصيد صفر."
+  },
+  "csharp-exceptions": {
+    "code": "using var stream = File.OpenRead(path);",
+    "ar": "يتخلص من مجرى الملف عند مغادرة النطاق ولو وقع استثناء. جرّب إعادة فتحه بعد الخروج."
+  },
+  "csharp-async": {
+    "code": "await Task.Delay(1000, cancellationToken);",
+    "ar": "يتيح إلغاء الانتظار قبل اكتماله. ألغِ بعد نصف ثانية وتعامل مع استثناء الإلغاء."
+  },
+  "csharp-projects": {
+    "code": "dotnet add package Dapper",
+    "ar": "يضيف مرجع الحزمة إلى المشروع. افحص ملف المشروع واستعد الاعتمادات."
+  },
+  "sqlserver-schema": {
+    "code": "CREATE TABLE dbo.Items (Id INT IDENTITY(1,1) PRIMARY KEY, Name NVARCHAR(80));",
+    "ar": "ينشئ معرّفاً متزايداً واسماً يقبل العربية. اختبر الإدخال دون تحديد المعرّف."
+  },
+  "sqlserver-querying": {
+    "code": "SELECT TOP (5) Id FROM dbo.Items ORDER BY Id DESC;",
+    "ar": "يعرض أكبر خمسة معرّفات. جرّب جدولاً يحتوي على ثلاثة صفوف فقط."
+  },
+  "aspnet-bootstrap": {
+    "code": "var app = WebApplication.CreateBuilder(args).Build(); app.Run();",
+    "ar": "ينشئ مضيف تطبيق ويب ويبدأ الاستماع. راقب عنوان التشغيل قبل إضافة المسارات."
+  },
+  "aspnet-di": {
+    "code": "builder.Services.AddScoped<ICart, Cart>();",
+    "ar": "يوفر نسخة واحدة لكل نطاق طلب معتاد. قارن مرجعين داخل الطلب وعبر طلبين."
+  },
+  "aspnet-middleware": {
+    "code": "app.UseAuthentication(); app.UseAuthorization();",
+    "ar": "يحدد الهوية قبل تقييم الصلاحية. اختبر مساراً محمياً بحسابين مختلفين."
+  },
+  "aspnet-controllers": {
+    "code": "[HttpGet(\"{id:int}\")] public IActionResult Get(int id) => Ok(id);",
+    "ar": "يقيد مطابقة المسار بمعرّف صحيح. جرّب رقماً ثم مقطعاً نصياً."
+  },
+  "aspnet-validation": {
+    "code": "[Range(1, 50)] public int Quantity { get; set; }",
+    "ar": "يحدد نطاقاً شاملاً للتحقق من الكمية. اختبر القيم صفر وواحد وخمسين."
+  },
+  "aspnet-openapi": {
+    "code": "builder.Services.AddOpenApi();",
+    "ar": "يسجل خدمات إنشاء وصف الواجهة في مشروع يدعم الحزمة. اربط المسار وافحص مستند العمليات."
+  },
+  "aspnet-authorization": {
+    "code": "options.AddPolicy(\"Staff\", p => p.RequireClaim(\"dept\",\"sales\"));",
+    "ar": "يشترط قيمة محددة لخاصية القسم. جرّب هوية بلا هذه الخاصية."
+  },
+  "aspnet-authentication": {
+    "code": "await HttpContext.SignOutAsync(\"Cookies\");",
+    "ar": "يطلب إنهاء الدخول بمخطط ملفات الارتباط المسجل. افحص الطلب اللاحق للمورد المحمي."
+  },
+  "aspnet-ef-context": {
+    "code": "public DbSet<Book> Books => Set<Book>();",
+    "ar": "يكشف مجموعة الكيانات في سياق البيانات. أضف كتاباً واحفظ التغييرات ثم اقرأه بسياق جديد."
+  },
+  "aspnet-ef-migrations": {
+    "code": "dotnet ef migrations add AddBookPrice",
+    "ar": "يولد ترحيلاً من فروق النموذج. راجع عمليتي التطبيق والتراجع قبل التنفيذ."
+  },
+  "aspnet-ef-queries": {
+    "code": "await db.Books.AsNoTracking().Where(b => b.Stock > 0).ToListAsync();",
+    "ar": "يقرأ قائمة دون تتبع التغييرات. افحص عدد الكيانات المتتبعة في سياق جديد."
+  },
+  "aspnet-minimal-apis": {
+    "code": "app.MapGet(\"/ping\", () => Results.Ok(\"pong\"));",
+    "ar": "يربط طلب قراءة بمعالج صغير. تحقق من حالة النجاح ومحتوى الاستجابة."
+  },
+  "aspnet-tests": {
+    "code": "var client = factory.CreateClient(); var response = await client.GetAsync(\"/ping\");",
+    "ar": "يرسل طلباً عبر مضيف الاختبار. افحص رمز الحالة قبل قراءة النص."
+  },
+  "aspnet-workers": {
+    "code": "builder.Services.AddHostedService<ReportWorker>();",
+    "ar": "يسجل عاملاً تديره دورة حياة المضيف. اختبر توقف العمل عند إشارة الإلغاء."
+  },
+  "aspnet-deploy": {
+    "code": "dotnet publish -c Release -o ./publish",
+    "ar": "يجمع ملفات التشغيل في مجلد نشر. تحقق من تشغيل النسخة الناتجة في بيئة منفصلة."
+  },
+  "node-runtime": {
+    "code": "setTimeout(() => console.log(2),0); console.log(1);",
+    "ar": "يطبع الواحد قبل الاثنين لأن المؤقت ينتظر انتهاء التنفيذ المتزامن. جرّب إضافة وعد محلول."
+  },
+  "node-modules": {
+    "code": "import { readFile } from 'node:fs/promises';",
+    "ar": "يستورد دالة القراءة غير المتزامنة باسمها. استخدمها في ملف بامتداد mjs."
+  },
+  "node-npm": {
+    "code": "npm pkg set scripts.test=\"node --test\"",
+    "ar": "يسجل أمر الاختبار في تعريف الحزمة. افحص قسم السكربتات ثم شغّل الاختبار."
+  },
+  "node-configuration": {
+    "code": "const port = Number(process.env.PORT ?? 3000);",
+    "ar": "يقرأ المنفذ ويستخدم بديلاً عند الغياب. اختبر قيمة غير رقمية وأضف فحصاً لها."
+  },
+  "node-file-system": {
+    "code": "const text = await readFile('notes.txt', 'utf8');",
+    "ar": "يقرأ الملف كنص. جرّب ملفاً عربياً ثم عالج حالة عدم وجود الملف."
+  },
+  "node-http-server": {
+    "code": "createServer((req,res) => res.end('OK')).listen(3000);",
+    "ar": "يبدأ خادم استجابة نصية. استخدم دالة الإنشاء من وحدة بروتوكول الويب وافحص الرد."
+  },
+  "node-streams": {
+    "code": "await pipeline(createReadStream(src), createWriteStream(dest));",
+    "ar": "يمرر الملف على دفعات مع التحكم بالتدفق. قارن حجم النسخة بالأصل."
+  },
+  "node-test-runner": {
+    "code": "test('sum', () => assert.equal(2 + 3, 5));",
+    "ar": "يسجل اختباراً حسابياً بمشغل نود. غيّر المتوقع وتابع تقرير الفشل."
+  },
+  "node-process-lifecycle": {
+    "code": "process.on('SIGTERM', () => server.close());",
+    "ar": "يبدأ إغلاق خادم الويب عند طلب الإنهاء. افحص اكتمال الطلبات الجارية قبل الخروج."
+  },
+  "express-routing": {
+    "code": "app.get('/books/:id', (req,res) => res.json({id:req.params.id}));",
+    "ar": "يقرأ معرّفاً نصياً من المسار. جرّب كتابين وقارن الردين."
+  },
+  "express-middleware": {
+    "code": "app.use((req,res,next) => { req.start = Date.now(); next(); });",
+    "ar": "يسجل بداية الطلب ويمرر التحكم للمعالج التالي. احسب الزمن في المعالج."
+  },
+  "express-validation": {
+    "code": "if (typeof req.body?.title !== 'string' || !req.body.title.trim()) return res.sendStatus(422);",
+    "ar": "يرفض العنوان الفارغ بعد التحقق من نوعه النصي. جرّب مسافات فقط."
+  },
+  "express-auth": {
+    "code": "app.get('/account', requireUser, showAccount);",
+    "ar": "يرتب التحقق من الهوية قبل عرض الحساب. تحقق من عدم استدعاء العرض للزائر."
+  },
+  "express-rest-api": {
+    "code": "res.status(201).location('/books/7').json({id:7});",
+    "ar": "يرسل نتيجة الإنشاء ومكان المورد. اتبع العنوان للتحقق من إمكانية القراءة."
+  },
+  "express-http-tests": {
+    "code": "await request(app).get('/books').expect(200);",
+    "ar": "يفحص حالة مسار الكتب بسوبرتست. أضف تحققاً من شكل القائمة."
+  },
+  "express-production": {
+    "code": "app.listen(process.env.PORT || 3000, '0.0.0.0');",
+    "ar": "يستمع على واجهات الحاوية بمنفذ قابل للضبط. اختبر الوصول داخل شبكة التطوير."
+  },
+  "express-background-jobs": {
+    "code": "await queue.add('receipt', {orderId:7}, {attempts:3});",
+    "ar": "يضيف مهمة إيصال بثلاث محاولات إجمالية. اختبر فشلاً مؤقتاً مع منع تكرار الإرسال."
+  },
+  "mongo-documents": {
+    "code": "db.books.insertOne({title:'Dune', tags:['fiction']})",
+    "ar": "يحفظ مستنداً يحتوي مصفوفة. اقرأ المستند بالمعرّف الناتج."
+  },
+  "mongo-modeling": {
+    "code": "{orderId:42, shipping:{city:'Cairo', zone:3}}",
+    "ar": "يضمن عنوان الشحن داخل الطلب كلقطة مستقلة. غيّر عنوان الحساب وقارن الطلب القديم."
+  },
+  "mongo-crud": {
+    "code": "db.books.find({price:{$lt:50}}, {title:1,_id:0})",
+    "ar": "يرشح بالسعر ويعرض العنوان فقط. اختبر كتاباً عند الحد الأعلى."
+  },
+  "mongo-indexes": {
+    "code": "db.orders.createIndex({userId:1, createdAt:-1})",
+    "ar": "ينشئ فهرساً مركباً لطلبات مستخدم مرتبة زمنياً. افحص خطة استعلام التصفية والترتيب."
+  },
+  "mongo-aggregation": {
+    "code": "db.orders.aggregate([{$group:{_id:'$city', n:{$sum:1}}}])",
+    "ar": "يجمع الطلبات حسب المدينة ويعد المستندات. قارن مجموع الأعداد بحجم المجموعة."
+  },
+  "mongo-transactions": {
+    "code": "await session.withTransaction(async () => { await saveOrder(session); await reserve(session); });",
+    "ar": "يربط عمليتين بمعاملة عند تمرير الجلسة لكليهما. اختبر فشل الحجز في بيئة تدعم المعاملات."
+  },
+  "node-mongo-driver": {
+    "code": "const books = client.db('shop').collection('books');",
+    "ar": "يحصل على مرجع المجموعة من عميل مشترك. نفذ قراءة واحدة قبل إغلاق العميل."
+  },
+  "mongoose-models": {
+    "code": "const Book = mongoose.model('Book', new Schema({title:String}));",
+    "ar": "يربط النموذج بمخطط عنوان نصي. أضف شرطاً للعنوان وجرّب التحقق."
+  },
+  "mongoose-queries": {
+    "code": "const rows = await Book.find({active:true}).lean();",
+    "ar": "يعيد كائنات بسيطة للقراءة. قارن توفر دالة الحفظ مع الاستعلام العادي."
+  },
+  "mern-api-persistence": {
+    "code": "app.locals.books = client.db('shop').collection('books');",
+    "ar": "يشارك مرجع المجموعة بين معالجات التطبيق. اقرأه من الطلب دون فتح اتصال جديد."
+  },
+  "postgres-schema": {
+    "code": "CREATE TABLE books (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY);",
+    "ar": "ينشئ عمود هوية تديره قاعدة البيانات. أضف صفاً بالقيم الافتراضية وافحص المعرّف."
+  },
+  "postgres-querying": {
+    "code": "SELECT title FROM books WHERE title ILIKE 'web%';",
+    "ar": "يبحث عن بادئة دون تمييز حالة الحروف. جرّب عنوانين بحروف كبيرة وصغيرة."
+  },
+  "node-pg-pool": {
+    "code": "const result = await pool.query('SELECT title FROM books WHERE id=$1',[7]);",
+    "ar": "يمرر قيمة المعامل منفصلة عبر مجمع الاتصالات. اختبر معرّفاً غير موجود."
+  },
+  "node-pg-transactions": {
+    "code": "const client = await pool.connect(); await client.query('BEGIN');",
+    "ar": "يبدأ معاملة باتصال مخصص. استخدم نفس الاتصال حتى التثبيت أو التراجع ثم أعده للمجمع دائماً."
+  },
+  "node-pg-api": {
+    "code": "const {rows} = await pool.query('SELECT id FROM books'); res.json(rows);",
+    "ar": "يرسل صفوف الاستعلام فقط من المعالج. اختبر الجدول الفارغ واستجابة القائمة."
+  },
+  "python-basics": {
+    "code": "print(7 // 2, 7 % 2)",
+    "ar": "يطبع خارج القسمة الصحيح ثم الباقي. جرّب ثمانية بدلاً من سبعة."
+  },
+  "python-collections": {
+    "code": "[n*n for n in range(6) if n % 2 == 0]",
+    "ar": "ينتج مربعات الأعداد الزوجية حتى أربعة. تحقق من ظهور صفر وأربعة وستة عشر."
+  },
+  "python-functions": {
+    "code": "def greet(name='Sam'): return f'Hello {name}'",
+    "ar": "يعرّف دالة باسم افتراضي. استوردها من ملف آخر وجرّبها دون وسيط."
+  },
+  "python-oop": {
+    "code": "class Book: category = 'reading'",
+    "ar": "يعرّف خاصية صنفية مشتركة. غيّر القيمة على نسخة واحدة وقارنها بنسخة أخرى."
+  },
+  "python-exceptions": {
+    "code": "with open('notes.txt', encoding='utf8') as f: text = f.read()",
+    "ar": "يغلق الملف عند مغادرة النطاق. تحقق من خاصية الإغلاق بعد القراءة."
+  },
+  "python-environments": {
+    "code": "python -m venv .venv",
+    "ar": "ينشئ بيئة اعتمادات مستقلة. افحص مسار المفسر بعد التفعيل."
+  },
+  "python-types": {
+    "code": "def total(values: list[int]) -> int: return sum(values)",
+    "ar": "يوثق أنواع العناصر والناتج للفاحص الساكن. اختبر قائمة نصية بأداة فحص الأنواع."
+  },
+  "python-async": {
+    "code": "results = await asyncio.gather(load(1), load(2))",
+    "ar": "ينتظر عمليتين غير متزامنتين بترتيب المدخلات. قارن الزمن بالانتظار المتتابع."
+  },
+  "python-tests": {
+    "code": "def test_empty(): assert sum([]) == 0",
+    "ar": "يفحص حالة القائمة الفارغة. احفظه في ملف اختبار وشغّل باي تست."
+  },
+  "django-project": {
+    "code": "django-admin startproject config .",
+    "ar": "ينشئ مشروعاً في المجلد الحالي. حدد ملف الإعدادات وشغّل فحص المشروع."
+  },
+  "django-models": {
+    "code": "python manage.py makemigrations shop",
+    "ar": "يولّد ملفات تغييرات النماذج لتطبيق المتجر. راجع العمليات قبل تطبيقها."
+  },
+  "django-querysets": {
+    "code": "Book.objects.filter(stock__gt=0).order_by('title')",
+    "ar": "يبني استعلاماً مؤجلاً للكتب المتاحة. راقب توقيت التنفيذ عند تحويل النتائج لقائمة."
+  },
+  "django-drf-serializers": {
+    "code": "serializer = BookSerializer(data=request.data); serializer.is_valid(raise_exception=True)",
+    "ar": "يتحقق من البيانات قبل الحفظ. اختبر حقلاً مطلوباً مفقوداً وافحص الرد."
+  },
+  "django-drf-routing": {
+    "code": "router.register('books', BookViewSet, basename='book')",
+    "ar": "يسجل مجموعة عروض لتوليد المسارات. افحص مسار القائمة والتفاصيل."
+  },
+  "django-drf-auth": {
+    "code": "permission_classes = [IsAuthenticated]",
+    "ar": "يشترط هوية موثقة للوصول إلى العرض. اختبر طلباً مجهولاً وآخر مسجلاً."
+  },
+  "django-drf-listing": {
+    "code": "pagination_class = PageNumberPagination",
+    "ar": "يفعل تقسيم النتائج عند تحديد حجم الصفحة في الإعدادات. افحص رابط الصفحة التالية."
+  },
+  "django-api-tests": {
+    "code": "response = self.client.get('/api/books/'); self.assertEqual(response.status_code, 200)",
+    "ar": "يفحص استجابة القائمة داخل حالة اختبار. أضف كتاباً وتحقق من بياناته."
+  },
+  "django-deploy": {
+    "code": "python manage.py check --deploy",
+    "ar": "يفحص إعدادات النشر ويعرض تحذيرات. شغّله بإعدادات البيئة المستهدفة وراجع كل تحذير."
+  },
+  "django-background-jobs": {
+    "code": "send_receipt.delay(order.pk)",
+    "ar": "يرسل معرّف الطلب إلى مهمة خلفية. افحص وصول المهمة للعامل بعد تثبيت المعاملة."
+  },
+  "fastapi-routing": {
+    "code": "@app.get(\"/books/{book_id}\")",
+    "ar": "يربط مساراً بدالة عرض. عرّف المعامل كعدد صحيح وجرّب نصاً لملاحظة خطأ التحقق."
+  },
+  "fastapi-dependencies": {
+    "code": "user: User = Depends(current_user)",
+    "ar": "يطلب المستخدم عبر اعتماد داخل توقيع الدالة. استبدل الاعتماد في الاختبار بقيمة ثابتة."
+  },
+  "fastapi-api-tests": {
+    "code": "response = TestClient(app).get('/books/7')",
+    "ar": "يختبر المسار داخل التطبيق. افحص رمز الاستجابة ومعرّف الكتاب في البيانات."
+  }
+}

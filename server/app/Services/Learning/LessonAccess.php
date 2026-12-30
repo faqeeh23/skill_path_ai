@@ -12,8 +12,15 @@ class LessonAccess
     {
         abort_unless($lesson->status === 'published' && $lesson->processing_status === 'ready', 404);
 
-        return PathItem::query()->where('lesson_id', $lesson->id)
+        $item = PathItem::query()->where('lesson_id', $lesson->id)
             ->whereHas('enrollment', fn ($query) => $query->where('user_id', $user->id)->where('status', 'active'))
             ->firstOrFail();
+
+        abort_unless($lesson->readyForPlayback(), response()->json([
+            'reason' => 'media_unavailable',
+            'message' => 'The lesson video is unavailable. No allowance was consumed.',
+        ], 409));
+
+        return $item;
     }
 }

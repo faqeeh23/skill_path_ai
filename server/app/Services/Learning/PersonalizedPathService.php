@@ -21,7 +21,7 @@ class PersonalizedPathService
             ->select('lessons.skill_id');
         $needsLesson = $enrollment->path->placementSkills()
             ->whereNotIn('skills.id', $assignedSkills)
-            ->whereHas('lessons', fn ($lessons) => $lessons->where('status', 'published')->where('processing_status', 'ready'))
+            ->whereHas('lessons', fn ($lessons) => $lessons->readyForLearning())
             ->whereNotExists(fn ($evidence) => $evidence->from('user_skills')->where('user_id', $enrollment->user_id)
                 ->whereColumn('user_skills.skill_id', 'skills.id')
                 ->whereColumn('user_skills.mastery_score', '>=', 'path_skills.target_mastery'))

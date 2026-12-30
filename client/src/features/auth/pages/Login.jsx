@@ -1,3 +1,4 @@
+import { useLanguage } from "../../../hooks/useLanguage";
 import BrandLogo from "../../../components/ui/BrandLogo";
 import { useState } from "react";
 import { Link, Navigate, parsePath, useLocation } from "react-router";
@@ -16,6 +17,7 @@ import GoogleLoginButton from "../components/GoogleLoginButton";
 import { useAuth } from "../../../hooks/useAuth";
 
 export default function Login() {
+  const { t } = useLanguage();
     const { login, user, loading, refreshUser } = useAuth();
     const location = useLocation();
     const intent = pathIntent(location.search) ?? pathIntent(location.state?.from?.search);
@@ -43,11 +45,11 @@ export default function Login() {
         const nextErrors = {};
 
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-            nextErrors.email = "Enter a valid email address.";
+            nextErrors.email = t("Enter a valid email address.", "أدخل بريدًا إلكترونيًا صالحًا.");
         }
 
         if (!form.password) {
-            nextErrors.password = "Password is required.";
+            nextErrors.password = t("Password is required.", "كلمة المرور مطلوبة.");
         }
 
         setErrors(nextErrors);
@@ -97,25 +99,25 @@ export default function Login() {
             } else if (status === 419) {
 
                 setErrors({
-                    general: "Your session has expired. Please try again."
+                    general: t("Your session has expired. Please try again.", "انتهت الجلسة. حاول مرة أخرى.")
                 });
 
             } else if (status === 429) {
 
                 setErrors({
-                    general: "Too many login attempts. Please try again later."
+                    general: t("Too many login attempts. Please try again later.", "محاولات كثيرة. حاول لاحقًا.")
                 });
 
             } else if (status === 401) {
 
                 setErrors({
-                    general: "Invalid email or password."
+                    general: t("Invalid email or password.", "البريد الإلكتروني أو كلمة المرور غير صحيحة.")
                 });
 
             } else {
 
                 setErrors({
-                    general: "Unable to log in. Please try again."
+                    general: t("Unable to log in. Please try again.", "تعذّر تسجيل الدخول. حاول مجددًا.")
                 });
             }
 
@@ -135,25 +137,25 @@ export default function Login() {
         <section className="auth-page login-page">
             <div className="auth-panel">
                 <div className="auth-intro">
-                    <p className="login-welcome">Pick up where you left off.</p>
+                    <p className="login-welcome">{t("Pick up where you left off.", "تابع من حيث توقفت.")}</p>
                     <div className="auth-highlights">
                         <span>
                             <span className="highlight-badge">
                                 <FontAwesomeIcon icon={faRoute} />
                             </span>
-                            Resume your last lesson
+                            {t("Resume your last lesson", "أكمل درسك الأخير")}
                         </span>
                         <span>
                             <span className="highlight-badge">
                                 <FontAwesomeIcon icon={faChartLine} />
                             </span>
-                            Check your skills with quizzes
+                            {t("Check your skills with quizzes", "قيّم مهاراتك بالاختبارات")}
                         </span>
                         <span>
                             <span className="highlight-badge">
                                 <FontAwesomeIcon icon={faRobot} />
                             </span>
-                            Ask the AI tutor about a lesson
+                            {t("Ask the AI tutor about a lesson", "اسأل المدرّس الذكي عن درس")}
                         </span>
                     </div>
                 </div>
@@ -162,14 +164,14 @@ export default function Login() {
                     <div className="auth-brand" aria-label="SkillPath AI brand logo">
                         <BrandLogo className="auth-brand-logo" />
                     </div>
-                    <h1>Log in</h1>
-                    {returningTo.startsWith("/dashboard/lessons/") && <p>Log in to open your lesson.</p>}
-                    {returningTo.startsWith("/dashboard/assessment") && <p>Log in to return to your quizzes.</p>}
+                    <h1>{t("Log in", "تسجيل الدخول")}</h1>
+                    {returningTo.startsWith("/dashboard/lessons/") && <p>{t("Log in to open your lesson.", "سجّل الدخول لفتح الدرس.")}</p>}
+                    {returningTo.startsWith("/dashboard/assessment") && <p>{t("Log in to return to your quizzes.", "سجّل الدخول للعودة إلى اختباراتك.")}</p>}
                     <GoogleLoginButton intent={intent} returnTo={returningTo} />
-                    <div className="auth-divider">or use email</div>
+                    <div className="auth-divider">{t("or use email", "أو استخدم البريد الإلكتروني")}</div>
                     <form onSubmit={handleSubmit} noValidate>
                         <AuthField
-                            label="Email address"
+                            label={t("Email address", "البريد الإلكتروني")}
                             name="email"
                             type="email"
                             value={form.email}
@@ -179,14 +181,14 @@ export default function Login() {
                             placeholder="you@example.com"
                         />
                         <AuthField
-                            label="Password"
+                            label={t("Password", "كلمة المرور")}
                             name="password"
                             type="password"
                             value={form.password}
                             onChange={handleChange}
                             error={errors.password}
                             autoComplete="current-password"
-                            placeholder="Enter your password"
+                            placeholder={t("Enter your password", "أدخل كلمة المرور")}
                         />
 
                         <div className="auth-options">
@@ -196,10 +198,10 @@ export default function Login() {
                                     checked={rememberMe}
                                     onChange={e => setRememberMe(e.target.checked)}
                                 />
-                                <span>Remember me</span>
+                                <span>{t("Remember me", "تذكّرني")}</span>
                             </label>
                             <Link to="/forgot-password" className="auth-pending-link">
-                                Forgot password?
+                                {t("Forgot password?", "نسيت كلمة المرور؟")}
                             </Link>
                         </div>
                         {errors.general && (
@@ -222,7 +224,7 @@ export default function Login() {
                             aria-busy={isSubmitting}
                         >
                             <span>
-                                {isSubmitting ? "Logging in..." : "Log in"}
+                                {isSubmitting ? t("Logging in...", "جارٍ تسجيل الدخول…") : t("Log in", "تسجيل الدخول")}
                             </span>
 
                             <FontAwesomeIcon
@@ -234,9 +236,9 @@ export default function Login() {
                     </form>
 
                     <p className="auth-switch">
-                        New to SkillPath AI?{" "}
+                        {t("New to SkillPath AI?", "جديد في SkillPath AI؟")}{" "}
                         <Link to={withPathIntent("/register", intent)}>
-                            <span>Create an account</span>
+                            <span>{t("Create an account", "أنشئ حسابًا")}</span>
                             <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
                         </Link>
                     </p>

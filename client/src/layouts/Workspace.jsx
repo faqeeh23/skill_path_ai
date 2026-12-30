@@ -1,3 +1,5 @@
+import { useLanguage } from "../hooks/useLanguage";
+import LanguageToggle from "../components/ui/LanguageToggle";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router";
 import {
@@ -20,6 +22,19 @@ import "../features/instructor/InstructorWorkspace.css";
 import "../features/student/StudentSurfaces.css";
 import "../styles/ModernDashboard.css";
 import "../styles/CorbelWorkspace.css";
+
+const arabic = {
+  "Overview": "نظرة عامة", "My learning path": "مساري التعليمي", "Quizzes": "الاختبارات",
+  "Skill profile": "ملف المهارات", "My progress": "تقدّمي", "Explore paths": "استكشف المسارات",
+  "Final project": "المشروع النهائي", "Notifications": "الإشعارات", "My profile": "الملف الشخصي",
+  "Settings": "الإعدادات", "Subscription and billing": "الاشتراك والفواتير", "Lessons": "الدروس",
+  "Video processing": "معالجة الفيديو", "Assessments": "التقييمات", "Project reviews": "مراجعة المشاريع",
+  "Learner progress": "تقدّم الطلاب", "Learning paths": "المسارات التعليمية", "Users": "المستخدمون",
+  "Students": "الطلاب", "Instructors": "المدرّسون", "Curriculum": "المنهج",
+  "Placement assessments": "اختبارات تحديد المستوى", "Enrollments": "التسجيلات",
+  "Projects": "المشاريع", "Analytics": "التحليلات", "Subscriptions": "الاشتراكات", "Home": "الرئيسية",
+  "Lesson": "الدرس", "Learning workspace": "مساحة التعلم",
+};
 
 const navigation = {
   student: [
@@ -74,16 +89,17 @@ const icons = {
 };
 
 function SearchPanel({ close, pages }) {
+  const { t } = useLanguage();
   const [term, setTerm] = useState("");
   const matches = pages.filter(([, title]) => title.toLowerCase().includes(term.trim().toLowerCase()));
-  return <Dialog title="Search SkillPath" close={close}>
-    <input type="search" aria-label="Search workspace pages" placeholder="Find a workspace page"
+  return <Dialog title={t("Search SkillPath", "البحث في المنصة")} close={close}>
+    <input type="search" aria-label="Search workspace pages" placeholder={t("Find a workspace page", "ابحث عن صفحة")}
       value={term} onChange={event => setTerm(event.target.value)} />
     <div className="searchList">
       {matches.map(([url, title, Icon]) => <Link key={url} to={url} className="row" onClick={close}>
-        <Icon size={18} /><span className="grow">{title}</span><small>Page</small>
+        <Icon size={18} /><span className="grow">{title}</span><small>{t("Page", "صفحة")}</small>
       </Link>)}
-      {!matches.length && <p role="status">No matching pages.</p>}
+      {!matches.length && <p role="status">{t("No matching pages.", "لا توجد صفحات مطابقة.")}</p>}
     </div>
   </Dialog>;
 }
@@ -95,6 +111,7 @@ function Logo() {
 }
 
 function ContinueLearning() {
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const request = useRef(null);
@@ -133,7 +150,7 @@ function ContinueLearning() {
     }
   }
 
-  const label = status === "error" ? "Retry continue learning" : status === "loading" ? "Checking your plan…" : "Continue learning";
+  const label = status === "error" ? "Retry continue learning" : status === "loading" ? t("Checking your plan…", "جارٍ التحقق…") : t("Continue learning", "متابعة التعلّم");
   return (<>
     <button type="button" className="btn continueLearning" onClick={resume}
       disabled={status === "loading"} aria-busy={status === "loading"} aria-label={label} title={label}>
@@ -150,6 +167,7 @@ function ContinueLearning() {
 }
 
 export default function Workspace({ role = "student" }) {
+  const { t } = useLanguage();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [signingOut, setSigningOut] = useState(false);
@@ -179,14 +197,14 @@ export default function Workspace({ role = "student" }) {
   const segment = location.pathname.startsWith("/lessons/") ? "lessons"
     : location.pathname.slice(base.length + 1).split("/")[0];
   const focused = student && segment === "assessment" && /^[1-9]\d*$/.test(new URLSearchParams(location.search).get("attempt"));
-  const entries = navigation[role];
+  const entries = navigation[role].map(([slug, label]) => [slug, t(label, arabic[label])]);
   const pages = entries.map(([slug, label]) => [base + (slug ? "/" + slug : ""), label, icons[slug]]);
   const core = pages.slice(0, 5);
   const library = pages.slice(5);
-  const explore = [["/", "Home", House]];
+  const explore = [["/", t("Home", "الرئيسية"), House]];
   const active = student && segment === "lessons" ? "/dashboard/path" : base + (segment ? "/" + segment : "");
-  const title = entries.find(([slug]) => slug === segment)?.[1] ?? (segment === "lessons" ? "Lesson" : "Learning workspace");
-  const workspace = { student: "Student", instructor: "Instructor", admin: "Administration" }[role];
+  const title = entries.find(([slug]) => slug === segment)?.[1] ?? (segment === "lessons" ? t("Lesson", arabic.Lesson) : t("Learning workspace", arabic["Learning workspace"]));
+  const workspace = { student: t("Student", "طالب"), instructor: t("Instructor", "مدرّس"), admin: t("Administration", "الإدارة") }[role];
 
   function toggleSidebar() {
     setMini(!mini);
@@ -227,27 +245,24 @@ export default function Workspace({ role = "student" }) {
       >
         <Icon size={19} strokeWidth={1.8} />
         <span className="fullName">{label}</span>
-        <span className="shortName">{({
-          "My learning path": "Path", "Explore paths": "Explore", "My progress": "Progress",
-          "Video processing": "Videos", "Project reviews": "Projects"
-        })[label] ?? label}</span>
+        <span className="shortName">{label}</span>
       </Link>
     ))
   }
   return (
     <div className={'shell studentShell corbel-shell ' + role + '-workspace ' + (focused ? 'assessment-focus ' : '') + (student && segment === 'lessons' ? 'lesson-focus ' : '') + (mini ? 'mini' : '')}>
-      <a className="skip-link" href="#workspace-main">Skip to content</a>
+      <a className="skip-link" href="#workspace-main">{t("Skip to content", "تخطَّ إلى المحتوى")}</a>
       <aside className="rail">
         <Logo />
         <nav aria-label={workspace + ' navigation'}>
-          <small>{!student ? 'Workspace' : 'Learn'}</small>
+          <small>{!student ? t("Workspace", "مساحة العمل") : t("Learn", "التعلّم")}</small>
           {links(core)}
           {!!library.length && (
-            <small>{!student ? 'Management' : 'My workspace'}</small>
+            <small>{!student ? t("Management", "الإدارة") : t("My workspace", "مساحتي")}</small>
           )}
           {links(library)}
           <button
-            aria-label="More"
+            aria-label={t("More", "المزيد")}
             className={
               'mobileMore ' +
               ([core[3], ...library].some(([url]) => url === active)
@@ -257,15 +272,15 @@ export default function Workspace({ role = "student" }) {
             onClick={() => setPanel('more')}
           >
             <Ellipsis size={19} />
-            <span>More</span>
+            <span>{t("More", "المزيد")}</span>
           </button>
         </nav>
         <div className="railEnd">
           {links(explore)}
           <button
             className="account"
-            title="Account"
-            aria-label="Account"
+            title={t("Account", "الحساب")}
+            aria-label={t("Account", "الحساب")}
             onClick={() => setPanel('account')}
           >
             <div className="avatar">{user.name[0]}</div>
@@ -281,26 +296,23 @@ export default function Workspace({ role = "student" }) {
         <header className="appBar between">
           <div className="corbel-brand-row">
             <Logo />
-            <button type="button" className="icon corbel-toggle" aria-label="Toggle sidebar"
+            <button type="button" className="icon corbel-toggle" aria-label={t("Toggle sidebar", "تبديل القائمة الجانبية")}
               aria-expanded={!mini} onClick={toggleSidebar}><PanelLeft size={19} /></button>
           </div>
           <nav className="corbel-top-navigation" aria-label={workspace + " primary navigation"}>
             {core.slice(0, 4).map(([url, label, Icon]) => (
               <Link key={url} to={url} aria-current={active === url ? "page" : undefined}
                 aria-label={label} title={label} className={active === url ? "active" : ""} onClick={close}>
-                <Icon size={16} strokeWidth={1.8} aria-hidden="true" /><span>{({
-                  "My learning path": "Learning path", "Skill profile": "Skills", "Learner progress": "Progress",
-                  "Video processing": "Videos", "Project reviews": "Projects"
-                })[label] ?? label}</span>
+                <Icon size={16} strokeWidth={1.8} aria-hidden="true" /><span>{label}</span>
               </Link>
             ))}
             <button type="button" className={pages.slice(4).some(([url]) => url === active) ? "active" : ""}
-              onClick={() => setPanel('more')} aria-label="More workspace pages"><Ellipsis size={18} /><span>More</span></button>
+              onClick={() => setPanel('more')} aria-label={t("More workspace pages", "المزيد من الصفحات")}><Ellipsis size={18} /><span>{t("More", "المزيد")}</span></button>
           </nav>
           <div className="appCrumb row">
             <button
               className="icon collapseMenu"
-              aria-label="Toggle sidebar"
+              aria-label={t("Toggle sidebar", "تبديل القائمة الجانبية")}
               aria-expanded={!mini}
               onClick={toggleSidebar}
             >
@@ -319,16 +331,17 @@ export default function Workspace({ role = "student" }) {
               className="studentSearch"
               aria-keyshortcuts="/"
               onClick={() => setPanel('search')}
-              aria-label="Search SkillPath"
+              aria-label={t("Search SkillPath", "البحث في المنصة")}
             >
               <Search size={17} />
-              <span>Search</span>
+              <span>{t("Search", "بحث")}</span>
               <kbd>/</kbd>
             </button>
+            <LanguageToggle />
             <ThemeToggle />
             <button
               className="mobileUser corbel-account avatar"
-              aria-label="Account"
+              aria-label={t("Account", "الحساب")}
               onClick={() => setPanel('account')}
             >
               {user.name[0]}
@@ -346,7 +359,7 @@ export default function Workspace({ role = "student" }) {
         <small>{workspace}</small>
         <div className="moreMenu">
           {links(pages.filter(([url]) => /\/(settings|profile|billing|notifications)$/.test(url)))}
-          <button className="signOut" disabled={signingOut} onClick={signOut}><LogOut size={19} />{signingOut ? "Signing out…" : "Sign out"}</button>
+          <button className="signOut" disabled={signingOut} onClick={signOut}><LogOut size={19} />{signingOut ? t("Signing out…", "جارٍ الخروج…") : t("Sign out", "تسجيل الخروج")}</button>
         </div>
         {signOutError && <p role="alert">Couldn’t sign out. Try again.</p>}
       </Dialog>}
@@ -354,13 +367,13 @@ export default function Workspace({ role = "student" }) {
         <SearchPanel pages={[...pages,...explore]} close={close} />
       )}
       {panel === 'more' && (
-        <Dialog title="My workspace" close={close}>
+        <Dialog title={t("My workspace", "مساحتي")} close={close}>
           <small>{workspace}</small>
           <div className="moreMenu">
             {links([...core.slice(3), ...library, ...explore])}
             <button onClick={() => setPanel('account')}>
               <Settings2 size={19} />
-              Account
+              {t("Account", "الحساب")}
             </button>
           </div>
         </Dialog>

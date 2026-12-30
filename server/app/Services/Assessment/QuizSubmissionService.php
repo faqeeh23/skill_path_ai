@@ -77,9 +77,9 @@ class QuizSubmissionService
         }, 3);
     }
 
-    public function submit(QuizSubmission $attempt, array $answers, bool $expired = false): array
+    public function submit(QuizSubmission $attempt, array $answers, bool $expired = false, ?int $revision = null): array
     {
-        return DB::transaction(function () use ($attempt, $answers, $expired) {
+        return DB::transaction(function () use ($attempt, $answers, $expired, $revision) {
             DB::table('users')->where('id', $attempt->enrollment->user_id)->lockForUpdate()->first();
             $attempt = QuizSubmission::lockForUpdate()->findOrFail($attempt->id);
             if ($attempt->submitted_at && $expired) {
@@ -92,6 +92,8 @@ class QuizSubmissionService
             if ($timedOut) {
                 $answers = $this->savedAnswers($attempt);
                 $expired = true;
+            } elseif ($revision !== null && (int) $attempt->draft_revision !== $revision) {
+                abort(409, 'This attempt changed in another tab. Reload before submitting.');
             }
             $snapshot = $attempt->question_snapshot;
             abort_unless(is_array($snapshot) && count($snapshot), 409, 'This attempt does not have a question snapshot.');
@@ -105,6 +107,9 @@ class QuizSubmissionService
             foreach ($ids as $id) {
                 $attempt->answers()->create(['question_id' => $id, 'option_id' => $answers[$id] ?? null]);
             }
+            // Compare integer points before any display rounding. Mastery has its own path targets.
+            $score['passing_score'] = (int) $attempt->quiz->passing_score;
+            $score['passed'] = $score['earned'] * 100 >= $score['total'] * $score['passing_score'];
             $score['expired'] = $expired;
             $score['skill_changes'] = $this->evidence->record($attempt, $score['skills'], $score['wrong_by_skill']);
             unset($score['wrong_by_skill']);

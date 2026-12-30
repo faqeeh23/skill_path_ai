@@ -30,13 +30,15 @@ class PathController extends Controller
             'is_active' => ['nullable', 'boolean'],
         ]);
 
-        return Path::with('careerGoal:'.CareerGoal::SUMMARY_COLUMNS, 'skills:id,parent_id,name,slug,icon_url,catalog_key')->withCount('enrollments')
+        $paths = Path::with('careerGoal:'.CareerGoal::SUMMARY_COLUMNS, 'skills:id,parent_id,name,slug,icon_url,catalog_key')->withCount('enrollments')
             ->when($filters['search'] ?? null, fn ($query, $search) => $query->where('title', 'like', "%{$search}%"))
             ->when($filters['career_goal_id'] ?? null, fn ($query, $goal) => $query->where('career_goal_id', $goal))
             ->when($filters['skill_id'] ?? null, fn ($query, $skill) => $query->whereHas('skills', fn ($skills) => $skills->whereKey($skill)))
             ->when($request->filled('is_active'), fn ($query) => $query->where('is_active', $request->boolean('is_active')))
-            ->orderBy('title')->orderBy('id')->paginate(20)
-            ->through(fn (Path $path) => $this->present($path));
+            ->orderBy('title')->orderBy('id')->paginate(20);
+        $coverage = app(CurriculumCoverageService::class)->forPaths($paths->getCollection());
+
+        return $paths->through(fn (Path $path) => $this->present($path, $coverage[$path->id]));
     }
 
     public function templates(): array
@@ -58,9 +60,9 @@ class PathController extends Controller
         return $this->present($path);
     }
 
-    private function present(Path $path): array
+    private function present(Path $path, ?array $coverage = null): array
     {
-        return $path->toArray() + ['technology_keys' => $this->catalog->technologyKeys($path->template_slug), 'coverage' => app(CurriculumCoverageService::class)->forPath($path)];
+        return $path->toArray() + ['technology_keys' => $this->catalog->technologyKeys($path->template_slug), 'coverage' => $coverage ?? app(CurriculumCoverageService::class)->forPath($path)];
     }
 
     public function store(Request $request)

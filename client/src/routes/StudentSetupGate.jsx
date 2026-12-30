@@ -1,3 +1,4 @@
+import { BillingContext } from "../features/subscription/BillingContext";
 import { matchPath, Navigate, useLocation } from "react-router";
 import { pathIntent, withPathIntent } from "../features/auth/pathIntent";
 import { ResourceState } from "../features/learning/components/FeatureUi";
@@ -5,7 +6,7 @@ import { useResource } from "../features/learning/hooks/useResource";
 
 export default function StudentSetupGate({ children, selectingPath = false }) {
   const location = useLocation();
-  const billing = useResource("/api/billing/subscription");
+  const billing = useResource("/api/billing/subscription", 0, location.pathname);
   const intent = pathIntent(location.search);
 
   if (!billing.error && billing.data?.requires_plan_selection) {
@@ -26,5 +27,5 @@ export default function StudentSetupGate({ children, selectingPath = false }) {
     }
   }
 
-  return <ResourceState resource={billing}>{billing.data && children}</ResourceState>;
+  return <ResourceState resource={billing}>{billing.data && <BillingContext.Provider value={billing.data}>{children}</BillingContext.Provider>}</ResourceState>;
 }

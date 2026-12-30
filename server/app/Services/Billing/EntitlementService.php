@@ -15,11 +15,12 @@ class EntitlementService
 
     public function allows(User $user, Feature $feature): bool
     {
-        if ($feature === Feature::History) {
-            return true;
-        }
+        return $feature === Feature::History || $this->planAllows($this->subscriptions->plan($user), $feature);
+    }
 
-        return match ($this->subscriptions->plan($user)) {
+    private function planAllows(BillingPlan $plan, Feature $feature): bool
+    {
+        return match ($plan) {
             BillingPlan::Open, BillingPlan::Pro => true,
             BillingPlan::Trial => $feature !== Feature::Project,
             default => false,
@@ -35,12 +36,31 @@ class EntitlementService
 
     public function lessonStatus(User $user, Lesson $lesson): array
     {
-        $allowed = $this->allows($user, Feature::Lesson);
-        $trial = $this->subscriptions->plan($user) === BillingPlan::Trial;
-        $unlocked = ! $trial || DB::table('trial_lesson_access')->where('user_id', $user->id)->where('lesson_id', $lesson->id)->exists();
+        return $this->lessonStatuses($user, [$lesson->id])[$lesson->id];
+    }
 
-        return ['allowed' => $allowed && $unlocked, 'can_unlock' => $allowed && $trial && ! $unlocked && $this->remainingLessons($user) > 0,
-            'reason' => ! $allowed ? 'subscription_required' : (! $unlocked ? 'lesson_locked' : null), 'remaining' => $this->remainingLessons($user)];
+    public function lessonStatuses(User $user, array $lessonIds): array
+    {
+        if (! $lessonIds) {
+            return [];
+        }
+        $plan = $this->subscriptions->plan($user);
+        $allowed = $this->planAllows($plan, Feature::Lesson);
+        $trial = $plan === BillingPlan::Trial;
+        $access = $trial ? DB::table('trial_lesson_access')->where('user_id', $user->id)->pluck('lesson_id')->flip() : null;
+        $remaining = $trial ? max(0, config('billing.trial.lesson_limit') - $access->count()) : null;
+        $statuses = [];
+        foreach ($lessonIds as $id) {
+            $unlocked = ! $trial || $access->has($id);
+            $statuses[$id] = [
+                'allowed' => $allowed && $unlocked,
+                'can_unlock' => $allowed && ! $unlocked && $remaining > 0,
+                'reason' => ! $allowed ? 'subscription_required' : (! $unlocked ? 'lesson_locked' : null),
+                'remaining' => $remaining,
+            ];
+        }
+
+        return $statuses;
     }
 
     public function remainingLessons(User $user): ?int

@@ -1,3 +1,4 @@
+import { useLanguage } from "../../../hooks/useLanguage";
 
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
@@ -7,6 +8,7 @@ import { resetPassword } from "../../services/authService";
 import "../auth-recovery.css";
 
 export default function ResetPassword() {
+  const { t } = useLanguage();
   const [params] = useSearchParams();
   const token = params.get("token");
   const email = params.get("email");
@@ -74,49 +76,49 @@ export default function ResetPassword() {
 
         {status === "success" ? (
           <div className="recovery-completed">
-            <h1>Password updated</h1>
-            <p>Your password has been changed successfully.</p>
+            <h1>{t("Password updated", "تم تحديث كلمة المرور")}</h1>
+            <p>{t("Your password has been changed successfully.", "تم تغيير كلمة المرور بنجاح.")}</p>
             <Link className="recovery-submit recovery-link-btn" to="/login">
-              Continue to login
+              {t("Continue to login", "متابعة تسجيل الدخول")}
             </Link>
           </div>
         ) : (
           <>
-            <span className="eyebrow">SECURE YOUR ACCOUNT</span>
-            <h1>Reset your password</h1>
+            <span className="eyebrow">{t("SECURE YOUR ACCOUNT", "أمان الحساب")}</span>
+            <h1>{t("Reset your password", "أعد تعيين كلمة المرور")}</h1>
             <p className="recovery-description">
-              Choose a strong password to protect your SkillPath AI account.
+              {t("Choose a strong password to protect your SkillPath AI account.", "اختر كلمة مرور قوية لحماية حسابك.")}
             </p>
 
             {!hasValidParams ? (
               <div className="recovery-feedback">
-                This reset link is incomplete. Please request a new link.
-                <Link to="/forgot-password"> Request reset</Link>
+                {t("This reset link is incomplete. Please request a new link.", "الرابط غير مكتمل. اطلب رابطًا جديدًا.")}
+                <Link to="/forgot-password"> {t("Request reset", "طلب إعادة التعيين")}</Link>
               </div>
             ) : (
               <form onSubmit={handleSubmit}>
-                <label htmlFor="new-password">New password</label>
+                <label htmlFor="new-password">{t("New password", "كلمة المرور الجديدة")}</label>
                 <div className="recovery-input">
                   <FontAwesomeIcon icon={faLock} aria-hidden="true" />
                   <input id="new-password" name="password" type="password"
                     autoComplete="new-password" minLength={8} required
                     value={form.password} onChange={handleChange}
-                    placeholder="Minimum 8 characters" />
+                    placeholder={t("Minimum 8 characters", "ثمانية أحرف على الأقل")} />
                 </div>
 
-                <label htmlFor="confirm-new-password">Confirm password</label>
+                <label htmlFor="confirm-new-password">{t("Confirm password", "تأكيد كلمة المرور")}</label>
                 <div className="recovery-input">
                   <FontAwesomeIcon icon={faLock} aria-hidden="true" />
                   <input id="confirm-new-password" name="confirmPassword"
                     type="password" autoComplete="new-password" required
                     value={form.confirmPassword} onChange={handleChange}
-                    placeholder="Repeat your new password" />
+                    placeholder={t("Repeat your new password", "أعد إدخال كلمة المرور الجديدة")} />
                 </div>
 
                 {error && <p className="recovery-error" role="alert">{error}</p>}
 
                 <button className="recovery-submit" disabled={status === "loading"}>
-                  {status === "loading" ? "Updating..." : "Reset password"}
+                  {status === "loading" ? t("Updating...", "جارٍ التحديث…") : t("Reset password", "إعادة تعيين كلمة المرور")}
                 </button>
               </form>
             )}

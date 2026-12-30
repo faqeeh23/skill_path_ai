@@ -47,13 +47,14 @@
   padding: clamp(20px, 2.1vw, 32px);
   position: relative;
   background:
-    radial-gradient(circle at var(--spot, 90% 12%), color-mix(in srgb, var(--yellow) 9.8%, transparent), transparent 52%),
+    radial-gradient(circle at 90% 12%, color-mix(in srgb, var(--yellow) 9.8%, transparent), transparent 52%),
     var(--paper);
-  transition: transform 0.3s;
   overflow: hidden;
 }
-.pathFeature[data-tilt="true"] {
-  transform: perspective(950px) rotateY(var(--tilt, 0deg));
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .pathFeature[data-tilt="true"] .path-action svg { transition: transform 160ms var(--ease-out); }
+  .pathFeature[data-tilt="true"] .path-action:hover svg { transform: translateX(3px); }
+  html[dir=rtl] .pathFeature[data-tilt="true"] .path-action:hover svg { transform: translateX(-3px) scaleX(-1); }
 }
 @media (max-width: 1180px) {
   .choices {

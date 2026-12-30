@@ -19,7 +19,7 @@ class EmailChangeController extends Controller
 
         $this->emailChangeService->send($request->user(), $validated['email']);
 
-        return response()->json(['message' => 'Verification code sent to your new email.']);
+        return response()->json(['message' => __('Verification code sent to your new email.')]);
     }
 
     public function verify(Request $request): JsonResponse
@@ -30,6 +30,6 @@ class EmailChangeController extends Controller
 
         $this->emailChangeService->verify($request->user(), $validated['code']);
 
-        return response()->json(['message' => 'Your email has been updated successfully.']);
+        return response()->json(['message' => __('Your email has been updated successfully.')]);
     }
 }

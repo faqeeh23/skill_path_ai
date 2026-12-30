@@ -204,7 +204,7 @@
   display: none;
 }
 
-.instructor-row [aria-label="Lesson processing details"] p {
+.instructor-row .lesson-processing-details p {
   margin: 4px 0 0;
   overflow-wrap: anywhere;
 }
